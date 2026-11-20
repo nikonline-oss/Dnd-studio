@@ -2,6 +2,772 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-cbe7e40d",
+      "title": "Ядро: модули видимости и граница Spectator",
+      "description": "Согласовано n-f1e6867c457a (visibility-modules-and-spectator-boundary), общий аудит t-ce641010. Сначала воспроизвести Spectator с ID владельца и при подтверждении убрать только доступность действий rules_view.tokens для Spectator. Разделить visibility по обязанностям и декомпозировать personal_snapshot/filter_for_players; общий разбор media UUID и очистка публичного токена на месте. Сохранить API/форматы, остальные ролевые результаты, порядок проекций, Redacted/seq/before/after, быстрый путь и число клонирований. До переноса — эталон и границы, затем целевые проверки/Clippy, полный CI и production build; ручная приёмка владельца.",
+      "column": "doing",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "crates/dnd-game-core/src/visibility.rs",
+        "crates/dnd-game-core/src/visibility/access.rs",
+        "crates/dnd-game-core/src/visibility/media.rs",
+        "crates/dnd-game-core/src/visibility/viewer.rs",
+        "crates/dnd-game-core/src/visibility/snapshot/mod.rs",
+        "crates/dnd-game-core/src/visibility/snapshot/personal.rs",
+        "crates/dnd-game-core/src/visibility/snapshot/runtime.rs",
+        "crates/dnd-game-core/src/visibility/projection/character.rs",
+        "crates/dnd-game-core/src/visibility/projection/mod.rs",
+        "crates/dnd-game-core/src/visibility/projection/players.rs",
+        "crates/dnd-game-core/src/visibility/projection/token.rs",
+        "crates/dnd-game-core/src/visibility/delta/cheap.rs",
+        "crates/dnd-game-core/src/visibility/delta/mod.rs",
+        "crates/dnd-game-core/src/visibility/delta/payload.rs",
+        "crates/dnd-game-core/src/visibility/delta/policy.rs",
+        "crates/dnd-game-core/src/visibility/delta/resnapshot.rs",
+        "crates/dnd-game-core/src/lib.rs",
+        "crates/dnd-game-core/tests/visibility.rs",
+        "crates/dnd-game-core/tests/visibility/baseline.rs",
+        "crates/dnd-game-core/tests/visibility/baseline.json.snap",
+        "crates/dnd-game-core/README.md"
+      ],
+      "checks": [
+        {
+          "label": "Spectator: красный тест и узкое исправление",
+          "state": "pass",
+          "note": "Новый end-to-end тест падал на исходной выдаче: Spectator с ID владельца получал rules_view.tokens. После согласованного использования Viewer::owns прошли 19 тестов; сравнение 8 адресатов и событий выявило ровно одно отличие — .snapshots.spectator_owner.rules_view.tokens (1 → 0). /tmp/dnd-visibility-regression-red.log, /tmp/dnd-visibility-fix.log, /tmp/dnd-visibility-role-diff.json."
+        },
+        {
+          "label": "Эталон до переноса",
+          "state": "pass",
+          "note": "56 тестов visibility / visibility_policy / board_map_visibility / token_inspector прошли на монолите после узкого исправления. Полные снимки 8 адресатов и переходы событий записаны в неизменяемый snapshot; проверка после отключения записи эталона прошла отдельно. Исходный монолит после исправления: blob 7edb7c245c119a34c3bcb23d3595e98f17eeeedd. /tmp/dnd-visibility-baseline.log, /tmp/dnd-visibility-golden-baseline.log."
+        },
+        {
+          "label": "Clippy и границы модулей",
+          "state": "pass",
+          "note": "Clippy core/db/server/desktop всех целей без предупреждений; cargo fmt --check прошёл. visibility.rs 1117 → 39 строк, 15 внутренних модулей до 214 строк. 34 проверки исходников успешны: тела функций, Viewer/PlayersSee, развёрнутый snapshot, причины resnapshot, политика/payloads событий и порядок координатора; lib.rs совпал побайтно. Сайты state.clone 1→1, token.clone 1→1, PlayersSee::of 6→6. /tmp/dnd-visibility-clippy.log, /tmp/dnd-visibility-review.json."
+        },
+        {
+          "label": "Целевые тесты после переноса",
+          "state": "pass",
+          "note": "568 тестов core/db/server/desktop прошли. Неизменяемый эталон снимков восьми адресатов и переходов событий совпал; Spectator-владелец без доступности действий, парсер ссылок, политики полей, inspector, board-map и server live/replay/resync проходят. /tmp/dnd-visibility-targeted.log."
+        },
+        {
+          "label": "Документация и форматирование",
+          "state": "pass",
+          "note": "Карта модулей в README; Prettier и cargo fmt --check прошли. Исправлены пути двух intra-doc ссылок после переноса; cargo doc -p dnd-game-core --no-deps с -D rustdoc::broken_intra_doc_links прошёл. /tmp/dnd-visibility-doc.log."
+        },
+        {
+          "label": "Ручная проверка владельцем",
+          "state": "pending",
+          "note": "После CI/build: GM/CoGM/владелец/другой Player/Spectator с прежней собственностью; скрытые поля/запросы, отсутствие доступности действий у Spectator; карта через общую доску, reveal/hide, смена owner и reconnect/resync. Нативный GUI и живой сервер владельца вручную не проверены; в done переносит владелец."
+        },
+        {
+          "label": "Полный CI",
+          "state": "pending",
+          "note": "Запускается полный tools/ci/local-ci.sh с двумя задачами Cargo; до завершения весь прогон не считается успешным."
+        },
+        {
+          "label": "Production build",
+          "state": "pending",
+          "note": "После полного CI — tsc и Vite production build."
+        }
+      ],
+      "createdAt": "2026-11-20T13:27:24.282Z",
+      "updatedAt": "2026-11-20T13:52:55.416Z"
+    },
+    {
+      "id": "t-01bc00fd",
+      "title": "Ядро: модульные механики и координаторы действий",
+      "description": "Согласовано n-bca7850e1802 (mechanics-modules-and-coordinators), общий аудит t-ce641010. Разделить mechanics.rs по ответственности, декомпозировать execute_body/validate, переиспользовать total/natural. Сохранить crate-visible API, Full/Prepare/Resume, движение/реакции, расходы/порядок RNG, снимки state/work, копирования, приватность, события/ошибки, форматы и существующие rule_eval/resources/saves/interruptions/maintained/economy/spatial. До переноса — эталон событий/RNG и границы; после — целевые проверки, Clippy, полный CI и production build. Ручная приёмка владельцем.\n\nРезультат среза механик: mechanics.rs 1597 → 25 строк; 19 внутренних модулей до 220 строк. execute_body и validate разделены на явные координаторы и тесно связанные части; total/natural используют общий помощник. Сохранены API/ExecutionPhase, все правила/форматы и пять мест копирования GameState. 35 проверок исходников успешны. На исходнике прошли 562 теста и 3 дополнительные проверки границ; после переноса — 565 тестов. Эталон четырёх сценариев событий/trace/состояния/RNG совпал. Clippy, полный CI (732 Rust / 569 frontend / 16 workboard) и production build прошли. Карта модулей — README ядра. Готово к ручной приёмке; общий аудит продолжается.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "crates/dnd-game-core/src/mechanics.rs",
+        "crates/dnd-game-core/src/mechanics/availability.rs",
+        "crates/dnd-game-core/src/mechanics/damage.rs",
+        "crates/dnd-game-core/src/mechanics/dispatch.rs",
+        "crates/dnd-game-core/src/mechanics/events.rs",
+        "crates/dnd-game-core/src/mechanics/lifecycle.rs",
+        "crates/dnd-game-core/src/mechanics/validation/actions.rs",
+        "crates/dnd-game-core/src/mechanics/validation/damage.rs",
+        "crates/dnd-game-core/src/mechanics/validation/definitions.rs",
+        "crates/dnd-game-core/src/mechanics/validation/evaluation.rs",
+        "crates/dnd-game-core/src/mechanics/validation/mod.rs",
+        "crates/dnd-game-core/src/mechanics/validation/movement.rs",
+        "crates/dnd-game-core/src/mechanics/validation/policies.rs",
+        "crates/dnd-game-core/src/mechanics/movement/mod.rs",
+        "crates/dnd-game-core/src/mechanics/movement/reactions.rs",
+        "crates/dnd-game-core/src/mechanics/execution/body.rs",
+        "crates/dnd-game-core/src/mechanics/execution/finish.rs",
+        "crates/dnd-game-core/src/mechanics/execution/mod.rs",
+        "crates/dnd-game-core/src/mechanics/execution/targets.rs",
+        "crates/dnd-game-core/src/mechanics/execution/variables.rs",
+        "crates/dnd-game-core/tests/plugin_mechanics.rs",
+        "crates/dnd-game-core/tests/plugin_mechanics/baseline.rs",
+        "crates/dnd-game-core/tests/plugin_mechanics/baseline.json.snap",
+        "crates/dnd-game-core/tests/plugin_mechanics/roll_variables.rs",
+        "crates/dnd-game-core/tests/plugin_mechanics/validation.rs",
+        "crates/dnd-game-core/tests/common/mod.rs",
+        "crates/dnd-game-core/tests/triggers/baseline.rs",
+        "crates/dnd-game-core/README.md"
+      ],
+      "checks": [
+        {
+          "label": "Эталон до переноса",
+          "state": "pass",
+          "note": "562 теста dnd-game-core / dnd-db / dnd-session-server / dnd-desktop прошли на исходном mechanics.rs (blob cd826faa611e5afe5fb15f324ee0d09f9d2b3042). Новый неизменяемый snapshot фиксирует 4 сценария: действие, движение/реакция, Prepare/Resume после reload, профиль урона; полные события/trace, состояние, число вызовов и следующее значение RNG. /tmp/dnd-mechanics-baseline.log."
+        },
+        {
+          "label": "Границы до переноса",
+          "state": "pass",
+          "note": "Три дополнительные проверки прошли на исходном mechanics.rs: total/natural для атаки с несколькими термами и без костей, total/natural/difficulty для спасброска по каждой цели, пустые условия/обязательная дальность и предел 0..1000. Лог /tmp/dnd-mechanics-boundaries.log; между двумя успешными запусками исправлен только PATH команды второго теста."
+        },
+        {
+          "label": "Clippy и сохранение координаторов",
+          "state": "pass",
+          "note": "Clippy всех целей core/db/server/desktop без предупреждений. 1597 → 25 строк; 19 модулей до 220 строк. 35 проверок исходников: развёрнутые координаторы, локальные предикаты, crate-visible функции и ExecutionPhase сохранены. Пять state.clone остались пятью. /tmp/dnd-mechanics-clippy.log и /tmp/dnd-mechanics-review.json."
+        },
+        {
+          "label": "Целевые тесты после переноса",
+          "state": "pass",
+          "note": "565 тестов core/db/server/desktop прошли. Неизменяемый эталон событий/trace/состояния/RNG совпал; новые границы total/natural/difficulty и валидации тоже прошли. Компиляция ограничена двумя Cargo jobs после высокого давления на диск/память; набор тестов сохранён. /tmp/dnd-mechanics-targeted.log."
+        },
+        {
+          "label": "Ручная проверка владельцем",
+          "state": "pending",
+          "note": "После CI/build: обычная атака/область и расход ресурсов; движение с accept/decline реакции; подготовка заклинания/прерывание/reload; сопротивление и временный буфер урона; приватность разных игроков. Нативный GUI в headless-среде вручную не проверен; в done переносит владелец."
+        },
+        {
+          "label": "Полный CI",
+          "state": "pass",
+          "note": "732 Rust / 569 frontend / 16 workboard; форматирование, workspace Clippy, линтеры, типы, crate boundaries, release checks и generated bindings прошли. local CI: OK, exit 0. Cargo jobs=2; набор проверок полный. Лог /tmp/dnd-mechanics-full-ci.log."
+        },
+        {
+          "label": "Production build",
+          "state": "pass",
+          "note": "pnpm --filter @dndstudio/desktop build: tsc --noEmit и Vite build завершились с exit 0. Лог /tmp/dnd-mechanics-build.log. Нативный GUI остаётся ручной приёмкой владельца."
+        }
+      ],
+      "createdAt": "2026-11-20T12:44:43.739Z",
+      "updatedAt": "2026-11-20T13:25:52.585Z"
+    },
+    {
+      "id": "t-d57eb130",
+      "title": "Desktop: модули IPC и общая публикация событий",
+      "description": "Согласовано n-cdaa9786a5a7 (ipc-modules-and-shared-emission), общий аудит t-ce641010. Разделить commands.rs по ответственности; общий синхронный помощник для одинаковой публикации локальных GameEventsEmitted после submit/установки плагина. Сохранить регистрацию и контракты Tauri/Specta, блокировки, порядок commit/replica/UI, разные офлайн-политики ошибок, Safe Mode, backup/restore и нативные диалоги. Сначала эталон, затем целевые проверки и сравнение bindings, полный CI и production build. Ручная приёмка владельцем.\n\nРезультат IPC-среза: commands.rs 1068 → 24 строки; 10 модулей до 224 строк. AppState/директории, события/публикация, сведения/логи, lifecycle кампании, запросы, submit, remote/connection, pending/sync и плагины разделены по ответственности. Одинаковая локальная публикация событий переиспользуется в двух местах; блокировки, очередь worker и разные политики ошибок сохранены. Проверены тела 42 функций, 34 IPC-команды и DTO. lib.rs и сгенерированный bindings.ts совпали побайтно. 167 целевых тестов до/после переноса, Clippy, повторный export_bindings, полный CI и production build прошли. Готово к ручной приёмке; общий аудит продолжается.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src-tauri/src/commands.rs",
+        "apps/desktop/src-tauri/src/commands/app.rs",
+        "apps/desktop/src-tauri/src/commands/campaign.rs",
+        "apps/desktop/src-tauri/src/commands/connection.rs",
+        "apps/desktop/src-tauri/src/commands/events.rs",
+        "apps/desktop/src-tauri/src/commands/intents.rs",
+        "apps/desktop/src-tauri/src/commands/pending.rs",
+        "apps/desktop/src-tauri/src/commands/plugins.rs",
+        "apps/desktop/src-tauri/src/commands/queries.rs",
+        "apps/desktop/src-tauri/src/commands/remote.rs",
+        "apps/desktop/src-tauri/src/commands/state.rs",
+        "apps/desktop/src-tauri/src/lib.rs",
+        "apps/desktop/src/shared/ipc/bindings.ts"
+      ],
+      "checks": [
+        {
+          "label": "Эталон до переноса",
+          "state": "pass",
+          "note": "167 тестов dnd-desktop / dnd-session-server / dnd-db прошли на исходном commands.rs. Сгенерированный bindings.ts совпал побайтно. Снимки commands.rs, lib.rs и bindings сохранены; лог /tmp/dnd-ipc-baseline.log."
+        },
+        {
+          "label": "Clippy и сохранение контрактов",
+          "state": "pass",
+          "note": "Clippy всех целей desktop/server/db без предупреждений. 1068 → 24 строки и 10 модулей до 224 строк. Сверены 42 тела функций с учётом согласованного помощника, 34 IPC-команды и поля DTO; lib.rs совпал побайтно. /tmp/dnd-ipc-clippy.log и /tmp/dnd-ipc-review.json."
+        },
+        {
+          "label": "Целевые тесты после переноса",
+          "state": "pass",
+          "note": "167 тестов dnd-desktop / dnd-session-server / dnd-db прошли. После правки только doc-ссылки повторены Clippy и отдельный export_bindings; bindings.ts снова совпадает с эталоном побайтно. Все 54 проверки исходников проходят. Логи /tmp/dnd-ipc-targeted.log и /tmp/dnd-ipc-bindings-test.log."
+        },
+        {
+          "label": "Ручная проверка владельцем",
+          "state": "pending",
+          "note": "После CI/build: создать/открыть кампанию, отменить нативный диалог, импорт/export, backup/restore и Safe Mode; локальные события/плагин; host/join, reconnect, offline edits/conflict/sync, смена подключения и stop. Нативный GUI в headless-среде вручную не проверен; в done переносит владелец."
+        },
+        {
+          "label": "Полный CI",
+          "state": "pass",
+          "note": "728 Rust / 569 frontend / 16 workboard; форматирование, Clippy, линтеры, типы, crate boundaries, release checks и неизменные generated bindings. local CI: OK, exit 0. Лог /tmp/dnd-ipc-full-ci.log."
+        },
+        {
+          "label": "Production build",
+          "state": "pass",
+          "note": "pnpm --filter @dndstudio/desktop build: tsc --noEmit и Vite build завершились с exit 0. Лог /tmp/dnd-ipc-build.log."
+        }
+      ],
+      "createdAt": "2026-11-20T09:03:18.962Z",
+      "updatedAt": "2026-11-20T12:40:19.594Z"
+    },
+    {
+      "id": "t-4adca123",
+      "title": "Сервер: модули HTTP и общие проверки файлов",
+      "description": "Выполнено по ответу n-aec5a522c958 (http-modules-and-shared-values), общий аудит t-ce641010. http.rs: 724 → 19 строк; 7 модулей status/create/join/sessions/history/downloads/uploads, максимум 191 строка. Каждый модуль содержит свои обработчики и DTO. Переиспользованы существующий is_sha256_hex и общая константа Cache-Control. Сохранены URI/DTO, права, ошибки/заголовки, порядок проверок, лимиты, обработка файлов, audit и invite URL. Router/lib.rs и шаблон статусной страницы совпали побайтно; публичные имена и тела функций проверены с учётом согласованных замен. Зависимости и форматы прежние.\n\n167 целевых тестов прошли до и после переноса; Clippy без предупреждений. Полный CI и production build прошли. Готово к ручной приёмке владельца; весь архитектурный аудит не завершён.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/session-server/src/http.rs",
+        "apps/session-server/src/http/create.rs",
+        "apps/session-server/src/http/downloads.rs",
+        "apps/session-server/src/http/history.rs",
+        "apps/session-server/src/http/join.rs",
+        "apps/session-server/src/http/sessions.rs",
+        "apps/session-server/src/http/status.rs",
+        "apps/session-server/src/http/uploads.rs",
+        "apps/session-server/src/lib.rs",
+        "apps/session-server/tests/server.rs"
+      ],
+      "checks": [
+        {
+          "label": "Эталон до переноса",
+          "state": "pass",
+          "note": "167 тестов dnd-session-server / dnd-desktop / dnd-db прошли на исходном http.rs. Расширены реальные ответы: Cache-Control для ассета и пакета, 404 для верхнего регистра hex, неверной длины и Unicode. Лог /tmp/dnd-http-baseline.log."
+        },
+        {
+          "label": "Clippy и сохранение контрактов",
+          "state": "pass",
+          "note": "Clippy всех целей трёх крейтов без предупреждений. 724 → 19 строк в http.rs; 7 модулей до 191 строки. 15 тел функций совпадают с исходником с учётом согласованных SHA/Cache-Control; router/lib.rs и шаблон страницы совпали побайтно. Публичные имена функций/DTO сохранены. /tmp/dnd-http-review.json."
+        },
+        {
+          "label": "Ручная проверка владельцем",
+          "state": "pending",
+          "note": "Статусная страница/health, создание/вход по invite, история, загрузка/получение медиа и пакета, stop/export. GUI и развёрнутый сервер владельца исполнитель вручную не проверял. После проверки владелец переносит карточку в done."
+        },
+        {
+          "label": "Целевые тесты после переноса",
+          "state": "pass",
+          "note": "167 тестов dnd-session-server / dnd-desktop / dnd-db прошли. Новые проверки Cache-Control и неверных хэшей проходят до и после переноса; также host/join, роли/секреты, upload/visibility, история, stop/export, expiry и resync. Лог /tmp/dnd-http-targeted.log."
+        },
+        {
+          "label": "Полный CI",
+          "state": "pass",
+          "note": "728 Rust / 569 frontend / 16 workboard; форматирование, Clippy, линтеры, типы, crate boundaries, release checks и неизменные generated bindings. local CI: OK, exit 0. Лог /tmp/dnd-http-full-ci.log."
+        },
+        {
+          "label": "Production build",
+          "state": "pass",
+          "note": "pnpm --filter @dndstudio/desktop build: tsc --noEmit и Vite build завершились с exit 0. Лог /tmp/dnd-http-build.log."
+        }
+      ],
+      "createdAt": "2026-11-20T08:36:38.899Z",
+      "updatedAt": "2026-11-20T09:01:45.179Z"
+    },
+    {
+      "id": "t-c51619a3",
+      "title": "Сервер: модульная сессия и персональные события",
+      "description": "Согласованный ответом n-b2fdd46e71b5 срез session-and-audience завершён. session.rs 1018 → 77 строк; ws.rs 436 → 319. Выделены команды/handle, lifecycle, runtime, execution, queries, replay/checkpoint, expiry, проверка пакета и архив. Одна SessionTask владеет движком; чистый audience и request_owners общие для live/replay, состояние передаётся после соответствующего батча. Сохранены API/типы, схема/протокол, роли, Redacted/snapshot, номера событий, commit → broadcast → ответ, закрытие, лимиты и четыре места копирования состояния. 167 эталонных и 167 целевых тестов прошли; новый тест проверяет пять сочетаний роли/владельца и смену владельца. Полный CI (728 Rust / 569 frontend / 16 workboard) и production build прошли. Логи /tmp/dnd-server-full-ci.log, /tmp/dnd-server-build.log; сравнение исходников /tmp/dnd-server-review.json. Ручная приёмка владельца остаётся pending; общий аудит t-ce641010 продолжается.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/session-server/src/session.rs",
+        "apps/session-server/src/ws.rs",
+        "apps/session-server/src/session_replay_tests.rs",
+        "apps/session-server/src/session/archive.rs",
+        "apps/session-server/src/session/audience.rs",
+        "apps/session-server/src/session/commands.rs",
+        "apps/session-server/src/session/execution.rs",
+        "apps/session-server/src/session/expiry.rs",
+        "apps/session-server/src/session/handle.rs",
+        "apps/session-server/src/session/lifecycle.rs",
+        "apps/session-server/src/session/plugins.rs",
+        "apps/session-server/src/session/queries.rs",
+        "apps/session-server/src/session/replay.rs",
+        "apps/session-server/src/session/runtime.rs"
+      ],
+      "checks": [
+        {
+          "label": "эталон до переноса",
+          "state": "pass",
+          "note": "167 тестов dnd-session-server / dnd-desktop / dnd-db прошли на исходном session.rs/ws.rs. Добавлена и пройдена проверка live/replay приватного запроса для GM, CoGM, владельца, другого игрока и наблюдателя; смена владельца требует snapshot. Лог /tmp/dnd-server-baseline.log."
+        },
+        {
+          "label": "целевые проверки",
+          "state": "pass",
+          "note": "167 тестов dnd-session-server / dnd-desktop / dnd-db прошли после переноса; Clippy всех целей этих крейтов без предупреждений. Новая матрица приватности live/replay и смена владельца проходит и до, и после. Логи /tmp/dnd-server-targeted.log и /tmp/dnd-server-clippy.log."
+        },
+        {
+          "label": "границы и совместимость",
+          "state": "pass",
+          "note": "session.rs 1018 → 77 строк; ws.rs 436 → 319. Сохранены публичные функции/типы, код personal_events, проверки пакета, export, expiry, keeps_visibility и group_batches. Четыре места engine.state().clone() остались четырьмя. Общие request_owners принимают состояние после нужного батча; в session больше нет зависимости от ws. Движком по-прежнему владеет одна SessionTask."
+        },
+        {
+          "label": "ручная проверка владельцем",
+          "state": "pending",
+          "note": "Живая сессия GM+игрок, приватный запрос броска, reconnect, смена владельца/видимости со снимком, реальные сроки эффекта и stop/export. GUI и живую сессию владельца исполнитель вручную не проверял. После проверки владелец переносит эту карточку в done."
+        },
+        {
+          "label": "Полный CI",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh завершён успешно: 728 Rust, 569 frontend, 16 workboard; форматирование, Clippy workspace, границы крейтов, bindings, линтеры и типы. Лог /tmp/dnd-server-full-ci.log."
+        },
+        {
+          "label": "Production build",
+          "state": "pass",
+          "note": "pnpm --filter @dndstudio/desktop build — успешно: tsc и Vite. Лог /tmp/dnd-server-build.log."
+        }
+      ],
+      "createdAt": "2026-11-20T08:24:34.020Z",
+      "updatedAt": "2026-11-20T08:33:46.031Z"
+    },
+    {
+      "id": "t-96adb8b5",
+      "title": "Архитектура сети: секреты, реплика и медиакэш отдельно",
+      "description": "desktop remote.rs содержит Secrets/OsKeychain/MemorySecrets, каталог сессий, HTTP/WS-подключение, View и MIME-кэш, репликацию и stop/export. Выделить связные модули без повторного изобретения dnd-net и sync.rs. Сравнить сборку персональных событий в session.rs/ws.rs по семантике до объединения. Приёмка: remote tests, audio tests, sync и session-server роли/реконнект.\n\nПлан следующего среза опубликован в уведомлении n-447d27e58a3a. Подготовка: изучены границы remote.rs и повторения sync_pending/register_asset, plugin_package/keep_package; разные ошибки обязательного хранения и необязательного кэша сохраняются. До согласования сетевой код не меняется. Начало после передачи хранения в verify.\n\nРезультат согласованного сетевого среза: remote.rs 1320 → 48 строк; 10 внутренних модулей до 234 строк. Общие upload_asset_files и read_verified_package используются обычным импортом/replay и установкой/кэшем пакетов соответственно. Сохранены публичный API, IPC/протокол, ключи, список сессий, права, порядок сообщений и замены реплики; разные политики ошибок сохранения сохранены. 84 целевых теста, Clippy, полный CI (727 Rust / 569 frontend / 16 workboard) и production build прошли. Серверные live/replay пути сравнены чтением: они уже используют один personal_events из ws, но общий слой представления и получение владельцев запросов ещё требуют отдельного согласованного среза. Серверные исходники этим срезом не менялись.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src-tauri/src/remote.rs",
+        "apps/desktop/src-tauri/src/remote/book.rs",
+        "apps/desktop/src-tauri/src/remote/connection.rs",
+        "apps/desktop/src-tauri/src/remote/history.rs",
+        "apps/desktop/src-tauri/src/remote/hosting.rs",
+        "apps/desktop/src-tauri/src/remote/media.rs",
+        "apps/desktop/src-tauri/src/remote/plugins.rs",
+        "apps/desktop/src-tauri/src/remote/replica.rs",
+        "apps/desktop/src-tauri/src/remote/secrets.rs",
+        "apps/desktop/src-tauri/src/remote/types.rs",
+        "apps/desktop/src-tauri/src/remote/view.rs",
+        "apps/desktop/src-tauri/src/plugins.rs",
+        "apps/desktop/src-tauri/src/plugins/package_store.rs",
+        "apps/desktop/src-tauri/src/remote_audio_tests.rs",
+        "apps/desktop/src-tauri/tests/remote.rs"
+      ],
+      "checks": [
+        {
+          "label": "Эталон до переноса",
+          "state": "pass",
+          "note": "Исходный remote.rs ещё не менялся. Сквозные проверки desktop/session-server прошли в /tmp/dnd-network-baseline.log: hosting/join, роли и секреты, загрузка медиа, повреждённый кэш пакета, replay/конфликты, проверка владельца и замена реплики, stop/export. Сохранены исходники и SHA-256."
+        },
+        {
+          "label": "Компиляция и Clippy",
+          "state": "pass",
+          "note": "cargo clippy -p dnd-desktop -p dnd-session-server --all-targets --locked -- -D warnings — успешно. Публичные имена функций и типов remote сохранены; transport и SyncMachine переиспользуются."
+        },
+        {
+          "label": "Границы и сохранение поведения",
+          "state": "pass",
+          "note": "remote.rs 1320 → 48 строк; 10 модулей до 234 строк. Сравнение кода connect, refresh_replica, host/join/token_for, forget/sessions, apply и asset с исходником совпадает после форматирования. Сохранены публичные имена функций/типов; изменены только два согласованных повторения. Форматы ключей/списка сессий, порядок замены файла и политики ошибок сохранены."
+        },
+        {
+          "label": "Ручная проверка владельцем",
+          "state": "pending",
+          "note": "Хостинг/вход по сохранённой сессии после перезапуска приложения (реальный OS keychain), чат и медиа; отключение/возврат связи с офлайн-правкой, конфликт и восстановление реплики, остановка/экспорт. В done переносит владелец. GUI/реальный keychain Windows мной не проверены."
+        },
+        {
+          "label": "Целевые тесты",
+          "state": "pass",
+          "note": "cargo test -p dnd-desktop -p dnd-session-server --locked — успешно. Сценарии remote/local_server, audio/MIME/range, SyncMachine, повреждённый и недоступный кэш пакета, replay/конфликты, восстановление реплики, серверные роли и resync. Лог /tmp/dnd-network-targeted.log."
+        },
+        {
+          "label": "Полный CI",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh — успешно: 727 Rust / 569 frontend / 16 workboard, форматирование, Clippy workspace, границы крейтов, bindings, Prettier/ESLint и типы. Лог /tmp/dnd-network-full-ci.log. Production build проверяется отдельно."
+        },
+        {
+          "label": "Production build",
+          "state": "pass",
+          "note": "pnpm --filter @dndstudio/desktop build — успешно: tsc и Vite. Лог /tmp/dnd-network-build.log."
+        }
+      ],
+      "createdAt": "2026-11-19T12:15:03.994Z",
+      "updatedAt": "2026-11-20T07:56:32.331Z"
+    },
+    {
+      "id": "t-b86ece16",
+      "title": "Архитектура хранения: границы CampaignDb и SQL-проекций",
+      "description": "campaign.rs объединяет lifecycle файла/бэкапы, pending_ops, журнал событий, статистику, load_state и project_event/upsert. Разделить по ответственности, оставив один CampaignDb и одну транзакционную границу записи. Проверить повторяющиеся преобразования сущностей и A6.2; сохранить схему, версии, миграции и write-through. Приёмка: dnd-db tests, rollback/engine, pending_ops и snapshots.\n\nРезультат среза хранения: campaign.rs 1727 → 77 строк, 26 внутренних модулей до 205 строк. Табличные адаптеры общие для чтения и записи, JSON-операции переиспользуются. Схема, миграции, протокол, публичные методы и 87 SQL-запросов сохранены. Эталон 80 тестов до переноса, 2 новые проверки атомарности pending_ops, 166 целевых тестов и полный CI (727 Rust / 569 frontend / 16 workboard) плюс production build прошли. Карта модулей — crates/dnd-db/README.md; ручная проверка владельца остаётся pending.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "crates/dnd-db/README.md",
+        "crates/dnd-db/src/campaign.rs",
+        "crates/dnd-db/src/character_store.rs",
+        "crates/dnd-db/src/campaign/event_log.rs",
+        "crates/dnd-db/src/campaign/history.rs",
+        "crates/dnd-db/src/campaign/lifecycle.rs",
+        "crates/dnd-db/src/campaign/load.rs",
+        "crates/dnd-db/src/campaign/metadata.rs",
+        "crates/dnd-db/src/campaign/pending.rs",
+        "crates/dnd-db/src/campaign/projection.rs",
+        "crates/dnd-db/src/campaign/store/assets.rs",
+        "crates/dnd-db/src/campaign/store/boards.rs",
+        "crates/dnd-db/src/campaign/store/characters.rs",
+        "crates/dnd-db/src/campaign/store/chat.rs",
+        "crates/dnd-db/src/campaign/store/combat.rs",
+        "crates/dnd-db/src/campaign/store/effects.rs",
+        "crates/dnd-db/src/campaign/store/items.rs",
+        "crates/dnd-db/src/campaign/store/journal.rs",
+        "crates/dnd-db/src/campaign/store/json.rs",
+        "crates/dnd-db/src/campaign/store/library_folders.rs",
+        "crates/dnd-db/src/campaign/store/maps.rs",
+        "crates/dnd-db/src/campaign/store/mod.rs",
+        "crates/dnd-db/src/campaign/store/playlists.rs",
+        "crates/dnd-db/src/campaign/store/plugins.rs",
+        "crates/dnd-db/src/campaign/store/roll_requests.rs",
+        "crates/dnd-db/src/campaign/store/runtime.rs",
+        "crates/dnd-db/src/campaign/store/tokens.rs",
+        "crates/dnd-db/src/campaign/store/triggers.rs",
+        "crates/dnd-db/src/campaign/store/users.rs",
+        "crates/dnd-db/tests/pending_projection.rs",
+        "crates/dnd-db/tests/queries.rs",
+        "docs/adr/0008-db-conventions.md"
+      ],
+      "checks": [
+        {
+          "label": "Эталон до переноса",
+          "state": "pass",
+          "note": "dnd-db на исходной реализации и 2 новые проверки атомарности pending_ops прошли. Снимок исходного campaign.rs сохранён для сравнения SQL и API."
+        },
+        {
+          "label": "Целевые тесты хранения и интеграций",
+          "state": "pass",
+          "note": "cargo test -p dnd-db -p dnd-desktop -p dnd-session-server --locked завершён успешно. Проверены локальная и удалённая игра, reopen, повторные intent, очереди, замена реплики, серверный resync; подробный лог /tmp/dnd-storage-integration.log."
+        },
+        {
+          "label": "SQL, API и граница транзакции",
+          "state": "pass",
+          "note": "Сравнение с исходным campaign.rs: 87 SQL-запросов совпадают после нормализации пробелов; набор публичных методов сохранён. Миграции и протокол не менялись. Запись проекций получает одно соединение из project_with_pending; отдельные транзакции не добавлены."
+        },
+        {
+          "label": "Clippy хранилища",
+          "state": "pass",
+          "note": "cargo clippy -p dnd-db --all-targets --locked -- -D warnings — успешно."
+        },
+        {
+          "label": "Ручная проверка владельцем",
+          "state": "pending",
+          "note": "Открыть существующую кампанию, изменить карту/токен/персонажа и запись журнала; закрыть и открыть заново. Проверить чат, звук/ассеты и офлайн-очередь. В done переносит владелец после проверки."
+        },
+        {
+          "label": "Полный CI",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh — успешно: форматирование, Clippy workspace, Rust-тесты, границы крейтов и bindings; Prettier, ESLint, типы и 569 фронтенд-тестов; 16 тестов доски. Лог /tmp/dnd-storage-full-ci.log. Production build проверяется отдельно."
+        },
+        {
+          "label": "Production build",
+          "state": "pass",
+          "note": "pnpm --filter @dndstudio/desktop build — успешно: tsc и Vite. Лог /tmp/dnd-storage-build.log."
+        }
+      ],
+      "createdAt": "2026-11-19T12:15:03.401Z",
+      "updatedAt": "2026-11-20T07:34:58.531Z"
+    },
+    {
+      "id": "t-9923a58d",
+      "title": "Ядро: общие вычисления и ресурсы, модульные триггеры",
+      "description": "После библиотечного среза: triggers.rs смешивает CRUD, валидацию определения, сопоставление событий, продолжения, исполнение действий и связи досок (apply/react/matches/run_steps/resume/perform/valid_definition/sync_board_bindings). Выделять связные модули, сохраняя порядок RNG и событий. Критерии: существующие tests/triggers, execution, plugin_mechanics и свойства детерминизма; отсутствие изменений протокола без отдельного решения.\n\nУточнение владельца 2026-11-19: перед изменениями кода сначала согласовать конкретный план через уведомления. Изменения исходников ядра не начаты; на доске опубликованы границы среза, варианты и проверки. До ответа — только чтение и подготовка.\n\nПлан согласован ответом n-24e9dde5f1a8: shared-and-triggers. Уточнение владельца: общие функции/модули могут быть настраиваемыми, но должны иметь определённую цель и применение шире частного случая. Начинаю эталонную проверку событий и расхода RNG до изменения реализации.\n\nРезультат согласованного среза: triggers.rs — 59 строк вместо 2040; выделенные модули не более 247 строк. Общие rule_eval/resources используются независимыми частями ядра; генерация ID и создание записей ожидания переиспользуются. Разные политики пустых выражений/контекстов сохранены. Эталон событий и RNG, записанный до переноса на исходном triggers.rs (git blob 6f55ca612672751f2f961692ccdaff220473cfe2), прошёл после всех изменений и в полном workspace. Схема БД, протокол, формат плагинов/ожиданий и bindings не изменялись. Карта модулей — crates/dnd-game-core/README.md.",
+      "column": "done",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "crates/dnd-game-core/README.md",
+        "crates/dnd-game-core/src/triggers.rs",
+        "crates/dnd-game-core/src/rule_eval.rs",
+        "crates/dnd-game-core/src/resources.rs",
+        "crates/dnd-game-core/src/rng.rs",
+        "crates/dnd-game-core/src/characters.rs",
+        "crates/dnd-game-core/src/chat.rs",
+        "crates/dnd-game-core/src/modifiers.rs",
+        "crates/dnd-game-core/src/mechanics.rs",
+        "crates/dnd-game-core/src/roll_requests.rs",
+        "crates/dnd-game-core/src/economy.rs",
+        "crates/dnd-game-core/src/effects.rs",
+        "crates/dnd-game-core/src/interruptions.rs",
+        "crates/dnd-game-core/src/saves.rs",
+        "crates/dnd-game-core/src/rules_view.rs",
+        "crates/dnd-game-core/src/triggers/definitions.rs",
+        "crates/dnd-game-core/src/triggers/validation.rs",
+        "crates/dnd-game-core/src/triggers/matching.rs",
+        "crates/dnd-game-core/src/triggers/scope.rs",
+        "crates/dnd-game-core/src/triggers/runtime.rs",
+        "crates/dnd-game-core/src/triggers/continuations.rs",
+        "crates/dnd-game-core/src/triggers/targets.rs",
+        "crates/dnd-game-core/src/triggers/bindings.rs",
+        "crates/dnd-game-core/src/triggers/actions/mod.rs",
+        "crates/dnd-game-core/src/triggers/actions/resources.rs",
+        "crates/dnd-game-core/src/triggers/actions/combat.rs",
+        "crates/dnd-game-core/src/triggers/actions/spawn.rs",
+        "crates/dnd-game-core/src/triggers/actions/effects.rs",
+        "crates/dnd-game-core/src/triggers/actions/visibility.rs",
+        "crates/dnd-game-core/src/rule_eval/tests.rs",
+        "crates/dnd-game-core/tests/triggers/baseline.rs",
+        "crates/dnd-game-core/tests/triggers/baseline.json.snap"
+      ],
+      "checks": [
+        {
+          "label": "Эталон до рефакторинга",
+          "state": "pass",
+          "note": "Новый регрессионный тест записан и затем независимо проверен на исходном triggers.rs. Сравнивает полные события/порядок, версии, отказ игроку без расхода RNG, однократность, случайные действия на сцене и ручные броски с восстановлением. Эталон JSON зафиксирован; автоматическая перезапись из теста удалена."
+        },
+        {
+          "label": "Clippy ядра",
+          "state": "pass",
+          "note": "cargo clippy -p dnd-game-core --all-targets --locked -- -D warnings, без предупреждений."
+        },
+        {
+          "label": "Эталон после первого переноса",
+          "state": "pass",
+          "note": "Полные события, ожидания и расход RNG совпали с fixture, записанной до изменения реализации. Окончательный прогон включает этот же тест после общей фабрики ожиданий."
+        },
+        {
+          "label": "Связанные тесты ядра",
+          "state": "pass",
+          "note": "233 теста в 13 наборах: lib, triggers (включая эталон событий/RNG), execution, plugin_mechanics, rules_controls, effects, conditions, condition_rules, characters, permissions, visibility, visibility_policy и properties. Всё прошло."
+        },
+        {
+          "label": "Production build",
+          "state": "pass",
+          "note": "pnpm --filter @dndstudio/desktop build: tsc --noEmit и Vite production build прошли. Сохранилось известное предупреждение о крупных JS chunks."
+        },
+        {
+          "label": "Границы и совместимость",
+          "state": "pass",
+          "note": "725 Rust-тестов полного workspace прошли; границы крейтов и актуальность bindings проверены local-ci.sh. Протокол, dnd-db и Cargo.lock не изменены. Вне подсистемы триггеров остаются только четыре вызова её входных операций из apply.rs; общие вычисления и ресурсы импортируются отдельно."
+        },
+        {
+          "label": "Ручная приёмка игрового среза",
+          "state": "pass",
+          "note": "Владелец перевёл карточку в done на доске и подтвердил в чате: «починилось, проверил, продолжай»."
+        },
+        {
+          "label": "Полный локальный CI",
+          "state": "pass",
+          "note": "2026-11-19, Linux: bash tools/ci/local-ci.sh завершён local CI: OK. Rust fmt/clippy/test — 725 тестов; границы крейтов, bindings, release checks; pnpm install, Prettier, ESLint, TypeScript, Vitest 87 файлов/569 тестов и workboard 16/16. Production build отдельно прошёл. Известные предупреждения: Canvas в jsdom и крупные JS chunks."
+        }
+      ],
+      "createdAt": "2026-11-19T12:15:02.751Z",
+      "updatedAt": "2026-11-19T13:27:32.907Z"
+    },
+    {
+      "id": "t-83cf99aa",
+      "title": "Рефакторинг UnifiedLibrary: дерево, команды и отображение",
+      "description": "Выбор владельца на доске: library (n-8684a1f75dc1). Разделить монолит на модули навигации, CRUD/перемещения, DnD, меню и компонентов. Общие строковые ключи, проверки добавления трека и строковые обработчики переиспользовать. Проверить существующие сценарии библиотеки без изменения поведения.\n\nРезультат: UnifiedLibrary.tsx — 101 строка вместо 1929. Навигация, CRUD, перемещения, drag-and-drop, меню, клавиатура и компоненты выделены по ответственности. Общие ключи, оболочка строки, подготовка создания, пункты перемещения медиа и проверка добавления трека переиспользуются. Карта модулей — README.md рядом с библиотекой; контракт протокола и bindings не менялись.",
+      "column": "done",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/library/README.md",
+        "apps/desktop/src/features/library/UnifiedLibrary.tsx",
+        "apps/desktop/src/features/library/useLibraryTree.ts",
+        "apps/desktop/src/features/library/useLibraryCommands.ts",
+        "apps/desktop/src/features/library/libraryItems.ts",
+        "apps/desktop/src/features/library/libraryMoves.ts",
+        "apps/desktop/src/features/library/useLibraryDragDrop.ts",
+        "apps/desktop/src/features/library/libraryKeyboard.ts",
+        "apps/desktop/src/features/library/useLibraryMenu.ts",
+        "apps/desktop/src/features/library/mediaMenus.ts",
+        "apps/desktop/src/features/library/mediaHelpers.ts",
+        "apps/desktop/src/features/library/LibraryRow.tsx",
+        "apps/desktop/src/features/library/NameInput.tsx",
+        "apps/desktop/src/features/library/LibraryToolbar.tsx",
+        "apps/desktop/src/features/library/LibraryDialogs.tsx",
+        "apps/desktop/src/features/library/useLibraryPreview.tsx"
+      ],
+      "checks": [
+        {
+          "label": "Целевые тесты библиотеки",
+          "state": "pass",
+          "note": "5 файлов / 61 тест: журнал, меню, медиа, перетаскивание, клавиатура, роли, дерево и LibraryPanel."
+        },
+        {
+          "label": "TypeScript",
+          "state": "pass",
+          "note": "pnpm --filter @dndstudio/desktop typecheck, tsc --noEmit."
+        },
+        {
+          "label": "ESLint библиотеки",
+          "state": "pass",
+          "note": "Проверка новых модулей и существующих тестов прошла; замечания к коротким void-обработчикам исправлены."
+        },
+        {
+          "label": "Production build",
+          "state": "pass",
+          "note": "pnpm --filter @dndstudio/desktop build после разделения модулей; сохранено известное предупреждение о крупных JS chunks."
+        },
+        {
+          "label": "Ручная приёмка десктопа",
+          "state": "pass",
+          "note": "Владелец подтвердил 2026-11-19: «проверено ручками сойдёт, дальше»."
+        },
+        {
+          "label": "Полный локальный CI",
+          "state": "pass",
+          "note": "2026-11-19, Linux: bash tools/ci/local-ci.sh завершён local CI: OK; Rust fmt/clippy/test (720 тестов, 86 наборов), границы, bindings, release checks, pnpm install, Prettier, ESLint, TypeScript, Vitest 87 файлов/569 тестов, Node workboard 16/16. Production build отдельно прошёл. Известные предупреждения: Canvas в jsdom и крупные JS chunks."
+        }
+      ],
+      "createdAt": "2026-11-19T12:04:55.048Z",
+      "updatedAt": "2026-11-19T12:40:49.339Z"
+    },
+    {
+      "id": "t-ce641010",
+      "title": "Аудит архитектуры DndStudio: границы модулей и повторения",
+      "description": "Проверить зависимости, общие модели и дублирование с одинаковой семантикой; составить отдельные срезы с доказательствами и целевыми тестами. Первичные кандидаты: UnifiedLibrary, campaign persistence/projection, triggers/mechanics, remote/session. Приоритет первого среза согласовать вопросом на вкладке уведомлений.\n\nНачальный просмотр завершён для приоритетных точек: библиотека, triggers/mechanics, campaign persistence, desktop remote и серверная session. Выбор library принят и вынесен в отдельный срез. Остальные кандидаты заведены отдельными карточками; это очередь проверки и рефакторинга, не утверждение, что весь код уже проверен.\n\nСогласованный серверный срез n-b2fdd46e71b5 выделен для ручной приёмки в t-c51619a3. Файлы и проверки продублированы в его карточку; общий аудит продолжается.\n\nСогласованный HTTP-срез n-aec5a522c958 завершён и передан на ручную приёмку в t-4adca123: модули HTTP, общий валидатор/Cache-Control; 167 целевых тестов, полный CI и production build прошли. Общий аудит продолжается.\n\nСогласованный IPC-срез n-cdaa9786a5a7 завершён и передан на ручную приёмку в t-d57eb130: 10 модулей IPC и общая локальная публикация событий; 167 целевых тестов, полный CI и production build прошли. Общий аудит продолжается.\n\nСогласованный срез механик n-bca7850e1802 завершён и передан на ручную приёмку в t-01bc00fd: модули, координаторы и общее total/natural; эталон событий/RNG, 565 целевых тестов, полный CI и production build прошли. Общий аудит продолжается.\n\nСогласованный срез visibility n-f1e6867c457a ведётся в t-cbe7e40d; эталон и результаты будут в его карточке.",
+      "column": "doing",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/session-server/src/session.rs",
+        "apps/session-server/src/ws.rs",
+        "apps/session-server/src/session_replay_tests.rs",
+        "apps/session-server/src/session/archive.rs",
+        "apps/session-server/src/session/audience.rs",
+        "apps/session-server/src/session/commands.rs",
+        "apps/session-server/src/session/execution.rs",
+        "apps/session-server/src/session/expiry.rs",
+        "apps/session-server/src/session/handle.rs",
+        "apps/session-server/src/session/lifecycle.rs",
+        "apps/session-server/src/session/plugins.rs",
+        "apps/session-server/src/session/queries.rs",
+        "apps/session-server/src/session/replay.rs",
+        "apps/session-server/src/session/runtime.rs"
+      ],
+      "checks": [
+        {
+          "label": "Первичная карта архитектурных срезов",
+          "state": "pass",
+          "note": "Приоритеты согласованы ответом n-8684a1f75dc1. Доска и UnifiedLibrary выполнены отдельными срезами; кандидаты ядра, хранения и сети заведены в backlog с критериями проверки. Полный аудит остальных фич продолжается отдельными карточками."
+        },
+        {
+          "label": "Согласованный срез ядра",
+          "state": "pass",
+          "note": "План n-24e9dde5f1a8 выполнен в t-9923a58d: модули триггеров и независимые общие вычисления/ресурсы. Эталон до/после, целевые проверки, полный CI и build прошли; карта модулей задокументирована. Следующий срез хранения вынесен на отдельное согласование."
+        },
+        {
+          "label": "Срез хранения",
+          "state": "pass",
+          "note": "Согласованный CampaignDb завершён: модули и адаптеры, 87 запросов и публичный API сохранены, 727 Rust / 569 frontend / 16 workboard и production build прошли. Карточка t-b86ece16 находится в verify; ручную приёмку выполняет владелец."
+        },
+        {
+          "label": "Сетевой срез",
+          "state": "pass",
+          "note": "Согласованный modules-and-shared-files завершён, t-96adb8b5 в verify. 84 целевых теста, полный CI 727 Rust / 569 frontend / 16 workboard и production build прошли. Публичный API/форматы сохранены; серверный код пока только изучен. Общий аудит остаётся открытым."
+        },
+        {
+          "label": "Сервер: эталон до переноса",
+          "state": "pass",
+          "note": "167 тестов dnd-session-server / dnd-desktop / dnd-db прошли на исходном session.rs/ws.rs. Добавлена и пройдена проверка live/replay приватного запроса для GM, CoGM, владельца, другого игрока и наблюдателя; смена владельца требует snapshot. Лог /tmp/dnd-server-baseline.log."
+        },
+        {
+          "label": "Сервер: срез session-and-audience",
+          "state": "pass",
+          "note": "Срез n-b2fdd46e71b5 завершён, t-c51619a3 в verify: модули и чистое общее audience, 167 целевых тестов, полный CI (728 Rust / 569 frontend / 16 workboard) и production build прошли. Весь архитектурный аудит остаётся открытым."
+        },
+        {
+          "label": "Сервер: целевые проверки",
+          "state": "pass",
+          "note": "167 тестов dnd-session-server / dnd-desktop / dnd-db прошли после переноса; Clippy всех целей этих крейтов без предупреждений. Новая матрица приватности live/replay и смена владельца проходит и до, и после. Логи /tmp/dnd-server-targeted.log и /tmp/dnd-server-clippy.log."
+        },
+        {
+          "label": "Сервер: границы и совместимость",
+          "state": "pass",
+          "note": "session.rs 1018 → 77 строк; ws.rs 436 → 319. Сохранены публичные функции/типы, код personal_events, проверки пакета, export, expiry, keeps_visibility и group_batches. Четыре места engine.state().clone() остались четырьмя. Общие request_owners принимают состояние после нужного батча; в session больше нет зависимости от ws. Движком по-прежнему владеет одна SessionTask."
+        },
+        {
+          "label": "Сервер: ручная проверка владельцем",
+          "state": "pending",
+          "note": "Ручная приёмка серверного среза ожидается в t-c51619a3; в done владелец переносит его карточку. Общий аудит продолжается."
+        },
+        {
+          "label": "Сервер: полный CI",
+          "state": "pass",
+          "note": "Полный CI серверного среза прошёл: 728 Rust / 569 frontend / 16 workboard и все форматирование/Clippy/линтеры/типы/bindings/границы. Сборка проверяется отдельно; приёмка среза в t-c51619a3."
+        },
+        {
+          "label": "Сервер: production build",
+          "state": "pass",
+          "note": "tsc и Vite build завершены успешно; /tmp/dnd-server-build.log."
+        },
+        {
+          "label": "Сервер: HTTP-срез",
+          "state": "pass",
+          "note": "Срез n-aec5a522c958 завершён; t-4adca123 в verify. http.rs 724 → 19 строк, 7 модулей до 191 строки. Контракты сохранены, 167 целевых тестов; полный CI 728 Rust / 569 frontend / 16 workboard и production build прошли. Ручная приёмка остаётся владельцу."
+        },
+        {
+          "label": "Desktop: IPC-срез",
+          "state": "pass",
+          "note": "Срез n-cdaa9786a5a7 завершён; t-d57eb130 в verify. commands.rs 1068 → 24 строки, 10 модулей до 224 строк. 42 тела функций и 34 команды сохранены; lib.rs/bindings.ts совпали побайтно. 167 целевых тестов; полный CI 728 Rust / 569 frontend / 16 workboard и production build прошли. Ручная приёмка владельцем."
+        },
+        {
+          "label": "Ядро: срез механик",
+          "state": "pass",
+          "note": "t-01bc00fd в verify. mechanics.rs 1597 → 25 строк и 19 модулей до 220 строк; API/ExecutionPhase и пять state.clone сохранены. Эталон четырёх сценариев событий/RNG совпал; 565 целевых тестов и полный CI 732 Rust / 569 frontend / 16 workboard, production build прошли. Ручная приёмка владельцем."
+        }
+      ],
+      "createdAt": "2026-11-19T12:01:07.375Z",
+      "updatedAt": "2026-11-20T13:27:24.298Z"
+    },
+    {
+      "id": "t-bbf940b9",
+      "title": "Архитектура доски: модули, уведомления и ответы владельца",
+      "description": "Разделить сервер, CLI и браузерный код по ответственности. Добавить вкладку уведомлений с вопросами, вариантами и свободным ответом. Ответы хранить надёжно и передавать в текущую беседу Codex через queue --resume; показывать ошибки и возможность повтора. После приёмки доски — аудит модульности основного приложения и очередь отдельных рефакторингов.",
+      "column": "done",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "tools/workboard/README.md",
+        "tools/workboard/server.mjs",
+        "tools/workboard/cli.mjs",
+        "tools/workboard/lib/app.mjs",
+        "tools/workboard/lib/json-store.mjs",
+        "tools/workboard/lib/agent.mjs",
+        "tools/workboard/lib/notifications.mjs",
+        "tools/workboard/public/app.js",
+        "tools/workboard/public/notifications.js",
+        "tools/workboard/public/notification-card.js",
+        "tools/workboard/tests/http.test.mjs",
+        "tools/workboard/tests/notifications.test.mjs"
+      ],
+      "checks": [
+        {
+          "label": "Тесты доски",
+          "state": "pass",
+          "note": "16 тестов: HTTP, CLI, параллельная запись, идемпотентность, перезапуск и доставка Codex."
+        },
+        {
+          "label": "Проверка в Chromium",
+          "state": "pass",
+          "note": "Выбор и свободный ответ, комментарий, сохранение фокуса/черновика при опросе, повтор доставки, статусы, задачи, Markdown, токен и мобильная ширина; ошибок JS нет."
+        },
+        {
+          "label": "Production build",
+          "state": "pass",
+          "note": "pnpm --filter @dndstudio/desktop build; известное предупреждение о крупных чанках."
+        },
+        {
+          "label": "Реальная доставка ответа владельца",
+          "state": "pass",
+          "note": "Владелец выбрал library через вкладку уведомлений; ответ сохранён, queue --resume подтвердил передачу, выбор прочитан и принят в этой беседе."
+        },
+        {
+          "label": "Полный локальный набор",
+          "state": "pass",
+          "note": "Rust fmt/clippy, cargo test --workspace (720 тестов/86 наборов), границы крейтов, bindings и release checks; Node 16/16; Prettier, ESLint, TypeScript, Vitest 87 файлов/569 тестов и production build. pnpm install после отказа sandbox повторён с разрешённым доступом, фронтенд-часть завершена отдельно."
+        },
+        {
+          "label": "Автоматическое продолжение беседы",
+          "state": "pass",
+          "note": "Проверочное сообщение codex queue --resume получено отдельным ходом в исходной беседе. Подключение активно, API health отвечает ok/version 2. Ответов со статусом answered нет; решение n-8684a1f75dc1 уже принято и выполнено, повторная работа не запущена."
+        }
+      ],
+      "createdAt": "2026-11-19T11:43:57.845Z",
+      "updatedAt": "2026-11-19T13:26:02.978Z"
+    },
+    {
       "id": "t-9d699f44",
       "title": "ссылка",
       "description": "Ссылки: журнал ссылается на запись компендиума [текст](compendium:плагин/книга/запись) — открывает книгу с выбранной записью; ячейки таблиц показывают Markdown-ссылки, а ссылка из диалога попадает в выбранную ячейку.",
@@ -133,7 +899,7 @@
       "id": "t-4648a3ce",
       "title": "стили",
       "description": "Полосу вкладок зафиксировал в одну строку: длинное имя сокращается многоточием, много вкладок прокручиваются по горизонтали.",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "task",
       "files": [],
@@ -150,7 +916,7 @@
         }
       ],
       "createdAt": "2026-11-10T00:07:25.450Z",
-      "updatedAt": "2026-11-10T00:08:00.880Z"
+      "updatedAt": "2026-11-19T11:42:16.784Z"
     },
     {
       "id": "t-7ee9dc81",
