@@ -4,7 +4,6 @@
 //! resources), evaluated by the core's own rules.
 
 use std::collections::BTreeMap;
-use std::path::Path;
 
 use dnd_game_core::{GameState, public_sheet_values, sheet_values};
 use dnd_plugin::semver::Version;
@@ -16,6 +15,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::IpcError;
 use crate::local_server::{ASSETS_DIR, LocalServer};
+
+mod package_store;
+pub(crate) use package_store::{keep_package, read_verified_package};
 
 impl From<PluginError> for IpcError {
     fn from(e: PluginError) -> Self {
@@ -89,30 +91,6 @@ pub(crate) fn prepare(bytes: &[u8]) -> Result<PluginPackage, IpcError> {
         .map_err(|e| IpcError::internal("app_version", e.to_string()))?;
     check_app_compat(&package.manifest, &app)?;
     Ok(package)
-}
-
-pub(crate) async fn keep_package(dir: &Path, sha: &str, bytes: &[u8]) -> Result<(), IpcError> {
-    tokio::fs::create_dir_all(dir).await?;
-    let path = dir.join(format!("{sha}.dndplugin"));
-    if tokio::fs::metadata(&path)
-        .await
-        .is_ok_and(|m| m.len() <= PackageLimits::DEFAULT.max_package_bytes)
-        && let Ok(existing) = tokio::fs::read(&path).await
-        && dnd_assets::sha256_hex(&existing) == sha
-    {
-        return Ok(());
-    }
-    let partial = dir.join(format!("{sha}.{}.partial", uuid::Uuid::now_v7()));
-    let result: Result<(), std::io::Error> = async {
-        tokio::fs::write(&partial, bytes).await?;
-        tokio::fs::rename(&partial, path).await
-    }
-    .await;
-    if result.is_err() {
-        tokio::fs::remove_file(partial).await.ok();
-    }
-    result?;
-    Ok(())
 }
 
 /// Every dependency is installed in a matching version.

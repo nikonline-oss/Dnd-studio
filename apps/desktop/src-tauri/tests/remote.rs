@@ -465,6 +465,16 @@ async fn host_join_and_play_through_the_server() {
         .plugin_package(&plugin_sha, &package_cache)
         .await
         .unwrap();
+    // A usable download must still reach the caller when its optional disk cache is unavailable.
+    let blocked_cache = dir.path().join("cache-is-a-file");
+    std::fs::write(&blocked_cache, b"occupied").unwrap();
+    assert_eq!(
+        player
+            .plugin_package(&plugin_sha, &blocked_cache)
+            .await
+            .unwrap(),
+        package_bytes
+    );
     std::fs::write(&cache_file, b"broken cache").unwrap();
     assert_eq!(
         player
