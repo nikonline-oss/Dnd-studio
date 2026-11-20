@@ -15,6 +15,54 @@ use proptest::prelude::*;
 use proptest::sample::select;
 use serde_json::json;
 
+#[path = "visibility/baseline.rs"]
+mod baseline;
+
+#[test]
+fn journal_media_links_keep_uuid_whitespace_case_and_incomplete_link_policies() {
+    let asset = v7(0xA550);
+    let playlist = v7(0xA551);
+    let text = format!(
+        "[a](asset: {asset} ) [bad](asset:broken) [p](playlist: {playlist}) [case](Asset:{asset}) [unfinished](asset:{asset}"
+    );
+    assert_eq!(
+        dnd_game_core::journal_pictures(&text).collect::<Vec<_>>(),
+        [AssetId(asset), AssetId(asset)]
+    );
+    let mut state = world();
+    let id = PlaylistId(playlist);
+    state.playlists.insert(
+        id,
+        PlaylistDto {
+            id,
+            name: "Shared playlist".into(),
+            folder_id: None,
+            tracks: vec![],
+            version: Version::INITIAL,
+        },
+    );
+    state
+        .journal
+        .values_mut()
+        .find(|e| e.visibility == JournalVisibility::Players)
+        .unwrap()
+        .markdown = text;
+    assert_eq!(dnd_game_core::PlayersSee::of(&state).playlists, [id].into());
+}
+
+#[test]
+fn a_spectator_recorded_as_owner_has_no_action_availability() {
+    let state = with_public_schema(world());
+    let snapshot = personal_snapshot(&state, Viewer::spectator(PLAYER), Seq(1), []);
+    assert!(snapshot.rules_view.tokens.is_empty());
+    assert_eq!(
+        sheet(&snapshot, pooled_character_id(0)),
+        json!({ "name": "Hero 0" })
+    );
+    assert!(snapshot.roll_requests.is_empty());
+    assert!(snapshot.plugin_runtime.movements.is_empty());
+}
+
 fn entry(
     n: u128,
     folder: Option<JournalFolderId>,

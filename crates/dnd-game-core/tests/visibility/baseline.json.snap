@@ -1,0 +1,5591 @@
+{
+  "cheap": {
+    "after": {
+      "assets": [],
+      "board_edges": [],
+      "board_nodes": [],
+      "boards": [],
+      "campaign": {
+        "description": "",
+        "game_clock": {
+          "seconds": 0,
+          "version": 1
+        },
+        "item_states": [],
+        "name": "Test campaign",
+        "token_inspector": {
+          "conceal": [],
+          "reveal": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ]
+        },
+        "version": 1,
+        "visibility": {
+          "icon": null,
+          "name": null,
+          "sheet": []
+        }
+      },
+      "characters": [
+        {
+          "conditions": [],
+          "id": "00000000-3000-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 0",
+          "owner": "00000000-0000-0000-0000-0000000000a3",
+          "sheet_json": "{\"name\":\"Hero 0\"}",
+          "status": "active",
+          "version": 1
+        },
+        {
+          "conditions": [],
+          "id": "00000000-3001-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 1",
+          "owner": "00000000-0000-0000-0000-0000000000a4",
+          "sheet_json": "{\"name\":\"Hero 1\"}",
+          "status": "active",
+          "version": 1
+        }
+      ],
+      "chat": [],
+      "combatants": [],
+      "combats": [],
+      "effects": [],
+      "fog": [],
+      "items": [],
+      "journal": [
+        {
+          "author": null,
+          "folder_id": "00000000-6001-7000-8000-000000000000",
+          "id": "00000000-7000-7000-8000-000000000000",
+          "kind": "text",
+          "players_can_edit": false,
+          "sort_order": 0,
+          "title": "Entry 0",
+          "version": 1,
+          "visibility": "players"
+        }
+      ],
+      "journal_folders": [
+        {
+          "id": "00000000-6000-7000-8000-000000000000",
+          "name": "Folder 0",
+          "parent": null,
+          "sort_order": 0,
+          "version": 1
+        },
+        {
+          "id": "00000000-6001-7000-8000-000000000000",
+          "name": "Folder 1",
+          "parent": "00000000-6000-7000-8000-000000000000",
+          "sort_order": 0,
+          "version": 1
+        }
+      ],
+      "library_folders": [],
+      "maps": [
+        {
+          "background_asset_id": null,
+          "description": "",
+          "grid": {
+            "cell_size": 70.0,
+            "kind": "square",
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          },
+          "height": 3000,
+          "id": "00000000-1000-7000-8000-000000000000",
+          "name": "Map 0",
+          "version": 1,
+          "visible_to_players": true,
+          "width": 4000
+        }
+      ],
+      "playlists": [],
+      "plugin_runtime": {
+        "action_stacks": [],
+        "maintained": [],
+        "movements": [],
+        "saves": [],
+        "trigger_runs": [],
+        "visuals": []
+      },
+      "plugins": [
+        {
+          "archive_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "attribution": null,
+          "feature_settings": {},
+          "id": "test-system",
+          "kind": "system",
+          "license": "MIT",
+          "name": "Test",
+          "system": {
+            "computed": {},
+            "conditions": [],
+            "creature_sheet_layout": null,
+            "features": [],
+            "health_thresholds": [
+              75,
+              25,
+              0
+            ],
+            "initiative": "1d20",
+            "inventory": null,
+            "mechanics": {
+              "action_groups": [],
+              "actions": [],
+              "calendar": null,
+              "condition_rules": [],
+              "damage_profiles": [],
+              "gm_panel": [],
+              "interruption_rules": [],
+              "item_types": [],
+              "life": {
+                "dead": "",
+                "npc_dead": "",
+                "unconscious": ""
+              },
+              "maintained_rules": [],
+              "movement_condition": "",
+              "movement_rules": [],
+              "sheet_actions": [],
+              "turn_budgets": [],
+              "turn_resources": []
+            },
+            "resources": [],
+            "rolls": [],
+            "sheet_layout": {
+              "children": [],
+              "type": "section"
+            },
+            "sheet_schema": {
+              "properties": {
+                "hp": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string",
+                  "visible_to_players": true
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "theme": null,
+          "trigger_templates": [],
+          "version": "0.1.0"
+        }
+      ],
+      "roll_requests": [],
+      "rules_view": {
+        "calendar": {
+          "day": 1,
+          "elapsed_days": 0,
+          "hour": 0,
+          "minute": 0,
+          "month": {
+            "en": "January",
+            "ru": "Январь"
+          },
+          "month_index": 0,
+          "period": {
+            "en": "Night",
+            "ru": "Ночь"
+          },
+          "second": 0,
+          "weekday": {
+            "en": "Monday",
+            "ru": "Понедельник"
+          },
+          "year": 1
+        },
+        "characters": [
+          {
+            "character": "00000000-3000-7000-8000-000000000000",
+            "life": "alive"
+          },
+          {
+            "character": "00000000-3001-7000-8000-000000000000",
+            "life": "alive"
+          }
+        ],
+        "tokens": [
+          {
+            "actions": [],
+            "token": "00000000-2000-7000-8000-000000000000"
+          },
+          {
+            "actions": [],
+            "token": "00000000-2001-7000-8000-000000000000"
+          }
+        ]
+      },
+      "seq": 20,
+      "sounds": [],
+      "system_plugin": "test-system",
+      "token_inspector": [],
+      "tokens": [
+        {
+          "asset_id": null,
+          "character_id": "00000000-3000-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2000-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 0",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 100,
+          "y": 200
+        },
+        {
+          "asset_id": null,
+          "character_id": "00000000-3001-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2001-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 1",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": null,
+          "disposition": "neutral",
+          "id": "00000000-2003-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 3",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "triggers": [],
+      "users": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000a1",
+          "name": "Gm",
+          "role": "gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a2",
+          "name": "CoGm",
+          "role": "co_gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a3",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a4",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a5",
+          "name": "Spectator",
+          "role": "spectator"
+        }
+      ],
+      "zones": []
+    },
+    "output": {
+      "batch": {
+        "caused_by": null,
+        "events": [
+          {
+            "id": "00000000-2000-7000-8000-000000000000",
+            "kind": "token_moved",
+            "x": 100,
+            "y": 200
+          },
+          {
+            "kind": "redacted"
+          },
+          {
+            "kind": "chat_message_posted",
+            "message": {
+              "at_ms": null,
+              "body": "message 0",
+              "id": "00000000-8000-7000-8000-000000000000",
+              "kind": "text",
+              "related_characters": [],
+              "roll": null,
+              "sender": "00000000-0000-0000-0000-0000000000a1",
+              "sender_name": "GM",
+              "system": null,
+              "visibility": "all"
+            }
+          },
+          {
+            "kind": "redacted"
+          }
+        ],
+        "seq": 10
+      }
+    }
+  },
+  "delete": {
+    "after": {
+      "assets": [],
+      "board_edges": [],
+      "board_nodes": [],
+      "boards": [],
+      "campaign": {
+        "description": "",
+        "game_clock": {
+          "seconds": 0,
+          "version": 1
+        },
+        "item_states": [],
+        "name": "Test campaign",
+        "token_inspector": {
+          "conceal": [],
+          "reveal": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ]
+        },
+        "version": 1,
+        "visibility": {
+          "icon": null,
+          "name": null,
+          "sheet": []
+        }
+      },
+      "characters": [
+        {
+          "conditions": [],
+          "id": "00000000-3000-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 0",
+          "owner": "00000000-0000-0000-0000-0000000000a3",
+          "sheet_json": "{\"name\":\"Hero 0\"}",
+          "status": "active",
+          "version": 1
+        },
+        {
+          "conditions": [],
+          "id": "00000000-3001-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 1",
+          "owner": "00000000-0000-0000-0000-0000000000a4",
+          "sheet_json": "{\"name\":\"Hero 1\"}",
+          "status": "active",
+          "version": 1
+        }
+      ],
+      "chat": [],
+      "combatants": [],
+      "combats": [],
+      "effects": [],
+      "fog": [],
+      "items": [],
+      "journal": [
+        {
+          "author": null,
+          "folder_id": "00000000-6001-7000-8000-000000000000",
+          "id": "00000000-7000-7000-8000-000000000000",
+          "kind": "text",
+          "players_can_edit": false,
+          "sort_order": 0,
+          "title": "Entry 0",
+          "version": 1,
+          "visibility": "players"
+        }
+      ],
+      "journal_folders": [
+        {
+          "id": "00000000-6000-7000-8000-000000000000",
+          "name": "Folder 0",
+          "parent": null,
+          "sort_order": 0,
+          "version": 1
+        },
+        {
+          "id": "00000000-6001-7000-8000-000000000000",
+          "name": "Folder 1",
+          "parent": "00000000-6000-7000-8000-000000000000",
+          "sort_order": 0,
+          "version": 1
+        }
+      ],
+      "library_folders": [],
+      "maps": [
+        {
+          "background_asset_id": null,
+          "description": "",
+          "grid": {
+            "cell_size": 70.0,
+            "kind": "square",
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          },
+          "height": 3000,
+          "id": "00000000-1000-7000-8000-000000000000",
+          "name": "Map 0",
+          "version": 1,
+          "visible_to_players": true,
+          "width": 4000
+        }
+      ],
+      "playlists": [],
+      "plugin_runtime": {
+        "action_stacks": [],
+        "maintained": [],
+        "movements": [],
+        "saves": [],
+        "trigger_runs": [],
+        "visuals": []
+      },
+      "plugins": [
+        {
+          "archive_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "attribution": null,
+          "feature_settings": {},
+          "id": "test-system",
+          "kind": "system",
+          "license": "MIT",
+          "name": "Test",
+          "system": {
+            "computed": {},
+            "conditions": [],
+            "creature_sheet_layout": null,
+            "features": [],
+            "health_thresholds": [
+              75,
+              25,
+              0
+            ],
+            "initiative": "1d20",
+            "inventory": null,
+            "mechanics": {
+              "action_groups": [],
+              "actions": [],
+              "calendar": null,
+              "condition_rules": [],
+              "damage_profiles": [],
+              "gm_panel": [],
+              "interruption_rules": [],
+              "item_types": [],
+              "life": {
+                "dead": "",
+                "npc_dead": "",
+                "unconscious": ""
+              },
+              "maintained_rules": [],
+              "movement_condition": "",
+              "movement_rules": [],
+              "sheet_actions": [],
+              "turn_budgets": [],
+              "turn_resources": []
+            },
+            "resources": [],
+            "rolls": [],
+            "sheet_layout": {
+              "children": [],
+              "type": "section"
+            },
+            "sheet_schema": {
+              "properties": {
+                "hp": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string",
+                  "visible_to_players": true
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "theme": null,
+          "trigger_templates": [],
+          "version": "0.1.0"
+        }
+      ],
+      "roll_requests": [],
+      "rules_view": {
+        "calendar": {
+          "day": 1,
+          "elapsed_days": 0,
+          "hour": 0,
+          "minute": 0,
+          "month": {
+            "en": "January",
+            "ru": "Январь"
+          },
+          "month_index": 0,
+          "period": {
+            "en": "Night",
+            "ru": "Ночь"
+          },
+          "second": 0,
+          "weekday": {
+            "en": "Monday",
+            "ru": "Понедельник"
+          },
+          "year": 1
+        },
+        "characters": [
+          {
+            "character": "00000000-3000-7000-8000-000000000000",
+            "life": "alive"
+          },
+          {
+            "character": "00000000-3001-7000-8000-000000000000",
+            "life": "alive"
+          }
+        ],
+        "tokens": [
+          {
+            "actions": [],
+            "token": "00000000-2001-7000-8000-000000000000"
+          }
+        ]
+      },
+      "seq": 20,
+      "sounds": [],
+      "system_plugin": "test-system",
+      "token_inspector": [],
+      "tokens": [
+        {
+          "asset_id": null,
+          "character_id": "00000000-3001-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2001-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 1",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": null,
+          "disposition": "neutral",
+          "id": "00000000-2003-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 3",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "triggers": [],
+      "users": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000a1",
+          "name": "Gm",
+          "role": "gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a2",
+          "name": "CoGm",
+          "role": "co_gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a3",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a4",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a5",
+          "name": "Spectator",
+          "role": "spectator"
+        }
+      ],
+      "zones": []
+    },
+    "output": {
+      "batch": {
+        "caused_by": null,
+        "events": [
+          {
+            "kind": "redacted"
+          },
+          {
+            "id": "00000000-2000-7000-8000-000000000000",
+            "kind": "token_deleted"
+          }
+        ],
+        "seq": 10
+      }
+    }
+  },
+  "hide": {
+    "after": {
+      "assets": [],
+      "board_edges": [],
+      "board_nodes": [],
+      "boards": [],
+      "campaign": {
+        "description": "",
+        "game_clock": {
+          "seconds": 0,
+          "version": 1
+        },
+        "item_states": [],
+        "name": "Test campaign",
+        "token_inspector": {
+          "conceal": [],
+          "reveal": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ]
+        },
+        "version": 1,
+        "visibility": {
+          "icon": null,
+          "name": null,
+          "sheet": []
+        }
+      },
+      "characters": [
+        {
+          "conditions": [],
+          "id": "00000000-3000-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 0",
+          "owner": "00000000-0000-0000-0000-0000000000a3",
+          "sheet_json": "{\"name\":\"Hero 0\"}",
+          "status": "active",
+          "version": 1
+        },
+        {
+          "conditions": [],
+          "id": "00000000-3001-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 1",
+          "owner": "00000000-0000-0000-0000-0000000000a4",
+          "sheet_json": "{\"name\":\"Hero 1\"}",
+          "status": "active",
+          "version": 1
+        }
+      ],
+      "chat": [],
+      "combatants": [],
+      "combats": [],
+      "effects": [],
+      "fog": [],
+      "items": [],
+      "journal": [
+        {
+          "author": null,
+          "folder_id": "00000000-6001-7000-8000-000000000000",
+          "id": "00000000-7000-7000-8000-000000000000",
+          "kind": "text",
+          "players_can_edit": false,
+          "sort_order": 0,
+          "title": "Entry 0",
+          "version": 1,
+          "visibility": "players"
+        }
+      ],
+      "journal_folders": [
+        {
+          "id": "00000000-6000-7000-8000-000000000000",
+          "name": "Folder 0",
+          "parent": null,
+          "sort_order": 0,
+          "version": 1
+        },
+        {
+          "id": "00000000-6001-7000-8000-000000000000",
+          "name": "Folder 1",
+          "parent": "00000000-6000-7000-8000-000000000000",
+          "sort_order": 0,
+          "version": 1
+        }
+      ],
+      "library_folders": [],
+      "maps": [],
+      "playlists": [],
+      "plugin_runtime": {
+        "action_stacks": [],
+        "maintained": [],
+        "movements": [],
+        "saves": [],
+        "trigger_runs": [],
+        "visuals": []
+      },
+      "plugins": [
+        {
+          "archive_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "attribution": null,
+          "feature_settings": {},
+          "id": "test-system",
+          "kind": "system",
+          "license": "MIT",
+          "name": "Test",
+          "system": {
+            "computed": {},
+            "conditions": [],
+            "creature_sheet_layout": null,
+            "features": [],
+            "health_thresholds": [
+              75,
+              25,
+              0
+            ],
+            "initiative": "1d20",
+            "inventory": null,
+            "mechanics": {
+              "action_groups": [],
+              "actions": [],
+              "calendar": null,
+              "condition_rules": [],
+              "damage_profiles": [],
+              "gm_panel": [],
+              "interruption_rules": [],
+              "item_types": [],
+              "life": {
+                "dead": "",
+                "npc_dead": "",
+                "unconscious": ""
+              },
+              "maintained_rules": [],
+              "movement_condition": "",
+              "movement_rules": [],
+              "sheet_actions": [],
+              "turn_budgets": [],
+              "turn_resources": []
+            },
+            "resources": [],
+            "rolls": [],
+            "sheet_layout": {
+              "children": [],
+              "type": "section"
+            },
+            "sheet_schema": {
+              "properties": {
+                "hp": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string",
+                  "visible_to_players": true
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "theme": null,
+          "trigger_templates": [],
+          "version": "0.1.0"
+        }
+      ],
+      "roll_requests": [],
+      "rules_view": {
+        "calendar": {
+          "day": 1,
+          "elapsed_days": 0,
+          "hour": 0,
+          "minute": 0,
+          "month": {
+            "en": "January",
+            "ru": "Январь"
+          },
+          "month_index": 0,
+          "period": {
+            "en": "Night",
+            "ru": "Ночь"
+          },
+          "second": 0,
+          "weekday": {
+            "en": "Monday",
+            "ru": "Понедельник"
+          },
+          "year": 1
+        },
+        "characters": [
+          {
+            "character": "00000000-3000-7000-8000-000000000000",
+            "life": "alive"
+          },
+          {
+            "character": "00000000-3001-7000-8000-000000000000",
+            "life": "alive"
+          }
+        ],
+        "tokens": []
+      },
+      "seq": 20,
+      "sounds": [],
+      "system_plugin": "test-system",
+      "token_inspector": [],
+      "tokens": [],
+      "triggers": [],
+      "users": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000a1",
+          "name": "Gm",
+          "role": "gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a2",
+          "name": "CoGm",
+          "role": "co_gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a3",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a4",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a5",
+          "name": "Spectator",
+          "role": "spectator"
+        }
+      ],
+      "zones": []
+    },
+    "output": {
+      "resnapshot": true
+    }
+  },
+  "owner_change": {
+    "after": {
+      "assets": [],
+      "board_edges": [],
+      "board_nodes": [],
+      "boards": [],
+      "campaign": {
+        "description": "",
+        "game_clock": {
+          "seconds": 0,
+          "version": 1
+        },
+        "item_states": [],
+        "name": "Test campaign",
+        "token_inspector": {
+          "conceal": [],
+          "reveal": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ]
+        },
+        "version": 1,
+        "visibility": {
+          "icon": null,
+          "name": null,
+          "sheet": []
+        }
+      },
+      "characters": [
+        {
+          "conditions": [],
+          "id": "00000000-3000-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 0",
+          "owner": "00000000-0000-0000-0000-0000000000a4",
+          "sheet_json": "{\"name\":\"Hero 0\"}",
+          "status": "active",
+          "version": 1
+        },
+        {
+          "conditions": [],
+          "id": "00000000-3001-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 1",
+          "owner": "00000000-0000-0000-0000-0000000000a4",
+          "sheet_json": "{\"name\":\"Hero 1\"}",
+          "status": "active",
+          "version": 1
+        }
+      ],
+      "chat": [],
+      "combatants": [],
+      "combats": [],
+      "effects": [],
+      "fog": [],
+      "items": [],
+      "journal": [
+        {
+          "author": null,
+          "folder_id": "00000000-6001-7000-8000-000000000000",
+          "id": "00000000-7000-7000-8000-000000000000",
+          "kind": "text",
+          "players_can_edit": false,
+          "sort_order": 0,
+          "title": "Entry 0",
+          "version": 1,
+          "visibility": "players"
+        }
+      ],
+      "journal_folders": [
+        {
+          "id": "00000000-6000-7000-8000-000000000000",
+          "name": "Folder 0",
+          "parent": null,
+          "sort_order": 0,
+          "version": 1
+        },
+        {
+          "id": "00000000-6001-7000-8000-000000000000",
+          "name": "Folder 1",
+          "parent": "00000000-6000-7000-8000-000000000000",
+          "sort_order": 0,
+          "version": 1
+        }
+      ],
+      "library_folders": [],
+      "maps": [
+        {
+          "background_asset_id": null,
+          "description": "",
+          "grid": {
+            "cell_size": 70.0,
+            "kind": "square",
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          },
+          "height": 3000,
+          "id": "00000000-1000-7000-8000-000000000000",
+          "name": "Map 0",
+          "version": 1,
+          "visible_to_players": true,
+          "width": 4000
+        }
+      ],
+      "playlists": [],
+      "plugin_runtime": {
+        "action_stacks": [],
+        "maintained": [],
+        "movements": [],
+        "saves": [],
+        "trigger_runs": [],
+        "visuals": []
+      },
+      "plugins": [
+        {
+          "archive_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "attribution": null,
+          "feature_settings": {},
+          "id": "test-system",
+          "kind": "system",
+          "license": "MIT",
+          "name": "Test",
+          "system": {
+            "computed": {},
+            "conditions": [],
+            "creature_sheet_layout": null,
+            "features": [],
+            "health_thresholds": [
+              75,
+              25,
+              0
+            ],
+            "initiative": "1d20",
+            "inventory": null,
+            "mechanics": {
+              "action_groups": [],
+              "actions": [],
+              "calendar": null,
+              "condition_rules": [],
+              "damage_profiles": [],
+              "gm_panel": [],
+              "interruption_rules": [],
+              "item_types": [],
+              "life": {
+                "dead": "",
+                "npc_dead": "",
+                "unconscious": ""
+              },
+              "maintained_rules": [],
+              "movement_condition": "",
+              "movement_rules": [],
+              "sheet_actions": [],
+              "turn_budgets": [],
+              "turn_resources": []
+            },
+            "resources": [],
+            "rolls": [],
+            "sheet_layout": {
+              "children": [],
+              "type": "section"
+            },
+            "sheet_schema": {
+              "properties": {
+                "hp": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string",
+                  "visible_to_players": true
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "theme": null,
+          "trigger_templates": [],
+          "version": "0.1.0"
+        }
+      ],
+      "roll_requests": [],
+      "rules_view": {
+        "calendar": {
+          "day": 1,
+          "elapsed_days": 0,
+          "hour": 0,
+          "minute": 0,
+          "month": {
+            "en": "January",
+            "ru": "Январь"
+          },
+          "month_index": 0,
+          "period": {
+            "en": "Night",
+            "ru": "Ночь"
+          },
+          "second": 0,
+          "weekday": {
+            "en": "Monday",
+            "ru": "Понедельник"
+          },
+          "year": 1
+        },
+        "characters": [
+          {
+            "character": "00000000-3000-7000-8000-000000000000",
+            "life": "alive"
+          },
+          {
+            "character": "00000000-3001-7000-8000-000000000000",
+            "life": "alive"
+          }
+        ],
+        "tokens": [
+          {
+            "actions": [],
+            "token": "00000000-2000-7000-8000-000000000000"
+          },
+          {
+            "actions": [],
+            "token": "00000000-2001-7000-8000-000000000000"
+          }
+        ]
+      },
+      "seq": 20,
+      "sounds": [],
+      "system_plugin": "test-system",
+      "token_inspector": [],
+      "tokens": [
+        {
+          "asset_id": null,
+          "character_id": "00000000-3000-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2000-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 0",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": "00000000-3001-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2001-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 1",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": null,
+          "disposition": "neutral",
+          "id": "00000000-2003-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 3",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "triggers": [],
+      "users": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000a1",
+          "name": "Gm",
+          "role": "gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a2",
+          "name": "CoGm",
+          "role": "co_gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a3",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a4",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a5",
+          "name": "Spectator",
+          "role": "spectator"
+        }
+      ],
+      "zones": []
+    },
+    "output": {
+      "resnapshot": true
+    }
+  },
+  "public_payload": {
+    "after": {
+      "assets": [],
+      "board_edges": [],
+      "board_nodes": [],
+      "boards": [],
+      "campaign": {
+        "description": "",
+        "game_clock": {
+          "seconds": 0,
+          "version": 1
+        },
+        "item_states": [],
+        "name": "Test campaign",
+        "token_inspector": {
+          "conceal": [],
+          "reveal": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ]
+        },
+        "version": 1,
+        "visibility": {
+          "icon": null,
+          "name": null,
+          "sheet": []
+        }
+      },
+      "characters": [
+        {
+          "conditions": [],
+          "id": "00000000-3000-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 0",
+          "owner": "00000000-0000-0000-0000-0000000000a3",
+          "sheet_json": "{\"name\":\"Hero 0\"}",
+          "status": "active",
+          "version": 1
+        },
+        {
+          "conditions": [],
+          "id": "00000000-3001-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 1",
+          "owner": "00000000-0000-0000-0000-0000000000a4",
+          "sheet_json": "{\"name\":\"Hero 1\"}",
+          "status": "active",
+          "version": 1
+        }
+      ],
+      "chat": [],
+      "combatants": [],
+      "combats": [],
+      "effects": [],
+      "fog": [],
+      "items": [],
+      "journal": [
+        {
+          "author": null,
+          "folder_id": "00000000-6001-7000-8000-000000000000",
+          "id": "00000000-7000-7000-8000-000000000000",
+          "kind": "text",
+          "players_can_edit": false,
+          "sort_order": 0,
+          "title": "Entry 0",
+          "version": 1,
+          "visibility": "players"
+        }
+      ],
+      "journal_folders": [
+        {
+          "id": "00000000-6000-7000-8000-000000000000",
+          "name": "Folder 0",
+          "parent": null,
+          "sort_order": 0,
+          "version": 1
+        },
+        {
+          "id": "00000000-6001-7000-8000-000000000000",
+          "name": "Folder 1",
+          "parent": "00000000-6000-7000-8000-000000000000",
+          "sort_order": 0,
+          "version": 1
+        }
+      ],
+      "library_folders": [],
+      "maps": [
+        {
+          "background_asset_id": null,
+          "description": "",
+          "grid": {
+            "cell_size": 70.0,
+            "kind": "square",
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          },
+          "height": 3000,
+          "id": "00000000-1000-7000-8000-000000000000",
+          "name": "Map 0",
+          "version": 1,
+          "visible_to_players": true,
+          "width": 4000
+        }
+      ],
+      "playlists": [],
+      "plugin_runtime": {
+        "action_stacks": [],
+        "maintained": [],
+        "movements": [],
+        "saves": [],
+        "trigger_runs": [],
+        "visuals": []
+      },
+      "plugins": [
+        {
+          "archive_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "attribution": null,
+          "feature_settings": {},
+          "id": "test-system",
+          "kind": "system",
+          "license": "MIT",
+          "name": "Test",
+          "system": {
+            "computed": {},
+            "conditions": [],
+            "creature_sheet_layout": null,
+            "features": [],
+            "health_thresholds": [
+              75,
+              25,
+              0
+            ],
+            "initiative": "1d20",
+            "inventory": null,
+            "mechanics": {
+              "action_groups": [],
+              "actions": [],
+              "calendar": null,
+              "condition_rules": [],
+              "damage_profiles": [],
+              "gm_panel": [],
+              "interruption_rules": [],
+              "item_types": [],
+              "life": {
+                "dead": "",
+                "npc_dead": "",
+                "unconscious": ""
+              },
+              "maintained_rules": [],
+              "movement_condition": "",
+              "movement_rules": [],
+              "sheet_actions": [],
+              "turn_budgets": [],
+              "turn_resources": []
+            },
+            "resources": [],
+            "rolls": [],
+            "sheet_layout": {
+              "children": [],
+              "type": "section"
+            },
+            "sheet_schema": {
+              "properties": {
+                "hp": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string",
+                  "visible_to_players": true
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "theme": null,
+          "trigger_templates": [],
+          "version": "0.1.0"
+        }
+      ],
+      "roll_requests": [],
+      "rules_view": {
+        "calendar": {
+          "day": 1,
+          "elapsed_days": 0,
+          "hour": 0,
+          "minute": 0,
+          "month": {
+            "en": "January",
+            "ru": "Январь"
+          },
+          "month_index": 0,
+          "period": {
+            "en": "Night",
+            "ru": "Ночь"
+          },
+          "second": 0,
+          "weekday": {
+            "en": "Monday",
+            "ru": "Понедельник"
+          },
+          "year": 1
+        },
+        "characters": [
+          {
+            "character": "00000000-3000-7000-8000-000000000000",
+            "life": "alive"
+          },
+          {
+            "character": "00000000-3001-7000-8000-000000000000",
+            "life": "alive"
+          }
+        ],
+        "tokens": [
+          {
+            "actions": [],
+            "token": "00000000-2000-7000-8000-000000000000"
+          },
+          {
+            "actions": [],
+            "token": "00000000-2001-7000-8000-000000000000"
+          }
+        ]
+      },
+      "seq": 20,
+      "sounds": [],
+      "system_plugin": "test-system",
+      "token_inspector": [],
+      "tokens": [
+        {
+          "asset_id": null,
+          "character_id": "00000000-3000-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2000-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Updated token",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": "00000000-3001-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2001-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 1",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": null,
+          "disposition": "neutral",
+          "id": "00000000-2003-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 3",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "triggers": [],
+      "users": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000a1",
+          "name": "Gm",
+          "role": "gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a2",
+          "name": "CoGm",
+          "role": "co_gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a3",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a4",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a5",
+          "name": "Spectator",
+          "role": "spectator"
+        }
+      ],
+      "zones": []
+    },
+    "output": {
+      "batch": {
+        "caused_by": null,
+        "events": [
+          {
+            "kind": "token_updated",
+            "token": {
+              "asset_id": null,
+              "character_id": "00000000-3000-7000-8000-000000000000",
+              "disposition": "neutral",
+              "id": "00000000-2000-7000-8000-000000000000",
+              "inspector": null,
+              "layer": "tokens",
+              "map_id": "00000000-1000-7000-8000-000000000000",
+              "name": "Updated token",
+              "rotation": 0.0,
+              "scale": 1.0,
+              "version": 1,
+              "visible": true,
+              "x": 0,
+              "y": 0
+            }
+          }
+        ],
+        "seq": 10
+      }
+    }
+  },
+  "reveal": {
+    "after": {
+      "assets": [],
+      "board_edges": [],
+      "board_nodes": [],
+      "boards": [],
+      "campaign": {
+        "description": "",
+        "game_clock": {
+          "seconds": 0,
+          "version": 1
+        },
+        "item_states": [],
+        "name": "Test campaign",
+        "token_inspector": {
+          "conceal": [],
+          "reveal": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ]
+        },
+        "version": 1,
+        "visibility": {
+          "icon": null,
+          "name": null,
+          "sheet": []
+        }
+      },
+      "characters": [
+        {
+          "conditions": [],
+          "id": "00000000-3000-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 0",
+          "owner": "00000000-0000-0000-0000-0000000000a3",
+          "sheet_json": "{\"name\":\"Hero 0\"}",
+          "status": "active",
+          "version": 1
+        },
+        {
+          "conditions": [],
+          "id": "00000000-3001-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 1",
+          "owner": "00000000-0000-0000-0000-0000000000a4",
+          "sheet_json": "{\"name\":\"Hero 1\"}",
+          "status": "active",
+          "version": 1
+        }
+      ],
+      "chat": [],
+      "combatants": [],
+      "combats": [],
+      "effects": [],
+      "fog": [],
+      "items": [],
+      "journal": [
+        {
+          "author": null,
+          "folder_id": "00000000-6001-7000-8000-000000000000",
+          "id": "00000000-7000-7000-8000-000000000000",
+          "kind": "text",
+          "players_can_edit": false,
+          "sort_order": 0,
+          "title": "Entry 0",
+          "version": 1,
+          "visibility": "players"
+        }
+      ],
+      "journal_folders": [
+        {
+          "id": "00000000-6000-7000-8000-000000000000",
+          "name": "Folder 0",
+          "parent": null,
+          "sort_order": 0,
+          "version": 1
+        },
+        {
+          "id": "00000000-6001-7000-8000-000000000000",
+          "name": "Folder 1",
+          "parent": "00000000-6000-7000-8000-000000000000",
+          "sort_order": 0,
+          "version": 1
+        }
+      ],
+      "library_folders": [],
+      "maps": [
+        {
+          "background_asset_id": null,
+          "description": "",
+          "grid": {
+            "cell_size": 70.0,
+            "kind": "square",
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          },
+          "height": 3000,
+          "id": "00000000-1000-7000-8000-000000000000",
+          "name": "Map 0",
+          "version": 1,
+          "visible_to_players": true,
+          "width": 4000
+        },
+        {
+          "background_asset_id": null,
+          "description": "",
+          "grid": {
+            "cell_size": 70.0,
+            "kind": "square",
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          },
+          "height": 3000,
+          "id": "00000000-1001-7000-8000-000000000000",
+          "name": "Map 1",
+          "version": 1,
+          "visible_to_players": true,
+          "width": 4000
+        }
+      ],
+      "playlists": [],
+      "plugin_runtime": {
+        "action_stacks": [],
+        "maintained": [],
+        "movements": [],
+        "saves": [],
+        "trigger_runs": [],
+        "visuals": []
+      },
+      "plugins": [
+        {
+          "archive_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "attribution": null,
+          "feature_settings": {},
+          "id": "test-system",
+          "kind": "system",
+          "license": "MIT",
+          "name": "Test",
+          "system": {
+            "computed": {},
+            "conditions": [],
+            "creature_sheet_layout": null,
+            "features": [],
+            "health_thresholds": [
+              75,
+              25,
+              0
+            ],
+            "initiative": "1d20",
+            "inventory": null,
+            "mechanics": {
+              "action_groups": [],
+              "actions": [],
+              "calendar": null,
+              "condition_rules": [],
+              "damage_profiles": [],
+              "gm_panel": [],
+              "interruption_rules": [],
+              "item_types": [],
+              "life": {
+                "dead": "",
+                "npc_dead": "",
+                "unconscious": ""
+              },
+              "maintained_rules": [],
+              "movement_condition": "",
+              "movement_rules": [],
+              "sheet_actions": [],
+              "turn_budgets": [],
+              "turn_resources": []
+            },
+            "resources": [],
+            "rolls": [],
+            "sheet_layout": {
+              "children": [],
+              "type": "section"
+            },
+            "sheet_schema": {
+              "properties": {
+                "hp": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string",
+                  "visible_to_players": true
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "theme": null,
+          "trigger_templates": [],
+          "version": "0.1.0"
+        }
+      ],
+      "roll_requests": [],
+      "rules_view": {
+        "calendar": {
+          "day": 1,
+          "elapsed_days": 0,
+          "hour": 0,
+          "minute": 0,
+          "month": {
+            "en": "January",
+            "ru": "Январь"
+          },
+          "month_index": 0,
+          "period": {
+            "en": "Night",
+            "ru": "Ночь"
+          },
+          "second": 0,
+          "weekday": {
+            "en": "Monday",
+            "ru": "Понедельник"
+          },
+          "year": 1
+        },
+        "characters": [
+          {
+            "character": "00000000-3000-7000-8000-000000000000",
+            "life": "alive"
+          },
+          {
+            "character": "00000000-3001-7000-8000-000000000000",
+            "life": "alive"
+          }
+        ],
+        "tokens": [
+          {
+            "actions": [],
+            "token": "00000000-2000-7000-8000-000000000000"
+          },
+          {
+            "actions": [],
+            "token": "00000000-2001-7000-8000-000000000000"
+          },
+          {
+            "actions": [],
+            "token": "00000000-2004-7000-8000-000000000000"
+          }
+        ]
+      },
+      "seq": 20,
+      "sounds": [],
+      "system_plugin": "test-system",
+      "token_inspector": [],
+      "tokens": [
+        {
+          "asset_id": null,
+          "character_id": "00000000-3000-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2000-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 0",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": "00000000-3001-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2001-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 1",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": null,
+          "disposition": "neutral",
+          "id": "00000000-2003-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 3",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": "00000000-3000-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2004-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1001-7000-8000-000000000000",
+          "name": "Token 4",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "triggers": [],
+      "users": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000a1",
+          "name": "Gm",
+          "role": "gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a2",
+          "name": "CoGm",
+          "role": "co_gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a3",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a4",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a5",
+          "name": "Spectator",
+          "role": "spectator"
+        }
+      ],
+      "zones": []
+    },
+    "output": {
+      "resnapshot": true
+    }
+  },
+  "snapshots": {
+    "co_gm": {
+      "assets": [],
+      "board_edges": [],
+      "board_nodes": [],
+      "boards": [],
+      "campaign": {
+        "description": "",
+        "game_clock": {
+          "seconds": 0,
+          "version": 1
+        },
+        "item_states": [],
+        "name": "Test campaign",
+        "token_inspector": {
+          "conceal": [],
+          "reveal": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ]
+        },
+        "version": 1,
+        "visibility": {
+          "icon": null,
+          "name": null,
+          "sheet": []
+        }
+      },
+      "characters": [
+        {
+          "conditions": [],
+          "id": "00000000-3000-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 0",
+          "owner": "00000000-0000-0000-0000-0000000000a3",
+          "sheet_json": "{\"hp\":7,\"name\":\"Hero 0\",\"notes\":\"secret\"}",
+          "status": "active",
+          "version": 1
+        },
+        {
+          "conditions": [],
+          "id": "00000000-3001-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 1",
+          "owner": "00000000-0000-0000-0000-0000000000a4",
+          "sheet_json": "{\"hp\":7,\"name\":\"Hero 1\",\"notes\":\"secret\"}",
+          "status": "active",
+          "version": 1
+        },
+        {
+          "conditions": [],
+          "id": "00000000-3005-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Character 00000000-3005-7000-8000-000000000000",
+          "owner": "00000000-0000-0000-0000-0000000000a3",
+          "sheet_json": "{\"hp\":7,\"name\":\"Character 00000000-3005-7000-8000-000000000000\",\"notes\":\"secret\"}",
+          "status": "draft",
+          "version": 1
+        }
+      ],
+      "chat": [
+        {
+          "at_ms": null,
+          "body": "message 0",
+          "id": "00000000-8000-7000-8000-000000000000",
+          "kind": "text",
+          "related_characters": [],
+          "roll": null,
+          "sender": "00000000-0000-0000-0000-0000000000a1",
+          "sender_name": "GM",
+          "system": null,
+          "visibility": "all"
+        },
+        {
+          "at_ms": null,
+          "body": "message 1",
+          "id": "00000000-8001-7000-8000-000000000000",
+          "kind": "text",
+          "related_characters": [],
+          "roll": null,
+          "sender": "00000000-0000-0000-0000-0000000000a1",
+          "sender_name": "GM",
+          "system": null,
+          "visibility": "gm"
+        }
+      ],
+      "combatants": [],
+      "combats": [],
+      "effects": [],
+      "fog": [],
+      "items": [],
+      "journal": [
+        {
+          "author": null,
+          "folder_id": "00000000-6001-7000-8000-000000000000",
+          "id": "00000000-7000-7000-8000-000000000000",
+          "kind": "text",
+          "players_can_edit": false,
+          "sort_order": 0,
+          "title": "Entry 0",
+          "version": 1,
+          "visibility": "players"
+        },
+        {
+          "author": null,
+          "folder_id": "00000000-6002-7000-8000-000000000000",
+          "id": "00000000-7001-7000-8000-000000000000",
+          "kind": "text",
+          "players_can_edit": false,
+          "sort_order": 0,
+          "title": "Entry 1",
+          "version": 1,
+          "visibility": "gm"
+        }
+      ],
+      "journal_folders": [
+        {
+          "id": "00000000-6000-7000-8000-000000000000",
+          "name": "Folder 0",
+          "parent": null,
+          "sort_order": 0,
+          "version": 1
+        },
+        {
+          "id": "00000000-6001-7000-8000-000000000000",
+          "name": "Folder 1",
+          "parent": "00000000-6000-7000-8000-000000000000",
+          "sort_order": 0,
+          "version": 1
+        },
+        {
+          "id": "00000000-6002-7000-8000-000000000000",
+          "name": "Folder 2",
+          "parent": null,
+          "sort_order": 0,
+          "version": 1
+        }
+      ],
+      "library_folders": [],
+      "maps": [
+        {
+          "background_asset_id": null,
+          "description": "",
+          "grid": {
+            "cell_size": 70.0,
+            "kind": "square",
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          },
+          "height": 3000,
+          "id": "00000000-1000-7000-8000-000000000000",
+          "name": "Map 0",
+          "version": 1,
+          "visible_to_players": true,
+          "width": 4000
+        },
+        {
+          "background_asset_id": null,
+          "description": "",
+          "grid": {
+            "cell_size": 70.0,
+            "kind": "square",
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          },
+          "height": 3000,
+          "id": "00000000-1001-7000-8000-000000000000",
+          "name": "Map 1",
+          "version": 1,
+          "visible_to_players": false,
+          "width": 4000
+        }
+      ],
+      "playlists": [],
+      "plugin_runtime": {
+        "action_stacks": [],
+        "maintained": [],
+        "movements": [
+          {
+            "destination_x": 100,
+            "destination_y": 200,
+            "handled": [
+              "gm_only"
+            ],
+            "id": "00000000-b300-7000-8000-000000000000",
+            "mode": "voluntary",
+            "offers": [
+              {
+                "action": "reaction",
+                "label": "React",
+                "ready": true,
+                "rule": "private_rule",
+                "source": "00000000-2000-7000-8000-000000000000"
+              },
+              {
+                "action": "reaction",
+                "label": "React",
+                "ready": false,
+                "rule": "private_rule",
+                "source": "00000000-2001-7000-8000-000000000000"
+              },
+              {
+                "action": "reaction",
+                "label": "React",
+                "ready": false,
+                "rule": "private_rule",
+                "source": "00000000-2004-7000-8000-000000000000"
+              }
+            ],
+            "token": "00000000-2001-7000-8000-000000000000"
+          }
+        ],
+        "saves": [],
+        "trigger_runs": [],
+        "visuals": []
+      },
+      "plugins": [
+        {
+          "archive_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "attribution": null,
+          "feature_settings": {},
+          "id": "test-system",
+          "kind": "system",
+          "license": "MIT",
+          "name": "Test",
+          "system": {
+            "computed": {},
+            "conditions": [],
+            "creature_sheet_layout": null,
+            "features": [],
+            "health_thresholds": [
+              75,
+              25,
+              0
+            ],
+            "initiative": "1d20",
+            "inventory": null,
+            "mechanics": {
+              "action_groups": [],
+              "actions": [],
+              "calendar": null,
+              "condition_rules": [],
+              "damage_profiles": [],
+              "gm_panel": [],
+              "interruption_rules": [],
+              "item_types": [],
+              "life": {
+                "dead": "",
+                "npc_dead": "",
+                "unconscious": ""
+              },
+              "maintained_rules": [],
+              "movement_condition": "",
+              "movement_rules": [],
+              "sheet_actions": [],
+              "turn_budgets": [],
+              "turn_resources": []
+            },
+            "resources": [],
+            "rolls": [],
+            "sheet_layout": {
+              "children": [],
+              "type": "section"
+            },
+            "sheet_schema": {
+              "properties": {
+                "hp": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string",
+                  "visible_to_players": true
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "theme": null,
+          "trigger_templates": [],
+          "version": "0.1.0"
+        }
+      ],
+      "roll_requests": [
+        {
+          "character": "00000000-3000-7000-8000-000000000000",
+          "damage_dice": "1",
+          "delta": null,
+          "dice": "1d6",
+          "heal": false,
+          "hit": null,
+          "id": "00000000-b100-7000-8000-000000000000",
+          "label": "Private request 0",
+          "resource": "hp",
+          "status": "pending",
+          "token": null,
+          "total": null,
+          "trigger": "00000000-b200-7000-8000-000000000000",
+          "version": 1
+        },
+        {
+          "character": "00000000-3001-7000-8000-000000000000",
+          "damage_dice": "1",
+          "delta": null,
+          "dice": "1d6",
+          "heal": false,
+          "hit": null,
+          "id": "00000000-b101-7000-8000-000000000000",
+          "label": "Private request 1",
+          "resource": "hp",
+          "status": "pending",
+          "token": null,
+          "total": null,
+          "trigger": "00000000-b200-7000-8000-000000000000",
+          "version": 1
+        },
+        {
+          "character": "00000000-3005-7000-8000-000000000000",
+          "damage_dice": "1",
+          "delta": null,
+          "dice": "1d6",
+          "heal": false,
+          "hit": null,
+          "id": "00000000-b105-7000-8000-000000000000",
+          "label": "Private request 5",
+          "resource": "hp",
+          "status": "pending",
+          "token": null,
+          "total": null,
+          "trigger": "00000000-b200-7000-8000-000000000000",
+          "version": 1
+        }
+      ],
+      "rules_view": {
+        "calendar": {
+          "day": 1,
+          "elapsed_days": 0,
+          "hour": 0,
+          "minute": 0,
+          "month": {
+            "en": "January",
+            "ru": "Январь"
+          },
+          "month_index": 0,
+          "period": {
+            "en": "Night",
+            "ru": "Ночь"
+          },
+          "second": 0,
+          "weekday": {
+            "en": "Monday",
+            "ru": "Понедельник"
+          },
+          "year": 1
+        },
+        "characters": [
+          {
+            "character": "00000000-3000-7000-8000-000000000000",
+            "life": "alive"
+          },
+          {
+            "character": "00000000-3001-7000-8000-000000000000",
+            "life": "alive"
+          },
+          {
+            "character": "00000000-3005-7000-8000-000000000000",
+            "life": "alive"
+          }
+        ],
+        "tokens": [
+          {
+            "actions": [],
+            "token": "00000000-2000-7000-8000-000000000000"
+          },
+          {
+            "actions": [],
+            "token": "00000000-2001-7000-8000-000000000000"
+          },
+          {
+            "actions": [],
+            "token": "00000000-2002-7000-8000-000000000000"
+          },
+          {
+            "actions": [],
+            "token": "00000000-2004-7000-8000-000000000000"
+          }
+        ]
+      },
+      "seq": 20,
+      "sounds": [],
+      "system_plugin": "test-system",
+      "token_inspector": [
+        {
+          "fields": [
+            "name",
+            "size",
+            "disposition",
+            "character",
+            "conditions",
+            "effects",
+            "position"
+          ],
+          "token": "00000000-2000-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "disposition",
+            "character",
+            "conditions",
+            "effects",
+            "position"
+          ],
+          "token": "00000000-2001-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "disposition",
+            "character",
+            "conditions",
+            "effects",
+            "position"
+          ],
+          "token": "00000000-2002-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "disposition",
+            "character",
+            "conditions",
+            "effects",
+            "position"
+          ],
+          "token": "00000000-2003-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "disposition",
+            "character",
+            "conditions",
+            "effects",
+            "position"
+          ],
+          "token": "00000000-2004-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "disposition",
+            "character",
+            "conditions",
+            "effects",
+            "position"
+          ],
+          "token": "00000000-2005-7000-8000-000000000000"
+        }
+      ],
+      "tokens": [
+        {
+          "asset_id": null,
+          "character_id": "00000000-3000-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2000-7000-8000-000000000000",
+          "inspector": {
+            "conceal": [],
+            "reveal": []
+          },
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 0",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": "00000000-3001-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2001-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 1",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": "00000000-3000-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2002-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "gm",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 2",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": null,
+          "disposition": "neutral",
+          "id": "00000000-2003-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 3",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": "00000000-3000-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2004-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1001-7000-8000-000000000000",
+          "name": "Token 4",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": null,
+          "disposition": "neutral",
+          "id": "00000000-2005-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 5",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": false,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "triggers": [],
+      "users": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000a1",
+          "name": "Gm",
+          "role": "gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a2",
+          "name": "CoGm",
+          "role": "co_gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a3",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a4",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a5",
+          "name": "Spectator",
+          "role": "spectator"
+        }
+      ],
+      "zones": []
+    },
+    "gm": {
+      "assets": [],
+      "board_edges": [],
+      "board_nodes": [],
+      "boards": [],
+      "campaign": {
+        "description": "",
+        "game_clock": {
+          "seconds": 0,
+          "version": 1
+        },
+        "item_states": [],
+        "name": "Test campaign",
+        "token_inspector": {
+          "conceal": [],
+          "reveal": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ]
+        },
+        "version": 1,
+        "visibility": {
+          "icon": null,
+          "name": null,
+          "sheet": []
+        }
+      },
+      "characters": [
+        {
+          "conditions": [],
+          "id": "00000000-3000-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 0",
+          "owner": "00000000-0000-0000-0000-0000000000a3",
+          "sheet_json": "{\"hp\":7,\"name\":\"Hero 0\",\"notes\":\"secret\"}",
+          "status": "active",
+          "version": 1
+        },
+        {
+          "conditions": [],
+          "id": "00000000-3001-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 1",
+          "owner": "00000000-0000-0000-0000-0000000000a4",
+          "sheet_json": "{\"hp\":7,\"name\":\"Hero 1\",\"notes\":\"secret\"}",
+          "status": "active",
+          "version": 1
+        },
+        {
+          "conditions": [],
+          "id": "00000000-3005-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Character 00000000-3005-7000-8000-000000000000",
+          "owner": "00000000-0000-0000-0000-0000000000a3",
+          "sheet_json": "{\"hp\":7,\"name\":\"Character 00000000-3005-7000-8000-000000000000\",\"notes\":\"secret\"}",
+          "status": "draft",
+          "version": 1
+        }
+      ],
+      "chat": [
+        {
+          "at_ms": null,
+          "body": "message 0",
+          "id": "00000000-8000-7000-8000-000000000000",
+          "kind": "text",
+          "related_characters": [],
+          "roll": null,
+          "sender": "00000000-0000-0000-0000-0000000000a1",
+          "sender_name": "GM",
+          "system": null,
+          "visibility": "all"
+        },
+        {
+          "at_ms": null,
+          "body": "message 1",
+          "id": "00000000-8001-7000-8000-000000000000",
+          "kind": "text",
+          "related_characters": [],
+          "roll": null,
+          "sender": "00000000-0000-0000-0000-0000000000a1",
+          "sender_name": "GM",
+          "system": null,
+          "visibility": "gm"
+        }
+      ],
+      "combatants": [],
+      "combats": [],
+      "effects": [],
+      "fog": [],
+      "items": [],
+      "journal": [
+        {
+          "author": null,
+          "folder_id": "00000000-6001-7000-8000-000000000000",
+          "id": "00000000-7000-7000-8000-000000000000",
+          "kind": "text",
+          "players_can_edit": false,
+          "sort_order": 0,
+          "title": "Entry 0",
+          "version": 1,
+          "visibility": "players"
+        },
+        {
+          "author": null,
+          "folder_id": "00000000-6002-7000-8000-000000000000",
+          "id": "00000000-7001-7000-8000-000000000000",
+          "kind": "text",
+          "players_can_edit": false,
+          "sort_order": 0,
+          "title": "Entry 1",
+          "version": 1,
+          "visibility": "gm"
+        }
+      ],
+      "journal_folders": [
+        {
+          "id": "00000000-6000-7000-8000-000000000000",
+          "name": "Folder 0",
+          "parent": null,
+          "sort_order": 0,
+          "version": 1
+        },
+        {
+          "id": "00000000-6001-7000-8000-000000000000",
+          "name": "Folder 1",
+          "parent": "00000000-6000-7000-8000-000000000000",
+          "sort_order": 0,
+          "version": 1
+        },
+        {
+          "id": "00000000-6002-7000-8000-000000000000",
+          "name": "Folder 2",
+          "parent": null,
+          "sort_order": 0,
+          "version": 1
+        }
+      ],
+      "library_folders": [],
+      "maps": [
+        {
+          "background_asset_id": null,
+          "description": "",
+          "grid": {
+            "cell_size": 70.0,
+            "kind": "square",
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          },
+          "height": 3000,
+          "id": "00000000-1000-7000-8000-000000000000",
+          "name": "Map 0",
+          "version": 1,
+          "visible_to_players": true,
+          "width": 4000
+        },
+        {
+          "background_asset_id": null,
+          "description": "",
+          "grid": {
+            "cell_size": 70.0,
+            "kind": "square",
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          },
+          "height": 3000,
+          "id": "00000000-1001-7000-8000-000000000000",
+          "name": "Map 1",
+          "version": 1,
+          "visible_to_players": false,
+          "width": 4000
+        }
+      ],
+      "playlists": [],
+      "plugin_runtime": {
+        "action_stacks": [],
+        "maintained": [],
+        "movements": [
+          {
+            "destination_x": 100,
+            "destination_y": 200,
+            "handled": [
+              "gm_only"
+            ],
+            "id": "00000000-b300-7000-8000-000000000000",
+            "mode": "voluntary",
+            "offers": [
+              {
+                "action": "reaction",
+                "label": "React",
+                "ready": true,
+                "rule": "private_rule",
+                "source": "00000000-2000-7000-8000-000000000000"
+              },
+              {
+                "action": "reaction",
+                "label": "React",
+                "ready": false,
+                "rule": "private_rule",
+                "source": "00000000-2001-7000-8000-000000000000"
+              },
+              {
+                "action": "reaction",
+                "label": "React",
+                "ready": false,
+                "rule": "private_rule",
+                "source": "00000000-2004-7000-8000-000000000000"
+              }
+            ],
+            "token": "00000000-2001-7000-8000-000000000000"
+          }
+        ],
+        "saves": [],
+        "trigger_runs": [],
+        "visuals": []
+      },
+      "plugins": [
+        {
+          "archive_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "attribution": null,
+          "feature_settings": {},
+          "id": "test-system",
+          "kind": "system",
+          "license": "MIT",
+          "name": "Test",
+          "system": {
+            "computed": {},
+            "conditions": [],
+            "creature_sheet_layout": null,
+            "features": [],
+            "health_thresholds": [
+              75,
+              25,
+              0
+            ],
+            "initiative": "1d20",
+            "inventory": null,
+            "mechanics": {
+              "action_groups": [],
+              "actions": [],
+              "calendar": null,
+              "condition_rules": [],
+              "damage_profiles": [],
+              "gm_panel": [],
+              "interruption_rules": [],
+              "item_types": [],
+              "life": {
+                "dead": "",
+                "npc_dead": "",
+                "unconscious": ""
+              },
+              "maintained_rules": [],
+              "movement_condition": "",
+              "movement_rules": [],
+              "sheet_actions": [],
+              "turn_budgets": [],
+              "turn_resources": []
+            },
+            "resources": [],
+            "rolls": [],
+            "sheet_layout": {
+              "children": [],
+              "type": "section"
+            },
+            "sheet_schema": {
+              "properties": {
+                "hp": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string",
+                  "visible_to_players": true
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "theme": null,
+          "trigger_templates": [],
+          "version": "0.1.0"
+        }
+      ],
+      "roll_requests": [
+        {
+          "character": "00000000-3000-7000-8000-000000000000",
+          "damage_dice": "1",
+          "delta": null,
+          "dice": "1d6",
+          "heal": false,
+          "hit": null,
+          "id": "00000000-b100-7000-8000-000000000000",
+          "label": "Private request 0",
+          "resource": "hp",
+          "status": "pending",
+          "token": null,
+          "total": null,
+          "trigger": "00000000-b200-7000-8000-000000000000",
+          "version": 1
+        },
+        {
+          "character": "00000000-3001-7000-8000-000000000000",
+          "damage_dice": "1",
+          "delta": null,
+          "dice": "1d6",
+          "heal": false,
+          "hit": null,
+          "id": "00000000-b101-7000-8000-000000000000",
+          "label": "Private request 1",
+          "resource": "hp",
+          "status": "pending",
+          "token": null,
+          "total": null,
+          "trigger": "00000000-b200-7000-8000-000000000000",
+          "version": 1
+        },
+        {
+          "character": "00000000-3005-7000-8000-000000000000",
+          "damage_dice": "1",
+          "delta": null,
+          "dice": "1d6",
+          "heal": false,
+          "hit": null,
+          "id": "00000000-b105-7000-8000-000000000000",
+          "label": "Private request 5",
+          "resource": "hp",
+          "status": "pending",
+          "token": null,
+          "total": null,
+          "trigger": "00000000-b200-7000-8000-000000000000",
+          "version": 1
+        }
+      ],
+      "rules_view": {
+        "calendar": {
+          "day": 1,
+          "elapsed_days": 0,
+          "hour": 0,
+          "minute": 0,
+          "month": {
+            "en": "January",
+            "ru": "Январь"
+          },
+          "month_index": 0,
+          "period": {
+            "en": "Night",
+            "ru": "Ночь"
+          },
+          "second": 0,
+          "weekday": {
+            "en": "Monday",
+            "ru": "Понедельник"
+          },
+          "year": 1
+        },
+        "characters": [
+          {
+            "character": "00000000-3000-7000-8000-000000000000",
+            "life": "alive"
+          },
+          {
+            "character": "00000000-3001-7000-8000-000000000000",
+            "life": "alive"
+          },
+          {
+            "character": "00000000-3005-7000-8000-000000000000",
+            "life": "alive"
+          }
+        ],
+        "tokens": [
+          {
+            "actions": [],
+            "token": "00000000-2000-7000-8000-000000000000"
+          },
+          {
+            "actions": [],
+            "token": "00000000-2001-7000-8000-000000000000"
+          },
+          {
+            "actions": [],
+            "token": "00000000-2002-7000-8000-000000000000"
+          },
+          {
+            "actions": [],
+            "token": "00000000-2004-7000-8000-000000000000"
+          }
+        ]
+      },
+      "seq": 20,
+      "sounds": [],
+      "system_plugin": "test-system",
+      "token_inspector": [
+        {
+          "fields": [
+            "name",
+            "size",
+            "disposition",
+            "character",
+            "conditions",
+            "effects",
+            "position"
+          ],
+          "token": "00000000-2000-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "disposition",
+            "character",
+            "conditions",
+            "effects",
+            "position"
+          ],
+          "token": "00000000-2001-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "disposition",
+            "character",
+            "conditions",
+            "effects",
+            "position"
+          ],
+          "token": "00000000-2002-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "disposition",
+            "character",
+            "conditions",
+            "effects",
+            "position"
+          ],
+          "token": "00000000-2003-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "disposition",
+            "character",
+            "conditions",
+            "effects",
+            "position"
+          ],
+          "token": "00000000-2004-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "disposition",
+            "character",
+            "conditions",
+            "effects",
+            "position"
+          ],
+          "token": "00000000-2005-7000-8000-000000000000"
+        }
+      ],
+      "tokens": [
+        {
+          "asset_id": null,
+          "character_id": "00000000-3000-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2000-7000-8000-000000000000",
+          "inspector": {
+            "conceal": [],
+            "reveal": []
+          },
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 0",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": "00000000-3001-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2001-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 1",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": "00000000-3000-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2002-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "gm",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 2",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": null,
+          "disposition": "neutral",
+          "id": "00000000-2003-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 3",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": "00000000-3000-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2004-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1001-7000-8000-000000000000",
+          "name": "Token 4",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": null,
+          "disposition": "neutral",
+          "id": "00000000-2005-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 5",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": false,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "triggers": [],
+      "users": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000a1",
+          "name": "Gm",
+          "role": "gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a2",
+          "name": "CoGm",
+          "role": "co_gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a3",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a4",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a5",
+          "name": "Spectator",
+          "role": "spectator"
+        }
+      ],
+      "zones": []
+    },
+    "other": {
+      "assets": [],
+      "board_edges": [],
+      "board_nodes": [],
+      "boards": [],
+      "campaign": {
+        "description": "",
+        "game_clock": {
+          "seconds": 0,
+          "version": 1
+        },
+        "item_states": [],
+        "name": "Test campaign",
+        "token_inspector": {
+          "conceal": [],
+          "reveal": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ]
+        },
+        "version": 1,
+        "visibility": {
+          "icon": null,
+          "name": null,
+          "sheet": []
+        }
+      },
+      "characters": [
+        {
+          "conditions": [],
+          "id": "00000000-3000-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 0",
+          "owner": "00000000-0000-0000-0000-0000000000a3",
+          "sheet_json": "{\"name\":\"Hero 0\"}",
+          "status": "active",
+          "version": 1
+        },
+        {
+          "conditions": [],
+          "id": "00000000-3001-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 1",
+          "owner": "00000000-0000-0000-0000-0000000000a4",
+          "sheet_json": "{\"hp\":7,\"name\":\"Hero 1\",\"notes\":\"secret\"}",
+          "status": "active",
+          "version": 1
+        }
+      ],
+      "chat": [
+        {
+          "at_ms": null,
+          "body": "message 0",
+          "id": "00000000-8000-7000-8000-000000000000",
+          "kind": "text",
+          "related_characters": [],
+          "roll": null,
+          "sender": "00000000-0000-0000-0000-0000000000a1",
+          "sender_name": "GM",
+          "system": null,
+          "visibility": "all"
+        }
+      ],
+      "combatants": [],
+      "combats": [],
+      "effects": [],
+      "fog": [],
+      "items": [],
+      "journal": [
+        {
+          "author": null,
+          "folder_id": "00000000-6001-7000-8000-000000000000",
+          "id": "00000000-7000-7000-8000-000000000000",
+          "kind": "text",
+          "players_can_edit": false,
+          "sort_order": 0,
+          "title": "Entry 0",
+          "version": 1,
+          "visibility": "players"
+        }
+      ],
+      "journal_folders": [
+        {
+          "id": "00000000-6000-7000-8000-000000000000",
+          "name": "Folder 0",
+          "parent": null,
+          "sort_order": 0,
+          "version": 1
+        },
+        {
+          "id": "00000000-6001-7000-8000-000000000000",
+          "name": "Folder 1",
+          "parent": "00000000-6000-7000-8000-000000000000",
+          "sort_order": 0,
+          "version": 1
+        }
+      ],
+      "library_folders": [],
+      "maps": [
+        {
+          "background_asset_id": null,
+          "description": "",
+          "grid": {
+            "cell_size": 70.0,
+            "kind": "square",
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          },
+          "height": 3000,
+          "id": "00000000-1000-7000-8000-000000000000",
+          "name": "Map 0",
+          "version": 1,
+          "visible_to_players": true,
+          "width": 4000
+        }
+      ],
+      "playlists": [],
+      "plugin_runtime": {
+        "action_stacks": [],
+        "maintained": [],
+        "movements": [
+          {
+            "destination_x": 100,
+            "destination_y": 200,
+            "handled": [],
+            "id": "00000000-b300-7000-8000-000000000000",
+            "mode": "voluntary",
+            "offers": [
+              {
+                "action": "reaction",
+                "label": "React",
+                "ready": false,
+                "rule": "private_rule",
+                "source": "00000000-2001-7000-8000-000000000000"
+              }
+            ],
+            "token": "00000000-2001-7000-8000-000000000000"
+          }
+        ],
+        "saves": [],
+        "trigger_runs": [],
+        "visuals": []
+      },
+      "plugins": [
+        {
+          "archive_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "attribution": null,
+          "feature_settings": {},
+          "id": "test-system",
+          "kind": "system",
+          "license": "MIT",
+          "name": "Test",
+          "system": {
+            "computed": {},
+            "conditions": [],
+            "creature_sheet_layout": null,
+            "features": [],
+            "health_thresholds": [
+              75,
+              25,
+              0
+            ],
+            "initiative": "1d20",
+            "inventory": null,
+            "mechanics": {
+              "action_groups": [],
+              "actions": [],
+              "calendar": null,
+              "condition_rules": [],
+              "damage_profiles": [],
+              "gm_panel": [],
+              "interruption_rules": [],
+              "item_types": [],
+              "life": {
+                "dead": "",
+                "npc_dead": "",
+                "unconscious": ""
+              },
+              "maintained_rules": [],
+              "movement_condition": "",
+              "movement_rules": [],
+              "sheet_actions": [],
+              "turn_budgets": [],
+              "turn_resources": []
+            },
+            "resources": [],
+            "rolls": [],
+            "sheet_layout": {
+              "children": [],
+              "type": "section"
+            },
+            "sheet_schema": {
+              "properties": {
+                "hp": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string",
+                  "visible_to_players": true
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "theme": null,
+          "trigger_templates": [],
+          "version": "0.1.0"
+        }
+      ],
+      "roll_requests": [
+        {
+          "character": "00000000-3001-7000-8000-000000000000",
+          "damage_dice": "1",
+          "delta": null,
+          "dice": "1d6",
+          "heal": false,
+          "hit": null,
+          "id": "00000000-b101-7000-8000-000000000000",
+          "label": "Private request 1",
+          "resource": "hp",
+          "status": "pending",
+          "token": null,
+          "total": null,
+          "trigger": "00000000-b200-7000-8000-000000000000",
+          "version": 1
+        }
+      ],
+      "rules_view": {
+        "calendar": {
+          "day": 1,
+          "elapsed_days": 0,
+          "hour": 0,
+          "minute": 0,
+          "month": {
+            "en": "January",
+            "ru": "Январь"
+          },
+          "month_index": 0,
+          "period": {
+            "en": "Night",
+            "ru": "Ночь"
+          },
+          "second": 0,
+          "weekday": {
+            "en": "Monday",
+            "ru": "Понедельник"
+          },
+          "year": 1
+        },
+        "characters": [
+          {
+            "character": "00000000-3000-7000-8000-000000000000",
+            "life": "alive"
+          },
+          {
+            "character": "00000000-3001-7000-8000-000000000000",
+            "life": "alive"
+          }
+        ],
+        "tokens": [
+          {
+            "actions": [],
+            "token": "00000000-2001-7000-8000-000000000000"
+          }
+        ]
+      },
+      "seq": 20,
+      "sounds": [],
+      "system_plugin": "test-system",
+      "token_inspector": [
+        {
+          "fields": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ],
+          "token": "00000000-2000-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ],
+          "token": "00000000-2001-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ],
+          "token": "00000000-2003-7000-8000-000000000000"
+        }
+      ],
+      "tokens": [
+        {
+          "asset_id": null,
+          "character_id": "00000000-3000-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2000-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 0",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": "00000000-3001-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2001-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 1",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": null,
+          "disposition": "neutral",
+          "id": "00000000-2003-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 3",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "triggers": [],
+      "users": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000a1",
+          "name": "Gm",
+          "role": "gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a2",
+          "name": "CoGm",
+          "role": "co_gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a3",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a4",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a5",
+          "name": "Spectator",
+          "role": "spectator"
+        }
+      ],
+      "zones": []
+    },
+    "owner": {
+      "assets": [],
+      "board_edges": [],
+      "board_nodes": [],
+      "boards": [],
+      "campaign": {
+        "description": "",
+        "game_clock": {
+          "seconds": 0,
+          "version": 1
+        },
+        "item_states": [],
+        "name": "Test campaign",
+        "token_inspector": {
+          "conceal": [],
+          "reveal": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ]
+        },
+        "version": 1,
+        "visibility": {
+          "icon": null,
+          "name": null,
+          "sheet": []
+        }
+      },
+      "characters": [
+        {
+          "conditions": [],
+          "id": "00000000-3000-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 0",
+          "owner": "00000000-0000-0000-0000-0000000000a3",
+          "sheet_json": "{\"hp\":7,\"name\":\"Hero 0\",\"notes\":\"secret\"}",
+          "status": "active",
+          "version": 1
+        },
+        {
+          "conditions": [],
+          "id": "00000000-3001-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 1",
+          "owner": "00000000-0000-0000-0000-0000000000a4",
+          "sheet_json": "{\"name\":\"Hero 1\"}",
+          "status": "active",
+          "version": 1
+        },
+        {
+          "conditions": [],
+          "id": "00000000-3005-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Character 00000000-3005-7000-8000-000000000000",
+          "owner": "00000000-0000-0000-0000-0000000000a3",
+          "sheet_json": "{\"hp\":7,\"name\":\"Character 00000000-3005-7000-8000-000000000000\",\"notes\":\"secret\"}",
+          "status": "draft",
+          "version": 1
+        }
+      ],
+      "chat": [
+        {
+          "at_ms": null,
+          "body": "message 0",
+          "id": "00000000-8000-7000-8000-000000000000",
+          "kind": "text",
+          "related_characters": [],
+          "roll": null,
+          "sender": "00000000-0000-0000-0000-0000000000a1",
+          "sender_name": "GM",
+          "system": null,
+          "visibility": "all"
+        }
+      ],
+      "combatants": [],
+      "combats": [],
+      "effects": [],
+      "fog": [],
+      "items": [],
+      "journal": [
+        {
+          "author": null,
+          "folder_id": "00000000-6001-7000-8000-000000000000",
+          "id": "00000000-7000-7000-8000-000000000000",
+          "kind": "text",
+          "players_can_edit": false,
+          "sort_order": 0,
+          "title": "Entry 0",
+          "version": 1,
+          "visibility": "players"
+        }
+      ],
+      "journal_folders": [
+        {
+          "id": "00000000-6000-7000-8000-000000000000",
+          "name": "Folder 0",
+          "parent": null,
+          "sort_order": 0,
+          "version": 1
+        },
+        {
+          "id": "00000000-6001-7000-8000-000000000000",
+          "name": "Folder 1",
+          "parent": "00000000-6000-7000-8000-000000000000",
+          "sort_order": 0,
+          "version": 1
+        }
+      ],
+      "library_folders": [],
+      "maps": [
+        {
+          "background_asset_id": null,
+          "description": "",
+          "grid": {
+            "cell_size": 70.0,
+            "kind": "square",
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          },
+          "height": 3000,
+          "id": "00000000-1000-7000-8000-000000000000",
+          "name": "Map 0",
+          "version": 1,
+          "visible_to_players": true,
+          "width": 4000
+        }
+      ],
+      "playlists": [],
+      "plugin_runtime": {
+        "action_stacks": [],
+        "maintained": [],
+        "movements": [
+          {
+            "destination_x": 100,
+            "destination_y": 200,
+            "handled": [],
+            "id": "00000000-b300-7000-8000-000000000000",
+            "mode": "voluntary",
+            "offers": [
+              {
+                "action": "reaction",
+                "label": "React",
+                "ready": true,
+                "rule": "private_rule",
+                "source": "00000000-2000-7000-8000-000000000000"
+              }
+            ],
+            "token": "00000000-2001-7000-8000-000000000000"
+          }
+        ],
+        "saves": [],
+        "trigger_runs": [],
+        "visuals": []
+      },
+      "plugins": [
+        {
+          "archive_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "attribution": null,
+          "feature_settings": {},
+          "id": "test-system",
+          "kind": "system",
+          "license": "MIT",
+          "name": "Test",
+          "system": {
+            "computed": {},
+            "conditions": [],
+            "creature_sheet_layout": null,
+            "features": [],
+            "health_thresholds": [
+              75,
+              25,
+              0
+            ],
+            "initiative": "1d20",
+            "inventory": null,
+            "mechanics": {
+              "action_groups": [],
+              "actions": [],
+              "calendar": null,
+              "condition_rules": [],
+              "damage_profiles": [],
+              "gm_panel": [],
+              "interruption_rules": [],
+              "item_types": [],
+              "life": {
+                "dead": "",
+                "npc_dead": "",
+                "unconscious": ""
+              },
+              "maintained_rules": [],
+              "movement_condition": "",
+              "movement_rules": [],
+              "sheet_actions": [],
+              "turn_budgets": [],
+              "turn_resources": []
+            },
+            "resources": [],
+            "rolls": [],
+            "sheet_layout": {
+              "children": [],
+              "type": "section"
+            },
+            "sheet_schema": {
+              "properties": {
+                "hp": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string",
+                  "visible_to_players": true
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "theme": null,
+          "trigger_templates": [],
+          "version": "0.1.0"
+        }
+      ],
+      "roll_requests": [
+        {
+          "character": "00000000-3000-7000-8000-000000000000",
+          "damage_dice": "1",
+          "delta": null,
+          "dice": "1d6",
+          "heal": false,
+          "hit": null,
+          "id": "00000000-b100-7000-8000-000000000000",
+          "label": "Private request 0",
+          "resource": "hp",
+          "status": "pending",
+          "token": null,
+          "total": null,
+          "trigger": "00000000-b200-7000-8000-000000000000",
+          "version": 1
+        },
+        {
+          "character": "00000000-3005-7000-8000-000000000000",
+          "damage_dice": "1",
+          "delta": null,
+          "dice": "1d6",
+          "heal": false,
+          "hit": null,
+          "id": "00000000-b105-7000-8000-000000000000",
+          "label": "Private request 5",
+          "resource": "hp",
+          "status": "pending",
+          "token": null,
+          "total": null,
+          "trigger": "00000000-b200-7000-8000-000000000000",
+          "version": 1
+        }
+      ],
+      "rules_view": {
+        "calendar": {
+          "day": 1,
+          "elapsed_days": 0,
+          "hour": 0,
+          "minute": 0,
+          "month": {
+            "en": "January",
+            "ru": "Январь"
+          },
+          "month_index": 0,
+          "period": {
+            "en": "Night",
+            "ru": "Ночь"
+          },
+          "second": 0,
+          "weekday": {
+            "en": "Monday",
+            "ru": "Понедельник"
+          },
+          "year": 1
+        },
+        "characters": [
+          {
+            "character": "00000000-3000-7000-8000-000000000000",
+            "life": "alive"
+          },
+          {
+            "character": "00000000-3001-7000-8000-000000000000",
+            "life": "alive"
+          },
+          {
+            "character": "00000000-3005-7000-8000-000000000000",
+            "life": "alive"
+          }
+        ],
+        "tokens": [
+          {
+            "actions": [],
+            "token": "00000000-2000-7000-8000-000000000000"
+          }
+        ]
+      },
+      "seq": 20,
+      "sounds": [],
+      "system_plugin": "test-system",
+      "token_inspector": [
+        {
+          "fields": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ],
+          "token": "00000000-2000-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ],
+          "token": "00000000-2001-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ],
+          "token": "00000000-2003-7000-8000-000000000000"
+        }
+      ],
+      "tokens": [
+        {
+          "asset_id": null,
+          "character_id": "00000000-3000-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2000-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 0",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": "00000000-3001-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2001-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 1",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": null,
+          "disposition": "neutral",
+          "id": "00000000-2003-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 3",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "triggers": [],
+      "users": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000a1",
+          "name": "Gm",
+          "role": "gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a2",
+          "name": "CoGm",
+          "role": "co_gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a3",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a4",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a5",
+          "name": "Spectator",
+          "role": "spectator"
+        }
+      ],
+      "zones": []
+    },
+    "role_player": {
+      "assets": [],
+      "board_edges": [],
+      "board_nodes": [],
+      "boards": [],
+      "campaign": {
+        "description": "",
+        "game_clock": {
+          "seconds": 0,
+          "version": 1
+        },
+        "item_states": [],
+        "name": "Test campaign",
+        "token_inspector": {
+          "conceal": [],
+          "reveal": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ]
+        },
+        "version": 1,
+        "visibility": {
+          "icon": null,
+          "name": null,
+          "sheet": []
+        }
+      },
+      "characters": [
+        {
+          "conditions": [],
+          "id": "00000000-3000-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 0",
+          "owner": "00000000-0000-0000-0000-0000000000a3",
+          "sheet_json": "{\"name\":\"Hero 0\"}",
+          "status": "active",
+          "version": 1
+        },
+        {
+          "conditions": [],
+          "id": "00000000-3001-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 1",
+          "owner": "00000000-0000-0000-0000-0000000000a4",
+          "sheet_json": "{\"name\":\"Hero 1\"}",
+          "status": "active",
+          "version": 1
+        }
+      ],
+      "chat": [
+        {
+          "at_ms": null,
+          "body": "message 0",
+          "id": "00000000-8000-7000-8000-000000000000",
+          "kind": "text",
+          "related_characters": [],
+          "roll": null,
+          "sender": "00000000-0000-0000-0000-0000000000a1",
+          "sender_name": "GM",
+          "system": null,
+          "visibility": "all"
+        }
+      ],
+      "combatants": [],
+      "combats": [],
+      "effects": [],
+      "fog": [],
+      "items": [],
+      "journal": [
+        {
+          "author": null,
+          "folder_id": "00000000-6001-7000-8000-000000000000",
+          "id": "00000000-7000-7000-8000-000000000000",
+          "kind": "text",
+          "players_can_edit": false,
+          "sort_order": 0,
+          "title": "Entry 0",
+          "version": 1,
+          "visibility": "players"
+        }
+      ],
+      "journal_folders": [
+        {
+          "id": "00000000-6000-7000-8000-000000000000",
+          "name": "Folder 0",
+          "parent": null,
+          "sort_order": 0,
+          "version": 1
+        },
+        {
+          "id": "00000000-6001-7000-8000-000000000000",
+          "name": "Folder 1",
+          "parent": "00000000-6000-7000-8000-000000000000",
+          "sort_order": 0,
+          "version": 1
+        }
+      ],
+      "library_folders": [],
+      "maps": [
+        {
+          "background_asset_id": null,
+          "description": "",
+          "grid": {
+            "cell_size": 70.0,
+            "kind": "square",
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          },
+          "height": 3000,
+          "id": "00000000-1000-7000-8000-000000000000",
+          "name": "Map 0",
+          "version": 1,
+          "visible_to_players": true,
+          "width": 4000
+        }
+      ],
+      "playlists": [],
+      "plugin_runtime": {
+        "action_stacks": [],
+        "maintained": [],
+        "movements": [],
+        "saves": [],
+        "trigger_runs": [],
+        "visuals": []
+      },
+      "plugins": [
+        {
+          "archive_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "attribution": null,
+          "feature_settings": {},
+          "id": "test-system",
+          "kind": "system",
+          "license": "MIT",
+          "name": "Test",
+          "system": {
+            "computed": {},
+            "conditions": [],
+            "creature_sheet_layout": null,
+            "features": [],
+            "health_thresholds": [
+              75,
+              25,
+              0
+            ],
+            "initiative": "1d20",
+            "inventory": null,
+            "mechanics": {
+              "action_groups": [],
+              "actions": [],
+              "calendar": null,
+              "condition_rules": [],
+              "damage_profiles": [],
+              "gm_panel": [],
+              "interruption_rules": [],
+              "item_types": [],
+              "life": {
+                "dead": "",
+                "npc_dead": "",
+                "unconscious": ""
+              },
+              "maintained_rules": [],
+              "movement_condition": "",
+              "movement_rules": [],
+              "sheet_actions": [],
+              "turn_budgets": [],
+              "turn_resources": []
+            },
+            "resources": [],
+            "rolls": [],
+            "sheet_layout": {
+              "children": [],
+              "type": "section"
+            },
+            "sheet_schema": {
+              "properties": {
+                "hp": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string",
+                  "visible_to_players": true
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "theme": null,
+          "trigger_templates": [],
+          "version": "0.1.0"
+        }
+      ],
+      "roll_requests": [],
+      "rules_view": {
+        "calendar": {
+          "day": 1,
+          "elapsed_days": 0,
+          "hour": 0,
+          "minute": 0,
+          "month": {
+            "en": "January",
+            "ru": "Январь"
+          },
+          "month_index": 0,
+          "period": {
+            "en": "Night",
+            "ru": "Ночь"
+          },
+          "second": 0,
+          "weekday": {
+            "en": "Monday",
+            "ru": "Понедельник"
+          },
+          "year": 1
+        },
+        "characters": [
+          {
+            "character": "00000000-3000-7000-8000-000000000000",
+            "life": "alive"
+          },
+          {
+            "character": "00000000-3001-7000-8000-000000000000",
+            "life": "alive"
+          }
+        ],
+        "tokens": [
+          {
+            "actions": [],
+            "token": "00000000-2000-7000-8000-000000000000"
+          },
+          {
+            "actions": [],
+            "token": "00000000-2001-7000-8000-000000000000"
+          }
+        ]
+      },
+      "seq": 20,
+      "sounds": [],
+      "system_plugin": "test-system",
+      "token_inspector": [
+        {
+          "fields": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ],
+          "token": "00000000-2000-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ],
+          "token": "00000000-2001-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ],
+          "token": "00000000-2003-7000-8000-000000000000"
+        }
+      ],
+      "tokens": [
+        {
+          "asset_id": null,
+          "character_id": "00000000-3000-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2000-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 0",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": "00000000-3001-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2001-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 1",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": null,
+          "disposition": "neutral",
+          "id": "00000000-2003-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 3",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "triggers": [],
+      "users": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000a1",
+          "name": "Gm",
+          "role": "gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a2",
+          "name": "CoGm",
+          "role": "co_gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a3",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a4",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a5",
+          "name": "Spectator",
+          "role": "spectator"
+        }
+      ],
+      "zones": []
+    },
+    "role_spectator": {
+      "assets": [],
+      "board_edges": [],
+      "board_nodes": [],
+      "boards": [],
+      "campaign": {
+        "description": "",
+        "game_clock": {
+          "seconds": 0,
+          "version": 1
+        },
+        "item_states": [],
+        "name": "Test campaign",
+        "token_inspector": {
+          "conceal": [],
+          "reveal": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ]
+        },
+        "version": 1,
+        "visibility": {
+          "icon": null,
+          "name": null,
+          "sheet": []
+        }
+      },
+      "characters": [
+        {
+          "conditions": [],
+          "id": "00000000-3000-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 0",
+          "owner": "00000000-0000-0000-0000-0000000000a3",
+          "sheet_json": "{\"name\":\"Hero 0\"}",
+          "status": "active",
+          "version": 1
+        },
+        {
+          "conditions": [],
+          "id": "00000000-3001-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 1",
+          "owner": "00000000-0000-0000-0000-0000000000a4",
+          "sheet_json": "{\"name\":\"Hero 1\"}",
+          "status": "active",
+          "version": 1
+        }
+      ],
+      "chat": [
+        {
+          "at_ms": null,
+          "body": "message 0",
+          "id": "00000000-8000-7000-8000-000000000000",
+          "kind": "text",
+          "related_characters": [],
+          "roll": null,
+          "sender": "00000000-0000-0000-0000-0000000000a1",
+          "sender_name": "GM",
+          "system": null,
+          "visibility": "all"
+        }
+      ],
+      "combatants": [],
+      "combats": [],
+      "effects": [],
+      "fog": [],
+      "items": [],
+      "journal": [
+        {
+          "author": null,
+          "folder_id": "00000000-6001-7000-8000-000000000000",
+          "id": "00000000-7000-7000-8000-000000000000",
+          "kind": "text",
+          "players_can_edit": false,
+          "sort_order": 0,
+          "title": "Entry 0",
+          "version": 1,
+          "visibility": "players"
+        }
+      ],
+      "journal_folders": [
+        {
+          "id": "00000000-6000-7000-8000-000000000000",
+          "name": "Folder 0",
+          "parent": null,
+          "sort_order": 0,
+          "version": 1
+        },
+        {
+          "id": "00000000-6001-7000-8000-000000000000",
+          "name": "Folder 1",
+          "parent": "00000000-6000-7000-8000-000000000000",
+          "sort_order": 0,
+          "version": 1
+        }
+      ],
+      "library_folders": [],
+      "maps": [
+        {
+          "background_asset_id": null,
+          "description": "",
+          "grid": {
+            "cell_size": 70.0,
+            "kind": "square",
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          },
+          "height": 3000,
+          "id": "00000000-1000-7000-8000-000000000000",
+          "name": "Map 0",
+          "version": 1,
+          "visible_to_players": true,
+          "width": 4000
+        }
+      ],
+      "playlists": [],
+      "plugin_runtime": {
+        "action_stacks": [],
+        "maintained": [],
+        "movements": [],
+        "saves": [],
+        "trigger_runs": [],
+        "visuals": []
+      },
+      "plugins": [
+        {
+          "archive_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "attribution": null,
+          "feature_settings": {},
+          "id": "test-system",
+          "kind": "system",
+          "license": "MIT",
+          "name": "Test",
+          "system": {
+            "computed": {},
+            "conditions": [],
+            "creature_sheet_layout": null,
+            "features": [],
+            "health_thresholds": [
+              75,
+              25,
+              0
+            ],
+            "initiative": "1d20",
+            "inventory": null,
+            "mechanics": {
+              "action_groups": [],
+              "actions": [],
+              "calendar": null,
+              "condition_rules": [],
+              "damage_profiles": [],
+              "gm_panel": [],
+              "interruption_rules": [],
+              "item_types": [],
+              "life": {
+                "dead": "",
+                "npc_dead": "",
+                "unconscious": ""
+              },
+              "maintained_rules": [],
+              "movement_condition": "",
+              "movement_rules": [],
+              "sheet_actions": [],
+              "turn_budgets": [],
+              "turn_resources": []
+            },
+            "resources": [],
+            "rolls": [],
+            "sheet_layout": {
+              "children": [],
+              "type": "section"
+            },
+            "sheet_schema": {
+              "properties": {
+                "hp": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string",
+                  "visible_to_players": true
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "theme": null,
+          "trigger_templates": [],
+          "version": "0.1.0"
+        }
+      ],
+      "roll_requests": [],
+      "rules_view": {
+        "calendar": {
+          "day": 1,
+          "elapsed_days": 0,
+          "hour": 0,
+          "minute": 0,
+          "month": {
+            "en": "January",
+            "ru": "Январь"
+          },
+          "month_index": 0,
+          "period": {
+            "en": "Night",
+            "ru": "Ночь"
+          },
+          "second": 0,
+          "weekday": {
+            "en": "Monday",
+            "ru": "Понедельник"
+          },
+          "year": 1
+        },
+        "characters": [
+          {
+            "character": "00000000-3000-7000-8000-000000000000",
+            "life": "alive"
+          },
+          {
+            "character": "00000000-3001-7000-8000-000000000000",
+            "life": "alive"
+          }
+        ],
+        "tokens": [
+          {
+            "actions": [],
+            "token": "00000000-2000-7000-8000-000000000000"
+          },
+          {
+            "actions": [],
+            "token": "00000000-2001-7000-8000-000000000000"
+          }
+        ]
+      },
+      "seq": 20,
+      "sounds": [],
+      "system_plugin": "test-system",
+      "token_inspector": [
+        {
+          "fields": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ],
+          "token": "00000000-2000-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ],
+          "token": "00000000-2001-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ],
+          "token": "00000000-2003-7000-8000-000000000000"
+        }
+      ],
+      "tokens": [
+        {
+          "asset_id": null,
+          "character_id": "00000000-3000-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2000-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 0",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": "00000000-3001-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2001-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 1",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": null,
+          "disposition": "neutral",
+          "id": "00000000-2003-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 3",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "triggers": [],
+      "users": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000a1",
+          "name": "Gm",
+          "role": "gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a2",
+          "name": "CoGm",
+          "role": "co_gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a3",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a4",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a5",
+          "name": "Spectator",
+          "role": "spectator"
+        }
+      ],
+      "zones": []
+    },
+    "spectator": {
+      "assets": [],
+      "board_edges": [],
+      "board_nodes": [],
+      "boards": [],
+      "campaign": {
+        "description": "",
+        "game_clock": {
+          "seconds": 0,
+          "version": 1
+        },
+        "item_states": [],
+        "name": "Test campaign",
+        "token_inspector": {
+          "conceal": [],
+          "reveal": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ]
+        },
+        "version": 1,
+        "visibility": {
+          "icon": null,
+          "name": null,
+          "sheet": []
+        }
+      },
+      "characters": [
+        {
+          "conditions": [],
+          "id": "00000000-3000-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 0",
+          "owner": "00000000-0000-0000-0000-0000000000a3",
+          "sheet_json": "{\"name\":\"Hero 0\"}",
+          "status": "active",
+          "version": 1
+        },
+        {
+          "conditions": [],
+          "id": "00000000-3001-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 1",
+          "owner": "00000000-0000-0000-0000-0000000000a4",
+          "sheet_json": "{\"name\":\"Hero 1\"}",
+          "status": "active",
+          "version": 1
+        }
+      ],
+      "chat": [
+        {
+          "at_ms": null,
+          "body": "message 0",
+          "id": "00000000-8000-7000-8000-000000000000",
+          "kind": "text",
+          "related_characters": [],
+          "roll": null,
+          "sender": "00000000-0000-0000-0000-0000000000a1",
+          "sender_name": "GM",
+          "system": null,
+          "visibility": "all"
+        }
+      ],
+      "combatants": [],
+      "combats": [],
+      "effects": [],
+      "fog": [],
+      "items": [],
+      "journal": [
+        {
+          "author": null,
+          "folder_id": "00000000-6001-7000-8000-000000000000",
+          "id": "00000000-7000-7000-8000-000000000000",
+          "kind": "text",
+          "players_can_edit": false,
+          "sort_order": 0,
+          "title": "Entry 0",
+          "version": 1,
+          "visibility": "players"
+        }
+      ],
+      "journal_folders": [
+        {
+          "id": "00000000-6000-7000-8000-000000000000",
+          "name": "Folder 0",
+          "parent": null,
+          "sort_order": 0,
+          "version": 1
+        },
+        {
+          "id": "00000000-6001-7000-8000-000000000000",
+          "name": "Folder 1",
+          "parent": "00000000-6000-7000-8000-000000000000",
+          "sort_order": 0,
+          "version": 1
+        }
+      ],
+      "library_folders": [],
+      "maps": [
+        {
+          "background_asset_id": null,
+          "description": "",
+          "grid": {
+            "cell_size": 70.0,
+            "kind": "square",
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          },
+          "height": 3000,
+          "id": "00000000-1000-7000-8000-000000000000",
+          "name": "Map 0",
+          "version": 1,
+          "visible_to_players": true,
+          "width": 4000
+        }
+      ],
+      "playlists": [],
+      "plugin_runtime": {
+        "action_stacks": [],
+        "maintained": [],
+        "movements": [],
+        "saves": [],
+        "trigger_runs": [],
+        "visuals": []
+      },
+      "plugins": [
+        {
+          "archive_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "attribution": null,
+          "feature_settings": {},
+          "id": "test-system",
+          "kind": "system",
+          "license": "MIT",
+          "name": "Test",
+          "system": {
+            "computed": {},
+            "conditions": [],
+            "creature_sheet_layout": null,
+            "features": [],
+            "health_thresholds": [
+              75,
+              25,
+              0
+            ],
+            "initiative": "1d20",
+            "inventory": null,
+            "mechanics": {
+              "action_groups": [],
+              "actions": [],
+              "calendar": null,
+              "condition_rules": [],
+              "damage_profiles": [],
+              "gm_panel": [],
+              "interruption_rules": [],
+              "item_types": [],
+              "life": {
+                "dead": "",
+                "npc_dead": "",
+                "unconscious": ""
+              },
+              "maintained_rules": [],
+              "movement_condition": "",
+              "movement_rules": [],
+              "sheet_actions": [],
+              "turn_budgets": [],
+              "turn_resources": []
+            },
+            "resources": [],
+            "rolls": [],
+            "sheet_layout": {
+              "children": [],
+              "type": "section"
+            },
+            "sheet_schema": {
+              "properties": {
+                "hp": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string",
+                  "visible_to_players": true
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "theme": null,
+          "trigger_templates": [],
+          "version": "0.1.0"
+        }
+      ],
+      "roll_requests": [],
+      "rules_view": {
+        "calendar": {
+          "day": 1,
+          "elapsed_days": 0,
+          "hour": 0,
+          "minute": 0,
+          "month": {
+            "en": "January",
+            "ru": "Январь"
+          },
+          "month_index": 0,
+          "period": {
+            "en": "Night",
+            "ru": "Ночь"
+          },
+          "second": 0,
+          "weekday": {
+            "en": "Monday",
+            "ru": "Понедельник"
+          },
+          "year": 1
+        },
+        "characters": [
+          {
+            "character": "00000000-3000-7000-8000-000000000000",
+            "life": "alive"
+          },
+          {
+            "character": "00000000-3001-7000-8000-000000000000",
+            "life": "alive"
+          }
+        ],
+        "tokens": []
+      },
+      "seq": 20,
+      "sounds": [],
+      "system_plugin": "test-system",
+      "token_inspector": [
+        {
+          "fields": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ],
+          "token": "00000000-2000-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ],
+          "token": "00000000-2001-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ],
+          "token": "00000000-2003-7000-8000-000000000000"
+        }
+      ],
+      "tokens": [
+        {
+          "asset_id": null,
+          "character_id": "00000000-3000-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2000-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 0",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": "00000000-3001-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2001-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 1",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": null,
+          "disposition": "neutral",
+          "id": "00000000-2003-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 3",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "triggers": [],
+      "users": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000a1",
+          "name": "Gm",
+          "role": "gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a2",
+          "name": "CoGm",
+          "role": "co_gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a3",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a4",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a5",
+          "name": "Spectator",
+          "role": "spectator"
+        }
+      ],
+      "zones": []
+    },
+    "spectator_owner": {
+      "assets": [],
+      "board_edges": [],
+      "board_nodes": [],
+      "boards": [],
+      "campaign": {
+        "description": "",
+        "game_clock": {
+          "seconds": 0,
+          "version": 1
+        },
+        "item_states": [],
+        "name": "Test campaign",
+        "token_inspector": {
+          "conceal": [],
+          "reveal": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ]
+        },
+        "version": 1,
+        "visibility": {
+          "icon": null,
+          "name": null,
+          "sheet": []
+        }
+      },
+      "characters": [
+        {
+          "conditions": [],
+          "id": "00000000-3000-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 0",
+          "owner": "00000000-0000-0000-0000-0000000000a3",
+          "sheet_json": "{\"name\":\"Hero 0\"}",
+          "status": "active",
+          "version": 1
+        },
+        {
+          "conditions": [],
+          "id": "00000000-3001-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 1",
+          "owner": "00000000-0000-0000-0000-0000000000a4",
+          "sheet_json": "{\"name\":\"Hero 1\"}",
+          "status": "active",
+          "version": 1
+        }
+      ],
+      "chat": [
+        {
+          "at_ms": null,
+          "body": "message 0",
+          "id": "00000000-8000-7000-8000-000000000000",
+          "kind": "text",
+          "related_characters": [],
+          "roll": null,
+          "sender": "00000000-0000-0000-0000-0000000000a1",
+          "sender_name": "GM",
+          "system": null,
+          "visibility": "all"
+        }
+      ],
+      "combatants": [],
+      "combats": [],
+      "effects": [],
+      "fog": [],
+      "items": [],
+      "journal": [
+        {
+          "author": null,
+          "folder_id": "00000000-6001-7000-8000-000000000000",
+          "id": "00000000-7000-7000-8000-000000000000",
+          "kind": "text",
+          "players_can_edit": false,
+          "sort_order": 0,
+          "title": "Entry 0",
+          "version": 1,
+          "visibility": "players"
+        }
+      ],
+      "journal_folders": [
+        {
+          "id": "00000000-6000-7000-8000-000000000000",
+          "name": "Folder 0",
+          "parent": null,
+          "sort_order": 0,
+          "version": 1
+        },
+        {
+          "id": "00000000-6001-7000-8000-000000000000",
+          "name": "Folder 1",
+          "parent": "00000000-6000-7000-8000-000000000000",
+          "sort_order": 0,
+          "version": 1
+        }
+      ],
+      "library_folders": [],
+      "maps": [
+        {
+          "background_asset_id": null,
+          "description": "",
+          "grid": {
+            "cell_size": 70.0,
+            "kind": "square",
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          },
+          "height": 3000,
+          "id": "00000000-1000-7000-8000-000000000000",
+          "name": "Map 0",
+          "version": 1,
+          "visible_to_players": true,
+          "width": 4000
+        }
+      ],
+      "playlists": [],
+      "plugin_runtime": {
+        "action_stacks": [],
+        "maintained": [],
+        "movements": [],
+        "saves": [],
+        "trigger_runs": [],
+        "visuals": []
+      },
+      "plugins": [
+        {
+          "archive_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "attribution": null,
+          "feature_settings": {},
+          "id": "test-system",
+          "kind": "system",
+          "license": "MIT",
+          "name": "Test",
+          "system": {
+            "computed": {},
+            "conditions": [],
+            "creature_sheet_layout": null,
+            "features": [],
+            "health_thresholds": [
+              75,
+              25,
+              0
+            ],
+            "initiative": "1d20",
+            "inventory": null,
+            "mechanics": {
+              "action_groups": [],
+              "actions": [],
+              "calendar": null,
+              "condition_rules": [],
+              "damage_profiles": [],
+              "gm_panel": [],
+              "interruption_rules": [],
+              "item_types": [],
+              "life": {
+                "dead": "",
+                "npc_dead": "",
+                "unconscious": ""
+              },
+              "maintained_rules": [],
+              "movement_condition": "",
+              "movement_rules": [],
+              "sheet_actions": [],
+              "turn_budgets": [],
+              "turn_resources": []
+            },
+            "resources": [],
+            "rolls": [],
+            "sheet_layout": {
+              "children": [],
+              "type": "section"
+            },
+            "sheet_schema": {
+              "properties": {
+                "hp": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string",
+                  "visible_to_players": true
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "theme": null,
+          "trigger_templates": [],
+          "version": "0.1.0"
+        }
+      ],
+      "roll_requests": [],
+      "rules_view": {
+        "calendar": {
+          "day": 1,
+          "elapsed_days": 0,
+          "hour": 0,
+          "minute": 0,
+          "month": {
+            "en": "January",
+            "ru": "Январь"
+          },
+          "month_index": 0,
+          "period": {
+            "en": "Night",
+            "ru": "Ночь"
+          },
+          "second": 0,
+          "weekday": {
+            "en": "Monday",
+            "ru": "Понедельник"
+          },
+          "year": 1
+        },
+        "characters": [
+          {
+            "character": "00000000-3000-7000-8000-000000000000",
+            "life": "alive"
+          },
+          {
+            "character": "00000000-3001-7000-8000-000000000000",
+            "life": "alive"
+          }
+        ],
+        "tokens": []
+      },
+      "seq": 20,
+      "sounds": [],
+      "system_plugin": "test-system",
+      "token_inspector": [
+        {
+          "fields": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ],
+          "token": "00000000-2000-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ],
+          "token": "00000000-2001-7000-8000-000000000000"
+        },
+        {
+          "fields": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ],
+          "token": "00000000-2003-7000-8000-000000000000"
+        }
+      ],
+      "tokens": [
+        {
+          "asset_id": null,
+          "character_id": "00000000-3000-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2000-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 0",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": "00000000-3001-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2001-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 1",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": null,
+          "disposition": "neutral",
+          "id": "00000000-2003-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 3",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "triggers": [],
+      "users": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000a1",
+          "name": "Gm",
+          "role": "gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a2",
+          "name": "CoGm",
+          "role": "co_gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a3",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a4",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a5",
+          "name": "Spectator",
+          "role": "spectator"
+        }
+      ],
+      "zones": []
+    }
+  },
+  "system_change": {
+    "after": {
+      "assets": [],
+      "board_edges": [],
+      "board_nodes": [],
+      "boards": [],
+      "campaign": {
+        "description": "",
+        "game_clock": {
+          "seconds": 0,
+          "version": 1
+        },
+        "item_states": [],
+        "name": "Test campaign",
+        "token_inspector": {
+          "conceal": [],
+          "reveal": [
+            "name",
+            "size",
+            "character",
+            "conditions"
+          ]
+        },
+        "version": 1,
+        "visibility": {
+          "icon": null,
+          "name": null,
+          "sheet": []
+        }
+      },
+      "characters": [
+        {
+          "conditions": [],
+          "id": "00000000-3000-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 0",
+          "owner": "00000000-0000-0000-0000-0000000000a3",
+          "sheet_json": "{}",
+          "status": "active",
+          "version": 1
+        },
+        {
+          "conditions": [],
+          "id": "00000000-3001-7000-8000-000000000000",
+          "kind": "pc",
+          "name": "Hero 1",
+          "owner": "00000000-0000-0000-0000-0000000000a4",
+          "sheet_json": "{}",
+          "status": "active",
+          "version": 1
+        }
+      ],
+      "chat": [],
+      "combatants": [],
+      "combats": [],
+      "effects": [],
+      "fog": [],
+      "items": [],
+      "journal": [
+        {
+          "author": null,
+          "folder_id": "00000000-6001-7000-8000-000000000000",
+          "id": "00000000-7000-7000-8000-000000000000",
+          "kind": "text",
+          "players_can_edit": false,
+          "sort_order": 0,
+          "title": "Entry 0",
+          "version": 1,
+          "visibility": "players"
+        }
+      ],
+      "journal_folders": [
+        {
+          "id": "00000000-6000-7000-8000-000000000000",
+          "name": "Folder 0",
+          "parent": null,
+          "sort_order": 0,
+          "version": 1
+        },
+        {
+          "id": "00000000-6001-7000-8000-000000000000",
+          "name": "Folder 1",
+          "parent": "00000000-6000-7000-8000-000000000000",
+          "sort_order": 0,
+          "version": 1
+        }
+      ],
+      "library_folders": [],
+      "maps": [
+        {
+          "background_asset_id": null,
+          "description": "",
+          "grid": {
+            "cell_size": 70.0,
+            "kind": "square",
+            "offset_x": 0.0,
+            "offset_y": 0.0
+          },
+          "height": 3000,
+          "id": "00000000-1000-7000-8000-000000000000",
+          "name": "Map 0",
+          "version": 1,
+          "visible_to_players": true,
+          "width": 4000
+        }
+      ],
+      "playlists": [],
+      "plugin_runtime": {
+        "action_stacks": [],
+        "maintained": [],
+        "movements": [],
+        "saves": [],
+        "trigger_runs": [],
+        "visuals": []
+      },
+      "plugins": [
+        {
+          "archive_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "attribution": null,
+          "feature_settings": {},
+          "id": "test-system",
+          "kind": "system",
+          "license": "MIT",
+          "name": "Test",
+          "system": {
+            "computed": {},
+            "conditions": [],
+            "creature_sheet_layout": null,
+            "features": [],
+            "health_thresholds": [
+              75,
+              25,
+              0
+            ],
+            "initiative": "1d20",
+            "inventory": null,
+            "mechanics": {
+              "action_groups": [],
+              "actions": [],
+              "calendar": null,
+              "condition_rules": [],
+              "damage_profiles": [],
+              "gm_panel": [],
+              "interruption_rules": [],
+              "item_types": [],
+              "life": {
+                "dead": "",
+                "npc_dead": "",
+                "unconscious": ""
+              },
+              "maintained_rules": [],
+              "movement_condition": "",
+              "movement_rules": [],
+              "sheet_actions": [],
+              "turn_budgets": [],
+              "turn_resources": []
+            },
+            "resources": [],
+            "rolls": [],
+            "sheet_layout": {
+              "children": [],
+              "type": "section"
+            },
+            "sheet_schema": {
+              "properties": {
+                "hp": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string",
+                  "visible_to_players": true
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "theme": null,
+          "trigger_templates": [],
+          "version": "0.1.0"
+        }
+      ],
+      "roll_requests": [],
+      "rules_view": {
+        "calendar": {
+          "day": 1,
+          "elapsed_days": 0,
+          "hour": 0,
+          "minute": 0,
+          "month": {
+            "en": "January",
+            "ru": "Январь"
+          },
+          "month_index": 0,
+          "period": {
+            "en": "Night",
+            "ru": "Ночь"
+          },
+          "second": 0,
+          "weekday": {
+            "en": "Monday",
+            "ru": "Понедельник"
+          },
+          "year": 1
+        },
+        "characters": [],
+        "tokens": []
+      },
+      "seq": 20,
+      "sounds": [],
+      "system_plugin": null,
+      "token_inspector": [],
+      "tokens": [
+        {
+          "asset_id": null,
+          "character_id": "00000000-3000-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2000-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 0",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": "00000000-3001-7000-8000-000000000000",
+          "disposition": "neutral",
+          "id": "00000000-2001-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 1",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset_id": null,
+          "character_id": null,
+          "disposition": "neutral",
+          "id": "00000000-2003-7000-8000-000000000000",
+          "inspector": null,
+          "layer": "tokens",
+          "map_id": "00000000-1000-7000-8000-000000000000",
+          "name": "Token 3",
+          "rotation": 0.0,
+          "scale": 1.0,
+          "version": 1,
+          "visible": true,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "triggers": [],
+      "users": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000a1",
+          "name": "Gm",
+          "role": "gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a2",
+          "name": "CoGm",
+          "role": "co_gm"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a3",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a4",
+          "name": "Player",
+          "role": "player"
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000a5",
+          "name": "Spectator",
+          "role": "spectator"
+        }
+      ],
+      "zones": []
+    },
+    "output": {
+      "resnapshot": true
+    }
+  }
+}

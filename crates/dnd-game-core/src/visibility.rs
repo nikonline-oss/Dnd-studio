@@ -601,7 +601,7 @@ pub fn personal_snapshot<'a>(
                     .get(&view.token)
                     .and_then(|token| token.character_id)
                     .and_then(|id| state.characters.get(&id))
-                    .is_some_and(|c| c.owner == Some(user))
+                    .is_some_and(|c| viewer.owns(c))
         });
     }
     if viewer.role() != Role::Player {
