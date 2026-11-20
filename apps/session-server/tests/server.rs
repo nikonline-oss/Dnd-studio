@@ -577,6 +577,10 @@ async fn only_installed_plugin_packages_are_shared_with_session_participants() {
         let response = h.http.get(&url).bearer_auth(token).send().await.unwrap();
         assert_eq!(response.status(), 200);
         assert_eq!(response.headers()["content-type"], "application/zip");
+        assert_eq!(
+            response.headers()["cache-control"],
+            "private, max-age=31536000, immutable"
+        );
         assert_eq!(response.bytes().await.unwrap().as_ref(), bytes.as_slice());
     }
     let other = h.create().await;
@@ -976,6 +980,10 @@ async fn assets_are_served_to_those_who_may_see_them() {
     let shared = get(Some(mira.token.clone()), SHARED_IMAGE).await.unwrap();
     assert_eq!(shared.status(), 200);
     assert_eq!(shared.headers()["content-type"], "image/webp");
+    assert_eq!(
+        shared.headers()["cache-control"],
+        "private, max-age=31536000, immutable"
+    );
     assert_eq!(shared.bytes().await.unwrap(), SHARED_IMAGE);
     assert_eq!(
         get(Some(mira.token.clone()), HIDDEN_IMAGE)
@@ -1003,6 +1011,24 @@ async fn assets_are_served_to_those_who_may_see_them() {
         .await
         .unwrap();
     assert_eq!(bad.status(), 404);
+    for hash in [
+        "A".repeat(64),
+        "a".repeat(63),
+        "a".repeat(65),
+        "é".repeat(32),
+    ] {
+        let invalid = h
+            .http
+            .get(h.url(&format!(
+                "/api/sessions/{}/assets/{hash}",
+                created.session_id
+            )))
+            .bearer_auth(&gm.token)
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(invalid.status(), 404, "invalid asset hash {hash:?}");
+    }
     h.server.stop().await.unwrap();
 }
 
