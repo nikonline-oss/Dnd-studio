@@ -518,16 +518,27 @@ async fn server_db_opens_migrates_and_enforces_constraints() {
 /// come with a test and an updated table — this count makes that impossible to forget.
 #[test]
 fn query_inventory_matches_adr_0008() {
-    let sources = [
-        include_str!("../src/backup.rs"),
-        include_str!("../src/campaign.rs"),
-        include_str!("../src/connect.rs"),
-        include_str!("../src/server.rs"),
-    ];
-    let count: usize = sources
-        .iter()
-        .map(|s| s.matches("sqlx::query").count())
-        .sum();
+    fn count_queries(dir: &std::path::Path) -> usize {
+        std::fs::read_dir(dir)
+            .unwrap()
+            .map(|entry| {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    count_queries(&path)
+                } else if path.extension().is_some_and(|ext| ext == "rs") {
+                    let source = std::fs::read_to_string(path).unwrap();
+                    source.matches("sqlx::query").count()
+                        + source.matches("super::json::load(").count()
+                        + source.matches("super::json::upsert_versioned(").count()
+                } else {
+                    0
+                }
+            })
+            .sum()
+    }
+    // The two shared JSON execution sites have no SQL of their own. Count their concrete
+    // callers instead, and scan submodules so moving a query cannot hide it from the inventory.
+    let count = count_queries(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src")) - 2;
     assert_eq!(
         count, 102,
         "runtime queries changed: add a real-SQLite test and update the table in docs/adr/0008-db-conventions.md"

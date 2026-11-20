@@ -45,7 +45,9 @@ ADR-0002 выбрал SQLite. Нужно зафиксировать, как им
 
 - **Каждый runtime-запрос покрыт тестом на реальной SQLite** (файл во временной папке или
   `:memory:`). Тест `query_inventory_matches_adr_0008` (`crates/dnd-db/tests/queries.rs`) считает
-  вхождения `sqlx::query` в исходниках: добавили запрос без теста и без строки ниже — CI падает.
+  вхождения `sqlx::query` во всех исходниках `src/`, включая вложенные модули: добавили запрос
+  без теста и без строки ниже — CI падает. Общие операции `campaign/store/json.rs` считаются
+  по конкретным вызовам `load` и `upsert_versioned` с SQL, а не по двум местам исполнения.
 - `build.rs` в `dnd-db` пересобирает крейт при изменении `migrations/`: `sqlx::migrate!` встраивает
   миграции при компиляции, а cargo сам эту папку не отслеживает.
 - Append-only таблицы со ссылкой `ON DELETE SET NULL` (`chat_messages.sender_user_id`,

@@ -3,8 +3,8 @@
 //!
 //! The domain type and the row differ in three ways the adapter owns: enums are stored as strings,
 //! ids and owners as text, and the sheet is a JSON document in one column. Everything else in the
-//! core keeps working with [`CharacterDto`]; only this module and the SQL statements in
-//! `campaign.rs` know the column layout.
+//! core keeps working with [`CharacterDto`]; this adapter owns column conversions, while
+//! `campaign/store/characters.rs` owns the SQL.
 
 use dnd_protocol::{CharacterDto, CharacterId, CharacterKind, CharacterStatus, UserId, Version};
 
@@ -12,13 +12,15 @@ use crate::codec::{enum_from_str, enum_to_str, opt_uuid_from_str, uuid_from_str}
 use crate::error::DbResult;
 
 /// One `characters` row.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, sqlx::FromRow)]
 pub struct StoredCharacter {
     pub id: String,
     pub kind: String,
     pub name: String,
+    #[sqlx(rename = "owner_user_id")]
     pub owner: Option<String>,
     pub status: String,
+    #[sqlx(rename = "sheet_data")]
     pub sheet: String,
     pub conditions: String,
     pub version: i64,
