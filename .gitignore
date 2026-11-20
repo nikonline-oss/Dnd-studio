@@ -21,6 +21,9 @@ apps/desktop/src-tauri/gen/schemas/
 *.sqlite-wal
 *.sqlite-shm
 /data/
+/.workboard/
+docs/workboard/*.lock
+docs/workboard/*.tmp
 
 # OS / editors
 .DS_Store

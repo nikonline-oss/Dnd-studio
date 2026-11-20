@@ -13,7 +13,8 @@
     "test": "pnpm -r --if-present test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "workboard": "node tools/workboard/server.mjs"
+    "workboard": "node tools/workboard/server.mjs",
+    "test:workboard": "node --test tools/workboard/tests/*.test.mjs"
   },
   "devDependencies": {
     "lefthook": "2.2.2",

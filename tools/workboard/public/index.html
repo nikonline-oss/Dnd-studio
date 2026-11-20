@@ -15,6 +15,9 @@
       </div>
       <nav class="tabs" role="tablist">
         <button class="tab active" data-view="board" role="tab">Доска</button>
+        <button class="tab" data-view="notifications" role="tab">
+          Уведомления<span id="notification-count" class="notification-count" hidden>0</span>
+        </button>
         <button class="tab" data-view="files" role="tab">Файлы</button>
         <button class="tab" data-view="changes" role="tab">Изменения</button>
       </nav>
@@ -24,6 +27,25 @@
     </header>
 
     <main id="board" class="board" role="tabpanel"></main>
+
+    <section
+      id="notifications"
+      class="notifications hidden"
+      role="tabpanel"
+      aria-label="Уведомления"
+    >
+      <header>
+        <h1>Уведомления и вопросы</h1>
+        <p class="muted">
+          Здесь я предлагаю варианты и задаю вопросы по работе. Выберите ответ или напишите свой —
+          возвращаться в консоль не нужно.
+        </p>
+        <p id="agent-status" class="muted" role="status">Проверяем подключение Codex…</p>
+        <p id="notifications-error" class="notification-error" role="alert"></p>
+      </header>
+      <div id="notification-list" class="notification-list"></div>
+      <p id="notifications-empty" class="empty">Новых вопросов нет.</p>
+    </section>
 
     <section id="files" class="split hidden">
       <aside class="tree" id="tree"></aside>

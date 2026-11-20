@@ -76,5 +76,6 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm test:workboard
       - name: production build
         run: pnpm --filter @dndstudio/desktop exec vite build

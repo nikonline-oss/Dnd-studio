@@ -6,6 +6,7 @@ cd "$(dirname "$0")/../.."
 BINDINGS=apps/desktop/src/shared/ipc/bindings.ts
 bindings_before=$(git hash-object "$BINDINGS" 2>/dev/null || echo none)
 
+echo "== workboard";    node --test tools/workboard/tests/*.test.mjs
 echo "== cargo fmt";    cargo fmt --all --check
 echo "== cargo clippy"; cargo clippy --workspace --all-targets --locked -- -D warnings
 echo "== cargo test";   cargo test --workspace --locked

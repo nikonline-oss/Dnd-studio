@@ -1,0 +1,112 @@
+/* ---------- drawer ---------- */
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(560px, 100vw);
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  padding: 20px;
+  overflow-y: auto;
+  box-shadow: -20px 0 40px rgba(0, 0, 0, 0.4);
+  z-index: 10;
+}
+
+.drawer-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.drawer-head h2 {
+  margin: 0;
+  font-size: 15px;
+  flex: 1;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.field > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.checks-list {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 12px;
+}
+
+.check {
+  display: grid;
+  grid-template-columns: 118px 1fr;
+  gap: 6px;
+  align-items: center;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.check input {
+  font-size: 12px;
+  padding: 3px 6px;
+}
+
+.check select {
+  font-size: 12px;
+  padding: 3px 4px;
+}
+
+.check.pass {
+  border-left: 3px solid var(--ok);
+}
+
+.check.fail {
+  border-left: 3px solid var(--bad);
+}
+
+.check.pending {
+  border-left: 3px solid var(--border);
+}
+
+.file-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.file-links button {
+  font-size: 12px;
+  padding: 3px 8px;
+}
+
+.drawer-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+  position: sticky;
+  bottom: -20px;
+  background: linear-gradient(transparent, var(--panel) 30%);
+  padding: 16px 0 4px;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 16px;
+  text-align: center;
+}

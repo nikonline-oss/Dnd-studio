@@ -13,3 +13,5 @@ apps/desktop/src-tauri/gen/
 .codewhale/
 # Runtime state written by the workboard CLI (`tools/workboard`), not project source.
 docs/workboard/tasks.json
+docs/workboard/notifications.json
+.workboard/
