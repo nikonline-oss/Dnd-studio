@@ -3,7 +3,8 @@ import { createEvent, fireEvent, render, screen, within } from '@testing-library
 import { mockConvertFileSrc, mockIPC } from '@tauri-apps/api/mocks';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { UnifiedLibrary, pictureMarkdown } from './UnifiedLibrary';
+import { UnifiedLibrary } from './UnifiedLibrary';
+import { pictureMarkdown } from './mediaHelpers';
 import type {
   AssetDto,
   CampaignInfo,
