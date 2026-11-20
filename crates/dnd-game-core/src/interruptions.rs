@@ -203,8 +203,8 @@ fn rule_matches(
     {
         return false;
     }
-    crate::triggers::expr_holds(s, rc, &BTreeMap::new(), &rule.source_condition)
-        && crate::triggers::expr_holds(s, cc, &BTreeMap::new(), &rule.target_condition)
+    crate::rule_eval::expr_holds(s, rc, &BTreeMap::new(), &rule.source_condition)
+        && crate::rule_eval::expr_holds(s, cc, &BTreeMap::new(), &rule.target_condition)
 }
 fn offers(s: &GameState, source: &TokenDto, a: &PluginAction) -> Vec<ReactionOffer> {
     let Some(rules) = s.rules() else {
@@ -374,7 +374,7 @@ fn commit(
     for (id, amount) in costs {
         let current = work.characters.get(&c.id).ok_or_else(invalid)?;
         let (mut events, delta) =
-            crate::triggers::apply_resource_change_delta(&work, current, &id, amount, false, rng);
+            crate::resources::apply_resource_change_delta(&work, current, &id, amount, false, rng);
         if delta != Some(-amount) {
             return Err(invalid());
         }

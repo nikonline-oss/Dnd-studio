@@ -113,7 +113,7 @@ pub(crate) fn tick_turn(work: &mut GameState, token: TokenId, rng: &mut dyn Game
         if let (Some(character), Some(resource), Some(dice)) =
             (character, effect.resource.clone(), effect.dice.clone())
         {
-            for event in crate::triggers::change_resource(
+            for event in crate::resources::change_resource(
                 work,
                 &character,
                 &resource,

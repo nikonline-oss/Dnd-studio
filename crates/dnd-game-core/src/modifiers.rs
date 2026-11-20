@@ -99,13 +99,7 @@ impl Context for RuleContext<'_> {
     }
 }
 fn holds(context: &impl Context, expression: &str) -> bool {
-    expression.is_empty()
-        || dnd_expr::Expr::parse(expression)
-            .and_then(|e| e.eval(context))
-            .is_ok_and(|v| {
-                v.as_bool()
-                    .unwrap_or_else(|| v.as_integer().is_ok_and(|n| n != 0))
-            })
+    expression.is_empty() || crate::rule_eval::expression_holds(context, expression)
 }
 /// Conditions a character has: stored ones, those of its token effects, and those its active
 /// items grant (ADR-0062). Plugins decide what each condition does.

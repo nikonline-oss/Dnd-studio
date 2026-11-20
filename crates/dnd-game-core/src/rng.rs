@@ -5,6 +5,13 @@ pub trait GameRng {
     fn next_u64(&mut self) -> u64;
 }
 
+/// Any core-created entity id uses the same two draws, in the same order. Typed wrappers
+/// belong to their caller; uniqueness retries stay with the operation's collision policy.
+pub(crate) fn entity_id(rng: &mut dyn GameRng) -> dnd_protocol::Uuid {
+    let bits = (u128::from(rng.next_u64()) << 64) | u128::from(rng.next_u64());
+    dnd_protocol::uuid_v7_from_random(bits)
+}
+
 /// Small deterministic PRNG (SplitMix64). Used in tests and wherever reproducibility from a
 /// seed matters more than cryptographic quality.
 #[derive(Clone, Debug)]

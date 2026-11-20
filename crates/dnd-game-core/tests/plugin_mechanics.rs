@@ -7,6 +7,14 @@ use dnd_protocol::arbitrary::{
 };
 use dnd_protocol::*;
 
+#[path = "plugin_mechanics/baseline.rs"]
+mod baseline;
+
+#[path = "plugin_mechanics/roll_variables.rs"]
+mod roll_variables;
+#[path = "plugin_mechanics/validation.rs"]
+mod validation;
+
 fn world() -> GameState {
     let mut state = table_state();
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../plugins/system-srd5");

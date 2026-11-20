@@ -5,7 +5,7 @@
 use dnd_dice::{DiceRng, Expr, Sign, TermDetail};
 use dnd_protocol::{
     ChatKind, ChatMessageDto, ChatMessageId, ChatVisibility, DiceRollDto, DiceTermDto, DieDto,
-    Event, Intent, MAX_CHAT_LEN, RejectReason, SystemMessage, uuid_v7_from_random,
+    Event, Intent, MAX_CHAT_LEN, RejectReason, SystemMessage,
 };
 
 use crate::permissions::Actor;
@@ -176,8 +176,7 @@ pub(crate) fn system_for_character(
 
 /// A chat message id drawn from the core's RNG (deterministic for a seed).
 pub(crate) fn message_id(rng: &mut dyn GameRng) -> ChatMessageId {
-    let bits = (u128::from(rng.next_u64()) << 64) | u128::from(rng.next_u64());
-    ChatMessageId(uuid_v7_from_random(bits))
+    ChatMessageId(crate::rng::entity_id(rng))
 }
 
 pub(crate) fn posted(message: ChatMessageDto) -> Event {

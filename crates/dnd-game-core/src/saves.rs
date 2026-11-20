@@ -91,7 +91,7 @@ pub(crate) fn start(
             continue;
         }
         let automatic = !action.save_failure.is_empty()
-            && crate::triggers::expr_holds(state, c, &BTreeMap::new(), &action.save_failure);
+            && crate::rule_eval::expr_holds(state, c, &BTreeMap::new(), &action.save_failure);
         group.targets.push(SaveTarget {
             token: t.id,
             character: c.id,
@@ -149,7 +149,7 @@ pub(crate) fn resolve(
     let mut work = state.clone();
     let mut out = Vec::new();
     let automatic = !group.action.save_failure.is_empty()
-        && crate::triggers::expr_holds(state, c, &BTreeMap::new(), &group.action.save_failure);
+        && crate::rule_eval::expr_holds(state, c, &BTreeMap::new(), &group.action.save_failure);
     let success = if automatic {
         group.targets[pos].status = SaveStatus::AutomaticFailure;
         false
@@ -178,7 +178,7 @@ pub(crate) fn resolve(
             .action
             .hit
             .as_ref()
-            .is_some_and(|e| crate::triggers::expr_holds(state, c, &vars, e));
+            .is_some_and(|e| crate::rule_eval::expr_holds(state, c, &vars, e));
         group.targets[pos].status = if success {
             SaveStatus::Succeeded
         } else {
@@ -274,7 +274,7 @@ pub(crate) fn cleanup(
                 if target.status == SaveStatus::Pending
                     && work.characters.get(&target.character).is_some_and(|c| {
                         !g.action.save_failure.is_empty()
-                            && crate::triggers::expr_holds(
+                            && crate::rule_eval::expr_holds(
                                 &work,
                                 c,
                                 &BTreeMap::new(),

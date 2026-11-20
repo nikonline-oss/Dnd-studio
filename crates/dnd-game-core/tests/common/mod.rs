@@ -2,7 +2,7 @@
 
 #![allow(dead_code)]
 
-use dnd_game_core::{Actor, GameState, RuleError, SplitMix64, apply, evolve_all};
+use dnd_game_core::{Actor, GameRng, GameState, RuleError, SplitMix64, apply, evolve_all};
 use dnd_protocol::arbitrary::{pooled_character_id, pooled_map_id, pooled_token_id};
 use dnd_protocol::*;
 use uuid::Uuid;
@@ -12,6 +12,28 @@ pub const CO_GM: UserId = UserId(Uuid::from_u128(0xA2));
 pub const PLAYER: UserId = UserId(Uuid::from_u128(0xA3));
 pub const OTHER_PLAYER: UserId = UserId(Uuid::from_u128(0xA4));
 pub const SPECTATOR: UserId = UserId(Uuid::from_u128(0xA5));
+
+/// Deterministic stream with a counter for event/continuation regression fixtures.
+pub struct CountingRng {
+    source: SplitMix64,
+    pub calls: usize,
+}
+
+impl CountingRng {
+    pub fn new(seed: u64) -> Self {
+        Self {
+            source: SplitMix64::new(seed),
+            calls: 0,
+        }
+    }
+}
+
+impl GameRng for CountingRng {
+    fn next_u64(&mut self) -> u64 {
+        self.calls += 1;
+        self.source.next_u64()
+    }
+}
 
 pub fn actor(role: Role) -> Actor {
     let user_id = match role {

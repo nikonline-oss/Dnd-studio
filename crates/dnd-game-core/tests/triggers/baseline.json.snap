@@ -1,0 +1,1502 @@
+{
+  "manual": {
+    "batches": [
+      {
+        "rejected": {
+          "code": "forbidden"
+        },
+        "rng_calls": 0
+      },
+      {
+        "events": [
+          {
+            "fired": {
+              "character": "00000000-3000-7000-8000-000000000000",
+              "map_id": "00000000-1000-7000-8000-000000000000",
+              "name": "Secret passage",
+              "token": "00000000-2000-7000-8000-000000000000",
+              "trigger": "00000000-755a-7000-8000-000000000000"
+            },
+            "kind": "trigger_fired"
+          },
+          {
+            "kind": "trigger_updated",
+            "trigger": {
+              "definition": {
+                "condition": null,
+                "enabled": true,
+                "event": {
+                  "type": "manual"
+                },
+                "map_ids": [
+                  "00000000-1000-7000-8000-000000000000"
+                ],
+                "name": "Secret passage",
+                "once": true,
+                "steps": [
+                  {
+                    "action": {
+                      "attack": null,
+                      "dice": "1d4",
+                      "heal": false,
+                      "manual": true,
+                      "resource": "hp",
+                      "target": {
+                        "type": "map"
+                      },
+                      "type": "change_resource"
+                    },
+                    "when": null
+                  },
+                  {
+                    "action": {
+                      "target": {
+                        "id": "00000000-7411-7000-8000-000000000000",
+                        "kind": "node"
+                      },
+                      "type": "reveal"
+                    },
+                    "when": "@roll.count == 2 && @roll.delta < 0"
+                  }
+                ],
+                "tokens": []
+              },
+              "fired": true,
+              "fired_maps": [
+                "00000000-1000-7000-8000-000000000000"
+              ],
+              "id": "00000000-755a-7000-8000-000000000000",
+              "version": 2
+            }
+          },
+          {
+            "kind": "chat_message_posted",
+            "message": {
+              "at_ms": null,
+              "body": "",
+              "id": "651fec43-e392-7e39-8bc0-78dfd074d138",
+              "kind": "system",
+              "related_characters": [
+                "00000000-3000-7000-8000-000000000000"
+              ],
+              "roll": null,
+              "sender": null,
+              "sender_name": "",
+              "system": {
+                "code": "roll_requested",
+                "label": "Secret passage",
+                "name": "Hero 0"
+              },
+              "visibility": "gm"
+            }
+          },
+          {
+            "kind": "roll_requested",
+            "request": {
+              "character": "00000000-3000-7000-8000-000000000000",
+              "damage_dice": "1d4",
+              "delta": null,
+              "dice": "1d4",
+              "heal": false,
+              "hit": null,
+              "id": "e994692e-463d-7180-b8d5-db6f3e1919e8",
+              "label": "Secret passage",
+              "resource": "hp",
+              "status": "pending",
+              "token": "00000000-2000-7000-8000-000000000000",
+              "total": null,
+              "trigger": "00000000-755a-7000-8000-000000000000",
+              "version": 1
+            }
+          },
+          {
+            "kind": "chat_message_posted",
+            "message": {
+              "at_ms": null,
+              "body": "",
+              "id": "d5df1cb1-89fd-78de-9fc6-6ca803cebaa0",
+              "kind": "system",
+              "related_characters": [
+                "00000000-3001-7000-8000-000000000000"
+              ],
+              "roll": null,
+              "sender": null,
+              "sender_name": "",
+              "system": {
+                "code": "roll_requested",
+                "label": "Secret passage",
+                "name": "Hero 1"
+              },
+              "visibility": "gm"
+            }
+          },
+          {
+            "kind": "roll_requested",
+            "request": {
+              "character": "00000000-3001-7000-8000-000000000000",
+              "damage_dice": "1d4",
+              "delta": null,
+              "dice": "1d4",
+              "heal": false,
+              "hit": null,
+              "id": "9dac7bcb-895f-7a47-8a8a-f55804e00aa1",
+              "label": "Secret passage",
+              "resource": "hp",
+              "status": "pending",
+              "token": "00000000-2001-7000-8000-000000000000",
+              "total": null,
+              "trigger": "00000000-755a-7000-8000-000000000000",
+              "version": 1
+            }
+          },
+          {
+            "kind": "plugin_runtime_updated",
+            "runtime": {
+              "action_stacks": [],
+              "maintained": [],
+              "movements": [],
+              "saves": [],
+              "trigger_runs": [
+                {
+                  "action": "014a7b3f-212a-7006-a4f2-ff92c9834eb2",
+                  "character": "00000000-3000-7000-8000-000000000000",
+                  "map": "00000000-1000-7000-8000-000000000000",
+                  "next_step": 1,
+                  "rolls": [
+                    "9dac7bcb-895f-7a47-8a8a-f55804e00aa1",
+                    "e994692e-463d-7180-b8d5-db6f3e1919e8"
+                  ],
+                  "token": "00000000-2000-7000-8000-000000000000",
+                  "trigger": "00000000-755a-7000-8000-000000000000",
+                  "variables": {},
+                  "version": 2
+                }
+              ],
+              "visuals": []
+            }
+          }
+        ],
+        "limit_reached": false,
+        "rng_calls": 10,
+        "rounds": 1,
+        "stages": [
+          [
+            "intent",
+            7
+          ]
+        ]
+      },
+      {
+        "events": [
+          {
+            "kind": "chat_message_posted",
+            "message": {
+              "at_ms": null,
+              "body": "1d4",
+              "id": "9dd36da2-161c-75e8-b143-663e855682ba",
+              "kind": "roll",
+              "related_characters": [
+                "00000000-3001-7000-8000-000000000000"
+              ],
+              "roll": {
+                "expression": "d4",
+                "terms": [
+                  {
+                    "dice": [
+                      {
+                        "kept": true,
+                        "value": 4
+                      }
+                    ],
+                    "negative": false,
+                    "notation": "d4",
+                    "subtotal": 4
+                  }
+                ],
+                "total": 4
+              },
+              "sender": null,
+              "sender_name": "Secret passage",
+              "system": null,
+              "visibility": "all"
+            }
+          },
+          {
+            "character": {
+              "conditions": [],
+              "id": "00000000-3001-7000-8000-000000000000",
+              "kind": "pc",
+              "name": "Hero 1",
+              "owner": "00000000-0000-0000-0000-0000000000a4",
+              "sheet_json": "{\"abilities\":{\"cha\":10,\"con\":10,\"dex\":10,\"int\":10,\"str\":10,\"wis\":10},\"ac\":10,\"automation\":{\"actions\":1,\"actions_per_turn\":1,\"attack_bonus\":2,\"bonus_actions\":1,\"bonus_actions_per_turn\":1,\"can_counterspell\":false,\"can_react\":true,\"can_see\":true,\"disengaged\":false,\"reach_cells\":1,\"reaction\":1,\"reactions_per_turn\":1,\"slot_casts_remaining\":1,\"spell_dc\":13,\"spell_slots_1\":0,\"spell_slots_1_max\":0,\"spell_slots_3\":0,\"spell_slots_3_max\":0},\"background\":\"\",\"class\":\"\",\"defenses\":{\"immunity\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"reduction\":0,\"resistance\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"vulnerability\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false}},\"hp\":{\"current\":6,\"max\":10,\"temp\":0,\"temporary\":0},\"level\":1,\"notes\":\"\",\"saves\":{\"cha\":false,\"con\":false,\"dex\":false,\"int\":false,\"str\":false,\"wis\":false},\"skills\":{\"acrobatics\":false,\"animal_handling\":false,\"arcana\":false,\"athletics\":false,\"deception\":false,\"history\":false,\"insight\":false,\"intimidation\":false,\"investigation\":false,\"medicine\":false,\"nature\":false,\"perception\":false,\"performance\":false,\"persuasion\":false,\"religion\":false,\"sleight_of_hand\":false,\"stealth\":false,\"survival\":false},\"species\":\"\",\"speed\":30,\"spells\":[]}",
+              "status": "active",
+              "version": 3
+            },
+            "kind": "character_updated"
+          },
+          {
+            "kind": "chat_message_posted",
+            "message": {
+              "at_ms": null,
+              "body": "",
+              "id": "6be1eb4b-500d-7a8c-8d6a-f393c9e1d939",
+              "kind": "system",
+              "related_characters": [
+                "00000000-3001-7000-8000-000000000000"
+              ],
+              "roll": null,
+              "sender": null,
+              "sender_name": "",
+              "system": {
+                "code": "resource_changed",
+                "delta": -4,
+                "name": "Hero 1",
+                "resource": "hp"
+              },
+              "visibility": "all"
+            }
+          },
+          {
+            "kind": "roll_request_updated",
+            "request": {
+              "character": "00000000-3001-7000-8000-000000000000",
+              "damage_dice": "1d4",
+              "delta": -4,
+              "dice": "1d4",
+              "heal": false,
+              "hit": null,
+              "id": "9dac7bcb-895f-7a47-8a8a-f55804e00aa1",
+              "label": "Secret passage",
+              "resource": "hp",
+              "status": "rolled",
+              "token": "00000000-2001-7000-8000-000000000000",
+              "total": 4,
+              "trigger": "00000000-755a-7000-8000-000000000000",
+              "version": 2
+            }
+          }
+        ],
+        "rng_calls": 15,
+        "rounds": 1
+      },
+      {
+        "events": [
+          {
+            "kind": "chat_message_posted",
+            "message": {
+              "at_ms": null,
+              "body": "1d4",
+              "id": "36d7aa84-cd6c-7954-9afc-5e75dcf9ba43",
+              "kind": "roll",
+              "related_characters": [
+                "00000000-3000-7000-8000-000000000000"
+              ],
+              "roll": {
+                "expression": "d4",
+                "terms": [
+                  {
+                    "dice": [
+                      {
+                        "kept": true,
+                        "value": 3
+                      }
+                    ],
+                    "negative": false,
+                    "notation": "d4",
+                    "subtotal": 3
+                  }
+                ],
+                "total": 3
+              },
+              "sender": null,
+              "sender_name": "Secret passage",
+              "system": null,
+              "visibility": "all"
+            }
+          },
+          {
+            "character": {
+              "conditions": [],
+              "id": "00000000-3000-7000-8000-000000000000",
+              "kind": "pc",
+              "name": "Hero 0",
+              "owner": "00000000-0000-0000-0000-0000000000a3",
+              "sheet_json": "{\"abilities\":{\"cha\":10,\"con\":10,\"dex\":10,\"int\":10,\"str\":10,\"wis\":10},\"ac\":10,\"automation\":{\"actions\":1,\"actions_per_turn\":1,\"attack_bonus\":2,\"bonus_actions\":1,\"bonus_actions_per_turn\":1,\"can_counterspell\":false,\"can_react\":true,\"can_see\":true,\"disengaged\":false,\"reach_cells\":1,\"reaction\":1,\"reactions_per_turn\":1,\"slot_casts_remaining\":1,\"spell_dc\":13,\"spell_slots_1\":0,\"spell_slots_1_max\":0,\"spell_slots_3\":0,\"spell_slots_3_max\":0},\"background\":\"\",\"class\":\"\",\"defenses\":{\"immunity\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"reduction\":0,\"resistance\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"vulnerability\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false}},\"hp\":{\"current\":7,\"max\":10,\"temp\":0,\"temporary\":0},\"level\":1,\"notes\":\"\",\"saves\":{\"cha\":false,\"con\":false,\"dex\":false,\"int\":false,\"str\":false,\"wis\":false},\"skills\":{\"acrobatics\":false,\"animal_handling\":false,\"arcana\":false,\"athletics\":false,\"deception\":false,\"history\":false,\"insight\":false,\"intimidation\":false,\"investigation\":false,\"medicine\":false,\"nature\":false,\"perception\":false,\"performance\":false,\"persuasion\":false,\"religion\":false,\"sleight_of_hand\":false,\"stealth\":false,\"survival\":false},\"species\":\"\",\"speed\":30,\"spells\":[]}",
+              "status": "active",
+              "version": 3
+            },
+            "kind": "character_updated"
+          },
+          {
+            "kind": "chat_message_posted",
+            "message": {
+              "at_ms": null,
+              "body": "",
+              "id": "6f80d440-f69e-7627-988f-94b04abbf683",
+              "kind": "system",
+              "related_characters": [
+                "00000000-3000-7000-8000-000000000000"
+              ],
+              "roll": null,
+              "sender": null,
+              "sender_name": "",
+              "system": {
+                "code": "resource_changed",
+                "delta": -3,
+                "name": "Hero 0",
+                "resource": "hp"
+              },
+              "visibility": "all"
+            }
+          },
+          {
+            "kind": "roll_request_updated",
+            "request": {
+              "character": "00000000-3000-7000-8000-000000000000",
+              "damage_dice": "1d4",
+              "delta": -3,
+              "dice": "1d4",
+              "heal": false,
+              "hit": null,
+              "id": "e994692e-463d-7180-b8d5-db6f3e1919e8",
+              "label": "Secret passage",
+              "resource": "hp",
+              "status": "rolled",
+              "token": "00000000-2000-7000-8000-000000000000",
+              "total": 3,
+              "trigger": "00000000-755a-7000-8000-000000000000",
+              "version": 2
+            }
+          },
+          {
+            "kind": "plugin_runtime_updated",
+            "runtime": {
+              "action_stacks": [],
+              "maintained": [],
+              "movements": [],
+              "saves": [],
+              "trigger_runs": [],
+              "visuals": []
+            }
+          },
+          {
+            "kind": "board_node_updated",
+            "node": {
+              "board_id": "00000000-7410-7000-8000-000000000000",
+              "content": {
+                "markdown": "Secret passage",
+                "type": "note"
+              },
+              "height": 1600,
+              "id": "00000000-7411-7000-8000-000000000000",
+              "version": 2,
+              "visibility": "players",
+              "width": 3200,
+              "x": 0,
+              "y": 0
+            }
+          }
+        ],
+        "rng_calls": 20,
+        "rounds": 2
+      },
+      {
+        "rejected": {
+          "code": "invalid",
+          "field": "id"
+        },
+        "rng_calls": 20
+      }
+    ],
+    "characters": {
+      "00000000-3000-7000-8000-000000000000": {
+        "conditions": [],
+        "id": "00000000-3000-7000-8000-000000000000",
+        "kind": "pc",
+        "name": "Hero 0",
+        "owner": "00000000-0000-0000-0000-0000000000a3",
+        "sheet_json": "{\"abilities\":{\"cha\":10,\"con\":10,\"dex\":10,\"int\":10,\"str\":10,\"wis\":10},\"ac\":10,\"automation\":{\"actions\":1,\"actions_per_turn\":1,\"attack_bonus\":2,\"bonus_actions\":1,\"bonus_actions_per_turn\":1,\"can_counterspell\":false,\"can_react\":true,\"can_see\":true,\"disengaged\":false,\"reach_cells\":1,\"reaction\":1,\"reactions_per_turn\":1,\"slot_casts_remaining\":1,\"spell_dc\":13,\"spell_slots_1\":0,\"spell_slots_1_max\":0,\"spell_slots_3\":0,\"spell_slots_3_max\":0},\"background\":\"\",\"class\":\"\",\"defenses\":{\"immunity\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"reduction\":0,\"resistance\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"vulnerability\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false}},\"hp\":{\"current\":7,\"max\":10,\"temp\":0,\"temporary\":0},\"level\":1,\"notes\":\"\",\"saves\":{\"cha\":false,\"con\":false,\"dex\":false,\"int\":false,\"str\":false,\"wis\":false},\"skills\":{\"acrobatics\":false,\"animal_handling\":false,\"arcana\":false,\"athletics\":false,\"deception\":false,\"history\":false,\"insight\":false,\"intimidation\":false,\"investigation\":false,\"medicine\":false,\"nature\":false,\"perception\":false,\"performance\":false,\"persuasion\":false,\"religion\":false,\"sleight_of_hand\":false,\"stealth\":false,\"survival\":false},\"species\":\"\",\"speed\":30,\"spells\":[]}",
+        "status": "active",
+        "version": 3
+      },
+      "00000000-3001-7000-8000-000000000000": {
+        "conditions": [],
+        "id": "00000000-3001-7000-8000-000000000000",
+        "kind": "pc",
+        "name": "Hero 1",
+        "owner": "00000000-0000-0000-0000-0000000000a4",
+        "sheet_json": "{\"abilities\":{\"cha\":10,\"con\":10,\"dex\":10,\"int\":10,\"str\":10,\"wis\":10},\"ac\":10,\"automation\":{\"actions\":1,\"actions_per_turn\":1,\"attack_bonus\":2,\"bonus_actions\":1,\"bonus_actions_per_turn\":1,\"can_counterspell\":false,\"can_react\":true,\"can_see\":true,\"disengaged\":false,\"reach_cells\":1,\"reaction\":1,\"reactions_per_turn\":1,\"slot_casts_remaining\":1,\"spell_dc\":13,\"spell_slots_1\":0,\"spell_slots_1_max\":0,\"spell_slots_3\":0,\"spell_slots_3_max\":0},\"background\":\"\",\"class\":\"\",\"defenses\":{\"immunity\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"reduction\":0,\"resistance\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"vulnerability\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false}},\"hp\":{\"current\":6,\"max\":10,\"temp\":0,\"temporary\":0},\"level\":1,\"notes\":\"\",\"saves\":{\"cha\":false,\"con\":false,\"dex\":false,\"int\":false,\"str\":false,\"wis\":false},\"skills\":{\"acrobatics\":false,\"animal_handling\":false,\"arcana\":false,\"athletics\":false,\"deception\":false,\"history\":false,\"insight\":false,\"intimidation\":false,\"investigation\":false,\"medicine\":false,\"nature\":false,\"perception\":false,\"performance\":false,\"persuasion\":false,\"religion\":false,\"sleight_of_hand\":false,\"stealth\":false,\"survival\":false},\"species\":\"\",\"speed\":30,\"spells\":[]}",
+        "status": "active",
+        "version": 3
+      }
+    },
+    "next_random": "1312515617896149603",
+    "rng_calls": 20,
+    "roll_requests": {
+      "9dac7bcb-895f-7a47-8a8a-f55804e00aa1": {
+        "character": "00000000-3001-7000-8000-000000000000",
+        "damage_dice": "1d4",
+        "delta": -4,
+        "dice": "1d4",
+        "heal": false,
+        "hit": null,
+        "id": "9dac7bcb-895f-7a47-8a8a-f55804e00aa1",
+        "label": "Secret passage",
+        "resource": "hp",
+        "status": "rolled",
+        "token": "00000000-2001-7000-8000-000000000000",
+        "total": 4,
+        "trigger": "00000000-755a-7000-8000-000000000000",
+        "version": 2
+      },
+      "e994692e-463d-7180-b8d5-db6f3e1919e8": {
+        "character": "00000000-3000-7000-8000-000000000000",
+        "damage_dice": "1d4",
+        "delta": -3,
+        "dice": "1d4",
+        "heal": false,
+        "hit": null,
+        "id": "e994692e-463d-7180-b8d5-db6f3e1919e8",
+        "label": "Secret passage",
+        "resource": "hp",
+        "status": "rolled",
+        "token": "00000000-2000-7000-8000-000000000000",
+        "total": 3,
+        "trigger": "00000000-755a-7000-8000-000000000000",
+        "version": 2
+      }
+    },
+    "runtime": {
+      "action_stacks": [],
+      "maintained": [],
+      "movements": [],
+      "saves": [],
+      "trigger_runs": [],
+      "visuals": []
+    }
+  },
+  "scene": {
+    "batches": [
+      {
+        "rejected": {
+          "code": "forbidden"
+        },
+        "rng_calls": 0
+      },
+      {
+        "events": [
+          {
+            "fired": {
+              "character": "00000000-3000-7000-8000-000000000000",
+              "map_id": "00000000-1000-7000-8000-000000000000",
+              "name": "Secret passage",
+              "token": "00000000-2000-7000-8000-000000000000",
+              "trigger": "00000000-755a-7000-8000-000000000000"
+            },
+            "kind": "trigger_fired"
+          },
+          {
+            "kind": "trigger_updated",
+            "trigger": {
+              "definition": {
+                "condition": null,
+                "enabled": true,
+                "event": {
+                  "type": "manual"
+                },
+                "map_ids": [
+                  "00000000-1000-7000-8000-000000000000"
+                ],
+                "name": "Secret passage",
+                "once": true,
+                "steps": [
+                  {
+                    "action": {
+                      "dice": "1d6 + @str_mod",
+                      "label": "First roll",
+                      "type": "roll"
+                    },
+                    "when": null
+                  },
+                  {
+                    "action": {
+                      "attack": null,
+                      "dice": "1d4 + @roll",
+                      "heal": false,
+                      "manual": false,
+                      "resource": "hp",
+                      "target": {
+                        "type": "map"
+                      },
+                      "type": "change_resource"
+                    },
+                    "when": null
+                  },
+                  {
+                    "action": {
+                      "condition": "poisoned",
+                      "type": "add_condition"
+                    },
+                    "when": null
+                  },
+                  {
+                    "action": {
+                      "name": "Talisman",
+                      "type": "give_item"
+                    },
+                    "when": null
+                  },
+                  {
+                    "action": {
+                      "character": "00000000-3000-7000-8000-000000000000",
+                      "count": 2,
+                      "placement": {
+                        "id": "00000000-7400-7000-8000-000000000000",
+                        "type": "zone"
+                      },
+                      "type": "spawn_tokens"
+                    },
+                    "when": null
+                  },
+                  {
+                    "action": {
+                      "condition": null,
+                      "dice": null,
+                      "duration": {
+                        "rounds": 3,
+                        "type": "rounds"
+                      },
+                      "heal": false,
+                      "label": "Visible magic",
+                      "resource": null,
+                      "reveal": [
+                        "effects"
+                      ],
+                      "type": "apply_effect"
+                    },
+                    "when": null
+                  },
+                  {
+                    "action": {
+                      "type": "start_combat"
+                    },
+                    "when": null
+                  },
+                  {
+                    "action": {
+                      "target": {
+                        "id": "00000000-7411-7000-8000-000000000000",
+                        "kind": "node"
+                      },
+                      "type": "reveal"
+                    },
+                    "when": null
+                  }
+                ],
+                "tokens": []
+              },
+              "fired": true,
+              "fired_maps": [
+                "00000000-1000-7000-8000-000000000000"
+              ],
+              "id": "00000000-755a-7000-8000-000000000000",
+              "version": 2
+            }
+          },
+          {
+            "kind": "chat_message_posted",
+            "message": {
+              "at_ms": null,
+              "body": "1d6 + @str_mod",
+              "id": "f8d5db6f-3e19-79e8-a51f-ec43e3920e39",
+              "kind": "roll",
+              "related_characters": [
+                "00000000-3000-7000-8000-000000000000"
+              ],
+              "roll": {
+                "expression": "d6+@str_mod",
+                "terms": [
+                  {
+                    "dice": [
+                      {
+                        "kept": true,
+                        "value": 1
+                      }
+                    ],
+                    "negative": false,
+                    "notation": "d6",
+                    "subtotal": 1
+                  },
+                  {
+                    "dice": [],
+                    "negative": false,
+                    "notation": "@str_mod",
+                    "subtotal": 0
+                  }
+                ],
+                "total": 1
+              },
+              "sender": null,
+              "sender_name": "First roll",
+              "system": null,
+              "visibility": "all"
+            }
+          },
+          {
+            "character": {
+              "conditions": [],
+              "id": "00000000-3000-7000-8000-000000000000",
+              "kind": "pc",
+              "name": "Hero 0",
+              "owner": "00000000-0000-0000-0000-0000000000a3",
+              "sheet_json": "{\"abilities\":{\"cha\":10,\"con\":10,\"dex\":10,\"int\":10,\"str\":10,\"wis\":10},\"ac\":10,\"automation\":{\"actions\":1,\"actions_per_turn\":1,\"attack_bonus\":2,\"bonus_actions\":1,\"bonus_actions_per_turn\":1,\"can_counterspell\":false,\"can_react\":true,\"can_see\":true,\"disengaged\":false,\"reach_cells\":1,\"reaction\":1,\"reactions_per_turn\":1,\"slot_casts_remaining\":1,\"spell_dc\":13,\"spell_slots_1\":0,\"spell_slots_1_max\":0,\"spell_slots_3\":0,\"spell_slots_3_max\":0},\"background\":\"\",\"class\":\"\",\"defenses\":{\"immunity\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"reduction\":0,\"resistance\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"vulnerability\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false}},\"hp\":{\"current\":8,\"max\":10,\"temp\":0,\"temporary\":0},\"level\":1,\"notes\":\"\",\"saves\":{\"cha\":false,\"con\":false,\"dex\":false,\"int\":false,\"str\":false,\"wis\":false},\"skills\":{\"acrobatics\":false,\"animal_handling\":false,\"arcana\":false,\"athletics\":false,\"deception\":false,\"history\":false,\"insight\":false,\"intimidation\":false,\"investigation\":false,\"medicine\":false,\"nature\":false,\"perception\":false,\"performance\":false,\"persuasion\":false,\"religion\":false,\"sleight_of_hand\":false,\"stealth\":false,\"survival\":false},\"species\":\"\",\"speed\":30,\"spells\":[]}",
+              "status": "active",
+              "version": 3
+            },
+            "kind": "character_updated"
+          },
+          {
+            "kind": "chat_message_posted",
+            "message": {
+              "at_ms": null,
+              "body": "",
+              "id": "9dac7bcb-895f-7a47-8a8a-f55804e00aa1",
+              "kind": "system",
+              "related_characters": [
+                "00000000-3000-7000-8000-000000000000"
+              ],
+              "roll": null,
+              "sender": null,
+              "sender_name": "",
+              "system": {
+                "code": "resource_changed",
+                "delta": -2,
+                "name": "Hero 0",
+                "resource": "hp"
+              },
+              "visibility": "all"
+            }
+          },
+          {
+            "character": {
+              "conditions": [],
+              "id": "00000000-3001-7000-8000-000000000000",
+              "kind": "pc",
+              "name": "Hero 1",
+              "owner": "00000000-0000-0000-0000-0000000000a4",
+              "sheet_json": "{\"abilities\":{\"cha\":10,\"con\":10,\"dex\":10,\"int\":10,\"str\":10,\"wis\":10},\"ac\":10,\"automation\":{\"actions\":1,\"actions_per_turn\":1,\"attack_bonus\":2,\"bonus_actions\":1,\"bonus_actions_per_turn\":1,\"can_counterspell\":false,\"can_react\":true,\"can_see\":true,\"disengaged\":false,\"reach_cells\":1,\"reaction\":1,\"reactions_per_turn\":1,\"slot_casts_remaining\":1,\"spell_dc\":13,\"spell_slots_1\":0,\"spell_slots_1_max\":0,\"spell_slots_3\":0,\"spell_slots_3_max\":0},\"background\":\"\",\"class\":\"\",\"defenses\":{\"immunity\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"reduction\":0,\"resistance\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"vulnerability\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false}},\"hp\":{\"current\":8,\"max\":10,\"temp\":0,\"temporary\":0},\"level\":1,\"notes\":\"\",\"saves\":{\"cha\":false,\"con\":false,\"dex\":false,\"int\":false,\"str\":false,\"wis\":false},\"skills\":{\"acrobatics\":false,\"animal_handling\":false,\"arcana\":false,\"athletics\":false,\"deception\":false,\"history\":false,\"insight\":false,\"intimidation\":false,\"investigation\":false,\"medicine\":false,\"nature\":false,\"perception\":false,\"performance\":false,\"persuasion\":false,\"religion\":false,\"sleight_of_hand\":false,\"stealth\":false,\"survival\":false},\"species\":\"\",\"speed\":30,\"spells\":[]}",
+              "status": "active",
+              "version": 3
+            },
+            "kind": "character_updated"
+          },
+          {
+            "kind": "chat_message_posted",
+            "message": {
+              "at_ms": null,
+              "body": "",
+              "id": "d5df1cb1-89fd-78de-9fc6-6ca803cebaa0",
+              "kind": "system",
+              "related_characters": [
+                "00000000-3001-7000-8000-000000000000"
+              ],
+              "roll": null,
+              "sender": null,
+              "sender_name": "",
+              "system": {
+                "code": "resource_changed",
+                "delta": -2,
+                "name": "Hero 1",
+                "resource": "hp"
+              },
+              "visibility": "all"
+            }
+          },
+          {
+            "character": {
+              "conditions": [
+                "poisoned"
+              ],
+              "id": "00000000-3000-7000-8000-000000000000",
+              "kind": "pc",
+              "name": "Hero 0",
+              "owner": "00000000-0000-0000-0000-0000000000a3",
+              "sheet_json": "{\"abilities\":{\"cha\":10,\"con\":10,\"dex\":10,\"int\":10,\"str\":10,\"wis\":10},\"ac\":10,\"automation\":{\"actions\":1,\"actions_per_turn\":1,\"attack_bonus\":2,\"bonus_actions\":1,\"bonus_actions_per_turn\":1,\"can_counterspell\":false,\"can_react\":true,\"can_see\":true,\"disengaged\":false,\"reach_cells\":1,\"reaction\":1,\"reactions_per_turn\":1,\"slot_casts_remaining\":1,\"spell_dc\":13,\"spell_slots_1\":0,\"spell_slots_1_max\":0,\"spell_slots_3\":0,\"spell_slots_3_max\":0},\"background\":\"\",\"class\":\"\",\"defenses\":{\"immunity\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"reduction\":0,\"resistance\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"vulnerability\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false}},\"hp\":{\"current\":8,\"max\":10,\"temp\":0,\"temporary\":0},\"level\":1,\"notes\":\"\",\"saves\":{\"cha\":false,\"con\":false,\"dex\":false,\"int\":false,\"str\":false,\"wis\":false},\"skills\":{\"acrobatics\":false,\"animal_handling\":false,\"arcana\":false,\"athletics\":false,\"deception\":false,\"history\":false,\"insight\":false,\"intimidation\":false,\"investigation\":false,\"medicine\":false,\"nature\":false,\"perception\":false,\"performance\":false,\"persuasion\":false,\"religion\":false,\"sleight_of_hand\":false,\"stealth\":false,\"survival\":false},\"species\":\"\",\"speed\":30,\"spells\":[]}",
+              "status": "active",
+              "version": 4
+            },
+            "kind": "character_updated"
+          },
+          {
+            "kind": "chat_message_posted",
+            "message": {
+              "at_ms": null,
+              "body": "",
+              "id": "014a7b3f-212a-7006-a4f2-ff92c9834eb2",
+              "kind": "system",
+              "related_characters": [
+                "00000000-3000-7000-8000-000000000000"
+              ],
+              "roll": null,
+              "sender": null,
+              "sender_name": "",
+              "system": {
+                "added": true,
+                "code": "condition_changed",
+                "condition": "poisoned",
+                "name": "Hero 0"
+              },
+              "visibility": "all"
+            }
+          },
+          {
+            "character": {
+              "conditions": [
+                "poisoned"
+              ],
+              "id": "00000000-3000-7000-8000-000000000000",
+              "kind": "pc",
+              "name": "Hero 0",
+              "owner": "00000000-0000-0000-0000-0000000000a3",
+              "sheet_json": "{\"abilities\":{\"cha\":10,\"con\":10,\"dex\":10,\"int\":10,\"str\":10,\"wis\":10},\"ac\":10,\"automation\":{\"actions\":1,\"actions_per_turn\":1,\"attack_bonus\":2,\"bonus_actions\":1,\"bonus_actions_per_turn\":1,\"can_counterspell\":false,\"can_react\":true,\"can_see\":true,\"disengaged\":false,\"reach_cells\":1,\"reaction\":1,\"reactions_per_turn\":1,\"slot_casts_remaining\":1,\"spell_dc\":13,\"spell_slots_1\":0,\"spell_slots_1_max\":0,\"spell_slots_3\":0,\"spell_slots_3_max\":0},\"background\":\"\",\"class\":\"\",\"defenses\":{\"immunity\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"reduction\":0,\"resistance\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"vulnerability\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false}},\"equipment\":[{\"name\":\"Talisman\",\"quantity\":1}],\"hp\":{\"current\":8,\"max\":10,\"temp\":0,\"temporary\":0},\"level\":1,\"notes\":\"\",\"saves\":{\"cha\":false,\"con\":false,\"dex\":false,\"int\":false,\"str\":false,\"wis\":false},\"skills\":{\"acrobatics\":false,\"animal_handling\":false,\"arcana\":false,\"athletics\":false,\"deception\":false,\"history\":false,\"insight\":false,\"intimidation\":false,\"investigation\":false,\"medicine\":false,\"nature\":false,\"perception\":false,\"performance\":false,\"persuasion\":false,\"religion\":false,\"sleight_of_hand\":false,\"stealth\":false,\"survival\":false},\"species\":\"\",\"speed\":30,\"spells\":[]}",
+              "status": "active",
+              "version": 5
+            },
+            "kind": "character_updated"
+          },
+          {
+            "kind": "chat_message_posted",
+            "message": {
+              "at_ms": null,
+              "body": "",
+              "id": "4580025f-b1a8-78df-9dd3-6da2161cc5e8",
+              "kind": "system",
+              "related_characters": [
+                "00000000-3000-7000-8000-000000000000"
+              ],
+              "roll": null,
+              "sender": null,
+              "sender_name": "",
+              "system": {
+                "code": "item_given",
+                "item": "Talisman",
+                "name": "Hero 0"
+              },
+              "visibility": "all"
+            }
+          },
+          {
+            "kind": "token_created",
+            "token": {
+              "asset_id": null,
+              "character_id": "00000000-3000-7000-8000-000000000000",
+              "disposition": "neutral",
+              "id": "4d6af393-c9e1-7939-8fe9-26d7da4b556a",
+              "inspector": null,
+              "layer": "tokens",
+              "map_id": "00000000-1000-7000-8000-000000000000",
+              "name": "Hero 0",
+              "rotation": 0.0,
+              "scale": 1.0,
+              "version": 1,
+              "visible": true,
+              "x": 1722,
+              "y": 652
+            }
+          },
+          {
+            "kind": "token_created",
+            "token": {
+              "asset_id": null,
+              "character_id": "00000000-3000-7000-8000-000000000000",
+              "disposition": "neutral",
+              "id": "6f80d440-f69e-7627-988f-94b04abbf683",
+              "inspector": null,
+              "layer": "tokens",
+              "map_id": "00000000-1000-7000-8000-000000000000",
+              "name": "Hero 0",
+              "rotation": 0.0,
+              "scale": 1.0,
+              "version": 1,
+              "visible": true,
+              "x": 596,
+              "y": 1091
+            }
+          },
+          {
+            "effect": {
+              "condition": null,
+              "dice": null,
+              "duration": {
+                "remaining": 3,
+                "type": "rounds"
+              },
+              "heal": false,
+              "id": "1236fe00-1eda-7263-8ab2-2f515bc6e831",
+              "label": "Visible magic",
+              "resource": null,
+              "reveal": [
+                "effects"
+              ],
+              "token": "00000000-2000-7000-8000-000000000000",
+              "version": 1
+            },
+            "kind": "token_effect_applied"
+          },
+          {
+            "combat": {
+              "id": "d26eb571-1286-74ce-b17a-1b68875bb4ca",
+              "map_id": "00000000-1000-7000-8000-000000000000",
+              "round": 1,
+              "turn": null,
+              "version": 1
+            },
+            "kind": "combat_started"
+          },
+          {
+            "kind": "chat_message_posted",
+            "message": {
+              "at_ms": null,
+              "body": "1d20 + @dex_mod",
+              "id": "31ec52c1-e28f-75e5-9f73-a3609013c473",
+              "kind": "roll",
+              "related_characters": [
+                "00000000-3000-7000-8000-000000000000"
+              ],
+              "roll": {
+                "expression": "d20+@dex_mod",
+                "terms": [
+                  {
+                    "dice": [
+                      {
+                        "kept": true,
+                        "value": 12
+                      }
+                    ],
+                    "negative": false,
+                    "notation": "d20",
+                    "subtotal": 12
+                  },
+                  {
+                    "dice": [],
+                    "negative": false,
+                    "notation": "@dex_mod",
+                    "subtotal": 0
+                  }
+                ],
+                "total": 12
+              },
+              "sender": null,
+              "sender_name": "Token 0",
+              "system": null,
+              "visibility": "all"
+            }
+          },
+          {
+            "combatant": {
+              "character_id": "00000000-3000-7000-8000-000000000000",
+              "combat_id": "d26eb571-1286-74ce-b17a-1b68875bb4ca",
+              "id": "6a543a22-a1e0-78dd-8d30-f9a453327142",
+              "initiative": 12,
+              "name": "Token 0",
+              "sort_order": 0,
+              "token_id": "00000000-2000-7000-8000-000000000000",
+              "version": 1
+            },
+            "kind": "combatant_added"
+          },
+          {
+            "kind": "chat_message_posted",
+            "message": {
+              "at_ms": null,
+              "body": "1d20 + @dex_mod",
+              "id": "adb5f86a-1384-7c39-ba39-4c72e6ffa807",
+              "kind": "roll",
+              "related_characters": [
+                "00000000-3001-7000-8000-000000000000"
+              ],
+              "roll": {
+                "expression": "d20+@dex_mod",
+                "terms": [
+                  {
+                    "dice": [
+                      {
+                        "kept": true,
+                        "value": 12
+                      }
+                    ],
+                    "negative": false,
+                    "notation": "d20",
+                    "subtotal": 12
+                  },
+                  {
+                    "dice": [],
+                    "negative": false,
+                    "notation": "@dex_mod",
+                    "subtotal": 0
+                  }
+                ],
+                "total": 12
+              },
+              "sender": null,
+              "sender_name": "Token 1",
+              "system": null,
+              "visibility": "all"
+            }
+          },
+          {
+            "combatant": {
+              "character_id": "00000000-3001-7000-8000-000000000000",
+              "combat_id": "d26eb571-1286-74ce-b17a-1b68875bb4ca",
+              "id": "8c1a1957-32a8-7c0c-a394-7e6a913947de",
+              "initiative": 12,
+              "name": "Token 1",
+              "sort_order": 1,
+              "token_id": "00000000-2001-7000-8000-000000000000",
+              "version": 1
+            },
+            "kind": "combatant_added"
+          },
+          {
+            "kind": "chat_message_posted",
+            "message": {
+              "at_ms": null,
+              "body": "1d20 + @dex_mod",
+              "id": "4f846cc7-fe55-784e-adbe-00b91f1c581d",
+              "kind": "roll",
+              "related_characters": [
+                "00000000-3000-7000-8000-000000000000"
+              ],
+              "roll": {
+                "expression": "d20+@dex_mod",
+                "terms": [
+                  {
+                    "dice": [
+                      {
+                        "kept": true,
+                        "value": 19
+                      }
+                    ],
+                    "negative": false,
+                    "notation": "d20",
+                    "subtotal": 19
+                  },
+                  {
+                    "dice": [],
+                    "negative": false,
+                    "notation": "@dex_mod",
+                    "subtotal": 0
+                  }
+                ],
+                "total": 19
+              },
+              "sender": null,
+              "sender_name": "Hero 0",
+              "system": null,
+              "visibility": "all"
+            }
+          },
+          {
+            "combatant": {
+              "character_id": "00000000-3000-7000-8000-000000000000",
+              "combat_id": "d26eb571-1286-74ce-b17a-1b68875bb4ca",
+              "id": "9d8bbcb1-e7fd-73d6-a46a-cf8ef92653e5",
+              "initiative": 19,
+              "name": "Hero 0",
+              "sort_order": 2,
+              "token_id": "4d6af393-c9e1-7939-8fe9-26d7da4b556a",
+              "version": 1
+            },
+            "kind": "combatant_added"
+          },
+          {
+            "kind": "chat_message_posted",
+            "message": {
+              "at_ms": null,
+              "body": "1d20 + @dex_mod",
+              "id": "c1f6a323-99ea-7d96-8877-5b058675ffd7",
+              "kind": "roll",
+              "related_characters": [
+                "00000000-3000-7000-8000-000000000000"
+              ],
+              "roll": {
+                "expression": "d20+@dex_mod",
+                "terms": [
+                  {
+                    "dice": [
+                      {
+                        "kept": true,
+                        "value": 16
+                      }
+                    ],
+                    "negative": false,
+                    "notation": "d20",
+                    "subtotal": 16
+                  },
+                  {
+                    "dice": [],
+                    "negative": false,
+                    "notation": "@dex_mod",
+                    "subtotal": 0
+                  }
+                ],
+                "total": 16
+              },
+              "sender": null,
+              "sender_name": "Hero 0",
+              "system": null,
+              "visibility": "all"
+            }
+          },
+          {
+            "combatant": {
+              "character_id": "00000000-3000-7000-8000-000000000000",
+              "combat_id": "d26eb571-1286-74ce-b17a-1b68875bb4ca",
+              "id": "e4e276d7-ef19-71ca-a5fd-70193b1d060f",
+              "initiative": 16,
+              "name": "Hero 0",
+              "sort_order": 3,
+              "token_id": "6f80d440-f69e-7627-988f-94b04abbf683",
+              "version": 1
+            },
+            "kind": "combatant_added"
+          },
+          {
+            "kind": "board_node_updated",
+            "node": {
+              "board_id": "00000000-7410-7000-8000-000000000000",
+              "content": {
+                "markdown": "Secret passage",
+                "type": "note"
+              },
+              "height": 1600,
+              "id": "00000000-7411-7000-8000-000000000000",
+              "version": 2,
+              "visibility": "players",
+              "width": 3200,
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "kind": "rules_view_updated",
+            "view": {
+              "calendar": {
+                "day": 1,
+                "elapsed_days": 0,
+                "hour": 0,
+                "minute": 0,
+                "month": {
+                  "en": "January",
+                  "ru": "Январь"
+                },
+                "month_index": 0,
+                "period": {
+                  "en": "Night",
+                  "ru": "Ночь"
+                },
+                "second": 0,
+                "weekday": {
+                  "en": "Monday",
+                  "ru": "Понедельник"
+                },
+                "year": 1
+              },
+              "characters": [
+                {
+                  "character": "00000000-3000-7000-8000-000000000000",
+                  "life": "alive"
+                },
+                {
+                  "character": "00000000-3001-7000-8000-000000000000",
+                  "life": "alive"
+                }
+              ],
+              "tokens": [
+                {
+                  "actions": [
+                    {
+                      "enabled": false,
+                      "id": "melee_attack",
+                      "range_cells": 1,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "opportunity_strike",
+                      "range_cells": 1,
+                      "reason": "reaction",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "fireball",
+                      "range_cells": 30,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "disengage",
+                      "range_cells": 0,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "shield_of_faith",
+                      "range_cells": 12,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "counterspell",
+                      "range_cells": 12,
+                      "reason": "reaction",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "ranged_attack",
+                      "range_cells": 12,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    }
+                  ],
+                  "token": "00000000-2000-7000-8000-000000000000"
+                },
+                {
+                  "actions": [
+                    {
+                      "enabled": false,
+                      "id": "melee_attack",
+                      "range_cells": 1,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "opportunity_strike",
+                      "range_cells": 1,
+                      "reason": "reaction",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "fireball",
+                      "range_cells": 30,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "disengage",
+                      "range_cells": 0,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "shield_of_faith",
+                      "range_cells": 12,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "counterspell",
+                      "range_cells": 12,
+                      "reason": "reaction",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "ranged_attack",
+                      "range_cells": 12,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    }
+                  ],
+                  "token": "00000000-2001-7000-8000-000000000000"
+                },
+                {
+                  "actions": [
+                    {
+                      "enabled": false,
+                      "id": "melee_attack",
+                      "range_cells": 1,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "opportunity_strike",
+                      "range_cells": 1,
+                      "reason": "reaction",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "fireball",
+                      "range_cells": 30,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "disengage",
+                      "range_cells": 0,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "shield_of_faith",
+                      "range_cells": 12,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "counterspell",
+                      "range_cells": 12,
+                      "reason": "reaction",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "ranged_attack",
+                      "range_cells": 12,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    }
+                  ],
+                  "token": "00000000-2002-7000-8000-000000000000"
+                },
+                {
+                  "actions": [
+                    {
+                      "enabled": false,
+                      "id": "melee_attack",
+                      "range_cells": 1,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "opportunity_strike",
+                      "range_cells": 1,
+                      "reason": "reaction",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "fireball",
+                      "range_cells": 30,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "disengage",
+                      "range_cells": 0,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "shield_of_faith",
+                      "range_cells": 12,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "counterspell",
+                      "range_cells": 12,
+                      "reason": "reaction",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "ranged_attack",
+                      "range_cells": 12,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    }
+                  ],
+                  "token": "00000000-2004-7000-8000-000000000000"
+                },
+                {
+                  "actions": [
+                    {
+                      "enabled": false,
+                      "id": "melee_attack",
+                      "range_cells": 1,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "opportunity_strike",
+                      "range_cells": 1,
+                      "reason": "reaction",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "fireball",
+                      "range_cells": 30,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "disengage",
+                      "range_cells": 0,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "shield_of_faith",
+                      "range_cells": 12,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "counterspell",
+                      "range_cells": 12,
+                      "reason": "reaction",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "ranged_attack",
+                      "range_cells": 12,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    }
+                  ],
+                  "token": "4d6af393-c9e1-7939-8fe9-26d7da4b556a"
+                },
+                {
+                  "actions": [
+                    {
+                      "enabled": false,
+                      "id": "melee_attack",
+                      "range_cells": 1,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "opportunity_strike",
+                      "range_cells": 1,
+                      "reason": "reaction",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "fireball",
+                      "range_cells": 30,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "disengage",
+                      "range_cells": 0,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "shield_of_faith",
+                      "range_cells": 12,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "counterspell",
+                      "range_cells": 12,
+                      "reason": "reaction",
+                      "sheet_action": null
+                    },
+                    {
+                      "enabled": false,
+                      "id": "ranged_attack",
+                      "range_cells": 12,
+                      "reason": "condition_or_turn",
+                      "sheet_action": null
+                    }
+                  ],
+                  "token": "6f80d440-f69e-7627-988f-94b04abbf683"
+                }
+              ]
+            }
+          }
+        ],
+        "limit_reached": false,
+        "rng_calls": 44,
+        "rounds": 1,
+        "stages": [
+          [
+            "intent",
+            24
+          ],
+          [
+            "rules_view",
+            1
+          ]
+        ]
+      },
+      {
+        "rejected": {
+          "code": "invalid",
+          "field": "id"
+        },
+        "rng_calls": 44
+      }
+    ],
+    "characters": {
+      "00000000-3000-7000-8000-000000000000": {
+        "conditions": [
+          "poisoned"
+        ],
+        "id": "00000000-3000-7000-8000-000000000000",
+        "kind": "pc",
+        "name": "Hero 0",
+        "owner": "00000000-0000-0000-0000-0000000000a3",
+        "sheet_json": "{\"abilities\":{\"cha\":10,\"con\":10,\"dex\":10,\"int\":10,\"str\":10,\"wis\":10},\"ac\":10,\"automation\":{\"actions\":1,\"actions_per_turn\":1,\"attack_bonus\":2,\"bonus_actions\":1,\"bonus_actions_per_turn\":1,\"can_counterspell\":false,\"can_react\":true,\"can_see\":true,\"disengaged\":false,\"reach_cells\":1,\"reaction\":1,\"reactions_per_turn\":1,\"slot_casts_remaining\":1,\"spell_dc\":13,\"spell_slots_1\":0,\"spell_slots_1_max\":0,\"spell_slots_3\":0,\"spell_slots_3_max\":0},\"background\":\"\",\"class\":\"\",\"defenses\":{\"immunity\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"reduction\":0,\"resistance\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"vulnerability\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false}},\"equipment\":[{\"name\":\"Talisman\",\"quantity\":1}],\"hp\":{\"current\":8,\"max\":10,\"temp\":0,\"temporary\":0},\"level\":1,\"notes\":\"\",\"saves\":{\"cha\":false,\"con\":false,\"dex\":false,\"int\":false,\"str\":false,\"wis\":false},\"skills\":{\"acrobatics\":false,\"animal_handling\":false,\"arcana\":false,\"athletics\":false,\"deception\":false,\"history\":false,\"insight\":false,\"intimidation\":false,\"investigation\":false,\"medicine\":false,\"nature\":false,\"perception\":false,\"performance\":false,\"persuasion\":false,\"religion\":false,\"sleight_of_hand\":false,\"stealth\":false,\"survival\":false},\"species\":\"\",\"speed\":30,\"spells\":[]}",
+        "status": "active",
+        "version": 5
+      },
+      "00000000-3001-7000-8000-000000000000": {
+        "conditions": [],
+        "id": "00000000-3001-7000-8000-000000000000",
+        "kind": "pc",
+        "name": "Hero 1",
+        "owner": "00000000-0000-0000-0000-0000000000a4",
+        "sheet_json": "{\"abilities\":{\"cha\":10,\"con\":10,\"dex\":10,\"int\":10,\"str\":10,\"wis\":10},\"ac\":10,\"automation\":{\"actions\":1,\"actions_per_turn\":1,\"attack_bonus\":2,\"bonus_actions\":1,\"bonus_actions_per_turn\":1,\"can_counterspell\":false,\"can_react\":true,\"can_see\":true,\"disengaged\":false,\"reach_cells\":1,\"reaction\":1,\"reactions_per_turn\":1,\"slot_casts_remaining\":1,\"spell_dc\":13,\"spell_slots_1\":0,\"spell_slots_1_max\":0,\"spell_slots_3\":0,\"spell_slots_3_max\":0},\"background\":\"\",\"class\":\"\",\"defenses\":{\"immunity\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"reduction\":0,\"resistance\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false},\"vulnerability\":{\"acid\":false,\"all\":false,\"bludgeoning\":false,\"cold\":false,\"fire\":false,\"force\":false,\"lightning\":false,\"necrotic\":false,\"piercing\":false,\"poison\":false,\"psychic\":false,\"radiant\":false,\"slashing\":false,\"thunder\":false}},\"hp\":{\"current\":8,\"max\":10,\"temp\":0,\"temporary\":0},\"level\":1,\"notes\":\"\",\"saves\":{\"cha\":false,\"con\":false,\"dex\":false,\"int\":false,\"str\":false,\"wis\":false},\"skills\":{\"acrobatics\":false,\"animal_handling\":false,\"arcana\":false,\"athletics\":false,\"deception\":false,\"history\":false,\"insight\":false,\"intimidation\":false,\"investigation\":false,\"medicine\":false,\"nature\":false,\"perception\":false,\"performance\":false,\"persuasion\":false,\"religion\":false,\"sleight_of_hand\":false,\"stealth\":false,\"survival\":false},\"species\":\"\",\"speed\":30,\"spells\":[]}",
+        "status": "active",
+        "version": 3
+      }
+    },
+    "next_random": "7892145153274706287",
+    "rng_calls": 44,
+    "roll_requests": {},
+    "runtime": {
+      "action_stacks": [],
+      "maintained": [],
+      "movements": [],
+      "saves": [],
+      "trigger_runs": [],
+      "visuals": []
+    }
+  }
+}

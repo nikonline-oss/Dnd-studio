@@ -1,5 +1,6 @@
 //! Bounded declarative action interpreter. System-specific rules live in packages.
-use crate::triggers::{apply_resource_change_delta, expr_holds, roll_dice};
+use crate::resources::apply_resource_change_delta;
+use crate::rule_eval::{expr_holds, roll_dice};
 use crate::{Actor, GameRng, GameState, evolve};
 use dnd_protocol::*;
 use std::collections::{BTreeMap, BTreeSet};

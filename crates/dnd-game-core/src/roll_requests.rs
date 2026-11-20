@@ -12,9 +12,10 @@ use dnd_protocol::{
 
 use crate::apply::bump;
 use crate::chat::{message_id, posted, roll_dto, system};
+use crate::resources::apply_resource_change_delta;
 use crate::rng::GameRng;
+use crate::rule_eval::{expr_holds, roll_dice};
 use crate::state::GameState;
-use crate::triggers::{apply_resource_change_delta, expr_holds, roll_dice};
 
 /// Events for a roll request intent; `None` if `intent` is not about roll requests.
 pub(crate) fn apply(

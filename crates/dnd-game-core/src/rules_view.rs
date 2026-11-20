@@ -13,7 +13,7 @@ pub(crate) fn life(state: &GameState, c: &CharacterDto) -> LifeStatus {
         &l.dead
     };
     let holds =
-        |s: &str| !s.is_empty() && crate::triggers::expr_holds(state, c, &BTreeMap::new(), s);
+        |s: &str| !s.is_empty() && crate::rule_eval::expr_holds(state, c, &BTreeMap::new(), s);
     if holds(dead) {
         LifeStatus::Dead
     } else if holds(&l.unconscious) {

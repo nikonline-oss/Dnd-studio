@@ -5,6 +5,9 @@
 
 mod common;
 
+#[path = "triggers/baseline.rs"]
+mod baseline;
+
 use std::path::Path;
 
 use common::*;

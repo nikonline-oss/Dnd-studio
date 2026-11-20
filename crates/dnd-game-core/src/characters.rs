@@ -236,3 +236,16 @@ fn announce(
     }
     Ok(events)
 }
+
+/// Normalize a rule-generated character edit against authoritative state and increment once.
+pub(crate) fn updated_from_rules(
+    work: &GameState,
+    character: &CharacterDto,
+    edit: impl FnOnce(&mut CharacterDto),
+) -> Option<Event> {
+    let mut next = work.characters.get(&character.id)?.clone();
+    edit(&mut next);
+    next.sheet_json = crate::plugins::normalize_sheet(work, &next.sheet_json).ok()?;
+    next.version = bump(next.version).ok()?;
+    Some(Event::CharacterUpdated { character: next })
+}

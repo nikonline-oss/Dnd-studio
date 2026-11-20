@@ -150,7 +150,7 @@ pub(crate) fn refresh(
             if target == current {
                 continue;
             }
-            let (mut events, delta) = crate::triggers::apply_resource_change_delta(
+            let (mut events, delta) = crate::resources::apply_resource_change_delta(
                 &work,
                 c,
                 resource_id,
