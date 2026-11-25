@@ -2,6 +2,61 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-727ff033ef9d",
+      "kind": "question",
+      "title": "Следующий срез MapView: инструменты и команды зон",
+      "description": "После host/callback refs предлагаю отдельный участок оставшегося MapView: выбор инструмента и zone create/edit/rename. Прочитаны текущие tool/rename state, derived mode и все zone callbacks/refs, interleaved show/tool/zones/combat effects, rename input, useZoneTool/zoneParts, два одинаковых rename request в ZoneList и форма update_zone/IntentRequest. Код участка до ответа не меняю; начало после CI/build и отдельного коммита t-94c7fc22.\n\nПлан:\n1. Вынести chosenTool/подписки ZoneTool/derived tool/chooseTool в useMapToolState с единственным владельцем локального выбора. Приоритет creating/replace/add → zone, затем editing → zone_edit, затем прежний chosenTool сохранить; выбор zone_edit по-прежнему не заменяет сохранённый fog tool. Zustand остаётся владельцем selected/drawing/editing/ticked.\n2. Вынести rename state/reset при смене map, select(null) effect, zoneEdits/sendZone refs и их команды в useMapZoneCommands. Вызвать его на прежнем месте после combat effect; общий useSceneCallbackRef и прежний submit получать/переиспользовать, без второго mutation и копии scene/map/zones. Scene/failure state, show/tool/zones/tokens/combat effects и их относительный порядок остаются в координаторе.\n3. Общую только одинаковую сборку update_zone + expectedVersion оформить чистым zoneUpdateRequest: тип patch вывести из существующего Intent, request — IntentRequest, id/version — ZoneDto. Без нормализации полей, trim/defaults и добавления отсутствующих keys. Переиспользовать в трёх update путях MapView и двух rename путях ZoneList; остальные методы/DOM/цвет/occlusion/merge/delete ZoneList не менять. Разные payload политики move/label, rename, replace/add сохранить у вызовов.\n4. Вынести тесно связанный rename input в MapZoneRename с узкими props. Сохранить class/aria/position/defaultValue/maxLength/autofocus/select, Enter/Escape→blur и dataset.cancelled, отсутствие нового key/локальной копии имени. Rename сначала закрывает поле, trim/пустое/неизменённое имя не отправляет; constructor onRename сохраняет прежний setTimeout(0) и stable setter.\n5. Сохранить zone edit original version/nullable shape/label и rollback после отказа; create_zone UUID/map/name count; replace/add union через zoneParts, reset drawing mode в прежний момент после запроса. MapScene/controllers/PixiHost/host module, aim hook/UI, fog/token/drop commands и протокол/дизайн/зависимости не менять. Реальный исходный дефект — отдельный вопрос до исправления.\n6. Сначала исходный эталон и новые полезные public сценарии: priority/возврат инструмента, GM/CoGM/Player, map/snapshot rename reset, trim/no-op/Enter/Escape/blur, исходные версии/null/omitted keys/rollback, latest zone count и new/replace/add, оба rename пути ZoneList. Существующие host/aim/scene/контекстные тесты сохранить; проверить новые сценарии до/после, сравнить незатронутые effects/commands/DOM. Общие модели/стенд переиспользовать.\n7. TypeScript/ESLint/Prettier/README, один полный tools/ci/local-ci.sh и production build; затем отдельный коммит с хешем в карточке согласно n-98e5acbe486f. Ручная/native/GPU-приёмка инструментов/зон владельцем. Drop и прочие участки аудита остаются открытыми.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "map-tools-zone-commands-and-shared-request",
+          "label": "Инструменты и команды зон",
+          "description": "Рекомендую: выделить tool state, zone команды/rename UI и переиспользовать точную сборку update request в MapView/ZoneList.",
+          "recommended": true
+        },
+        {
+          "id": "map-zone-commands-only",
+          "label": "Пока только команды зон",
+          "description": "Выделить useMapZoneCommands и общий request; tool state и rename input пока оставить в MapView.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другие границы или приоритет; уточню перед кодом.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-25T09:41:51.593Z",
+      "updatedAt": "2026-11-25T09:41:51.593Z"
+    },
+    {
+      "id": "n-4765d28462b6",
+      "kind": "notice",
+      "title": "Host и callback refs MapView готовы к приёмке",
+      "description": "Результат host/callback среза MapView: 470 → 441 строк; mapSceneHost 81, общий useSceneCallbackRef 10 строк. Пять одинаковых ref/effect пар переиспользуют helper: initial noops, stable ref, passive update каждый render и прежний порядок effects. Создание/cleanup/error/callbacks вынесены; MapView сохраняет scene/failure state и команды. Scene/PixiHost/aim/useGame и прежние тесты не менялись. 279 исходных целевых тестов; 12 новых public host-сценариев прошли до переноса, 291/291 после; 51 AST/байтовая проверка совпала. Полный CI: 735 Rust / 780 frontend / 16 workboard; production build прошёл. Отдельный source-коммит 8f406e4 (8f406e4c78eb9b85c114cd9ea0d493bfb7dd1b40) выполнен после проверок. Логи /tmp/dnd-host-{baseline,expanded-baseline,targeted,controller-targeted,types,lint-fix,full-ci,build}.log, review.json. Ручная/native/GPU-приёмка владельцем pending; общий аудит продолжается.\n\nВ карточке — реальная native/GPU-приёмка init/errors/tab cleanup и свежих callbacks для token/fog/zones при смене snapshot/map. В done переносит владелец.",
+      "taskId": "t-94c7fc22",
+      "options": [],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-25T09:41:51.221Z",
+      "updatedAt": "2026-11-25T09:41:51.221Z"
+    },
+    {
       "id": "n-98e5acbe486f",
       "kind": "question",
       "title": "Следующий срез MapView: создание сцены и общие callback refs",
@@ -27,13 +82,16 @@
           "recommended": false
         }
       ],
-      "status": "answered",
+      "status": "resolved",
       "answer": {
         "optionId": "map-host-lifecycle-and-shared-refs",
         "text": "и ещё делай комиты после каждого среза",
         "answeredAt": "2026-11-25T09:17:31.183Z"
       },
-      "resolution": null,
+      "resolution": {
+        "note": "Результат host/callback среза MapView: 470 → 441 строк; mapSceneHost 81, общий useSceneCallbackRef 10 строк. Пять одинаковых ref/effect пар переиспользуют helper: initial noops, stable ref, passive update каждый render и прежний порядок effects. Создание/cleanup/error/callbacks вынесены; MapView сохраняет scene/failure state и команды. Scene/PixiHost/aim/useGame и прежние тесты не менялись. 279 исходных целевых тестов; 12 новых public host-сценариев прошли до переноса, 291/291 после; 51 AST/байтовая проверка совпала. Полный CI: 735 Rust / 780 frontend / 16 workboard; production build прошёл. Отдельный source-коммит 8f406e4 (8f406e4c78eb9b85c114cd9ea0d493bfb7dd1b40) выполнен после проверок. Логи /tmp/dnd-host-{baseline,expanded-baseline,targeted,controller-targeted,types,lint-fix,full-ci,build}.log, review.json. Ручная/native/GPU-приёмка владельцем pending; общий аудит продолжается. Ответ и дополнение о коммитах приняты и выполнены; повторная доставка этого ID не повторяет срез или коммит.",
+        "at": "2026-11-25T09:41:51.201Z"
+      },
       "delivery": {
         "state": "queued",
         "attempts": 1,
@@ -41,7 +99,7 @@
         "queuedAt": "2026-11-25T09:17:31.876Z"
       },
       "createdAt": "2026-11-25T09:13:55.543Z",
-      "updatedAt": "2026-11-25T09:17:31.876Z"
+      "updatedAt": "2026-11-25T09:41:51.201Z"
     },
     {
       "id": "n-3ff5ddaf1218",
@@ -50,16 +108,19 @@
       "description": "Результат прицеливания MapView: 660 → 470 строк; 5 модулей максимум 161 строка (hook, RulesView lookup/choices, pure geometry, выбор и подтверждение). Один Zustand ActionAim и общий submit/pending/error, прежние effects/deps/50мс timer/cleanup, canvas capture/Units16/range/role/feature/sheet правила сохранены. Остальные lifecycle/refs/команды/DOM MapView и MapScene/PixiHost/CharacterActions не менялись. 256 исходных целевых тестов; 23 новых сценария прошли до переноса, 279/279 после; 57 AST/байтовых сравнений совпали. TypeScript/ESLint без предупреждений, Prettier/README прошли. Полный CI: 735 Rust / 768 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-aim-{baseline,expanded-baseline,targeted,types,lint,full-ci,build}.log, review.json. Ручная/GPU-приёмка владельцем pending; общий аудит продолжается.\n\nВ карточке — проверка реального canvas/GPU для GM/CoGM/Player: action availability, hover/lock/retarget/self/area/range, confirm/error/pending, combat/Escape и plugin effects/opacity. В done переносит владелец.",
       "taskId": "t-54f0e2c1",
       "options": [],
-      "status": "pending",
+      "status": "resolved",
       "answer": null,
-      "resolution": null,
+      "resolution": {
+        "note": "Прочитано владельцем",
+        "at": "2026-11-25T09:20:07.851Z"
+      },
       "delivery": {
         "state": "not_required",
         "attempts": 0,
         "error": ""
       },
       "createdAt": "2026-11-25T09:13:55.125Z",
-      "updatedAt": "2026-11-25T09:13:55.125Z"
+      "updatedAt": "2026-11-25T09:20:07.851Z"
     },
     {
       "id": "n-22d6371aa44e",

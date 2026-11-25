@@ -2,6 +2,59 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-94c7fc22",
+      "title": "MapView: создание сцены и общие callback refs",
+      "description": "Согласован n-98e5acbe486f, map-host-lifecycle-and-shared-refs. Дополнение владельца: после каждого среза делать коммит; закреплено в AGENTS.md, накопленные проверенные изменения сохранены 000264d. Вынести onReady/onError/cleanup в типизированный host-модуль и пять ref/effect пар в общий helper с прежним passive-effect timing/noop/порядком. Команды, state, effects, UI и Scene/PixiHost lifetime сохраняются. Сначала эталон и public host/callback сценарии до переноса, затем целевые проверки/сравнения, полный CI/build и отдельный коммит. Новые дефекты согласовать отдельно; manual/native/GPU приёмка владельцем.\n\nРезультат host/callback среза MapView: 470 → 441 строк; mapSceneHost 81, общий useSceneCallbackRef 10 строк. Пять одинаковых ref/effect пар переиспользуют helper: initial noops, stable ref, passive update каждый render и прежний порядок effects. Создание/cleanup/error/callbacks вынесены; MapView сохраняет scene/failure state и команды. Scene/PixiHost/aim/useGame и прежние тесты не менялись. 279 исходных целевых тестов; 12 новых public host-сценариев прошли до переноса, 291/291 после; 51 AST/байтовая проверка совпала. Полный CI: 735 Rust / 780 frontend / 16 workboard; production build прошёл. Отдельный source-коммит 8f406e4 (8f406e4c78eb9b85c114cd9ea0d493bfb7dd1b40) выполнен после проверок. Логи /tmp/dnd-host-{baseline,expanded-baseline,targeted,controller-targeted,types,lint-fix,full-ci,build}.log, review.json. Ручная/native/GPU-приёмка владельцем pending; общий аудит продолжается.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/map/MapView.tsx",
+        "apps/desktop/src/features/map/mapSceneHost.ts",
+        "apps/desktop/src/features/map/useSceneCallbackRef.ts",
+        "apps/desktop/src/features/map/MapView.host.test.tsx",
+        "apps/desktop/src/features/map/mapViewTestSetup.tsx",
+        "apps/desktop/src/features/map/MapView.test.tsx",
+        "apps/desktop/src/features/map/MapScene.ts",
+        "apps/desktop/src/features/map/useMapActionAim.ts",
+        "apps/desktop/src/features/map/README.md"
+      ],
+      "checks": [
+        {
+          "label": "Эталон и host/callback сценарии",
+          "state": "pass",
+          "note": "279 исходных целевых тестов карты/CharacterActions; 12 новых host-сценариев прошли на исходном MapView. Все 291/291 после переноса, затем 12/12 повторно после устранения unused test variable. Ready/StrictMode/cleanup/noop/fresh refs/LWW/fog batch/map/error/zone/rename/logging. /tmp/dnd-host-{baseline,expanded-baseline,targeted,controller-targeted}.log."
+        },
+        {
+          "label": "Сохранение границ и контракта",
+          "state": "pass",
+          "note": "51 AST/байтовая проверка: весь MapView после раскрытия helper, пять initial/type/command пар и effect order/deps, constructor/callbacks/cleanup/error, один submit. Scene/PixiHost/useGame/aim hook/прежние MapView тесты совпали с эталоном. /tmp/dnd-host-review.json."
+        },
+        {
+          "label": "Целевые типы, ESLint и документация",
+          "state": "pass",
+          "note": "TypeScript, Prettier/git diff --check и целевой ESLint прошли; общий CI подтвердил весь frontend без ошибок. MapView 441 строка, host 81, helper 10. README/локальные ссылки проверены."
+        },
+        {
+          "label": "Полный локальный CI и production build",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh: 735 Rust / 780 frontend / 16 workboard; fmt/Clippy/границы/bindings/Prettier/ESLint/типы/Vitest прошли. Production build прошёл. /tmp/dnd-host-full-ci.log и /tmp/dnd-host-build.log. Известное предупреждение о крупных JS chunks сохраняется."
+        },
+        {
+          "label": "Коммит среза",
+          "state": "pass",
+          "note": "8f406e4 — Extract map scene host lifecycle and committed callbacks. Отдельный source-коммит после успешных полного CI/build, включает реализацию, regression tests и README. Накопленные прошлые срезы сохранены отдельно 000264d; правило закреплено в AGENTS.md."
+        },
+        {
+          "label": "Ручная/native/GPU-приёмка host",
+          "state": "pending",
+          "note": "Проверить реальный Pixi init/ошибки/закрытие-восстановление вкладки, свежие callbacks при snapshot/map changes, fog batch/error, zone rename/rollback и token selection. Тестовый host не заменяет native/GPU приёмку. В done переносит владелец."
+        }
+      ],
+      "createdAt": "2026-11-25T09:19:55.339Z",
+      "updatedAt": "2026-11-25T09:41:50.986Z"
+    },
+    {
       "id": "t-54f0e2c1",
       "title": "MapView: прицеливание действий и общие вычисления",
       "description": "Согласован n-22d6371aa44e, map-action-aim-and-shared-lookups. Начало после завершённого MapCamera t-f3e85400. Выделить aim/effects hook, чистые lookup/geometry и action UI; сохранить единственный Zustand ActionAim и общий submit pending/error. Разные lookup keys/defaults/roles/feature/sheet policies сохранить. Scene/PixiHost lifecycle и остальные MapView команды/эффекты не менять; новые дефекты согласовать отдельно. Сначала исходный эталон и полезные сценарии, затем целевые проверки/сравнения, полный CI/build. Ручная/GPU приёмка владельцем.\n\nРезультат прицеливания MapView: 660 → 470 строк; 5 модулей максимум 161 строка (hook, RulesView lookup/choices, pure geometry, выбор и подтверждение). Один Zustand ActionAim и общий submit/pending/error, прежние effects/deps/50мс timer/cleanup, canvas capture/Units16/range/role/feature/sheet правила сохранены. Остальные lifecycle/refs/команды/DOM MapView и MapScene/PixiHost/CharacterActions не менялись. 256 исходных целевых тестов; 23 новых сценария прошли до переноса, 279/279 после; 57 AST/байтовых сравнений совпали. TypeScript/ESLint без предупреждений, Prettier/README прошли. Полный CI: 735 Rust / 768 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-aim-{baseline,expanded-baseline,targeted,types,lint,full-ci,build}.log, review.json. Ручная/GPU-приёмка владельцем pending; общий аудит продолжается.",
@@ -48,10 +101,15 @@
           "label": "Ручная/GPU-приёмка прицеливания",
           "state": "pending",
           "note": "GM/CoGM/Player: доступность действий/подписи, hover/lock/retarget/self/area/range и масштаб токенов, confirm/success/error/pending, Escape/combat/map switch, plugin effects/opacity/cleanup. Проверить реальный canvas capture/GPU preview; в done переносит владелец."
+        },
+        {
+          "label": "Коммит завершённого среза",
+          "state": "pass",
+          "note": "Накопленные проверенные frontend-срезы сохранены общим baseline-коммитом 000264d до начала нового host-этапа. После уточнения n-98e5acbe486f каждый следующий срез получает отдельный коммит. Полный CI/build последнего завершённого состояния прошли."
         }
       ],
       "createdAt": "2026-11-25T08:47:41.259Z",
-      "updatedAt": "2026-11-25T09:13:54.827Z"
+      "updatedAt": "2026-11-25T09:19:55.432Z"
     },
     {
       "id": "t-f3e85400",
@@ -101,10 +159,15 @@
           "label": "Ручная/GPU-приёмка камеры/pan",
           "state": "pending",
           "note": "Проверить fit/нулевой canvas/resize, wheel у курсора и пределы zoom, left/middle pan/границы/снятие выбора/отмена, fog/combat input и размер ручек выбранной зоны. Реальный GPU hit-testing и browser/native input проверяет владелец; в done переносит владелец."
+        },
+        {
+          "label": "Коммит завершённого среза",
+          "state": "pass",
+          "note": "Накопленные проверенные frontend-срезы сохранены общим baseline-коммитом 000264d до начала нового host-этапа. После уточнения n-98e5acbe486f каждый следующий срез получает отдельный коммит. Полный CI/build последнего завершённого состояния прошли."
         }
       ],
       "createdAt": "2026-11-25T08:17:44.973Z",
-      "updatedAt": "2026-11-25T08:35:51.171Z"
+      "updatedAt": "2026-11-25T09:19:55.422Z"
     },
     {
       "id": "t-12db9e79",
@@ -158,10 +221,15 @@
           "label": "Ручная/GPU-приёмка рисования",
           "state": "pending",
           "note": "GM/CoGM: rect reveal/hide и создание зон, обратный drag/границы, brush click/размер/длинный stroke, hover при zoom, middle pan, отмена blur/outside/pointercancel/сменой tool или карты; Player без инструментов. Проверить реальный GPU preview/туман, callback и отсутствие лишних операций. В done переносит владелец."
+        },
+        {
+          "label": "Коммит завершённого среза",
+          "state": "pass",
+          "note": "Накопленные проверенные frontend-срезы сохранены общим baseline-коммитом 000264d до начала нового host-этапа. После уточнения n-98e5acbe486f каждый следующий срез получает отдельный коммит. Полный CI/build последнего завершённого состояния прошли."
         }
       ],
       "createdAt": "2026-11-25T07:58:55.304Z",
-      "updatedAt": "2026-11-25T08:17:44.520Z"
+      "updatedAt": "2026-11-25T09:19:55.413Z"
     },
     {
       "id": "t-eac7863d",
@@ -212,10 +280,15 @@
           "label": "Ручная/GPU-приёмка переноса токенов",
           "state": "pending",
           "note": "GM/Player: click/drag, grab offset/zoom/Alt/grid/clamp, combat route/no-op, свежий snapshot, landing/ack/timeout, cancel/Escape/outside/blur/pointercancel, смена инструмента/combat/карты/размера, потеря movable/удаление. Проверить реальные GPU hit-testing и маршрутизацию. В done переносит владелец."
+        },
+        {
+          "label": "Коммит завершённого среза",
+          "state": "pass",
+          "note": "Накопленные проверенные frontend-срезы сохранены общим baseline-коммитом 000264d до начала нового host-этапа. После уточнения n-98e5acbe486f каждый следующий срез получает отдельный коммит. Полный CI/build последнего завершённого состояния прошли."
         }
       ],
       "createdAt": "2026-11-25T07:37:01.293Z",
-      "updatedAt": "2026-11-25T07:58:54.842Z"
+      "updatedAt": "2026-11-25T09:19:55.403Z"
     },
     {
       "id": "t-752f90ea",
@@ -273,10 +346,15 @@
           "label": "Ручная/GPU-приёмка редактирования зон",
           "state": "pending",
           "note": "GM/CoGM: выбор/перемещение/handles/подписи/двойное нажатие, границы карты и порог drag, версии/отказ; cancel/blur/outside/режим/смена/скрытие/resize без лишнего update и несохранённого preview. Уже отправленное изменение ждёт ack. Проверить подсветку combat/ролей. В done переносит владелец."
+        },
+        {
+          "label": "Коммит завершённого среза",
+          "state": "pass",
+          "note": "Накопленные проверенные frontend-срезы сохранены общим baseline-коммитом 000264d до начала нового host-этапа. После уточнения n-98e5acbe486f каждый следующий срез получает отдельный коммит. Полный CI/build последнего завершённого состояния прошли."
         }
       ],
       "createdAt": "2026-11-24T08:56:52.418Z",
-      "updatedAt": "2026-11-25T07:35:38.508Z"
+      "updatedAt": "2026-11-25T09:19:55.394Z"
     },
     {
       "id": "t-d78bf796",
@@ -357,10 +435,15 @@
           "label": "Визуальная/GPU-приёмка карты",
           "state": "pending",
           "note": "В установленном приложении проверить тайловый фон/смену и скрытие карты, разные сетки, zoom/resize, fog/zone/brush previews, combat route/подпись и plugin area/range/fade. Проверить GM/CoGM и Player. CPU-стенд проверяет lifecycle/команды рисования; живой WebGL/GPU проверяет владелец. Жесты в этом срезе не переделаны; в done переносит владелец."
+        },
+        {
+          "label": "Коммит завершённого среза",
+          "state": "pass",
+          "note": "Накопленные проверенные frontend-срезы сохранены общим baseline-коммитом 000264d до начала нового host-этапа. После уточнения n-98e5acbe486f каждый следующий срез получает отдельный коммит. Полный CI/build последнего завершённого состояния прошли."
         }
       ],
       "createdAt": "2026-11-24T08:27:41.557Z",
-      "updatedAt": "2026-11-24T08:58:59.480Z"
+      "updatedAt": "2026-11-25T09:19:55.384Z"
     },
     {
       "id": "t-cd8620e4",
@@ -441,10 +524,15 @@
           "label": "Ручная приёмка TriggerEditor GM/CoGM",
           "state": "pending",
           "note": "Проверить режимы карт/preview и Discard, настройку события и зоны, токены, порядок шагов, Save/Run и отказ сервера с сохранением draft, получение новой версии, подтверждение удаления и закрытие вкладки только после успеха. В done переносит владелец после приёмки."
+        },
+        {
+          "label": "Коммит завершённого среза",
+          "state": "pass",
+          "note": "Накопленные проверенные frontend-срезы сохранены общим baseline-коммитом 000264d до начала нового host-этапа. После уточнения n-98e5acbe486f каждый следующий срез получает отдельный коммит. Полный CI/build последнего завершённого состояния прошли."
         }
       ],
       "createdAt": "2026-11-24T08:00:45.254Z",
-      "updatedAt": "2026-11-24T08:24:25.175Z"
+      "updatedAt": "2026-11-25T09:19:55.375Z"
     },
     {
       "id": "t-ae61c046",
@@ -506,10 +594,15 @@
           "label": "Полный локальный CI и production build",
           "state": "pass",
           "note": "Полный tools/ci/local-ci.sh: 735 Rust / 593 frontend / 16 workboard; fmt/Clippy/границы/bindings/readiness/Prettier/ESLint/типы/Vitest прошли. pnpm --filter @dndstudio/desktop build прошёл. /tmp/dnd-step-full-ci.log и /tmp/dnd-step-build.log. Известное предупреждение о размере JS chunks сохраняется."
+        },
+        {
+          "label": "Коммит завершённого среза",
+          "state": "pass",
+          "note": "Накопленные проверенные frontend-срезы сохранены общим baseline-коммитом 000264d до начала нового host-этапа. После уточнения n-98e5acbe486f каждый следующий срез получает отдельный коммит. Полный CI/build последнего завершённого состояния прошли."
         }
       ],
       "createdAt": "2026-11-24T07:41:36.956Z",
-      "updatedAt": "2026-11-24T08:02:56.840Z"
+      "updatedAt": "2026-11-25T09:19:55.364Z"
     },
     {
       "id": "t-8b4ad93c",
@@ -570,10 +663,15 @@
           "label": "Ручная приёмка GM/CoGM и Player",
           "state": "pending",
           "note": "В установленном приложении: открыть доску; pan/zoom, переместить/изменить размер карточки; заметка blur/Ctrl+Enter/Escape; связать узлы и переименовать линию; создать/импортировать карту (включая отмену нативного диалога); проверить видимость и подтверждение глобального удаления карты. Проверить GM/CoGM + Player в живой сессии. Автоматические jsdom-тесты не заменяют нативный импорт и живую приёмку."
+        },
+        {
+          "label": "Коммит завершённого среза",
+          "state": "pass",
+          "note": "Накопленные проверенные frontend-срезы сохранены общим baseline-коммитом 000264d до начала нового host-этапа. После уточнения n-98e5acbe486f каждый следующий срез получает отдельный коммит. Полный CI/build последнего завершённого состояния прошли."
         }
       ],
       "createdAt": "2026-11-24T07:13:44.130Z",
-      "updatedAt": "2026-11-24T07:41:36.772Z"
+      "updatedAt": "2026-11-25T09:19:55.355Z"
     },
     {
       "id": "t-cbe7e40d",
@@ -1335,10 +1433,25 @@
           "label": "Прицеливание действий плагинов MapView",
           "state": "pass",
           "note": "Срез n-22d6371aa44e завершён, t-54f0e2c1 в verify. 279 целевых тестов/57 сравнений; полный CI 735 Rust / 768 frontend / 16 workboard и build прошли. Ручная/GPU-приёмка pending; общий аудит открыт."
+        },
+        {
+          "label": "Коммиты после срезов",
+          "state": "pass",
+          "note": "Уточнение n-98e5acbe486f закреплено в AGENTS.md. Накопленный baseline 000264d; первый новый согласованный host-срез завершён отдельным source-коммитом 8f406e4 после CI/build. Хеш записан в t-94c7fc22."
+        },
+        {
+          "label": "MapView host и callback refs",
+          "state": "pass",
+          "note": "Срез n-98e5acbe486f завершён, t-94c7fc22 в verify. 291 целевой тест, 51 сравнение, CI 735 Rust / 780 frontend / 16 workboard и build прошли. Отдельный коммит 8f406e4. Manual/native/GPU pending; zone/drop и аудит открыты."
+        },
+        {
+          "label": "Следующий план MapView",
+          "state": "pending",
+          "note": "n-727ff033ef9d: инструменты и zone команды/rename UI, общая точная сборка update_zone в MapView/ZoneList. До ответа код нового этапа не меняется; после CI/build — отдельный коммит."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-11-25T09:13:55.576Z"
+      "updatedAt": "2026-11-25T09:41:51.623Z"
     },
     {
       "id": "t-bbf940b9",
