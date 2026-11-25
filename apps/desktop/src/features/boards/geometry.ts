@@ -1,5 +1,4 @@
-type Point = { x: number; y: number };
-type Size = { w: number; h: number };
+import type { Point, Size } from './boardTypes';
 
 const center = (at: Point, size: Size): Point => ({
   x: at.x + size.w / 2,

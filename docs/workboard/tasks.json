@@ -2,10 +2,584 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-54f0e2c1",
+      "title": "MapView: прицеливание действий и общие вычисления",
+      "description": "Согласован n-22d6371aa44e, map-action-aim-and-shared-lookups. Начало после завершённого MapCamera t-f3e85400. Выделить aim/effects hook, чистые lookup/geometry и action UI; сохранить единственный Zustand ActionAim и общий submit pending/error. Разные lookup keys/defaults/roles/feature/sheet policies сохранить. Scene/PixiHost lifecycle и остальные MapView команды/эффекты не менять; новые дефекты согласовать отдельно. Сначала исходный эталон и полезные сценарии, затем целевые проверки/сравнения, полный CI/build. Ручная/GPU приёмка владельцем.\n\nРезультат прицеливания MapView: 660 → 470 строк; 5 модулей максимум 161 строка (hook, RulesView lookup/choices, pure geometry, выбор и подтверждение). Один Zustand ActionAim и общий submit/pending/error, прежние effects/deps/50мс timer/cleanup, canvas capture/Units16/range/role/feature/sheet правила сохранены. Остальные lifecycle/refs/команды/DOM MapView и MapScene/PixiHost/CharacterActions не менялись. 256 исходных целевых тестов; 23 новых сценария прошли до переноса, 279/279 после; 57 AST/байтовых сравнений совпали. TypeScript/ESLint без предупреждений, Prettier/README прошли. Полный CI: 735 Rust / 768 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-aim-{baseline,expanded-baseline,targeted,types,lint,full-ci,build}.log, review.json. Ручная/GPU-приёмка владельцем pending; общий аудит продолжается.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/map/MapView.tsx",
+        "apps/desktop/src/features/map/useMapActionAim.ts",
+        "apps/desktop/src/features/map/mapActionLookup.ts",
+        "apps/desktop/src/features/map/mapActionPoint.ts",
+        "apps/desktop/src/features/map/MapActionButtons.tsx",
+        "apps/desktop/src/features/map/MapActionConfirm.tsx",
+        "apps/desktop/src/features/map/MapView.test.tsx",
+        "apps/desktop/src/features/map/mapViewTestSetup.tsx",
+        "apps/desktop/src/features/map/mapActionTestSetup.tsx",
+        "apps/desktop/src/features/map/MapView.actions.test.tsx",
+        "apps/desktop/src/features/map/MapView.actionEffects.test.tsx",
+        "apps/desktop/src/features/map/MapScene.ts",
+        "apps/desktop/src/features/map/README.md"
+      ],
+      "checks": [
+        {
+          "label": "Эталон и сценарии прицеливания",
+          "state": "pass",
+          "note": "256 исходных тестов карты/CharacterActions; 23 новых сценария прошли на исходном MapView, все 279/279 после переноса. Роли/flags/sheet actions, snapshot/targets/range/capture/commands/pending/error, timer/settings/map/unmount/разные lookup keys. /tmp/dnd-aim-{baseline,expanded-baseline,targeted}.log."
+        },
+        {
+          "label": "Сохранение границ и контракта",
+          "state": "pass",
+          "note": "57 AST/байтовых сравнений: оставшийся MapView целиком, четыре plugin effects/deps/cleanup и порядок остальных effects, callbacks/DOM/guards/commands, один submit и Zustand aim. MapScene/PixiHost/CharacterActions/actionAim и прежние тестовые группы сохранены. /tmp/dnd-aim-review.json."
+        },
+        {
+          "label": "Целевые типы, ESLint и документация",
+          "state": "pass",
+          "note": "TypeScript, ESLint map без предупреждений, Prettier/git diff --check прошли. MapView 660 → 470 строк; 5 модулей максимум 161 строка. Общие lookup принимают только RulesView, geometry/ActionAim модели переиспользуются. README и локальные ссылки проверены."
+        },
+        {
+          "label": "Полный локальный CI и production build",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh: 735 Rust / 768 frontend / 16 workboard; fmt/Clippy/границы/bindings/Prettier/ESLint/типы/Vitest прошли. Production build прошёл. /tmp/dnd-aim-full-ci.log и /tmp/dnd-aim-build.log. Известное предупреждение о крупных JS chunks сохраняется."
+        },
+        {
+          "label": "Ручная/GPU-приёмка прицеливания",
+          "state": "pending",
+          "note": "GM/CoGM/Player: доступность действий/подписи, hover/lock/retarget/self/area/range и масштаб токенов, confirm/success/error/pending, Escape/combat/map switch, plugin effects/opacity/cleanup. Проверить реальный canvas capture/GPU preview; в done переносит владелец."
+        }
+      ],
+      "createdAt": "2026-11-25T08:47:41.259Z",
+      "updatedAt": "2026-11-25T09:13:54.827Z"
+    },
+    {
+      "id": "t-f3e85400",
+      "title": "Карта: камера и pan отдельным модулем",
+      "description": "Согласован n-91c9e944c554, map-camera-and-pan-controller. Начало после полного завершения FogInteraction t-12db9e79. Один владелец Camera/pendingFit/dragFrom/panStart; общие viewport модели/математика и input/cursor операции. MapScene сохраняет map/cache/routing/render lifetime; прежние API/fit/resize/wheel/pan/click/cancel политики. Сначала эталон и public input сценарии на исходной сцене, затем целевые проверки/сравнения, один полный CI/build. Реальные дефекты согласовать отдельно; ручная/GPU приёмка владельцем.\n\nРезультат MapCamera: MapScene 428 → 387 строк; модуль camera/pan 113 строк. Один владелец Camera/pendingFit/dragFrom/panStart, общие viewport модели/формулы, ScenePress и cursor. MapScene сохраняет map/cache/routing/transform/render lifetime, контроллеры без Pixi-ресурсов. API/constructor, initial/fit/resize/wheel/pan/click/cancel и порядок callbacks сохранены. 226 исходных map-тестов; 26 новых public-input сценариев прошли до переноса, 252/252 map-тестов после; 80 AST/байтовых проверок совпали. TypeScript/ESLint/Prettier/README прошли. Полный CI: 735 Rust / 745 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-camera-{baseline,expanded-baseline,targeted,types,lint,full-ci,build}.log, review.json. Ручная/GPU-приёмка остаётся владельцу; MapView и остальные участки общего аудита открыты.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/map/MapScene.ts",
+        "apps/desktop/src/features/map/MapCamera.ts",
+        "apps/desktop/src/features/map/MapScene.camera.test.ts",
+        "apps/desktop/src/features/map/cameraTestSetup.ts",
+        "apps/desktop/src/features/map/viewport.ts",
+        "apps/desktop/src/features/map/viewport.test.ts",
+        "apps/desktop/src/features/map/sceneInput.ts",
+        "apps/desktop/src/features/map/tokenInteractionTypes.ts",
+        "apps/desktop/src/features/map/TokenInteraction.ts",
+        "apps/desktop/src/features/map/ZoneInteraction.ts",
+        "apps/desktop/src/features/map/FogInteraction.ts",
+        "apps/desktop/src/features/map/sceneTestSetup.ts",
+        "apps/desktop/src/features/map/MapView.tsx",
+        "apps/desktop/src/features/map/README.md"
+      ],
+      "checks": [
+        {
+          "label": "Эталон и public input камеры/pan",
+          "state": "pass",
+          "note": "226 исходных map-тестов; 26 новых public-input сценариев прошли до переноса. Все 252/252 после: fit/resize/zero canvas, wheel offsets/deltaMode/limits, координаты, pan/buttons/click/cancel, fog/combat и redraw zone handles. /tmp/dnd-camera-{baseline,expanded-baseline,targeted}.log."
+        },
+        {
+          "label": "Сохранение границ и контракта",
+          "state": "pass",
+          "note": "80 AST/байтовых сравнений: единый владелец Camera/pendingFit/pan, routing, transform/clear/cursor/select order, constructor/API/resources. Viewport/контроллеры/MapView/стенд и прежние input/render/resource tests сохранены. Общие ScenePress/cursor без смены политик. /tmp/dnd-camera-review.json."
+        },
+        {
+          "label": "Целевые типы, ESLint и документация",
+          "state": "pass",
+          "note": "TypeScript и ESLint map, Prettier/git diff --check прошли. MapScene 428 → 387 строк, MapCamera 113. README описывает владельцев состояния и сохранённые fit/resize/wheel/pan политики; локальные ссылки проверены."
+        },
+        {
+          "label": "Полный локальный CI и production build",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh: 735 Rust / 745 frontend / 16 workboard; fmt/Clippy/границы/bindings/Prettier/ESLint/типы/Vitest прошли. Production build прошёл. /tmp/dnd-camera-full-ci.log и /tmp/dnd-camera-build.log. Известное предупреждение о крупных JS chunks сохраняется."
+        },
+        {
+          "label": "Ручная/GPU-приёмка камеры/pan",
+          "state": "pending",
+          "note": "Проверить fit/нулевой canvas/resize, wheel у курсора и пределы zoom, left/middle pan/границы/снятие выбора/отмена, fog/combat input и размер ручек выбранной зоны. Реальный GPU hit-testing и browser/native input проверяет владелец; в done переносит владелец."
+        }
+      ],
+      "createdAt": "2026-11-25T08:17:44.973Z",
+      "updatedAt": "2026-11-25T08:35:51.171Z"
+    },
+    {
+      "id": "t-12db9e79",
+      "title": "Карта: контроллер рисования тумана и новых зон",
+      "description": "Согласован n-18b1571a21f7, map-fog-interaction-and-shared-drawing. Начало после полного завершения TokenInteraction t-eac7863d. Один владелец FogTool/Drawing; общий geometry/preview helper, узкий viewport/input адаптер. Сохранить API/routing/cancel/callback order/render lifetime; новые дефекты согласовать отдельно. Сначала исходные map-тесты и public-input drawing сценарии до переноса, затем целевые типы/ESLint/сравнения, один полный CI/build. Ручная/GPU приёмка владельцем.\n\nРезультат FogInteraction: MapScene 459 → 428 строк; контроллер рисования 93 строки. Один владелец FogTool/Drawing, общий screen→map адаптер fog/token/zone и прежние Drawing/drawingShapes/BrushStroke/Units16. MapToolPreview/FogLayer сохраняют rendering/resources, MapScene — routing/camera/pan/render lifetime. Публичный API, правила кнопок/отмены, последняя move, clear→callback и последовательность shapes сохранены. 189 исходных map-тестов; 37 новых public-input сценариев прошли до переноса, 226/226 map-тестов после; 76 AST/байтовых проверок совпали. TypeScript/ESLint/Prettier/README прошли. Полный CI: 735 Rust / 719 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-fog-{baseline,input-baseline,expanded-baseline,targeted,types,lint,full-ci,build}.log, review.json. Ручная/GPU-приёмка остаётся владельцу, общий аудит продолжается.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/map/MapScene.ts",
+        "apps/desktop/src/features/map/FogInteraction.ts",
+        "apps/desktop/src/features/map/MapScene.drawing.test.ts",
+        "apps/desktop/src/features/map/fogTestSetup.ts",
+        "apps/desktop/src/features/map/MapToolPreview.ts",
+        "apps/desktop/src/features/map/sceneDrawing.ts",
+        "apps/desktop/src/features/map/sceneTypes.ts",
+        "apps/desktop/src/features/map/sceneInput.ts",
+        "apps/desktop/src/features/map/fogShapes.ts",
+        "apps/desktop/src/features/map/fogShapes.test.ts",
+        "apps/desktop/src/features/map/FogLayer.ts",
+        "apps/desktop/src/features/map/FogToolbar.tsx",
+        "apps/desktop/src/features/map/MapView.tsx",
+        "apps/desktop/src/features/map/MapView.test.tsx",
+        "apps/desktop/src/features/map/sceneTestSetup.ts",
+        "apps/desktop/src/features/map/TokenInteraction.ts",
+        "apps/desktop/src/features/map/ZoneInteraction.ts",
+        "apps/desktop/src/features/map/README.md"
+      ],
+      "checks": [
+        {
+          "label": "Эталон и public input рисования",
+          "state": "pass",
+          "note": "189 исходных map-тестов; 37 новых public-input сценариев прошли на исходной сцене. Все 226/226 до и после переноса и общего координатного адаптера. Rect/zone/brush, samples/radius/chunks, hover/zoom, cancel/lifecycle, middle pan, preview→callback. /tmp/dnd-fog-{baseline,input-baseline,expanded-baseline,targeted}.log."
+        },
+        {
+          "label": "Сохранение границ и контракта",
+          "state": "pass",
+          "note": "76 AST/байтовых сравнений: routing, callback/cleanup order, один владелец tool/drawing, общий toMap, constructor/API/resources. Renderers/geometry/MapView/toolbar/token/zone controllers и CPU setup совпали с эталоном. /tmp/dnd-fog-review.json."
+        },
+        {
+          "label": "Целевые типы, ESLint и документация",
+          "state": "pass",
+          "note": "TypeScript и ESLint map прошли, Prettier/git diff --check без ошибок. MapScene 459 → 428 строк, FogInteraction 93. README описывает владельцев состояния, общие координаты и drawing geometry. Локальные ссылки проверены."
+        },
+        {
+          "label": "Полный локальный CI и production build",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh: 735 Rust / 719 frontend / 16 workboard; fmt/Clippy/границы/bindings/Prettier/ESLint/типы/Vitest прошли. Production build прошёл. /tmp/dnd-fog-full-ci.log и /tmp/dnd-fog-build.log. Известное предупреждение о крупных JS chunks сохраняется."
+        },
+        {
+          "label": "Ручная/GPU-приёмка рисования",
+          "state": "pending",
+          "note": "GM/CoGM: rect reveal/hide и создание зон, обратный drag/границы, brush click/размер/длинный stroke, hover при zoom, middle pan, отмена blur/outside/pointercancel/сменой tool или карты; Player без инструментов. Проверить реальный GPU preview/туман, callback и отсутствие лишних операций. В done переносит владелец."
+        }
+      ],
+      "createdAt": "2026-11-25T07:58:55.304Z",
+      "updatedAt": "2026-11-25T08:17:44.520Z"
+    },
+    {
+      "id": "t-eac7863d",
+      "title": "Карта: контроллер переноса токенов и боевого маршрута",
+      "description": "Согласован n-5f4aad4cba2a, map-token-interaction-and-shared-models. Единственный владелец TokenView/drag/combat/route state; узкий viewport/input адаптер, общие geometry/input модели. MapScene сохраняет routing/camera/fog/zones/render lifetime. API/normal vs combat/landing/cancel политики сохранить. Сначала эталон и public input проверки на исходной сцене, затем целевые проверки и один полный CI/build. Новые дефекты/развилки согласовать отдельно; ручная/GPU приёмка владельцем.\n\nРезультат TokenInteraction: MapScene 566 → 459 строк; контроллер 172, input types 18. Один владелец TokenView/drag/combat/route state; TokenLayer сохраняет sprites/landing, MapMovementPreview — renderer, MapScene — camera/routing/render lifetime. Общие CLICK_SLOP_PX/tokenMath/movementPath/Units16 переиспользуются, разные normal/combat политики сохранены. 154 исходных map-теста; 12 прежних input-сценариев переведены с private fields на public input. 35 новых сценариев прошли на исходной сцене, 189/189 map-тестов после переноса; 83 AST/байтовых проверки совпали. TypeScript/ESLint/формат/README прошли. Полный CI: 735 Rust / 682 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-token-{baseline,expanded-baseline,targeted,controller-targeted,types,lint,full-ci,build}.log, review.json. Ручная/GPU-приёмка остаётся владельцу, общий аудит продолжается.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/map/MapScene.ts",
+        "apps/desktop/src/features/map/TokenInteraction.ts",
+        "apps/desktop/src/features/map/tokenInteractionTypes.ts",
+        "apps/desktop/src/features/map/MapScene.input.test.ts",
+        "apps/desktop/src/features/map/MapScene.tokens.test.ts",
+        "apps/desktop/src/features/map/tokenTestSetup.ts",
+        "apps/desktop/src/features/map/TokenLayer.ts",
+        "apps/desktop/src/features/map/MapMovementPreview.ts",
+        "apps/desktop/src/features/map/sceneInput.ts",
+        "apps/desktop/src/features/map/tokenMath.ts",
+        "apps/desktop/src/features/map/movementPath.ts",
+        "apps/desktop/src/features/map/landings.ts",
+        "apps/desktop/src/features/map/sceneTestSetup.ts",
+        "apps/desktop/src/features/map/MapView.tsx",
+        "apps/desktop/src/features/map/README.md"
+      ],
+      "checks": [
+        {
+          "label": "Эталон и public input токенов",
+          "state": "pass",
+          "note": "154 исходных теста; 12 прежних input-сценариев переведены на public CPU-стенд без private полей. 35 новых сценариев прошли до переноса. Все 189/189 map-тестов до и после; 47/47 controller/input повторно после ESLint-правок. /tmp/dnd-token-{baseline,expanded-baseline,targeted,controller-targeted}.log."
+        },
+        {
+          "label": "Сохранение границ и контракта",
+          "state": "pass",
+          "note": "83 AST/байтовых сравнения: единый владелец состояний, routing/normal/combat/callback order, constructor/API, lifecycle/refresh/cursor. MapView, renderers, ZoneInteraction, geometry/Landings и shared CPU setup совпали с эталоном. /tmp/dnd-token-review.json."
+        },
+        {
+          "label": "Целевые типы, ESLint и документация",
+          "state": "pass",
+          "note": "TypeScript и ESLint map прошли. MapScene 566 → 459 строк, TokenInteraction 172, input types 18. README описывает владельцев состояния и разные normal/combat политики. Форматирование и ссылки проверяются перед общим CI."
+        },
+        {
+          "label": "Полный локальный CI и production build",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh: 735 Rust / 682 frontend / 16 workboard; fmt/Clippy/границы/bindings/Prettier/ESLint/типы/Vitest прошли. Production build прошёл. /tmp/dnd-token-full-ci.log и /tmp/dnd-token-build.log. Известное предупреждение о крупных JS chunks сохраняется."
+        },
+        {
+          "label": "Ручная/GPU-приёмка переноса токенов",
+          "state": "pending",
+          "note": "GM/Player: click/drag, grab offset/zoom/Alt/grid/clamp, combat route/no-op, свежий snapshot, landing/ack/timeout, cancel/Escape/outside/blur/pointercancel, смена инструмента/combat/карты/размера, потеря movable/удаление. Проверить реальные GPU hit-testing и маршрутизацию. В done переносит владелец."
+        }
+      ],
+      "createdAt": "2026-11-25T07:37:01.293Z",
+      "updatedAt": "2026-11-25T07:58:54.842Z"
+    },
+    {
+      "id": "t-752f90ea",
+      "title": "Карта: контроллер редактирования зон",
+      "description": "План n-41bf8733f41f, выбран map-zone-interaction-and-shared-models. Начало после полного завершения render-среза t-d78bf796. Выделить контроллер зон, hit/drag преобразования и общие модели; один владелец данных/selection/drag/override. Узкий viewport/renderer адаптер, прежние callbacks/приоритеты/пороги/координаты/версии/отмена/GUI-режим. Routing/pan/token/fog и render lifetime остаются у сцены/слоёв. Сначала исходный эталон и полезные input-сценарии на монолите; затем целевые типы/ESLint/Vitest/сравнения, один полный CI и production build. Новые дефекты исходного поведения/развилки — отдельное согласование; native/GPU приёмка владельцем.\n\nСогласованное исключение n-3609e4228eb1: fix-zone-cancel-with-controller. Исправить воспроизведённые 7 исходных случаев отмены, сохраняя уже отправленный override до ack/rejection. Красный лог записан до производственных изменений контроллера.\n\nРезультат среза контроллера зон: MapScene 727 → 566 строк; ZoneInteraction 160, pure geometry 69, shared models 38, sceneInput 9 строк. Один владелец списка/выбора/drag/override; общий HANDLE_PX/LabelBox/CLICK_SLOP, совместимый API и порядок input/render lifetime. 17 новых public-input сценариев прошли на исходной сцене. По отдельному согласию n-3609e4228eb1 исправлены 7 исходных случаев отмены; красный эталон сохранён, 15 regression-сценариев теперь проходят, включая сохранение sent override и сброс double-click history. Всего 154/154 map-теста и 86 AST/байтовых проверок прошли. Полный CI: 735 Rust / 647 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-zone-{baseline,input-baseline,cancel-red,targeted,types,lint,full-ci,build}.log, review.json. README описывает границы и согласованное исключение. Ручная/GPU-приёмка владельца pending; общий аудит продолжается.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/map/MapScene.ts",
+        "apps/desktop/src/features/map/ZoneInteraction.ts",
+        "apps/desktop/src/features/map/zoneInteractionGeometry.ts",
+        "apps/desktop/src/features/map/zoneInteractionTypes.ts",
+        "apps/desktop/src/features/map/sceneInput.ts",
+        "apps/desktop/src/features/map/ZoneLayer.ts",
+        "apps/desktop/src/features/map/sceneTestSetup.ts",
+        "apps/desktop/src/features/map/zoneTestSetup.ts",
+        "apps/desktop/src/features/map/MapScene.zones.test.ts",
+        "apps/desktop/src/features/map/MapScene.zoneCancel.regression.test.ts",
+        "apps/desktop/src/features/map/MapScene.input.test.ts",
+        "apps/desktop/src/features/map/MapScene.resources.test.ts",
+        "apps/desktop/src/features/map/MapScene.rendering.test.ts",
+        "apps/desktop/src/features/map/zoneEdit.ts",
+        "apps/desktop/src/features/map/zoneEdit.test.ts",
+        "apps/desktop/src/features/map/MapView.tsx",
+        "apps/desktop/src/features/map/README.md"
+      ],
+      "checks": [
+        {
+          "label": "Исходная ошибка отмены зоны",
+          "state": "pass",
+          "note": "7/7 красных регрессий воспроизведены до изменения контроллера (/tmp/dnd-zone-cancel-red.log). Исправление согласовано n-3609e4228eb1. После переноса 7 исправленных случаев + 7 проверок сохранения sent override + история double-click проходят. Всего 154/154 map-теста. /tmp/dnd-zone-targeted.log."
+        },
+        {
+          "label": "Эталон и public input зоны",
+          "state": "pass",
+          "note": "122 исходных map-теста; 17 новых public-input сценариев прошли на исходной сцене до переноса: приоритеты, labels/handles/union, 4px/400мс, границы, no-op/patch/version/remove/rejection/mode/pan. /tmp/dnd-zone-{baseline,input-baseline}.log."
+        },
+        {
+          "label": "Сохранение границ и контракта",
+          "state": "pass",
+          "note": "86 AST/байтовых сравнений: routing/callbacks/данные, hit/drag/state machine, renderer, API/constructor. Исключение отмены зафиксировано отдельно. MapView, FogLayer/TokenLayer, geometry и прежние input/host тесты не менялись. /tmp/dnd-zone-review.json."
+        },
+        {
+          "label": "Целевые типы, ESLint и документация",
+          "state": "pass",
+          "note": "TypeScript и ESLint map прошли; форматирование и git diff --check без ошибок. MapScene 727 → 566 строк; ZoneInteraction 160, geometry 69, models 38, sceneInput 9 строк. Один владелец состояний зон; HANDLE_PX/LabelBox/CLICK_SLOP общие. README дополнен."
+        },
+        {
+          "label": "Полный локальный CI и production build",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh: 735 Rust / 647 frontend / 16 workboard; fmt/Clippy/границы/bindings/Prettier/ESLint/типы/Vitest прошли. Production build прошёл. /tmp/dnd-zone-full-ci.log и /tmp/dnd-zone-build.log. Известное предупреждение о крупных JS chunks сохраняется."
+        },
+        {
+          "label": "Ручная/GPU-приёмка редактирования зон",
+          "state": "pending",
+          "note": "GM/CoGM: выбор/перемещение/handles/подписи/двойное нажатие, границы карты и порог drag, версии/отказ; cancel/blur/outside/режим/смена/скрытие/resize без лишнего update и несохранённого preview. Уже отправленное изменение ждёт ack. Проверить подсветку combat/ролей. В done переносит владелец."
+        }
+      ],
+      "createdAt": "2026-11-24T08:56:52.418Z",
+      "updatedAt": "2026-11-25T07:35:38.508Z"
+    },
+    {
+      "id": "t-d78bf796",
+      "title": "Карта: слои MapScene и владение GPU-ресурсами",
+      "description": "План n-c7c865528d0b; владелец выбрал map-scene-render-layers-and-resources. Выделить фон/тайлы/bitmap/texture, grid, previews tool/movement/plugin и общие типы; переиспользовать drawingShapes и CSS→Units16 длину. Публичный API, кеши/загрузка/ошибки/lifecycle, порядок слоёв, параметры визуализации и данные GM/Player сохраняются. Жесты/commit/cancel остаются у MapScene и требуют отдельного следующего среза. Сначала эталон и ресурсные регрессии на монолите, затем целевые типы/ESLint/Vitest и сравнения, один полный CI и production build. Native/GPU приёмка владельцем; новые дефекты/развилки согласуются отдельно.\n\nРезультат render-среза MapScene: 952 → 727 строк; 7 модулей до 79 строк (фон, сетка, tool/movement/plugin previews, общие types/drawing). Общие drawingShapes и screenLength16 переиспользуются; публичные type re-exports сохранены. Resource lifetime, stale loads/errors, cache keys, слой tokens под fog, порядок слоёв, shader-параметры, координаты и input flow сохранены. Ввод остаётся следующим отдельным участком аудита. 109 исходных тестов; 122/122 map-теста прошли на монолите и после переноса; 13 новых проверок ресурсов/визуальных команд. 91 AST/байтовое сравнение совпало. Полный CI: 735 Rust / 615 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-map-{baseline,expanded-baseline,targeted,render-targeted,types,lint,full-ci,build}.log и review.json. Карта модулей и владение описаны в features/map/README.md. Ручная/GPU-приёмка владельца остаётся pending; аудит продолжается.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/map/FogLayer.ts",
+        "apps/desktop/src/features/map/FogToolbar.tsx",
+        "apps/desktop/src/features/map/GridForm.tsx",
+        "apps/desktop/src/features/map/MapBackground.ts",
+        "apps/desktop/src/features/map/MapDescription.test.tsx",
+        "apps/desktop/src/features/map/MapDescription.tsx",
+        "apps/desktop/src/features/map/MapGrid.ts",
+        "apps/desktop/src/features/map/MapInspector.tsx",
+        "apps/desktop/src/features/map/MapList.test.tsx",
+        "apps/desktop/src/features/map/MapList.tsx",
+        "apps/desktop/src/features/map/MapMovementPreview.ts",
+        "apps/desktop/src/features/map/MapPluginOverlays.ts",
+        "apps/desktop/src/features/map/MapScene.input.test.ts",
+        "apps/desktop/src/features/map/MapScene.rendering.test.ts",
+        "apps/desktop/src/features/map/MapScene.resources.test.ts",
+        "apps/desktop/src/features/map/MapScene.ts",
+        "apps/desktop/src/features/map/MapToolPreview.ts",
+        "apps/desktop/src/features/map/MapView.test.tsx",
+        "apps/desktop/src/features/map/MapView.tsx",
+        "apps/desktop/src/features/map/README.md",
+        "apps/desktop/src/features/map/TokenLayer.ts",
+        "apps/desktop/src/features/map/ZoneLayer.ts",
+        "apps/desktop/src/features/map/ZoneList.tsx",
+        "apps/desktop/src/features/map/fogShapes.test.ts",
+        "apps/desktop/src/features/map/fogShapes.ts",
+        "apps/desktop/src/features/map/gridPattern.ts",
+        "apps/desktop/src/features/map/landings.test.ts",
+        "apps/desktop/src/features/map/landings.ts",
+        "apps/desktop/src/features/map/listContextMenus.test.tsx",
+        "apps/desktop/src/features/map/movementPath.test.ts",
+        "apps/desktop/src/features/map/movementPath.ts",
+        "apps/desktop/src/features/map/sceneDrawing.ts",
+        "apps/desktop/src/features/map/sceneTestPixi.ts",
+        "apps/desktop/src/features/map/sceneTestSetup.ts",
+        "apps/desktop/src/features/map/sceneTypes.ts",
+        "apps/desktop/src/features/map/tokenMath.test.ts",
+        "apps/desktop/src/features/map/tokenMath.ts",
+        "apps/desktop/src/features/map/tokenViews.test.ts",
+        "apps/desktop/src/features/map/tokenViews.ts",
+        "apps/desktop/src/features/map/viewport.test.ts",
+        "apps/desktop/src/features/map/viewport.ts",
+        "apps/desktop/src/features/map/zoneColor.test.tsx",
+        "apps/desktop/src/features/map/zoneEdit.test.ts",
+        "apps/desktop/src/features/map/zoneEdit.ts",
+        "apps/desktop/src/features/map/zoneTool.ts"
+      ],
+      "checks": [
+        {
+          "label": "Исходный эталон и целевые map-тесты",
+          "state": "pass",
+          "note": "109 исходных тестов (13 файлов); расширенный набор 122/122 (15 файлов) прошёл на монолите и после переноса. Новые 13 проверок: загрузка/cache/late/error/hide/destroy, grid sampling/cleanup, порядок слоёв, previews/zoom/alpha. После типовых поправок стенда повторно прошли 13 ресурсных/renderer тестов. /tmp/dnd-map-{baseline,expanded-baseline,targeted,render-targeted}.log."
+        },
+        {
+          "label": "Сохранение кода и контракта сцены",
+          "state": "pass",
+          "note": "91 AST/байтовое сравнение: состояние/обработчики, callbacks/публичные методы, listeners, перенос render bodies и resource lifetime. MapView/FogLayer/TokenLayer, geometry helpers и прежние input/host тесты совпали побайтно. Общие drawingShapes и screenLength16 переиспользуются. /tmp/dnd-map-review.json."
+        },
+        {
+          "label": "Целевые типы, линтер и документация",
+          "state": "pass",
+          "note": "TypeScript и ESLint map прошли; общий CI проверил весь frontend. README/форматирование, 11 ссылок на локальные файлы и git diff --check прошли. MapScene 727 строк; 7 модулей максимум 79 строк. Input остаётся отдельным следующим срезом."
+        },
+        {
+          "label": "Полный локальный CI и production build",
+          "state": "pass",
+          "note": "Полный tools/ci/local-ci.sh: 735 Rust / 615 frontend / 16 workboard; fmt/Clippy/границы/bindings/readiness/Prettier/ESLint/типы/Vitest прошли. Production build прошёл. /tmp/dnd-map-full-ci.log и /tmp/dnd-map-build.log. Известное предупреждение о крупных JS chunks сохраняется."
+        },
+        {
+          "label": "Визуальная/GPU-приёмка карты",
+          "state": "pending",
+          "note": "В установленном приложении проверить тайловый фон/смену и скрытие карты, разные сетки, zoom/resize, fog/zone/brush previews, combat route/подпись и plugin area/range/fade. Проверить GM/CoGM и Player. CPU-стенд проверяет lifecycle/команды рисования; живой WebGL/GPU проверяет владелец. Жесты в этом срезе не переделаны; в done переносит владелец."
+        }
+      ],
+      "createdAt": "2026-11-24T08:27:41.557Z",
+      "updatedAt": "2026-11-24T08:58:59.480Z"
+    },
+    {
+      "id": "t-cd8620e4",
+      "title": "Редактор триггера: секции, черновик и общие правила ввода",
+      "description": "План n-9a6584fc39a5, выбран trigger-editor-modules-and-shared-inputs. Начало после полного завершения StepEditor t-ae61c046. Разделить TriggerEditor по состоянию/командам/секциям; общие выбор зон и nullable expression для event/step. Сохранить keyed Form по версии, две mutation, draft/ошибки/Save/Run/Discard/busy, UI-режим карт, when/шаги/токены, удаления и роли. validation/TemplateDialog/backend/протокол/дизайн без изменений. Сначала исходный эталон и полезные сценарии, затем целевые проверки, один полный CI и production build. Новые существенные развилки — отдельное согласование; ручная приёмка владельцем.\n\nРезультат TriggerEditor: 604 → 30 строк; координатор TriggerForm 119 строк; 17 новых модулей, максимум 146 строк. Доступ/keyed Form, draft/ошибки, Run, команды и секции разделены. Общие triggerZoneChoices и optionalTriggerExpression переиспользуются в событии и шаге. Две mutation, version/draft/Discard/режим карт, guards/callbacks/удаление/фокус сохранены. 61 исходный тест; 70/70 прошли на монолите и после разделения; 25 проверок исходников совпали. Полный CI: 735 Rust / 602 frontend / 16 workboard; production build прошёл. README содержит карту обоих редакторов. Логи /tmp/dnd-trigger-{baseline,expanded-baseline,targeted,lint,types,full-ci,build}.log и review.json. Ручная приёмка владельца остаётся pending; общий аудит продолжается.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/triggers/AttackFields.tsx",
+        "apps/desktop/src/features/triggers/AudioActionFields.tsx",
+        "apps/desktop/src/features/triggers/AudioFields.tsx",
+        "apps/desktop/src/features/triggers/ConditionActionFields.tsx",
+        "apps/desktop/src/features/triggers/EffectActionFields.tsx",
+        "apps/desktop/src/features/triggers/EffectDurationFields.tsx",
+        "apps/desktop/src/features/triggers/PluginActionFields.tsx",
+        "apps/desktop/src/features/triggers/README.md",
+        "apps/desktop/src/features/triggers/ResourceActionFields.tsx",
+        "apps/desktop/src/features/triggers/RollRequests.test.tsx",
+        "apps/desktop/src/features/triggers/RollRequests.tsx",
+        "apps/desktop/src/features/triggers/RuleFields.tsx",
+        "apps/desktop/src/features/triggers/SpawnActionFields.tsx",
+        "apps/desktop/src/features/triggers/StepActionFields.tsx",
+        "apps/desktop/src/features/triggers/StepEditor.test.tsx",
+        "apps/desktop/src/features/triggers/StepEditor.tsx",
+        "apps/desktop/src/features/triggers/TemplateDialog.tsx",
+        "apps/desktop/src/features/triggers/TextActionFields.tsx",
+        "apps/desktop/src/features/triggers/TriggerDeleteDialog.tsx",
+        "apps/desktop/src/features/triggers/TriggerEditor.draft.test.tsx",
+        "apps/desktop/src/features/triggers/TriggerEditor.tsx",
+        "apps/desktop/src/features/triggers/TriggerEventFields.tsx",
+        "apps/desktop/src/features/triggers/TriggerFeedback.tsx",
+        "apps/desktop/src/features/triggers/TriggerFooter.tsx",
+        "apps/desktop/src/features/triggers/TriggerForm.tsx",
+        "apps/desktop/src/features/triggers/TriggerHeader.tsx",
+        "apps/desktop/src/features/triggers/TriggerMapsFields.tsx",
+        "apps/desktop/src/features/triggers/TriggerStepsFields.tsx",
+        "apps/desktop/src/features/triggers/TriggerTokensFields.tsx",
+        "apps/desktop/src/features/triggers/VisibilityActionFields.tsx",
+        "apps/desktop/src/features/triggers/mapScope.test.tsx",
+        "apps/desktop/src/features/triggers/stepActions.ts",
+        "apps/desktop/src/features/triggers/stepTestSetup.tsx",
+        "apps/desktop/src/features/triggers/triggerCommands.ts",
+        "apps/desktop/src/features/triggers/triggerConditions.ts",
+        "apps/desktop/src/features/triggers/triggerDraftErrors.ts",
+        "apps/desktop/src/features/triggers/triggerEditorTestSetup.tsx",
+        "apps/desktop/src/features/triggers/triggerEditorTypes.ts",
+        "apps/desktop/src/features/triggers/triggerEvents.ts",
+        "apps/desktop/src/features/triggers/triggerZones.ts",
+        "apps/desktop/src/features/triggers/triggers.test.tsx",
+        "apps/desktop/src/features/triggers/useStepOptions.ts",
+        "apps/desktop/src/features/triggers/useTriggerDraft.ts",
+        "apps/desktop/src/features/triggers/useTriggerRun.ts",
+        "apps/desktop/src/features/triggers/validation.ts"
+      ],
+      "checks": [
+        {
+          "label": "Эталон и целевые сценарии",
+          "state": "pass",
+          "note": "61 исходный тест triggers+boards; 70/70 прошли на монолите и после переноса (9 Vitest-файлов). Девять новых сценариев: Discard/режим карт, новая версия, отказ/draft/фокус, pending Save/дубликат, шаги, зона вне привязки, delete/tab, дедупликация токенов и nullable условие. Стенд отдаёт актуальный authoritative snapshot при повторном запросе. /tmp/dnd-trigger-{baseline,expanded-baseline,targeted}.log."
+        },
+        {
+          "label": "Сохранение исходников и границ",
+          "state": "pass",
+          "note": "25 AST/байтовых сравнений: доступ/keyed Form, defaults событий, initial/dirty/update, Run, секции, TokenChip, порядок валидации и guards/payloads/callbacks Save/Delete. validation/TemplateDialog и прежние triggers/RollRequests тесты не менялись. Общие triggerZoneChoices и optionalTriggerExpression переиспользуются в событии и шаге. /tmp/dnd-trigger-review.json."
+        },
+        {
+          "label": "Целевые типы, ESLint и документация",
+          "state": "pass",
+          "note": "TypeScript и ESLint triggers прошли; README дополнен картой модулей и правилами состояния; git diff --check без ошибок. TriggerEditor 604 → 30 строк, TriggerForm 119 строк; 17 новых модулей максимум 146 строк."
+        },
+        {
+          "label": "Полный локальный CI и production build",
+          "state": "pass",
+          "note": "Полный tools/ci/local-ci.sh: 735 Rust / 602 frontend / 16 workboard; fmt/Clippy/границы/bindings/readiness/Prettier/ESLint/типы/Vitest прошли. Production build прошёл. /tmp/dnd-trigger-full-ci.log и /tmp/dnd-trigger-build.log. Известное предупреждение о крупных JS chunks сохраняется."
+        },
+        {
+          "label": "Ручная приёмка TriggerEditor GM/CoGM",
+          "state": "pending",
+          "note": "Проверить режимы карт/preview и Discard, настройку события и зоны, токены, порядок шагов, Save/Run и отказ сервера с сохранением draft, получение новой версии, подтверждение удаления и закрытие вкладки только после успеха. В done переносит владелец после приёмки."
+        }
+      ],
+      "createdAt": "2026-11-24T08:00:45.254Z",
+      "updatedAt": "2026-11-24T08:24:25.175Z"
+    },
+    {
+      "id": "t-ae61c046",
+      "title": "Редактор триггера: формы StepEditor и общие поля",
+      "description": "План n-ace917960e45, владелец выбрал step-modules-and-shared-fields. Разделить StepEditor: defaults/типы, оболочка шага и формы действий. Переиспользовать одинаковые поля аудио, ресурса/режима изменения и правил условий; явно сохранить разные null/empty-политики, defaults, числовые преобразования и сортировку/зоны. Draft/version/Save/Run/роль у TriggerEditor остаются прежними; validation, TemplateDialog, ядро, протокол и дизайн не меняются. Сначала эталон и полезные сценарии, затем целевые frontend-проверки, один полный CI и production build. Новые дефекты/существенные развилки — отдельное согласование. Ручная приёмка владельцем.\n\nРезультат StepEditor: 921 → 88 строк; 15 модулей, максимум 121 строка. Отдельные формы действий, чистые defaults, общий discriminated тип props/callbacks и общие поля правил/костей/аудио. Разные null/empty-политики, координаты, defaults, зоны и when сохранены. TriggerEditor/TemplateDialog/validation и прежние тесты совпали побайтно. Исходные 18 тестов; расширенные 32 прошли на монолите; после переноса 61 целевой тест с доской. 23 проверки исходников совпали. Полный CI: 735 Rust / 593 frontend / 16 workboard; production build прошёл. Карта модулей в features/triggers/README.md. Логи /tmp/dnd-step-{baseline,expanded-baseline,targeted,lint,types,full-ci,build}.log, review.json. Ручная приёмка владельца остаётся pending; аудит продолжается.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/triggers/AttackFields.tsx",
+        "apps/desktop/src/features/triggers/AudioActionFields.tsx",
+        "apps/desktop/src/features/triggers/AudioFields.tsx",
+        "apps/desktop/src/features/triggers/ConditionActionFields.tsx",
+        "apps/desktop/src/features/triggers/EffectActionFields.tsx",
+        "apps/desktop/src/features/triggers/EffectDurationFields.tsx",
+        "apps/desktop/src/features/triggers/PluginActionFields.tsx",
+        "apps/desktop/src/features/triggers/README.md",
+        "apps/desktop/src/features/triggers/ResourceActionFields.tsx",
+        "apps/desktop/src/features/triggers/RollRequests.test.tsx",
+        "apps/desktop/src/features/triggers/RollRequests.tsx",
+        "apps/desktop/src/features/triggers/RuleFields.tsx",
+        "apps/desktop/src/features/triggers/SpawnActionFields.tsx",
+        "apps/desktop/src/features/triggers/StepActionFields.tsx",
+        "apps/desktop/src/features/triggers/StepEditor.test.tsx",
+        "apps/desktop/src/features/triggers/StepEditor.tsx",
+        "apps/desktop/src/features/triggers/TemplateDialog.tsx",
+        "apps/desktop/src/features/triggers/TextActionFields.tsx",
+        "apps/desktop/src/features/triggers/TriggerEditor.tsx",
+        "apps/desktop/src/features/triggers/VisibilityActionFields.tsx",
+        "apps/desktop/src/features/triggers/mapScope.test.tsx",
+        "apps/desktop/src/features/triggers/stepActions.ts",
+        "apps/desktop/src/features/triggers/stepTestSetup.tsx",
+        "apps/desktop/src/features/triggers/triggers.test.tsx",
+        "apps/desktop/src/features/triggers/useStepOptions.ts",
+        "apps/desktop/src/features/triggers/validation.ts"
+      ],
+      "checks": [
+        {
+          "label": "Эталон и целевые сценарии",
+          "state": "pass",
+          "note": "18 существующих тестов триггеров; расширенный набор 32/32 прошёл на исходном StepEditor. После переноса — 61/61 (триггеры + доска, 8 файлов). Добавлены 14 сценариев сохранения when/полей/фокуса, зон, null/empty, attack/manual, аудио, четырёх длительностей и разных координат. Логи /tmp/dnd-step-{baseline,expanded-baseline,targeted}.log."
+        },
+        {
+          "label": "Сохранение исходных форм и границ",
+          "state": "pass",
+          "note": "23 AST/байтовых проверки: defaults, порядок типов, выбор данных/зон, when, патч шага, формы, AttackFields; TriggerEditor/TemplateDialog/validation и прежние тесты не изменены. Общие поля оставляют разные null/empty-политики вызывающим формам. /tmp/dnd-step-review.json."
+        },
+        {
+          "label": "Ручная приёмка форм GM/CoGM",
+          "state": "pending",
+          "note": "Проверить в установленном приложении переключение/редактирование шагов, поля sound/sting/stop, ресурсы/attack/manual, зоны/длительности/spawn/plugin coordinates, сохранение и открытие сохранённого триггера. Права/Save/Run остаются у TriggerEditor. В done переносит владелец после проверки."
+        },
+        {
+          "label": "Целевые типы, ESLint и документация",
+          "state": "pass",
+          "note": "TypeScript и ESLint triggers прошли, git diff --check без ошибок, README отформатирован и 18 ссылок на локальные файлы существуют. StepEditor 921 → 88 строк; 15 модулей максимум 121 строка."
+        },
+        {
+          "label": "Полный локальный CI и production build",
+          "state": "pass",
+          "note": "Полный tools/ci/local-ci.sh: 735 Rust / 593 frontend / 16 workboard; fmt/Clippy/границы/bindings/readiness/Prettier/ESLint/типы/Vitest прошли. pnpm --filter @dndstudio/desktop build прошёл. /tmp/dnd-step-full-ci.log и /tmp/dnd-step-build.log. Известное предупреждение о размере JS chunks сохраняется."
+        }
+      ],
+      "createdAt": "2026-11-24T07:41:36.956Z",
+      "updatedAt": "2026-11-24T08:02:56.840Z"
+    },
+    {
+      "id": "t-8b4ad93c",
+      "title": "Игровая доска: модули BoardView и общие команды",
+      "description": "План n-beee8d1d623d; прямое продолжение владельца получено в беседе. Выбран рекомендованный полный срез: координатор BoardView, жесты/локальные состояния, общие команды и создание/импорт карт, меню, SVG, карточки, панели/диалоги. Сохранить поведение, Units16/rounding/пороги/zoom/таймаут, роли, callbacks/версии/null и UI/дизайн/протокол. Сначала эталон и полезные регрессии, затем целевые frontend-проверки, полный CI и production build. Ручная приёмка владельцем.\n\nРезультат BoardView: 1303 → 156 строк; 15 модулей, максимум 218 строк. Общие newBoardNodeRequest/updateNode/openBoardLink переиспользуются в совпадающих сценариях; разные callbacks, версии/null/false, роли, координаты и локальная синхронизация сохранены. Исходные 19 тестов; расширенные 29 прошли на монолите и после переноса; 22 AST-проверки совпали. Полный CI: 735 Rust / 579 frontend / 16 workboard; production build прошёл. Карта модулей в features/boards/README.md. Логи /tmp/dnd-board-{baseline,expanded-baseline,targeted,lint,types,full-ci,build}.log, review.json. Ручная приёмка владельца остаётся pending; общий аудит продолжается.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/boards/BoardCanvas.tsx",
+        "apps/desktop/src/features/boards/BoardCard.tsx",
+        "apps/desktop/src/features/boards/BoardDialogs.tsx",
+        "apps/desktop/src/features/boards/BoardEdges.tsx",
+        "apps/desktop/src/features/boards/BoardList.tsx",
+        "apps/desktop/src/features/boards/BoardSelection.tsx",
+        "apps/desktop/src/features/boards/BoardToolbar.tsx",
+        "apps/desktop/src/features/boards/BoardView.commands.test.tsx",
+        "apps/desktop/src/features/boards/BoardView.interactions.test.tsx",
+        "apps/desktop/src/features/boards/BoardView.tsx",
+        "apps/desktop/src/features/boards/ImageCard.tsx",
+        "apps/desktop/src/features/boards/LinkCard.tsx",
+        "apps/desktop/src/features/boards/NoteEditor.tsx",
+        "apps/desktop/src/features/boards/README.md",
+        "apps/desktop/src/features/boards/TriggerCard.tsx",
+        "apps/desktop/src/features/boards/boardCommands.ts",
+        "apps/desktop/src/features/boards/boardNavigation.ts",
+        "apps/desktop/src/features/boards/boardTestSetup.tsx",
+        "apps/desktop/src/features/boards/boardTypes.ts",
+        "apps/desktop/src/features/boards/boards.test.tsx",
+        "apps/desktop/src/features/boards/geometry.test.ts",
+        "apps/desktop/src/features/boards/geometry.ts",
+        "apps/desktop/src/features/boards/useBoardCreation.ts",
+        "apps/desktop/src/features/boards/useBoardGestures.ts",
+        "apps/desktop/src/features/boards/useBoardMenus.ts"
+      ],
+      "checks": [
+        {
+          "label": "Эталон и целевые сценарии доски",
+          "state": "pass",
+          "note": "19 исходных тестов; расширенный набор 29/29 прошёл на исходном монолите и после разделения (4 Vitest-файла). Проверены жесты/zoom/таймаут/ack, заметка/фокус, порядок создания/импорта, версии/null/false, диалог удаления и read-only. Логи /tmp/dnd-board-{baseline,expanded-baseline,targeted}.log."
+        },
+        {
+          "label": "Сохранение исходных обработчиков и геометрии",
+          "state": "pass",
+          "note": "22 AST-сравнения неизменённых частей: карточки, обработчики жестов, SVG, связь и геометрия. Общие newBoardNodeRequest/updateNode/openBoardLink заменяют только одинаковую семантику. /tmp/dnd-board-review.json."
+        },
+        {
+          "label": "Целевые типы и ESLint",
+          "state": "pass",
+          "note": "Целевые TypeScript и ESLint boards прошли; общий CI повторно проверил все типы, линтер и форматирование. git diff --check без ошибок; 18 ссылок на локальные файлы в README существуют."
+        },
+        {
+          "label": "Полный локальный CI и production build",
+          "state": "pass",
+          "note": "Полный tools/ci/local-ci.sh: 735 Rust / 579 frontend / 16 workboard; fmt/Clippy/границы/bindings/readiness/Prettier/ESLint/типы/Vitest прошли. pnpm --filter @dndstudio/desktop build прошёл. Логи /tmp/dnd-board-full-ci.log и /tmp/dnd-board-build.log. Сохранилось известное предупреждение о размере JS chunks."
+        },
+        {
+          "label": "Ручная приёмка GM/CoGM и Player",
+          "state": "pending",
+          "note": "В установленном приложении: открыть доску; pan/zoom, переместить/изменить размер карточки; заметка blur/Ctrl+Enter/Escape; связать узлы и переименовать линию; создать/импортировать карту (включая отмену нативного диалога); проверить видимость и подтверждение глобального удаления карты. Проверить GM/CoGM + Player в живой сессии. Автоматические jsdom-тесты не заменяют нативный импорт и живую приёмку."
+        }
+      ],
+      "createdAt": "2026-11-24T07:13:44.130Z",
+      "updatedAt": "2026-11-24T07:41:36.772Z"
+    },
+    {
       "id": "t-cbe7e40d",
       "title": "Ядро: модули видимости и граница Spectator",
-      "description": "Согласовано n-f1e6867c457a (visibility-modules-and-spectator-boundary), общий аудит t-ce641010. Сначала воспроизвести Spectator с ID владельца и при подтверждении убрать только доступность действий rules_view.tokens для Spectator. Разделить visibility по обязанностям и декомпозировать personal_snapshot/filter_for_players; общий разбор media UUID и очистка публичного токена на месте. Сохранить API/форматы, остальные ролевые результаты, порядок проекций, Redacted/seq/before/after, быстрый путь и число клонирований. До переноса — эталон и границы, затем целевые проверки/Clippy, полный CI и production build; ручная приёмка владельца.",
-      "column": "doing",
+      "description": "Согласовано n-f1e6867c457a (visibility-modules-and-spectator-boundary), общий аудит t-ce641010. Сначала воспроизвести Spectator с ID владельца и при подтверждении убрать только доступность действий rules_view.tokens для Spectator. Разделить visibility по обязанностям и декомпозировать personal_snapshot/filter_for_players; общий разбор media UUID и очистка публичного токена на месте. Сохранить API/форматы, остальные ролевые результаты, порядок проекций, Redacted/seq/before/after, быстрый путь и число клонирований. До переноса — эталон и границы, затем целевые проверки/Clippy, полный CI и production build; ручная приёмка владельца.\n\nРезультат visibility-среза: подтверждена и исправлена только согласованная граница Spectator-владельца (rules_view.tokens 1 → 0); остальные снимки восьми адресатов и переходы событий совпали. visibility.rs 1117 → 39 строк, 15 модулей до 214 строк. Общий UUID-парсер и очистка токена на месте переиспользуются; API/форматы, быстрый путь и before/after сохранены. 34 проверки исходников, прежние точки state.clone/token.clone/PlayersSee::of, 56 проверок эталона до переноса и 568 целевых после — успешно. Rustdoc, полный CI (735 Rust / 569 frontend / 16 workboard) и production build прошли. Код опубликован в origin/plagin_standart, HEAD b97ff54; результаты доски после CI обновлены локально. Ручная приёмка владельцем; общий аудит продолжается.",
+      "column": "verify",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -64,17 +638,17 @@
         },
         {
           "label": "Полный CI",
-          "state": "pending",
-          "note": "Запускается полный tools/ci/local-ci.sh с двумя задачами Cargo; до завершения весь прогон не считается успешным."
+          "state": "pass",
+          "note": "735 Rust / 569 frontend / 16 workboard; форматирование, workspace Clippy, линтеры, типы, crate boundaries, release checks и generated bindings прошли. local CI: OK, exit 0. Код опубликован на origin/plagin_standart (HEAD b97ff54). /tmp/dnd-visibility-full-ci.log."
         },
         {
           "label": "Production build",
-          "state": "pending",
-          "note": "После полного CI — tsc и Vite production build."
+          "state": "pass",
+          "note": "pnpm --filter @dndstudio/desktop build: tsc --noEmit и Vite build завершились с exit 0. /tmp/dnd-visibility-build.log. Нативный GUI/живой сервер остаются ручной приёмкой владельца."
         }
       ],
       "createdAt": "2026-11-20T13:27:24.282Z",
-      "updatedAt": "2026-11-20T13:52:55.416Z"
+      "updatedAt": "2026-11-20T14:12:11.045Z"
     },
     {
       "id": "t-01bc00fd",
@@ -616,7 +1190,7 @@
     {
       "id": "t-ce641010",
       "title": "Аудит архитектуры DndStudio: границы модулей и повторения",
-      "description": "Проверить зависимости, общие модели и дублирование с одинаковой семантикой; составить отдельные срезы с доказательствами и целевыми тестами. Первичные кандидаты: UnifiedLibrary, campaign persistence/projection, triggers/mechanics, remote/session. Приоритет первого среза согласовать вопросом на вкладке уведомлений.\n\nНачальный просмотр завершён для приоритетных точек: библиотека, triggers/mechanics, campaign persistence, desktop remote и серверная session. Выбор library принят и вынесен в отдельный срез. Остальные кандидаты заведены отдельными карточками; это очередь проверки и рефакторинга, не утверждение, что весь код уже проверен.\n\nСогласованный серверный срез n-b2fdd46e71b5 выделен для ручной приёмки в t-c51619a3. Файлы и проверки продублированы в его карточку; общий аудит продолжается.\n\nСогласованный HTTP-срез n-aec5a522c958 завершён и передан на ручную приёмку в t-4adca123: модули HTTP, общий валидатор/Cache-Control; 167 целевых тестов, полный CI и production build прошли. Общий аудит продолжается.\n\nСогласованный IPC-срез n-cdaa9786a5a7 завершён и передан на ручную приёмку в t-d57eb130: 10 модулей IPC и общая локальная публикация событий; 167 целевых тестов, полный CI и production build прошли. Общий аудит продолжается.\n\nСогласованный срез механик n-bca7850e1802 завершён и передан на ручную приёмку в t-01bc00fd: модули, координаторы и общее total/natural; эталон событий/RNG, 565 целевых тестов, полный CI и production build прошли. Общий аудит продолжается.\n\nСогласованный срез visibility n-f1e6867c457a ведётся в t-cbe7e40d; эталон и результаты будут в его карточке.",
+      "description": "Проверить зависимости, общие модели и дублирование с одинаковой семантикой; составить отдельные срезы с доказательствами и целевыми тестами. Первичные кандидаты: UnifiedLibrary, campaign persistence/projection, triggers/mechanics, remote/session. Приоритет первого среза согласовать вопросом на вкладке уведомлений.\n\nНачальный просмотр завершён для приоритетных точек: библиотека, triggers/mechanics, campaign persistence, desktop remote и серверная session. Выбор library принят и вынесен в отдельный срез. Остальные кандидаты заведены отдельными карточками; это очередь проверки и рефакторинга, не утверждение, что весь код уже проверен.\n\nСогласованный серверный срез n-b2fdd46e71b5 выделен для ручной приёмки в t-c51619a3. Файлы и проверки продублированы в его карточку; общий аудит продолжается.\n\nСогласованный HTTP-срез n-aec5a522c958 завершён и передан на ручную приёмку в t-4adca123: модули HTTP, общий валидатор/Cache-Control; 167 целевых тестов, полный CI и production build прошли. Общий аудит продолжается.\n\nСогласованный IPC-срез n-cdaa9786a5a7 завершён и передан на ручную приёмку в t-d57eb130: 10 модулей IPC и общая локальная публикация событий; 167 целевых тестов, полный CI и production build прошли. Общий аудит продолжается.\n\nСогласованный срез механик n-bca7850e1802 завершён и передан на ручную приёмку в t-01bc00fd: модули, координаторы и общее total/natural; эталон событий/RNG, 565 целевых тестов, полный CI и production build прошли. Общий аудит продолжается.\n\nСогласованный срез visibility n-f1e6867c457a завершён и передан на ручную приёмку в t-cbe7e40d: модули и исправленная граница Spectator; эталон остальных проекций совпал, 568 целевых тестов, полный CI и production build прошли. Код опубликован b97ff54; общий аудит продолжается.\n\nСрез игрового BoardView по n-beee8d1d623d ведётся в t-8b4ad93c; продолжение рекомендованного плана подтверждено владельцем в беседе.\n\nСогласованный BoardView-срез n-beee8d1d623d завершён и передан на ручную приёмку в t-8b4ad93c: координатор 156 строк, 15 модулей и общие команды/навигация. 29 эталонных/целевых тестов, полный CI (735 Rust / 579 frontend / 16 workboard) и production build прошли. Следующий StepEditor-срез согласован ответом n-ace917960e45 (step-modules-and-shared-fields) и начинается после этого результата. Общий аудит продолжается.\n\nСогласованный StepEditor-срез n-ace917960e45 начат в t-ae61c046 после завершения BoardView.\n\nСогласованный StepEditor-срез n-ace917960e45 завершён и передан на ручную приёмку в t-ae61c046: оболочка 88 строк, 15 модулей и общие поля. 32 эталонных и 61 целевой тест, полный CI (735 Rust / 593 frontend / 16 workboard) и production build прошли. Следующий TriggerEditor-срез согласован ответом n-9a6584fc39a5; начало после этого результата. Общий аудит продолжается.\n\nСогласованный TriggerEditor-срез n-9a6584fc39a5 начат в t-cd8620e4 после завершения StepEditor.\n\nСогласованный TriggerEditor-срез n-9a6584fc39a5 завершён, t-cd8620e4 в verify: координатор доступа 30 строк, форма 119, 17 модулей и общие правила ввода. 70 эталонных/целевых тестов и 25 сравнений исходников, полный CI (735 Rust / 602 frontend / 16 workboard) и production build прошли. Следующий план визуальных слоёв MapScene опубликован в n-c7c865528d0b; до ответа код не меняется. Аудит продолжается.\n\nСогласованный срез слоёв MapScene n-c7c865528d0b начат в t-d78bf796. Автомат жестов остаётся следующим отдельным участком аудита.\n\nСогласованный render-срез MapScene n-c7c865528d0b завершён, t-d78bf796 в verify: 7 модулей, общие shapes/CSS Units16, сохранённый lifecycle/API/input. 122/122 теста до/после и 91 сравнение, полный CI (735 Rust / 615 frontend / 16 workboard) и production build прошли. Живая GPU-приёмка pending. Ответ на следующий срез редактирования зон получен в n-41bf8733f41f; применить выбранные границы после этого результата. Аудит продолжается.\n\nСогласованный срез контроллера зон n-41bf8733f41f начат в t-752f90ea после завершения render-среза MapScene.\n\nСогласованный срез зон n-41bf8733f41f завершён, t-752f90ea в verify. Один владелец состояния, общие модели/геометрия; по n-3609e4228eb1 исправлена отмена (7 красных исходных случаев → 15 зелёных регрессий). 154 map-теста, 86 сравнений, полный CI (735 Rust / 647 frontend / 16 workboard) и production build прошли. Ручная/GPU-приёмка pending; общий аудит продолжается.\n\nСледующий план n-5f4aad4cba2a опубликован: TokenInteraction — перенос токенов и боевой маршрут, единый владелец состояния и общие geometry/input модели. До ответа код нового среза не меняется.\n\nСогласованный TokenInteraction n-5f4aad4cba2a начат в t-eac7863d после завершения зон. 189 map-тестов до/после, 83 сравнения и целевые типы/ESLint прошли; полный CI в работе. Следующий план рисования опубликован n-18b1571a21f7; до ответа и завершения текущего этапа код drawing не меняется.\n\nСогласованный TokenInteraction n-5f4aad4cba2a завершён, t-eac7863d в verify. Один владелец состояния, общие модели/geometry, прежние normal/combat/landing политики. 189 map-тестов до/после, 83 сравнения; полный CI (735 Rust / 682 frontend / 16 workboard) и production build прошли. Ручная/GPU-приёмка pending; следующий план n-18b1571a21f7. Аудит продолжается.\n\nСрез рисования n-18b1571a21f7 начат в t-12db9e79 после завершения TokenInteraction. 226 map-тестов до/после, 76 сравнений и целевые проверки прошли; общий CI далее.\n\nСледующий план камеры/pan n-91c9e944c554 опубликован; до ответа и завершения текущего этапа рисования код следующего участка не меняется.\n\nСогласованный FogInteraction n-18b1571a21f7 завершён, t-12db9e79 в verify. Один владелец tool/drawing, общая геометрия и координатный адаптер, прежние routing/cancel/callback/render lifetime. 226 map-тестов до/после, 76 сравнений; полный CI (735 Rust / 719 frontend / 16 workboard) и production build прошли. Ручная/GPU-приёмка pending; следующий план камеры/pan n-91c9e944c554. Аудит продолжается.\n\nСрез камеры/pan n-91c9e944c554 начат в t-f3e85400 после завершения рисования. 252 map-теста до/после, 80 сравнений и целевые проверки прошли; общий CI далее.\n\nСогласованный MapCamera n-91c9e944c554 завершён, t-f3e85400 в verify. Один владелец camera/pan, общие модели/viewport/cursor, прежние routing/lifecycle/fit/resize/wheel/click/cancel. 252 map-теста до/после, 80 сравнений; полный CI (735 Rust / 745 frontend / 16 workboard) и production build прошли. Ручная/GPU-приёмка pending; далее план MapView. Аудит продолжается.\n\nСледующий план MapView n-22d6371aa44e опубликован: прицеливание действий плагинов, общие lookup/geometry и компоненты управления. До ответа код нового этапа не меняется.\n\nСрез прицеливания n-22d6371aa44e начат в t-54f0e2c1. 279 целевых тестов до/после, 57 сравнений и типы/ESLint прошли; полный CI далее. Другие обязанности MapView остаются отдельными этапами.\n\nСогласованное прицеливание MapView n-22d6371aa44e завершено, t-54f0e2c1 в verify: 5 модулей, общие lookup/geometry/UI, прежние Zustand/submit/effects/команды. 279 целевых тестов до/после, 57 сравнений; полный CI (735 Rust / 768 frontend / 16 workboard) и build прошли. Ручная/GPU-приёмка pending; остальные обязанности MapView и аудит открыты.\n\nСледующий план host/callback refs n-98e5acbe486f опубликован: создание/cleanup сцены и общий ref helper с прежним passive-effect timing. До ответа код нового этапа не меняется.",
       "column": "doing",
       "priority": "normal",
       "kind": "task",
@@ -706,10 +1280,65 @@
           "label": "Ядро: срез механик",
           "state": "pass",
           "note": "t-01bc00fd в verify. mechanics.rs 1597 → 25 строк и 19 модулей до 220 строк; API/ExecutionPhase и пять state.clone сохранены. Эталон четырёх сценариев событий/RNG совпал; 565 целевых тестов и полный CI 732 Rust / 569 frontend / 16 workboard, production build прошли. Ручная приёмка владельцем."
+        },
+        {
+          "label": "Публикация изменений в GitHub",
+          "state": "pass",
+          "note": "Все 10 коммитов отправлены владельцем в origin/plagin_standart. Проверено git fetch: удалённый HEAD b97ff54 совпадает с локальным, ahead/behind 0/0. Подтверждение владельца из беседы записано в n-8a8c1f6bbaa6, вопрос закрыт. CI продолжается; дальнейшие изменения runtime-статусов доски ведутся отдельно."
+        },
+        {
+          "label": "Ядро: visibility и Spectator",
+          "state": "pass",
+          "note": "t-cbe7e40d в verify. visibility.rs 1117 → 39 строк, 15 модулей до 214 строк. Подтверждённое исключение Spectator исправлено, остальные результаты/форматы и быстрый путь сохранены; 568 целевых тестов, полный CI 735 Rust / 569 frontend / 16 workboard и production build прошли. Ручная приёмка владельцем."
+        },
+        {
+          "label": "Игровая доска BoardView",
+          "state": "pass",
+          "note": "Срез n-beee8d1d623d завершён, t-8b4ad93c в verify. 29/29 до и после, 22 AST-проверки, полный CI (735 Rust / 579 frontend / 16 workboard) и production build. Ручная приёмка pending; аудит открыт."
+        },
+        {
+          "label": "Формы шага триггера StepEditor",
+          "state": "pass",
+          "note": "Срез n-ace917960e45 завершён, t-ae61c046 в verify. 32 эталонных и 61 целевой тест, 23 проверки исходников, полный CI (735 Rust / 593 frontend / 16 workboard) и production build. Ручная приёмка pending; аудит открыт."
+        },
+        {
+          "label": "Форма TriggerEditor",
+          "state": "pass",
+          "note": "Срез n-9a6584fc39a5 завершён, t-cd8620e4 в verify. 70/70 до/после, 25 сравнений, полный CI (735 Rust / 602 frontend / 16 workboard) и production build. Ручная приёмка pending; общий аудит открыт."
+        },
+        {
+          "label": "Слои и ресурсы MapScene",
+          "state": "pass",
+          "note": "Срез n-c7c865528d0b завершён, t-d78bf796 в verify. 122/122 до/после, 91 сравнение, полный CI (735 Rust / 615 frontend / 16 workboard) и production build. Ввод и общая приёмка остаются открытыми."
+        },
+        {
+          "label": "Контроллер зон и исправление отмены",
+          "state": "pass",
+          "note": "Срез n-41bf8733f41f + исключение n-3609e4228eb1 завершены, t-752f90ea в verify. 154 map-теста/86 сравнений; полный CI 735 Rust / 647 frontend / 16 workboard и build прошли. Native/GPU-приёмка pending; аудит открыт."
+        },
+        {
+          "label": "Контроллер токенов и боевого маршрута",
+          "state": "pass",
+          "note": "Срез n-5f4aad4cba2a завершён, t-eac7863d в verify. 189 map-тестов/83 сравнения; полный CI 735 Rust / 682 frontend / 16 workboard и build прошли. Ручная/GPU-приёмка pending; общий аудит открыт."
+        },
+        {
+          "label": "Контроллер рисования тумана и зон",
+          "state": "pass",
+          "note": "Срез n-18b1571a21f7 завершён, t-12db9e79 в verify. 226 map-тестов/76 сравнений; полный CI 735 Rust / 719 frontend / 16 workboard и build прошли. Ручная/GPU-приёмка pending; общий аудит открыт."
+        },
+        {
+          "label": "Камера и pan отдельным модулем",
+          "state": "pass",
+          "note": "Срез n-91c9e944c554 завершён, t-f3e85400 в verify. 252 map-теста/80 сравнений; полный CI 735 Rust / 745 frontend / 16 workboard и build прошли. Ручная/GPU-приёмка pending; общий аудит открыт."
+        },
+        {
+          "label": "Прицеливание действий плагинов MapView",
+          "state": "pass",
+          "note": "Срез n-22d6371aa44e завершён, t-54f0e2c1 в verify. 279 целевых тестов/57 сравнений; полный CI 735 Rust / 768 frontend / 16 workboard и build прошли. Ручная/GPU-приёмка pending; общий аудит открыт."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-11-20T13:27:24.298Z"
+      "updatedAt": "2026-11-25T09:13:55.576Z"
     },
     {
       "id": "t-bbf940b9",

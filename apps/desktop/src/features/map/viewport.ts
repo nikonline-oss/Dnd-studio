@@ -45,6 +45,11 @@ export function fromUnits16(value: number): number {
   return value / 16;
 }
 
+/** CSS length at a zoom → Units16 length, without rounding (handles and preview strokes). */
+export function screenLength16(pixels: number, zoom: number): number {
+  return (pixels * 16) / zoom;
+}
+
 /** Zoom at which the whole map fits the screen. */
 export function fitZoom(screen: Size, map: Size): number {
   return (Math.min(screen.width / map.width, screen.height / map.height) || 1) * FIT_MARGIN;

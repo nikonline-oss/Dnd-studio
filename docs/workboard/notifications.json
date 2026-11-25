@@ -2,6 +2,748 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-98e5acbe486f",
+      "kind": "question",
+      "title": "Следующий срез MapView: создание сцены и общие callback refs",
+      "description": "После прицеливания предлагаю следующий самостоятельный участок оставшегося MapView: onReady/onError и повторяющееся обновление refs, через которые долгоживущая сцена вызывает актуальные команды React-хоста. Прочитаны оставшийся MapView, PixiHost (первый onReadyRef, async init, StrictMode/unmount), useGame/useSubmitIntent, shared ActionAim/selection, renderer callbacks и общий mock-host стенд. Код следующего участка до ответа не меняю; начало после полного CI/build t-54f0e2c1.\n\nПлан:\n1. Вынести создание сцены/обработчики ошибок/cleanup из onReady/onError в отдельный типизированный модуль, например mapSceneHost.ts. Он возвращает handlers для прежнего PixiHost, а MapScene создаёт только при onReady. Сохранить constructor callbacks/порядок, logFrontend сообщения, failure images/renderer, setScene(created), cleanup setScene(null) перед created.destroy. MapScene/PixiHost и владение Application/resources не менять. Не очищать failure автоматически при смене карты/повторном ready.\n2. Пять одинаковых пар useRef(initial noop) + useEffect(update без deps) — zoneEdits, sendZone, sendMove, tokenClick, sendFog — оформить общим локальным useSceneCallbackRef<T>. Он сохраняет стабильный ref и обновляет current только в passive effect после commit, каждый render. Поддержать и объект zoneEdits, и callbacks без дублирования модели. Начальные noop и относительное место каждого effect остаются прежними. Не заменять на запись в render, useCallback/useEffectEvent или пересборку сцены при каждом snapshot.\n3. Сцена продолжает читать ref.current при callback; новый helper не копирует snapshot/campaign/map и не заводит новый submit. Бизнес-тела команд/refs, порядок fog shapes и остановку после ошибки, version/null/UUID поля, selection/zone store, onRename через прежний setTimeout(0) сохранить. Не добавлять новые timer/cancel/cleanup политики; реальный дефект исходного поведения — отдельный вопрос до исправления.\n4. Root MapView сохраняет scene/failure state и их lifetime, shown-map/tool/zones/tokens/combat effects, rename/tool/drop UI и команды. Новый модуль получает только существующие refs/setters; общий helper остаётся локальным map-адаптером с пятью реальными потребителями. useMapActionAim и его effects/dependencies/общая mutation, action UI, контроллеры сцены, протокол/дизайн/зависимости остаются прежними.\n5. Сначала эталон и public host/callback сценарии на исходном MapView: init→ready→cleanup, повторные renders без пересоздания, поздний ready с актуальным snapshot/map, новые token/character selection данные, fog batches по очереди и их error/map контекст, zone select/edit/rejection/rename callback, image/renderer errors. Сохранить начальные noop и порядок effects; StrictMode/cleanup проверять по публичному host контракту без GPU. Общий стенд расширять только для используемых сценариев.\n6. После переноса — те же тесты, сравнение оставшихся команд/эффектов и public renderer контракта, TypeScript/ESLint/Prettier/README, один полный tools/ci/local-ci.sh и production build. Ручная/native/GPU-приёмка карты остаётся владельцу. Zone/drop и остальные обязанности MapView, общий аудит остаются открытыми.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "map-host-lifecycle-and-shared-refs",
+          "label": "Жизненный цикл и общие refs",
+          "description": "Рекомендую: выделить host handlers и повторяющееся обновление refs, сохранив commit timing и весь command/effect порядок.",
+          "recommended": true
+        },
+        {
+          "id": "map-host-lifecycle-only",
+          "label": "Пока только host handlers",
+          "description": "Выполнить только выделение onReady/onError/cleanup; пять ref/effect пар оставить следующему согласованию.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другие границы или приоритет; уточню перед кодом.",
+          "recommended": false
+        }
+      ],
+      "status": "answered",
+      "answer": {
+        "optionId": "map-host-lifecycle-and-shared-refs",
+        "text": "и ещё делай комиты после каждого среза",
+        "answeredAt": "2026-11-25T09:17:31.183Z"
+      },
+      "resolution": null,
+      "delivery": {
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-25T09:17:31.876Z"
+      },
+      "createdAt": "2026-11-25T09:13:55.543Z",
+      "updatedAt": "2026-11-25T09:17:31.876Z"
+    },
+    {
+      "id": "n-3ff5ddaf1218",
+      "kind": "notice",
+      "title": "Прицеливание MapView готово к ручной приёмке",
+      "description": "Результат прицеливания MapView: 660 → 470 строк; 5 модулей максимум 161 строка (hook, RulesView lookup/choices, pure geometry, выбор и подтверждение). Один Zustand ActionAim и общий submit/pending/error, прежние effects/deps/50мс timer/cleanup, canvas capture/Units16/range/role/feature/sheet правила сохранены. Остальные lifecycle/refs/команды/DOM MapView и MapScene/PixiHost/CharacterActions не менялись. 256 исходных целевых тестов; 23 новых сценария прошли до переноса, 279/279 после; 57 AST/байтовых сравнений совпали. TypeScript/ESLint без предупреждений, Prettier/README прошли. Полный CI: 735 Rust / 768 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-aim-{baseline,expanded-baseline,targeted,types,lint,full-ci,build}.log, review.json. Ручная/GPU-приёмка владельцем pending; общий аудит продолжается.\n\nВ карточке — проверка реального canvas/GPU для GM/CoGM/Player: action availability, hover/lock/retarget/self/area/range, confirm/error/pending, combat/Escape и plugin effects/opacity. В done переносит владелец.",
+      "taskId": "t-54f0e2c1",
+      "options": [],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-25T09:13:55.125Z",
+      "updatedAt": "2026-11-25T09:13:55.125Z"
+    },
+    {
+      "id": "n-22d6371aa44e",
+      "kind": "question",
+      "title": "Следующий срез MapView: прицеливание действий плагинов",
+      "description": "После выделения контроллеров сцены предлагаю первый отдельный участок React-хоста MapView (660 строк): действия плагинов и прицеливание. Прочитаны весь MapView, его mock-scene/PixiHost стенд и тесты, общий ActionAim/beginActionAim, PixiHost lifecycle, данные ActionAvailability/PluginAction и CharacterActions. Границы уже отделимы: выбор доступных действий → aim/preview → подтверждение execute_plugin_action. Остальные обязанности MapView остаются следующими срезами. Код участка до ответа не меняю; начало после завершения CI/build камеры t-f3e85400.\n\nПлан:\n1. Вынести связанный aim/effects участок в useMapActionAim: настройки визуальных эффектов, map-scoped shared aim, selected token/ownership/actions/availability, preview/range/area, 50мс fade timer, расчёт hover/lock и команды confirm/retarget/cancel. Данные snapshot/campaign/map/scene/selection и существующий submit передавать типизированно; не создавать второй useSubmitIntent и независимый isPending/error. Zustand остаётся единственным владельцем ActionAim, локальную копию не заводить.\n2. Чистый расчёт цели/дальности и одинаковые lookup availability/range вынести отдельно от hook/React. Переиспользовать ActionAim/PluginAction/ActionAvailability/TokenDto/Point, labelText и tokenPosition; новые модели только для общего контракта нескольких потребителей. Сохранить различия selected token vs aim source, ключ source?.id vs aim.source, undefined vs default 0, static feature/reaction filtering vs sheet actions. Не объединять разные политики CharacterActions/beginActionAim с картой: там есть открытие вкладки и иной self-point; эти пути остаются прежними.\n3. Вынести связанные кнопки выбора действия и подтверждение/retarget/cancel в компоненты с узкими props. Сохранить DOM/classes/порядок/labels/i18n, enabled/reason, role/ownership, self target, отсутствие отправки до подтверждения, single shared submit pending/error и success cleanup. Не добавлять возможности/кнопки/UX.\n4. Родитель оставляет onPointerMoveCapture/onPointerDownCapture либо делегирует их hook без перестановки относительно Pixi: canvas-only, left-only, stopPropagation/preventDefault, hover только до lock, первая найденная цель, radius/distance_metric/scale tolerance и Units16 как сейчас. Combat movement выключается при активном map-scoped aim, Escape через прежний обработчик отменяет movement и общий aim.\n5. Сохранить порядок четырёх plugin effects, dependencies, немедленный draw и 50мс timer/cleanup при expire/settings/map/unmount. Range/area cleanup и цвета/радиусы/координаты не менять. MapScene/PixiHost и их lifetime, show/tool/zones/tokens effects, callback refs, fog/zone/token/drop commands, rename и остальной UI MapView не менять, кроме необходимых импортов/делегирования/props. Реальный исходный дефект — отдельный вопрос до исправления.\n6. Сначала эталон. Добавить полезные тесты на исходном MapView: роли/ownership/feature/reaction/sheet actions, enabled/reason и смена snapshot/selection, canvas hover→lock→retarget, target/self/area/range/scale/bounds, map scoping/Escape/combat, confirm/success/error/shared pending, эффекты/timer/cleanup. Существующие map/CharacterActions и geometry/scene тесты сохраняются; общий тестовый setup выделить только при реальном повторном использовании. Повторить после переноса и сравнить незатронутые эффекты/команды и контракт renderer.\n7. Целевые Vitest/TypeScript/ESLint/Prettier, README с владельцами состояния, один полный tools/ci/local-ci.sh и production build. Ручная/GPU-приёмка прицеливания для GM/Player остаётся владельцу. Остальные lifecycle/callbacks/zone/drop участки MapView и общий аудит остаются открытыми.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "map-action-aim-and-shared-lookups",
+          "label": "Прицеливание и общие вычисления",
+          "description": "Рекомендую: выделить связанный aim/preview/confirm участок и общие lookup/geometry, сохранить lifecycle и остальные команды MapView.",
+          "recommended": true
+        },
+        {
+          "id": "map-host-lifecycle-first",
+          "label": "Сначала lifecycle и callbacks",
+          "description": "Отложить прицеливание; сначала подготовить конкретный план host lifecycle/callback refs на отдельное согласование.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другие границы или приоритет; уточню перед кодом.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "map-action-aim-and-shared-lookups",
+        "text": "",
+        "answeredAt": "2026-11-25T08:46:59.241Z"
+      },
+      "resolution": {
+        "note": "Результат прицеливания MapView: 660 → 470 строк; 5 модулей максимум 161 строка (hook, RulesView lookup/choices, pure geometry, выбор и подтверждение). Один Zustand ActionAim и общий submit/pending/error, прежние effects/deps/50мс timer/cleanup, canvas capture/Units16/range/role/feature/sheet правила сохранены. Остальные lifecycle/refs/команды/DOM MapView и MapScene/PixiHost/CharacterActions не менялись. 256 исходных целевых тестов; 23 новых сценария прошли до переноса, 279/279 после; 57 AST/байтовых сравнений совпали. TypeScript/ESLint без предупреждений, Prettier/README прошли. Полный CI: 735 Rust / 768 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-aim-{baseline,expanded-baseline,targeted,types,lint,full-ci,build}.log, review.json. Ручная/GPU-приёмка владельцем pending; общий аудит продолжается. Ответ принят и выполнен; повторная доставка этого ID не повторяет срез.",
+        "at": "2026-11-25T09:13:55.102Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-25T08:46:59.685Z"
+      },
+      "createdAt": "2026-11-25T08:35:51.896Z",
+      "updatedAt": "2026-11-25T09:13:55.102Z"
+    },
+    {
+      "id": "n-e4014b3d5fc8",
+      "kind": "notice",
+      "title": "Камера и pan готовы к ручной приёмке",
+      "description": "Результат MapCamera: MapScene 428 → 387 строк; модуль camera/pan 113 строк. Один владелец Camera/pendingFit/dragFrom/panStart, общие viewport модели/формулы, ScenePress и cursor. MapScene сохраняет map/cache/routing/transform/render lifetime, контроллеры без Pixi-ресурсов. API/constructor, initial/fit/resize/wheel/pan/click/cancel и порядок callbacks сохранены. 226 исходных map-тестов; 26 новых public-input сценариев прошли до переноса, 252/252 map-тестов после; 80 AST/байтовых проверок совпали. TypeScript/ESLint/Prettier/README прошли. Полный CI: 735 Rust / 745 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-camera-{baseline,expanded-baseline,targeted,types,lint,full-ci,build}.log, review.json. Ручная/GPU-приёмка остаётся владельцу; MapView и остальные участки общего аудита открыты.\n\nВ карточке — приёмка реальных zoom/pan/resize, wheel у курсора, left/middle click/cancel и взаимодействия с fog/combat/handles. В done переносит владелец. В MapScene теперь отдельные render/resource и zone/token/fog/camera модули; React host требует собственного следующего среза.",
+      "taskId": "t-f3e85400",
+      "options": [],
+      "status": "resolved",
+      "answer": null,
+      "resolution": {
+        "note": "Прочитано владельцем",
+        "at": "2026-11-25T08:47:02.400Z"
+      },
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-25T08:35:51.426Z",
+      "updatedAt": "2026-11-25T08:47:02.400Z"
+    },
+    {
+      "id": "n-a9926d5b083f",
+      "kind": "notice",
+      "title": "Рисование тумана и новых зон готово к приёмке",
+      "description": "Результат FogInteraction: MapScene 459 → 428 строк; контроллер рисования 93 строки. Один владелец FogTool/Drawing, общий screen→map адаптер fog/token/zone и прежние Drawing/drawingShapes/BrushStroke/Units16. MapToolPreview/FogLayer сохраняют rendering/resources, MapScene — routing/camera/pan/render lifetime. Публичный API, правила кнопок/отмены, последняя move, clear→callback и последовательность shapes сохранены. 189 исходных map-тестов; 37 новых public-input сценариев прошли до переноса, 226/226 map-тестов после; 76 AST/байтовых проверок совпали. TypeScript/ESLint/Prettier/README прошли. Полный CI: 735 Rust / 719 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-fog-{baseline,input-baseline,expanded-baseline,targeted,types,lint,full-ci,build}.log, review.json. Ручная/GPU-приёмка остаётся владельцу, общий аудит продолжается.\n\nВ карточке — реальная GPU-приёмка rect/brush/zone/hover/zoom/cancel и middle pan для GM/CoGM; Player не получает инструмент. В done переносит владелец. Следующий план камеры/pan: n-91c9e944c554.",
+      "taskId": "t-12db9e79",
+      "options": [],
+      "status": "resolved",
+      "answer": null,
+      "resolution": {
+        "note": "Прочитано владельцем",
+        "at": "2026-11-25T08:31:14.925Z"
+      },
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-25T08:17:44.773Z",
+      "updatedAt": "2026-11-25T08:31:14.925Z"
+    },
+    {
+      "id": "n-91c9e944c554",
+      "kind": "question",
+      "title": "Следующий срез карты: камера и pan",
+      "description": "После FogInteraction предлагаю завершить выделение состояния ввода MapScene участком camera/pan. Изучены camera/pendingFit/dragFrom/panStart, fit/setCamera/onResize/onWheel, ветви onDown/onMove/onUp/onCancel, show при смене карты/размера, canvasToMap/zoneLabelOnCanvas и viewport адаптеры трёх контроллеров; viewport.ts и все его тесты, public input/rendering/resource стенд. Код следующего участка до ответа не меняю; начало после полного CI/build t-12db9e79.\n\nПлан:\n1. Выделить модуль камеры/pan (например MapCamera): один владелец Camera, pendingFit, dragFrom/panStart. MapScene оставляет текущую карту/размер/сетки/cache keys, render lifetime и порядок маршрутизации token/zone/fog/pan. В сцене не хранить вторую Camera или старт pan. Для маршрутизации/штрихов доступны только необходимые zoom/panning признаки и операции fit/resize/wheel/begin/move/finish/cancel.\n2. Переиспользовать Point/Size/Camera, fitCamera/clampCamera/panBy/wheelFactor/zoomAt/zoomLimits из viewport и общий CLICK_SLOP_PX. Сохранить DOM wheel→CSS координаты и screen↔map преобразование через world; не дублировать математические формулы, min/max zoom, fit margin и KEEP_VISIBLE. Общие действительно одинаковые операции адаптеров (например cursor) переиспользовать без объединения разных политик.\n3. Узкий surface: текущие map/screen размеры, применить transform/cursor, прежний idle cursor и callback пустого click. Сцена применяет world.position/scale и прежний redraw выбранных zone handles после camera change. Контроллер не владеет Pixi/Application/listeners и не создаёт ресурсы. Public MapScene API/constructor/type re-exports, MapView, протокол/дизайн/зависимости сохраняются.\n4. Сохранить initial Camera (0,0,1), fit только при наличии карты, отложенный fit при нулевом canvas и прежний resize: pending fit либо clamp текущей камеры. Смена карты/размера вызывает fit в прежнем месте show, без перестановки cancel/refresh других контроллеров. Wheel сначала preventDefault, потом проверка map; масштабирование привязано к offsetX/Y и нормализует deltaMode.\n5. Сохранить left/middle pan, игнорирование остальных кнопок, CSS дельты, границы видимой части карты. Click на пустой карте определяется расстоянием от press строго <4px при release, снимает selection только для left; middle не снимает. Сохранить порядок сброса pan state/cursor/select и прежнюю отмену onCancel, без новых правил кнопок/скрытия/переключения карты. Не объединять pan с отменами token/fog/zone; реальный дефект исходного поведения — отдельное согласование до исправления.\n6. Сначала эталон на исходной сцене. Новые public сценарии: fit/повторный fit, нулевой canvas→resize, resize clamp без refit, wheel anchor/deltaMode/min-max, round-trip canvasToMap, left/middle pan/кнопки/порог/selection/cancel, взаимодействие zoom с зоной и tool/combat routing. Существующие viewport/input/rendering/resource и controller тесты сохранить; новые сценарии проверить до/после переноса.\n7. Целевые map-тесты, TypeScript/ESLint/Prettier, сравнение API/constructor/lifecycle и незатронутых контроллеров, README с владельцами состояния; один полный tools/ci/local-ci.sh и production build. Ручная/GPU-приёмка zoom/pan/resize остаётся владельцу. MapView и остальные участки общего аудита остаются открытыми.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "map-camera-and-pan-controller",
+          "label": "Камера и pan отдельным модулем",
+          "description": "Рекомендую: один владелец camera/pan, общая viewport математика и прежнее поведение сцены.",
+          "recommended": true
+        },
+        {
+          "id": "map-view-audit-first",
+          "label": "Сначала React host MapView",
+          "description": "Отложить камеру; сначала подготовить конкретный план MapView и его callbacks/effects на согласование.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другие границы или приоритет; уточню перед кодом.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "map-camera-and-pan-controller",
+        "text": "",
+        "answeredAt": "2026-11-25T08:08:49.086Z"
+      },
+      "resolution": {
+        "note": "Результат MapCamera: MapScene 428 → 387 строк; модуль camera/pan 113 строк. Один владелец Camera/pendingFit/dragFrom/panStart, общие viewport модели/формулы, ScenePress и cursor. MapScene сохраняет map/cache/routing/transform/render lifetime, контроллеры без Pixi-ресурсов. API/constructor, initial/fit/resize/wheel/pan/click/cancel и порядок callbacks сохранены. 226 исходных map-тестов; 26 новых public-input сценариев прошли до переноса, 252/252 map-тестов после; 80 AST/байтовых проверок совпали. TypeScript/ESLint/Prettier/README прошли. Полный CI: 735 Rust / 745 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-camera-{baseline,expanded-baseline,targeted,types,lint,full-ci,build}.log, review.json. Ручная/GPU-приёмка остаётся владельцу; MapView и остальные участки общего аудита открыты. Ответ принят и выполнен; повторная доставка этого ID не повторяет срез.\n\nПовторная доставка проверена: t-f3e85400 уже в verify, полный CI 735 Rust / 745 frontend / 16 workboard и production build прошли. Повторные изменения и проверки не запускаются. Следующий план n-22d6371aa44e ожидает ответа.",
+        "at": "2026-11-25T08:36:50.799Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-25T08:08:49.792Z"
+      },
+      "createdAt": "2026-11-25T08:06:22.643Z",
+      "updatedAt": "2026-11-25T08:36:50.799Z"
+    },
+    {
+      "id": "n-38e861b1c9ff",
+      "kind": "notice",
+      "title": "Перенос токенов и боевой маршрут готовы к приёмке",
+      "description": "Результат TokenInteraction: MapScene 566 → 459 строк; контроллер 172, input types 18. Один владелец TokenView/drag/combat/route state; TokenLayer сохраняет sprites/landing, MapMovementPreview — renderer, MapScene — camera/routing/render lifetime. Общие CLICK_SLOP_PX/tokenMath/movementPath/Units16 переиспользуются, разные normal/combat политики сохранены. 154 исходных map-теста; 12 прежних input-сценариев переведены с private fields на public input. 35 новых сценариев прошли на исходной сцене, 189/189 map-тестов после переноса; 83 AST/байтовых проверки совпали. TypeScript/ESLint/формат/README прошли. Полный CI: 735 Rust / 682 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-token-{baseline,expanded-baseline,targeted,controller-targeted,types,lint,full-ci,build}.log, review.json. Ручная/GPU-приёмка остаётся владельцу, общий аудит продолжается.\n\nВ карточке — проверка реального input/GPU для GM/Player: drag/drop/Alt/grid/combat, landing, отмены и потеря movable. В done переносит владелец. Следующий план рисования: n-18b1571a21f7.",
+      "taskId": "t-eac7863d",
+      "options": [],
+      "status": "resolved",
+      "answer": null,
+      "resolution": {
+        "note": "Прочитано владельцем",
+        "at": "2026-11-25T08:03:28.453Z"
+      },
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-25T07:58:55.097Z",
+      "updatedAt": "2026-11-25T08:03:28.453Z"
+    },
+    {
+      "id": "n-18b1571a21f7",
+      "kind": "question",
+      "title": "Следующий срез карты: рисование тумана и новых зон",
+      "description": "После TokenInteraction предлагаю следующий самостоятельный участок MapScene: активный инструмент и drawing тумана/новой зоны. Изучены setTool/cancelDrawing/drawPreview/drawBrushCursor, все ветви onDown/onMove/onUp/onCancel/show, FogTool/Drawing, MapToolPreview, drawingShapes, fogShapes/BrushStroke, FogToolbar/sceneTool, эффекты и отправка apply_fog/create_zone в MapView, существующие host/rendering/геометрические тесты. Код этого следующего участка до ответа не меняю; начало после полного CI/build t-eac7863d.\n\nПлан:\n1. Выделить FogInteraction: единственный владелец активного FogTool и Drawing, операций begin/move/finish/cancel и hover контура кисти. MapScene оставляет camera/pan, порядок маршрутизации событий, token/zone controllers и render lifetime. Сцена читает только необходимые признаки active/drawing и делегирует операции; tool/drawing не дублируются.\n2. Использовать существующие FogTool/Drawing/Point/Size, drawingShapes для preview и finish, BrushStroke/rectFromDrag/brushRadius16 и Units16 helpers. Не дублировать форму brush/rect, отсечение, округление, min/max radius, отбор близких точек и разбиение по 512 точкам. MapToolPreview продолжает рисовать; FogLayer владеет маской и rendering, игровое ядро — сохранением/правами.\n3. Узкий input/viewport адаптер: текущие map size/zoom и перевод screen→map; прежние onFog/onZone callbacks и MapToolPreview как специализированные операции. Controller без Pixi-ресурсов. API/constructor MapScene, type re-exports, MapView/FogToolbar/протокол/дизайн/зависимости сохраняются.\n4. Сохранить left press с инструментом перед zone/pan; middle pan и остальные правила кнопок остаются прежними. Move сохраняет приоритет token→zone→drawing→pan→brush hover. Finish остаётся после token/zone release, а последующая pan/selection обработка сцены не пропускается. Не объединять разные token/fog/zone отмены общей универсальной state machine.\n5. Сохранить preview/clear и порядок callback: snapshot Drawing перед cancel, фигуры из общего helper, rect без площади не отправляется, brush click даёт одну точку, brush shapes отправляются в исходном порядке, новая зона идёт только onZone. Использовать последнюю обработанную точку move как прежде; release не добавляет скрытую точку. Смена tool/скрытие/смена/resize карты и onCancel сохраняют прежнюю очистку, blur/outside/pointercancel не отправляют рисунок. Новые Escape/visibility/cancel политики не вводить; выявленный реальный дефект — отдельный вопрос до исправления.\n6. До переноса: существующие map-тесты и полезные public-input сценарии на исходной сцене — rect reveal/hide/zone, обратный drag и map bounds/Units16, нулевая площадь, последняя move vs release, brush hover при zoom, click/радиус/дистанция точек/длинный stroke, cancel/lifecycle, middle pan и отсутствие лишнего callback. После переноса повторить, сравнить незатронутые camera/token/zone и API/lifecycle.\n7. Целевые TypeScript/ESLint/форматирование, README с владельцами состояния, один полный tools/ci/local-ci.sh и production build. Ручная/GPU приёмка тумана, кисти и создания зон остаётся владельцу. Camera/pan и MapView остаются следующими отдельными участками общего аудита.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "map-fog-interaction-and-shared-drawing",
+          "label": "Контроллер рисования",
+          "description": "Рекомендую: выделить инструмент/drawing, переиспользовать общую геометрию и сохранить routing/cancel/render lifetime.",
+          "recommended": true
+        },
+        {
+          "id": "map-camera-audit-first",
+          "label": "Сначала камера и pan",
+          "description": "Отложить drawing; сначала подготовить отдельный конкретный план камеры и pan на согласование.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другие границы или приоритет; уточню перед кодом.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "map-fog-interaction-and-shared-drawing",
+        "text": "",
+        "answeredAt": "2026-11-25T07:50:51.133Z"
+      },
+      "resolution": {
+        "note": "Результат FogInteraction: MapScene 459 → 428 строк; контроллер рисования 93 строки. Один владелец FogTool/Drawing, общий screen→map адаптер fog/token/zone и прежние Drawing/drawingShapes/BrushStroke/Units16. MapToolPreview/FogLayer сохраняют rendering/resources, MapScene — routing/camera/pan/render lifetime. Публичный API, правила кнопок/отмены, последняя move, clear→callback и последовательность shapes сохранены. 189 исходных map-тестов; 37 новых public-input сценариев прошли до переноса, 226/226 map-тестов после; 76 AST/байтовых проверок совпали. TypeScript/ESLint/Prettier/README прошли. Полный CI: 735 Rust / 719 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-fog-{baseline,input-baseline,expanded-baseline,targeted,types,lint,full-ci,build}.log, review.json. Ручная/GPU-приёмка остаётся владельцу, общий аудит продолжается. Ответ принят и выполнен; повторная доставка этого ID не повторяет срез.\n\nПовторная доставка проверена: t-12db9e79 уже в verify, CI/build прошли; повторные изменения и проверки не запускаются. Следующий план n-22d6371aa44e ожидает ответа.",
+        "at": "2026-11-25T08:36:26.418Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-25T07:50:51.496Z"
+      },
+      "createdAt": "2026-11-25T07:46:59.476Z",
+      "updatedAt": "2026-11-25T08:36:26.419Z"
+    },
+    {
+      "id": "n-5f4aad4cba2a",
+      "kind": "question",
+      "title": "Следующий срез карты: перенос токенов и боевой маршрут",
+      "description": "После контроллера зон предлагаю выделить из оставшегося MapScene состояние переноса токенов и боевого маршрута. Прочитаны setTokens/setCombatMovement/setTool/show/cancelMovement, onGrabToken/onMove/onUp/endTokenDrag/clearMovementPlan/movementPathAt, TokenLayer и Landings, tokenMath/movementPath, MapMovementPreview, MapView callbacks/эффекты/Escape, существующие input/rendering/host тесты и общий CPU-стенд. MapScene после зон — 566 строк. Код следующего участка до ответа не меняю; начало только после полного завершения CI/build текущего t-752f90ea.\n\nПлан:\n1. Выделить TokenInteraction: единственный владелец списка TokenView, tokenDrag (id/смещение/start/moved), combatMovement и movementTokenId. MapScene оставляет camera/map/grid, порядок маршрутизации pointer-событий, pan, fog drawing и контроллер зон. Доступ к token state через небольшие операции/запросы, без второго списка/drag в сцене. Отдельный файл общих типов только если есть самостоятельный контракт; не создавать классы-обёртки ради числа строк.\n2. Передавать узкий viewport/input адаптер: текущий размер/сетка/zoom и доступность захвата, перевод screen→map, cursor/idleCursor; существующие TokenLayer и MapMovementPreview как специализированные render-операции. Сцена продолжает владеть display nodes, порядком world и destroy. Constructor/public методы/callbacks MapScene и type re-exports совместимы; MapView/IPC/intent формат/права не меняются.\n3. Переиспользовать CLICK_SLOP_PX, Point/Size, TokenView/TokenMove, tokenPosition/snapToGrid, shortestMovementPath и существующий renderer маршрута. Не переносить/дублировать вычисления сетки, маршрута, Units16 или 3000мс Landings. TokenLayer сохраняет владение sprites/local drag position/ожиданием подтверждения; контроллер — жестом и решением отправить команду.\n4. Сохранить порядок операций: select на press, порог 4 CSS px, preview без отправки, один final callback после release; отпускание не левой кнопкой не завершает drag. Обычный drop использует Alt для пропуска snap, затем clamp/Units16 и release(final); combat вычисляет конец кратчайшего пути из актуального token snapshot, отменяет preview и отправляет только изменившуюся позицию. Сохранить различия этих двух политик.\n5. Сохранить click-only, начальное смещение захвата, no-op combat, потерю movable/удаление token, подтверждение/timeout landing и прежнюю очистку при смене инструмента/combat/карты/размера, cancelMovement/Escape/outside/blur/pointercancel. Порядок refresh/clear/cursor и приоритет token→zone→drawing→pan остаются прежними. Новые отмены, правила скрытия карты и прочие исправления поведения не добавлять; если baseline выявит реальный дефект — отдельный вопрос до исправления.\n6. Сначала исходный эталон. Сохранить 12 существующих сценариев input и заменить доступ тестового fixture к private полям на public stage/token input общего CPU-стенда. Добавить полезные проверки 4px, offset/snap/Alt/clamp, combat square/hex/none, актуального snapshot/no-op, landing/ACK и lifecycle/permission loss. Проверить новые сценарии на исходной реализации, затем после переноса. Добавлять только проверки пользовательского поведения, не копии реализации.\n7. После переноса — целевые map-тесты, типы/ESLint/форматирование, сравнение незатронутых обработчиков и публичного контракта, README с владельцами состояния, один полный CI и production build. Ручная приёмка GM/Player перемещения, боевого маршрута и GPU остаётся владельцу. Общий аудит и дальнейшие pan/fog/MapView участки остаются открытыми.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "map-token-interaction-and-shared-models",
+          "label": "Контроллер токенов и маршрута",
+          "description": "Рекомендую: вынести связанное состояние и операции переноса, сохранить routing/render lifetime и разные правила normal/combat.",
+          "recommended": true
+        },
+        {
+          "id": "map-view-audit-first",
+          "label": "Сначала аудит MapView",
+          "description": "Отложить токены; сначала изучить React host и вынести его отдельный конкретный план на согласование.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другие границы или приоритет; уточню план перед кодом.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "map-token-interaction-and-shared-models",
+        "text": "",
+        "answeredAt": "2026-11-25T07:36:30.335Z"
+      },
+      "resolution": {
+        "note": "Результат TokenInteraction: MapScene 566 → 459 строк; контроллер 172, input types 18. Один владелец TokenView/drag/combat/route state; TokenLayer сохраняет sprites/landing, MapMovementPreview — renderer, MapScene — camera/routing/render lifetime. Общие CLICK_SLOP_PX/tokenMath/movementPath/Units16 переиспользуются, разные normal/combat политики сохранены. 154 исходных map-теста; 12 прежних input-сценариев переведены с private fields на public input. 35 новых сценариев прошли на исходной сцене, 189/189 map-тестов после переноса; 83 AST/байтовых проверки совпали. TypeScript/ESLint/формат/README прошли. Полный CI: 735 Rust / 682 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-token-{baseline,expanded-baseline,targeted,controller-targeted,types,lint,full-ci,build}.log, review.json. Ручная/GPU-приёмка остаётся владельцу, общий аудит продолжается. Ответ принят и выполнен; повторная доставка этого ID не повторяет срез.",
+        "at": "2026-11-25T07:58:55.077Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-25T07:36:30.578Z"
+      },
+      "createdAt": "2026-11-25T07:35:39.293Z",
+      "updatedAt": "2026-11-25T07:58:55.077Z"
+    },
+    {
+      "id": "n-4d47e9172616",
+      "kind": "notice",
+      "title": "Контроллер зон и отмена готовы к ручной приёмке",
+      "description": "Результат среза контроллера зон: MapScene 727 → 566 строк; ZoneInteraction 160, pure geometry 69, shared models 38, sceneInput 9 строк. Один владелец списка/выбора/drag/override; общий HANDLE_PX/LabelBox/CLICK_SLOP, совместимый API и порядок input/render lifetime. 17 новых public-input сценариев прошли на исходной сцене. По отдельному согласию n-3609e4228eb1 исправлены 7 исходных случаев отмены; красный эталон сохранён, 15 regression-сценариев теперь проходят, включая сохранение sent override и сброс double-click history. Всего 154/154 map-теста и 86 AST/байтовых проверок прошли. Полный CI: 735 Rust / 647 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-zone-{baseline,input-baseline,cancel-red,targeted,types,lint,full-ci,build}.log, review.json. README описывает границы и согласованное исключение. Ручная/GPU-приёмка владельца pending; общий аудит продолжается.\n\nВ карточке — ручная приёмка GM/CoGM: move/handles/labels/rename, версии/отказ, cancel/outside/blur/режим/смена/скрытие/resize без старого update; sent preview ждёт ответа. В done переносит владелец.",
+      "taskId": "t-752f90ea",
+      "options": [],
+      "status": "resolved",
+      "answer": null,
+      "resolution": {
+        "note": "Прочитано владельцем",
+        "at": "2026-11-25T07:36:23.960Z"
+      },
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-25T07:35:38.981Z",
+      "updatedAt": "2026-11-25T07:36:23.960Z"
+    },
+    {
+      "id": "n-3609e4228eb1",
+      "kind": "question",
+      "title": "Найден исходный дефект отмены редактирования зон",
+      "description": "До переноса состояния зон добавлены public-input регрессии на текущей сцене. 17 новых сценариев захвата/drag/версий проходят. Отдельный набор отмены воспроизвёл 7 исходных сбоев; производственный MapScene ещё не менялся (совпадает с исходником завершённого render-среза). Лог /tmp/dnd-zone-cancel-red.log, тест MapScene.zoneCancel.regression.test.ts.\n\nЧто происходит:\n1. Нажать зону и потянуть → pointercancel / pointerupoutside / blur → затем нажать и отпустить на пустой карте. Старый zoneDrag остаётся и новый пустой клик вызывает onEdit с shape/label, хотя прежний жест был отменён.\n2. Во время drag выключить редактирование: update не отправляется, но несохранённый preview остаётся смещённым. clearZoneOverride очищает только уже отправленный override, поэтому этот preview не снимается.\n3. Смена карты, её скрытие и смена размера также оставляют прежний grab: следующий пустой клик может завершить его и отправить старую зону.\n\nПредлагаю согласованное исключение к сохранению поведения n-41bf8733f41f: в рамках текущего переноса явно отменять активный zone grab и только несохранённый preview в этих существующих lifecycle-переходах; сбрасывать историю двойного нажатия при отмене. Уже отправленный override сохраняет прежнее ожидание версии/исчезновения зоны/отказа. Выбор, данные снапшота, обычный release, callback с исходной версией и остальные правила не меняются. Область: onCancel (blur/outside/pointercancel), изменение режима zone editing, show при скрытии/смене карты/размера.\n\nПри согласии: сначала сохранить красное воспроизведение на исходном коде, затем исправить отмену вместе с контроллером и проверить эти 7 случаев плюс отсутствие rollback уже отправленного override. После целевых проверок — один полный CI и production build текущего среза. Альтернатива: сохранить поведение при рефакторинге, вынести дефект в отдельную карточку, а красные регрессии оставить в материалах воспроизведения до отдельного исправления. До ответа исправление отмены не вносится; независимая подготовка модели/геометрии продолжается.",
+      "taskId": "t-752f90ea",
+      "options": [
+        {
+          "id": "fix-zone-cancel-with-controller",
+          "label": "Исправить вместе с контроллером",
+          "description": "Рекомендую: отменять grab/несохранённый preview в перечисленных переходах; уже отправленный override сохраняется до ответа сервера.",
+          "recommended": true
+        },
+        {
+          "id": "preserve-zone-cancel-separate-fix",
+          "label": "Пока сохранить, баг отдельно",
+          "description": "Завершить перенос без смены поведения; дефект и воспроизведение выделить отдельной карточкой.",
+          "recommended": false
+        },
+        {
+          "id": "revise-zone-cancel-policy",
+          "label": "Уточнить правила отмены",
+          "description": "Укажи другие переходы или политику preview; сначала согласуем детали.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "fix-zone-cancel-with-controller",
+        "text": "",
+        "answeredAt": "2026-11-24T09:07:36.327Z"
+      },
+      "resolution": {
+        "note": "Результат среза контроллера зон: MapScene 727 → 566 строк; ZoneInteraction 160, pure geometry 69, shared models 38, sceneInput 9 строк. Один владелец списка/выбора/drag/override; общий HANDLE_PX/LabelBox/CLICK_SLOP, совместимый API и порядок input/render lifetime. 17 новых public-input сценариев прошли на исходной сцене. По отдельному согласию n-3609e4228eb1 исправлены 7 исходных случаев отмены; красный эталон сохранён, 15 regression-сценариев теперь проходят, включая сохранение sent override и сброс double-click history. Всего 154/154 map-теста и 86 AST/байтовых проверок прошли. Полный CI: 735 Rust / 647 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-zone-{baseline,input-baseline,cancel-red,targeted,types,lint,full-ci,build}.log, review.json. README описывает границы и согласованное исключение. Ручная/GPU-приёмка владельца pending; общий аудит продолжается. Ответ принят и выполнен; повторная доставка этого ID не повторяет срез.",
+        "at": "2026-11-25T07:35:38.960Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-24T09:07:36.658Z"
+      },
+      "createdAt": "2026-11-24T09:07:27.324Z",
+      "updatedAt": "2026-11-25T07:35:38.960Z"
+    },
+    {
+      "id": "n-e4a9abaa87f4",
+      "kind": "notice",
+      "title": "Слои MapScene готовы к ручной приёмке",
+      "description": "Результат render-среза MapScene: 952 → 727 строк; 7 модулей до 79 строк (фон, сетка, tool/movement/plugin previews, общие types/drawing). Общие drawingShapes и screenLength16 переиспользуются; публичные type re-exports сохранены. Resource lifetime, stale loads/errors, cache keys, слой tokens под fog, порядок слоёв, shader-параметры, координаты и input flow сохранены. Ввод остаётся следующим отдельным участком аудита. 109 исходных тестов; 122/122 map-теста прошли на монолите и после переноса; 13 новых проверок ресурсов/визуальных команд. 91 AST/байтовое сравнение совпало. Полный CI: 735 Rust / 615 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-map-{baseline,expanded-baseline,targeted,render-targeted,types,lint,full-ci,build}.log и review.json. Карта модулей и владение описаны в features/map/README.md. Ручная/GPU-приёмка владельца остаётся pending; аудит продолжается.\n\nВ карточке — визуальная приёмка фона/сетки, fog/zone previews, combat route и plugin overlays для GM/CoGM и Player. CPU-стенд проверяет команды/lifecycle; живой GPU проверяет владелец. Ответ на следующий срез редактирования зон получен в n-41bf8733f41f; применить выбранные границы после этого результата.",
+      "taskId": "t-d78bf796",
+      "options": [],
+      "status": "resolved",
+      "answer": null,
+      "resolution": {
+        "note": "Прочитано владельцем",
+        "at": "2026-11-24T09:07:33.071Z"
+      },
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-24T08:58:59.518Z",
+      "updatedAt": "2026-11-24T09:07:33.071Z"
+    },
+    {
+      "id": "n-41bf8733f41f",
+      "kind": "question",
+      "title": "Следующий срез карты: контроллер редактирования зон",
+      "description": "После завершения визуальных слоёв предлагаю следующий отдельный участок оставшегося MapScene: редактирование зон. Прочитаны zoneGrabAt/draggedZone/zoneDown/zoneMove/zoneUp, setZones/clearZoneOverride/setZoneEditing/drawZones, диспетчер pointer-событий, ZoneLayer/labelBox, все zoneEdit и его тесты, callbacks MapView и текущий CPU-стенд. Сцена после render-среза остаётся координатором на 727 строк. Этот следующий участок пока не меняю.\n\nПлан:\n1. Выделить контроллер зон: данные зон/выбранный id, захват move/label/handle, press/double-click, drag/override и подтверждение версией. Состояние каждой обязанности имеет одного владельца. Pure hit/drag преобразования и общие типы при необходимости вынести отдельно от state machine; переиспользовать zoneEdit, Point16/Size16/Handle, labelBox и screenLength16. Не дублировать выбранную зону/override одновременно в сцене и контроллере.\n2. Оставить MapScene порядок маршрутизации input, camera/pan, tokens/combat, fog/drawing и порядок слоёв. Контроллер получает узкий типизированный viewport/renderer адаптер (размер/zoom/координаты, labelBox/курсор/redraw) и прежние ZoneEditCallbacks, без общего объекта всей сцены с десятками getters. Публичные MapScene методы и constructor/callbacks остаются совместимыми; ZoneLayer рисует, ядро проверяет и сохраняет update_zone.\n3. Сохранить приоритет selected handles → подписи (selected, затем обратный порядок зон) → selected shape/верхняя зона; пустой клик снимает выбор и позволяет прежний pan. Сохранить порог drag 4 CSS px, строгое double-click <400мс, момент чтения performance.now, перемещение от исходного press и правила cursors. Координаты/ограничения/округление и MIN_SIDE остаются у существующей геометрии; метка перемещается с зоной или отдельно как раньше.\n4. Preview использует прежний override. Отправляется один patch изменившихся shape/label после release, с исходным ZoneDto/version; неизменённый drop не отправляет update. Sent override снимается при исчезновении зоны/смене версии либо прежним clearZoneOverride после отказа; несохранённый override и смена режима следуют прежним правилам. Не объединять разные cancel/override-политики token/fog/zone, не добавлять новые cancel/commit/очистку при blur/outside/смене карты/режима. Если тесты выявят дефект исходного поведения — отдельный вопрос до исправления.\n5. Сохранить взаимодействие camera zoom → handles, подсветку triggered zones в combat, GM/CoGM входные данные и фильтрацию Player в MapView. Render-слои и их lifetime, MapView/протокол, зависимости и дизайн остаются прежними, кроме необходимых type-imports и делегирования зоны.\n6. Сначала существующие map-тесты. Добавить полезные сценарии реального public input: приоритет захвата, пустой клик/pan, move/label/handle/union, границы 4px/400мс, preview→release/no-op, ack/version/remove/rejection и смена режима/карты. Новые проверки — на исходной сцене и после переноса. Затем целевые типы/ESLint/формат, сравнение неизменённых обработчиков/контрактов, один полный CI и production build. Живая приёмка GM редактирования зон/GPU остаётся владельцу. До ответа только чтение/подготовка; код начинать после полного завершения render-среза n-c7c865528d0b.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "map-zone-interaction-and-shared-models",
+          "label": "Контроллер зон и общая модель",
+          "description": "Рекомендую: вынести состояние и операции редактирования зон, сохранить input routing и поведение сцены.",
+          "recommended": true
+        },
+        {
+          "id": "map-zone-pure-geometry-first",
+          "label": "Пока только чистые функции",
+          "description": "Меньший срез: вынести hit/drag преобразования и типы; состояние и контроллер оставить отдельному следующему плану.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другой приоритет или границы; сначала уточню план.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "map-zone-interaction-and-shared-models",
+        "text": "",
+        "answeredAt": "2026-11-24T08:54:03.912Z"
+      },
+      "resolution": {
+        "note": "Результат среза контроллера зон: MapScene 727 → 566 строк; ZoneInteraction 160, pure geometry 69, shared models 38, sceneInput 9 строк. Один владелец списка/выбора/drag/override; общий HANDLE_PX/LabelBox/CLICK_SLOP, совместимый API и порядок input/render lifetime. 17 новых public-input сценариев прошли на исходной сцене. По отдельному согласию n-3609e4228eb1 исправлены 7 исходных случаев отмены; красный эталон сохранён, 15 regression-сценариев теперь проходят, включая сохранение sent override и сброс double-click history. Всего 154/154 map-теста и 86 AST/байтовых проверок прошли. Полный CI: 735 Rust / 647 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-zone-{baseline,input-baseline,cancel-red,targeted,types,lint,full-ci,build}.log, review.json. README описывает границы и согласованное исключение. Ручная/GPU-приёмка владельца pending; общий аудит продолжается. Ответ принят и выполнен; повторная доставка этого ID не повторяет срез.",
+        "at": "2026-11-25T07:35:38.759Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-24T08:54:04.244Z"
+      },
+      "createdAt": "2026-11-24T08:48:02.950Z",
+      "updatedAt": "2026-11-25T07:35:38.760Z"
+    },
+    {
+      "id": "n-382b55371430",
+      "kind": "notice",
+      "title": "TriggerEditor готов к ручной приёмке",
+      "description": "Результат TriggerEditor: 604 → 30 строк; координатор TriggerForm 119 строк; 17 новых модулей, максимум 146 строк. Доступ/keyed Form, draft/ошибки, Run, команды и секции разделены. Общие triggerZoneChoices и optionalTriggerExpression переиспользуются в событии и шаге. Две mutation, version/draft/Discard/режим карт, guards/callbacks/удаление/фокус сохранены. 61 исходный тест; 70/70 прошли на монолите и после разделения; 25 проверок исходников совпали. Полный CI: 735 Rust / 602 frontend / 16 workboard; production build прошёл. README содержит карту обоих редакторов. Логи /tmp/dnd-trigger-{baseline,expanded-baseline,targeted,lint,types,full-ci,build}.log и review.json. Ручная приёмка владельца остаётся pending; общий аудит продолжается.\n\nВ карточке записаны ручные сценарии GM/CoGM: карты/Discard, события/токены/шаги, Save/Run, отказы/новая версия и подтверждение удаления. Следующий план визуальных слоёв MapScene опубликован в n-c7c865528d0b; до ответа код не меняется.",
+      "taskId": "t-cd8620e4",
+      "options": [],
+      "status": "resolved",
+      "answer": null,
+      "resolution": {
+        "note": "Прочитано владельцем",
+        "at": "2026-11-24T08:26:55.499Z"
+      },
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-24T08:24:25.214Z",
+      "updatedAt": "2026-11-24T08:26:55.499Z"
+    },
+    {
+      "id": "n-c7c865528d0b",
+      "kind": "question",
+      "title": "Следующий срез карты: слои MapScene и GPU-ресурсы",
+      "description": "После завершения TriggerEditor предлагаю первый срез MapScene.ts (952 строки). Прочитаны весь MapScene, FogLayer/TokenLayer/ZoneLayer, gridPattern, input-тесты MapScene, контракт mock MapScene в MapView.test и места вызовов MapView. Сцена уже использует общие viewport/tokenMath/fogShapes/movementPath/zoneEdit, но дополнительно совмещает загрузку background/texture lifetime, grid texture, previews инструментов/маршрута/плагина и все жесты. Этот следующий участок пока не меняю.\n\nРекомендую сначала отделить визуальные слои и ресурсы; автомат жестов и большая часть сцены останутся следующим отдельным срезом. Это не завершение всего MapScene.\n\nПлан:\n1. Сохранить MapScene как координатор с прежним публичным API и callbacks. Общие публичные TokenMove/FogTool/ZoneEdit/ZoneEditCallbacks вынести в типовой модуль и переэкспортировать из MapScene для совместимости. Разделить background с загрузкой тайлов/bitmap/texture, grid surface, рисование tool preview, movement preview/label и plugin overlays. Состояния pan/token/zone/drawing, приоритеты инструментов и commit/cancel остаются у сцены. Не переносить их в большой общий context с десятками getters.\n2. Background сохраняет cache key asset id + размер карты, placeholder, масштабы/позиции тайлов, cullable, Promise.all/порядок тайлов и HTTP-ошибки. Сохранить loadSerial: устаревшие загрузки закрывают bitmap, устаревшие ошибки не публикуются; destroy инвалидирует загрузку до снятия listeners. Владение display nodes и внешними texture/bitmap разделить явно: сохранить порядок удаления из stage/разрушения дерева/освобождения текстур и bitmap, без двойного destroy и смены политики загрузки. Скрытие карты не превращать в новую отмену/очистку, если её раньше не было.\n3. Grid сохраняет тот же gridPattern, bounds/offset, resolution 1..8, mipmaps/linear, tileScale/tilePosition и порядок освобождения предыдущего texture. FogLayer/TokenLayer/ZoneLayer продолжают выполнять свои прежние обязанности; слои сцены стоят в прежнем порядке, особенно tokens под fog, zone/tool/movement и plugin overlays сверху.\n4. Tool preview переиспользует drawShape/BrushStroke/rectFromDrag; вычисление drawingShapes общее для preview и завершения drawing. Movement сохраняет shortestMovementPath/movementDistance, цвет/толщины/масштаб, локаль/подпись и очистку. Plugin overlays сохраняют прежние circle/rect, alpha, duration/Date.now и eventMode. Совпадающий перевод CSS-длины в Units16 при zoom оформить одной чистой функцией для handle hit/ZoneLayer и preview-штрихов; не объединять разные правила BoardView или новые округления.\n5. Сохранить показ/обновления карты, cache keys, fit/resize, canvas↔map, pointer/wheel listeners, курсор, 4px click threshold, callbacks/final flags, Alt snapping, combat route, зону/label overrides и GM/player входные данные. MapView/протокол/зависимости/дизайн не меняются, кроме допустимых type-imports. Жесты не переделываются в этом срезе. Если найдётся дефект поведения/новая существенная развилка — отдельный вопрос до исправления.\n6. Сначала текущие map-тесты. Добавить полезные проверки resource lifetime: фон/смена карты/поздняя загрузка и ошибки/destroy, параметры grid texture и cleanup, порядок слоёв, preview при zoom и public delegation. Прогнать на исходном коде и после переноса; GPU подменять только в стенде, не выдавать это за живой WebGL. Целевые Vitest/типы/ESLint/форматирование, один полный CI и production build. Визуальная/GPU-приёмка карты в установленном приложении остаётся владельцу. До ответа только чтение/подготовка; код начинать после полного завершения TriggerEditor.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "map-scene-render-layers-and-resources",
+          "label": "Слои и ресурсы сначала",
+          "description": "Рекомендую: отделить все перечисленные визуальные слои и их ресурсы; жесты согласовать отдельным следующим срезом.",
+          "recommended": true
+        },
+        {
+          "id": "map-scene-background-grid-only",
+          "label": "Пока только фон и сетка",
+          "description": "Меньший срез: тайлы/bitmap/texture и grid; previews/overlays и общий размер штрихов оставить следующему плану.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другой приоритет или границы; сначала уточню план.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "map-scene-render-layers-and-resources",
+        "text": "",
+        "answeredAt": "2026-11-24T08:27:10.002Z"
+      },
+      "resolution": {
+        "note": "Результат render-среза MapScene: 952 → 727 строк; 7 модулей до 79 строк (фон, сетка, tool/movement/plugin previews, общие types/drawing). Общие drawingShapes и screenLength16 переиспользуются; публичные type re-exports сохранены. Resource lifetime, stale loads/errors, cache keys, слой tokens под fog, порядок слоёв, shader-параметры, координаты и input flow сохранены. Ввод остаётся следующим отдельным участком аудита. 109 исходных тестов; 122/122 map-теста прошли на монолите и после переноса; 13 новых проверок ресурсов/визуальных команд. 91 AST/байтовое сравнение совпало. Полный CI: 735 Rust / 615 frontend / 16 workboard; production build прошёл. Логи /tmp/dnd-map-{baseline,expanded-baseline,targeted,render-targeted,types,lint,full-ci,build}.log и review.json. Карта модулей и владение описаны в features/map/README.md. Ручная/GPU-приёмка владельца остаётся pending; аудит продолжается. Повторная доставка не повторяет выполненный срез.",
+        "at": "2026-11-24T08:58:59.511Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-24T08:27:10.341Z"
+      },
+      "createdAt": "2026-11-24T08:16:22.137Z",
+      "updatedAt": "2026-11-24T08:58:59.511Z"
+    },
+    {
+      "id": "n-bea7530f33b8",
+      "kind": "notice",
+      "title": "StepEditor готов к ручной приёмке",
+      "description": "Результат StepEditor: 921 → 88 строк; 15 модулей, максимум 121 строка. Отдельные формы действий, чистые defaults, общий discriminated тип props/callbacks и общие поля правил/костей/аудио. Разные null/empty-политики, координаты, defaults, зоны и when сохранены. TriggerEditor/TemplateDialog/validation и прежние тесты совпали побайтно. Исходные 18 тестов; расширенные 32 прошли на монолите; после переноса 61 целевой тест с доской. 23 проверки исходников совпали. Полный CI: 735 Rust / 593 frontend / 16 workboard; production build прошёл. Карта модулей в features/triggers/README.md. Логи /tmp/dnd-step-{baseline,expanded-baseline,targeted,lint,types,full-ci,build}.log, review.json. Ручная приёмка владельца остаётся pending; аудит продолжается.\n\nВ карточке записана ручная приёмка GM/CoGM: редактирование/сохранение шагов, аудио/null, зоны, ресурс/attack/manual, длительности и координаты. Следующий TriggerEditor-срез согласован ответом n-9a6584fc39a5; начало после этого результата.",
+      "taskId": "t-ae61c046",
+      "options": [],
+      "status": "resolved",
+      "answer": null,
+      "resolution": {
+        "note": "Прочитано владельцем",
+        "at": "2026-11-24T08:27:02.019Z"
+      },
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-24T08:02:56.873Z",
+      "updatedAt": "2026-11-24T08:27:02.019Z"
+    },
+    {
+      "id": "n-9a6584fc39a5",
+      "kind": "question",
+      "title": "Следующий срез: координатор и секции TriggerEditor",
+      "description": "После завершения StepEditor предлагаю продолжить соседний TriggerEditor.tsx (604 строки). Прочитаны весь файл, новые границы StepEditor/useStepOptions, validation.ts, triggerScope, TemplateDialog, triggers/mapScope/RollRequests тесты. TriggerEditor совмещает проверку роли/наличия карточки, keyed Form, draft/ошибки, карты/превью, события/зоны/броски, токены, шаги, Save/Run/Discard и удаление. Этот следующий участок пока не меняю.\n\nПлан:\n1. Оставить TriggerEditor явным координатором доступа и прежнего Form key={trigger.version}. Разнести состояние черновика/ошибки и команды, секции карт и preview, настройки события, список токенов/TokenChip, список шагов и панель сохранения/запуска/удаления. Новые компоненты и hooks отвечают за одну обязанность; без одного большого useTriggerEditor, скрывающего всё. Мелкое тесно связанное поле condition можно оставить у формы. newEvent/порядок событий вынести в чистый модуль.\n2. Повторяющееся правило выбора зон — зоны привязанных карт плюс уже выбранная зона — сделать одной чистой функцией для формы события и useStepOptions. Общей функцией оформить одинаковую обработку необязательного выражения для глобального condition и step.when: пустое/пробельное → null, непустое сохраняет исходные пробелы. Отображение этих полей остаётся разным. triggerMaps/canFireTrigger и существующие ElementField/StepEditor/validation переиспользуются как сейчас.\n3. Сохранить две отдельные mutation для редактирования и запуска; update сбрасывает ошибку редактирования, dirty сравнивает JSON с прежним initial, сохранение использует исходный expectedVersion. Успех/ошибка не сбрасывают чужой draft; версия по-прежнему пересоздаёт Form. Save/Run/Discard, fieldset disabled, server invalid field, предварительные ошибки и busy сохраняют прежние условия и порядок действий.\n4. Режим одной/нескольких карт и его локальное состояние сохраняются: переключение в одну оставляет первый id, в несколько не меняет draft само по себе, Discard не сбрасывает режим, новая версия сбрасывает всю Form. Отсутствующие выбранные карты, previews, точное имя зоны и текущая зона вне привязки не пропадают. Не менять правила aria-invalid и валидации. Сохранить пустой token scope, дедупликацию токенов, key=index и операции шагов, nullable условие, фильтрацию доступных карт для Run, fired/fired_maps и выбранный token.\n5. Роли GM/CoGM, наличие карточки на доске, ключи переводов, CSS/доступные имена/фокус и подтверждение удаления сохраняются. Delete использует прежнюю версию и закрывает вкладку только после успеха; при ошибке ввод и подтверждение остаются. validation.ts, TemplateDialog, backend/протокол, дизайн и зависимости не меняются. Если обнаружится дефект поведения — сначала отдельное согласование.\n6. Сначала существующие проверки triggers + boards, добавить полезные пробелы: Discard/смена версии и режим карт, Save/Run guards, отклонение с сохранением draft, шаги/токены, выбранная зона вне привязки и одинаковая обработка условий. Новые сценарии — на исходном коде и после переноса; затем целевые типы/ESLint/формат, один полный CI и production build, ручная приёмка владельцем. До ответа только чтение/подготовка; код начинать после полного завершения StepEditor.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "trigger-editor-modules-and-shared-inputs",
+          "label": "Модули и общие правила ввода",
+          "description": "Рекомендую: разделить состояние, команды и секции; переиспользовать одинаковый выбор зон и nullable-выражения.",
+          "recommended": true
+        },
+        {
+          "id": "trigger-editor-components-first",
+          "label": "Сначала только секции",
+          "description": "Вынести секции отображения; состояние/команды и общее переиспользование оставить следующему срезу.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи иной приоритет или ограничения; сначала уточню план.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "trigger-editor-modules-and-shared-inputs",
+        "text": "",
+        "answeredAt": "2026-11-24T07:56:21.166Z"
+      },
+      "resolution": {
+        "note": "Результат TriggerEditor: 604 → 30 строк; координатор TriggerForm 119 строк; 17 новых модулей, максимум 146 строк. Доступ/keyed Form, draft/ошибки, Run, команды и секции разделены. Общие triggerZoneChoices и optionalTriggerExpression переиспользуются в событии и шаге. Две mutation, version/draft/Discard/режим карт, guards/callbacks/удаление/фокус сохранены. 61 исходный тест; 70/70 прошли на монолите и после разделения; 25 проверок исходников совпали. Полный CI: 735 Rust / 602 frontend / 16 workboard; production build прошёл. README содержит карту обоих редакторов. Логи /tmp/dnd-trigger-{baseline,expanded-baseline,targeted,lint,types,full-ci,build}.log и review.json. Ручная приёмка владельца остаётся pending; общий аудит продолжается. Повторная доставка не повторяет завершённый срез.\n\nПовторная доставка проверена: ответ уже применён, t-cd8620e4 в verify; 70 целевых тестов, полный CI и production build завершены успешно. Код и проверки повторно не запускаются. Следующий MapScene-срез ожидает ответа n-c7c865528d0b.",
+        "at": "2026-11-24T08:25:31.443Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-24T07:56:21.905Z"
+      },
+      "createdAt": "2026-11-24T07:53:04.312Z",
+      "updatedAt": "2026-11-24T08:25:31.443Z"
+    },
+    {
+      "id": "n-393c1acfbd77",
+      "kind": "notice",
+      "title": "BoardView готов к ручной приёмке",
+      "description": "Результат BoardView: 1303 → 156 строк; 15 модулей, максимум 218 строк. Общие newBoardNodeRequest/updateNode/openBoardLink переиспользуются в совпадающих сценариях; разные callbacks, версии/null/false, роли, координаты и локальная синхронизация сохранены. Исходные 19 тестов; расширенные 29 прошли на монолите и после переноса; 22 AST-проверки совпали. Полный CI: 735 Rust / 579 frontend / 16 workboard; production build прошёл. Карта модулей в features/boards/README.md. Логи /tmp/dnd-board-{baseline,expanded-baseline,targeted,lint,types,full-ci,build}.log, review.json. Ручная приёмка владельца остаётся pending; общий аудит продолжается.\n\nВ карточке записан список ручных проверок: GM/CoGM и Player, жесты/zoom, заметки, связи, создание/импорт карт, нативная отмена, видимость и глобальное удаление. Следующий StepEditor-срез согласован ответом n-ace917960e45; приступаю после завершения BoardView.",
+      "taskId": "t-8b4ad93c",
+      "options": [],
+      "status": "resolved",
+      "answer": null,
+      "resolution": {
+        "note": "Прочитано владельцем",
+        "at": "2026-11-24T07:49:39.726Z"
+      },
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-24T07:41:36.806Z",
+      "updatedAt": "2026-11-24T07:49:39.726Z"
+    },
+    {
+      "id": "n-ace917960e45",
+      "kind": "question",
+      "title": "Следующий срез: формы действий триггера StepEditor",
+      "description": "После завершения BoardView предлагаю редактор шага триггера StepEditor.tsx (921 строка). Прочитаны весь файл, validation.ts, вызовы/границы draft в TriggerEditor, TemplateDialog и существующие triggers/mapScope тесты. StepEditor одновременно задаёт 15 типов/defaults, панель шага, условие, выбор данных снапшота и формы всех действий. Повторяются выбор звука/громкость, ресурс/урон-лечение/кости и условия правил. Этот участок пока не меняю.\n\nПлан:\n1. Оставить StepEditor оболочкой шага: тип действия, порядок/удаление, when и передача полного TriggerStep наружу. ACTION_TYPES/newAction вынести в чистый модуль; сохранить порядок 15 вариантов, поля/defaults и доступные экспорты. Формы действий вынести по ответственности: reveal/видимость, текст/бросок/предмет, ресурс/attack, условия, аудио, spawn, эффект/длительность и plugin_action. Типы props связать с discriminated union TriggerAction через Extract; без any и универсальной схемы-рендерера. TriggerEditor целиком в этот срез не входит.\n2. Совпадающие поля реально переиспользовать: селектор звука + громкость для sound/sting, данные и выбор ресурса/режима изменения для resource/effect, список правил условий для condition/effect. Разные пустые варианты и null-политики явно задаёт вызывающая форма: stop_sound пустое значение = null/все звуки, play_sound/sting требуют asset; add/remove_condition не равны необязательному condition эффекта. Общие поля не отправляют intents и не меняют чужие ветви action.\n3. Сохранить полный action/when и порядок callbacks, переключение типа через прежний newAction, default выбранного первого ресурса/условия/не-interrupt механики. Данные: сортировка только audio по имени, зоны привязанных карт плюс уже выбранная зона вне них, подписи через labelText и тот же ElementField. Координаты plugin_action показываются /16 и сохраняются округлением *16; spawn point использует прежние собственные числовые поля. Эти разные правила не объединять с жестами BoardView. Сохранить attack/manual, nullable target, длительности rounds/turns/game_time/real_time, fallback для нечислового ввода, min/max, переводы/CSS/доступные имена и фокус.\n4. Draft/version/Save/Run/роль остаются у TriggerEditor; validation.ts и ядро сохраняют прежние правила. TemplateDialog/fillTemplate, протокол, зависимости и дизайн не меняются. Если обнаружится дефект или потребуется новая существенная развилка — отдельный вопрос до исправления.\n5. Сначала существующие triggers/mapScope проверки; добавить полезные сценарии переключения и редактирования действий с сохранением when/остальных полей, разные null-политики аудио и условий, зона вне привязки, resource/attack/manual, числовые поля и фокус. Прогнать новые сценарии на исходном коде и после переноса, затем целевые ESLint/типы/форматирование, один полный CI и production build. Живую приёмку форм GM/CoGM передать владельцу. До ответа — только чтение и подготовка; код начинать после завершения BoardView.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "step-modules-and-shared-fields",
+          "label": "Модули и общие поля",
+          "description": "Рекомендую: разделить формы действий и переиспользовать поля с одинаковыми правилами, сохранив поведение.",
+          "recommended": true
+        },
+        {
+          "id": "step-components-first",
+          "label": "Сначала только формы",
+          "description": "Разделить формы и defaults; переиспользование повторяющихся полей оставить отдельному срезу.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи иной приоритет или ограничения; сначала уточню план.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "step-modules-and-shared-fields",
+        "text": "",
+        "answeredAt": "2026-11-24T07:33:03.320Z"
+      },
+      "resolution": {
+        "note": "Результат StepEditor: 921 → 88 строк; 15 модулей, максимум 121 строка. Отдельные формы действий, чистые defaults, общий discriminated тип props/callbacks и общие поля правил/костей/аудио. Разные null/empty-политики, координаты, defaults, зоны и when сохранены. TriggerEditor/TemplateDialog/validation и прежние тесты совпали побайтно. Исходные 18 тестов; расширенные 32 прошли на монолите; после переноса 61 целевой тест с доской. 23 проверки исходников совпали. Полный CI: 735 Rust / 593 frontend / 16 workboard; production build прошёл. Карта модулей в features/triggers/README.md. Логи /tmp/dnd-step-{baseline,expanded-baseline,targeted,lint,types,full-ci,build}.log, review.json. Ручная приёмка владельца остаётся pending; аудит продолжается. Повторная доставка не повторяет выполненный срез.\n\nПовторная доставка проверена: ответ уже применён, t-ae61c046 в verify, полный CI/build пройдены. Изменения и проверки повторно не запускаются. Следующий MapScene-срез ожидает ответа n-c7c865528d0b.",
+        "at": "2026-11-24T08:25:04.476Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-24T07:33:03.758Z"
+      },
+      "createdAt": "2026-11-24T07:30:32.525Z",
+      "updatedAt": "2026-11-24T08:25:04.476Z"
+    },
+    {
+      "id": "n-beee8d1d623d",
+      "kind": "question",
+      "title": "Следующий срез: интерфейс игровой доски BoardView",
+      "description": "Предлагаю после visibility продолжить аудит интерфейса игровой доски кампании: BoardView.tsx (1303 строки). Прочитаны весь компонент, BoardToolbar, geometry/cardLine и текущие boards/geometry тесты. Он совмещает выборку snapshot, жесты/viewport, локальное ожидание событий, создание/импорт карт и карточек, меню, SVG-линии, выделение/модалки и разные виды карточек. Этот UI-код пока не меняю.\n\nПлан:\n1. Оставить BoardView явным координатором. Разделить типы/константы координат, жесты и локальные позиции/размеры, команды доски и создание/импорт карты, контекстное меню, SVG-рёбра/линии триггеров, панель выделения/диалоги и карточки note/link/image/trigger. BoardToolbar, ElementPicker, cardLine, triggerMaps/canFireTrigger и shared game/selection остаются используемыми общими частями. Каждый новый hook или компонент отвечает за одну обязанность.\n2. Одинаковое построение create_board_node для обычной карточки и двух путей добавления карты оформить общей типизированной операцией. Повторяющуюся отправку update_board_node из изменения размеров, видимости и текста переиспользовать с прежними null-полями и expectedVersion. Навигацию map/journal/character в контекстном меню и LinkCard свести к общей функции с явными callbacks. Общие операции не присваивают себе выбор/открытие вкладки: после создания обычной карточки, создания карты и импорта сейчас разные действия по успеху, они сохранятся.\n3. Сохранить Units16 и округление, порог перемещения 4px, zoom 0.2..2.5 у курсора, минимальный размер 48px и ожидание подтверждения/таймаут 3с. Pointer capture, click/drag/pan/resize и текущая обработка cancel, момент UUID/чтения позиции, версии, порядок intents и callbacks остаются прежними. Не объединять с жестами карты или её правилами масштаба.\n4. Сохранить GM/CoGM и read-only для остальных, ограничения импорта local/online/hosted reconnecting; shared/private карточки и рёбра, линии триггеров только для GM, создание/привязку триггера, открытие ссылок, глобальную семантику удаления ссылки на карту и подтверждения. CSS-классы, доступные имена, ключи переводов, ключи компонентов, фокус и локальный черновик заметки сохраняются. Backend/протокол, дизайн и зависимости не меняются.\n5. Сначала исходные boards/geometry проверки. Добавить только полезные пробелы: жесты при zoom и граница click/drag, приход позиции события/таймаут, порядок create/import/cancel и последующей навигации, null/версии команд, меню/диалоги и роли, редактирование заметки/фокус. После переноса — целевые Vitest, ESLint/Prettier/типы, полный CI и production build. Нативный импорт и живой сценарий GM+Player передать владельцу на ручную приёмку. Если выявится дефект поведения — сначала отдельное согласование. До ответа только чтение/подготовка; начало после завершения visibility.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "board-view-modules-and-shared-commands",
+          "label": "Модули и общие команды",
+          "description": "Рекомендую: разделить жесты, команды и отображение, переиспользовать совпадающие операции и сохранить пользовательское поведение.",
+          "recommended": true
+        },
+        {
+          "id": "board-view-components-first",
+          "label": "Сначала только компоненты",
+          "description": "Сначала вынести карточки, SVG, панель и диалоги; жесты, команды и общее переиспользование оставить следующему согласованному срезу.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи иной приоритет или ограничения; сначала изучу и согласую уточнённый план.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "",
+        "text": "Ответ владельца в текущей беседе: «продолжи».",
+        "answeredAt": "2026-11-24T07:13:44.107Z"
+      },
+      "resolution": {
+        "note": "Результат BoardView: 1303 → 156 строк; 15 модулей, максимум 218 строк. Общие newBoardNodeRequest/updateNode/openBoardLink переиспользуются в совпадающих сценариях; разные callbacks, версии/null/false, роли, координаты и локальная синхронизация сохранены. Исходные 19 тестов; расширенные 29 прошли на монолите и после переноса; 22 AST-проверки совпали. Полный CI: 735 Rust / 579 frontend / 16 workboard; production build прошёл. Карта модулей в features/boards/README.md. Логи /tmp/dnd-board-{baseline,expanded-baseline,targeted,lint,types,full-ci,build}.log, review.json. Ручная приёмка владельца остаётся pending; общий аудит продолжается. Повторная доставка не повторяет выполненный срез.",
+        "at": "2026-11-24T07:41:36.801Z"
+      },
+      "delivery": {
+        "state": "pending",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-20T14:12:28.993Z",
+      "updatedAt": "2026-11-24T07:41:36.801Z"
+    },
+    {
+      "id": "n-eb7bedd5f9fc",
+      "kind": "notice",
+      "title": "Срез visibility готов к ручной проверке",
+      "description": "Вариант n-f1e6867c457a выполнен, карточка t-cbe7e40d передана в «Нужно проверить». Подтверждён и исправлен согласованный случай: Spectator с ID записанного владельца больше не получает доступность действий rules_view.tokens. Тест сначала падал на исходной выдаче; матрица восьми адресатов до/после изменила только этот список (1 → 0), остальные снимки и результаты событий совпали.\n\nvisibility.rs: 1117 → 39 строк, 15 внутренних модулей до 214 строк. Разделены роли/доступные ID, публичные проекции, персональный snapshot/runtime и выбор Batch/Resnapshot/события. Разбор UUID ссылок журнала и очистка публичного токена на месте переиспользуются. API/форматы/протокол, быстрый путь, Redacted/seq и before/after сохранены. 34 проверки исходников успешны; места state.clone 1→1, token.clone 1→1, PlayersSee::of 6→6. Карта модулей — README ядра.\n\nДо переноса прошли 56 проверок видимости/политик/board-map/inspector и отдельная проверка неизменяемого эталона; после — 568 core/db/server/desktop тестов. Полные снимки восьми адресатов, приватные requests/runtime и переходы событий совпали с эталоном. Clippy, полный CI (735 Rust / 569 frontend / 16 workboard) и production build прошли. Логи и проверки — в карточке.\n\nРучная приёмка: GM/CoGM/владелец/другой Player/Spectator с прежней собственностью; скрытые поля/запросы и отсутствие действий у Spectator; общая карта через доску, reveal/hide, смена владельца и reconnect/resync. Нативный GUI/живой сервер владельца вручную не проверены. После проверки перенеси карточку в done. Общий аудит продолжается.",
+      "taskId": "t-cbe7e40d",
+      "options": [],
+      "status": "resolved",
+      "answer": null,
+      "resolution": {
+        "note": "Прочитано владельцем",
+        "at": "2026-11-24T07:13:56.687Z"
+      },
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-20T14:12:28.586Z",
+      "updatedAt": "2026-11-24T07:13:56.687Z"
+    },
+    {
+      "id": "n-8a8c1f6bbaa6",
+      "kind": "question",
+      "title": "Для push нужен доступ к GitHub",
+      "description": "Изменения сохранены в 10 логических коммитах ветки plagin_standart, последний b97ff54. Исправление Spectator выделено отдельно; рабочее дерево после коммитов чистое. Удалённая ветка перед коммитами совпадала с локальной.\n\nPush в origin остановился на GitHub-авторизации: Git сообщил cannot read Username for https://github.com. В этом контейнере не найдены настроенный credential helper, GH_TOKEN/GITHUB_TOKEN, авторизация gh или SSH-ключ/агент. Имя/email автора восстановлены локально из истории репозитория; для отправки нужен вход в GitHub.\n\nВыбери способ продолжения. Токен или пароль в ответ уведомления не вставляй: ответы доски сохраняются в репозитории. Пока продолжаю текущий CI. После появления доступа повторю обычный push без force и проверю удалённый HEAD.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "github-cli-device-login",
+          "label": "Подготовь вход через браузер",
+          "description": "Рекомендую: подготовлю официальный GitHub CLI device-flow; ты подтвердишь вход на GitHub в браузере, затем я повторю push.",
+          "recommended": true
+        },
+        {
+          "id": "configure-git-access",
+          "label": "Настрою Git-доступ сам",
+          "description": "Настрой credential helper или SSH в этом окружении и сообщи, что готово; я проверю доступ и повторю push.",
+          "recommended": false
+        },
+        {
+          "id": "owner-will-push",
+          "label": "Запушу через VS Code",
+          "description": "Отправь текущую ветку своим настроенным Git-клиентом; я затем сверю удалённые коммиты.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "owner-will-push",
+        "text": "Ответ владельца получен в текущей беседе: «запушино продолжай CI».",
+        "answeredAt": "2026-11-20T14:09:57.601Z"
+      },
+      "resolution": {
+        "note": "Владелец сообщил в текущей беседе, что выполнил push. Проверено git fetch: origin/plagin_standart и локальный HEAD совпадают, b97ff54, ahead/behind 0/0. Все 10 коммитов доступны на удалённой ветке. Вход через GitHub CLI не требуется; продолжается CI. Повторная доставка вопроса не запускает авторизацию заново.",
+        "at": "2026-11-20T14:09:57.610Z"
+      },
+      "delivery": {
+        "state": "pending",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-20T14:05:05.686Z",
+      "updatedAt": "2026-11-20T14:09:57.610Z"
+    },
+    {
       "id": "n-f1e6867c457a",
       "kind": "question",
       "title": "Следующий срез: visibility и граница роли Spectator",
@@ -34,8 +776,8 @@
         "answeredAt": "2026-11-20T13:26:32.618Z"
       },
       "resolution": {
-        "note": "Принят вариант visibility-modules-and-spectator-boundary. Сначала воспроизвожу Spectator с ID записанного владельца; при подтверждении убираю только доступность действий rules_view.tokens для этой роли. Фиксирую эталон остальных проекций/событий, затем разделяю visibility и общие операции без новых копирований или расчётов быстрого пути. Остальные изменения поведения отдельно согласуются; повторная доставка проверяется по ID и карточке.",
-        "at": "2026-11-20T13:27:24.027Z"
+        "note": "Вариант visibility-modules-and-spectator-boundary выполнен. Новый тест подтвердил выдачу rules_view.tokens Spectator-владельцу; после Viewer::owns сравнение изменило только этот список (1 → 0). visibility.rs 1117 → 39 строк и 15 модулей; общий UUID-парсер и очистка токена на месте. 34 проверки исходников и прежние точки копирования/индексов; 56 эталонных проверок до, 568 целевых после переноса, Rustdoc/Clippy и полный CI 735 Rust / 569 frontend / 16 workboard, production build прошли. t-cbe7e40d в verify; код на origin/plagin_standart b97ff54. Общий аудит продолжается. Повторная доставка не повторяет выполненный срез.",
+        "at": "2026-11-20T14:12:11.412Z"
       },
       "delivery": {
         "state": "queued",
@@ -44,7 +786,7 @@
         "queuedAt": "2026-11-20T13:26:33.550Z"
       },
       "createdAt": "2026-11-20T13:26:02.183Z",
-      "updatedAt": "2026-11-20T13:27:24.027Z"
+      "updatedAt": "2026-11-20T14:12:11.412Z"
     },
     {
       "id": "n-052693c7ec41",

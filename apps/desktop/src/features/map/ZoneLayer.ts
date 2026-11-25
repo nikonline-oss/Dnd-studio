@@ -4,6 +4,10 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import { handlesOf, labelPosition, type Point16 } from './zoneEdit';
 import { zoneParts } from './zoneTool';
+import { screenLength16 } from './viewport';
+import { HANDLE_PX, type LabelBox } from './zoneInteractionTypes';
+export { HANDLE_PX } from './zoneInteractionTypes';
+export type { LabelBox } from './zoneInteractionTypes';
 import type { ZoneDto } from '@/shared/ipc/client';
 
 const ZONE_COLOR = 0x9b7bff;
@@ -11,19 +15,9 @@ const SELECTED_COLOR = 0xffd166;
 const FILL_ALPHA = 0.12;
 const SELECTED_FILL_ALPHA = 0.22;
 const LINE_ALPHA = 0.85;
-/** Handle size in screen pixels. */
-export const HANDLE_PX = 10;
 /** Name size in Units16: 14..128 map units. */
 const MIN_FONT = 224;
 const MAX_FONT = 2048;
-
-/** The bounds of a label on the map, Units16. */
-export interface LabelBox {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
 
 export class ZoneLayer {
   readonly view = new Container();
@@ -94,13 +88,13 @@ export class ZoneLayer {
       this.labels.addChild(label);
       this.labelBoxes.set(zone.id, { x: at.x, y: at.y, width: label.width, height: label.height });
       if (isSelected) {
-        const size = (HANDLE_PX * 16) / zoom;
+        const size = screenLength16(HANDLE_PX, zoom);
         for (const handle of handlesOf(zone.shape)) {
           this.handles.rect(handle.x - size / 2, handle.y - size / 2, size, size);
         }
         this.handles
           .fill({ color: 0xffffff })
-          .stroke({ color: SELECTED_COLOR, width: (2 * 16) / zoom });
+          .stroke({ color: SELECTED_COLOR, width: screenLength16(2, zoom) });
       }
     }
   }
