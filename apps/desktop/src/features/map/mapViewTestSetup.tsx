@@ -51,6 +51,11 @@ const scene = vi.hoisted(() => ({
   destroy: vi.fn(),
   loadError: null as ((error: unknown) => void) | null,
   rendererError: null as Error | null,
+  deferredReady: false,
+  ready: null as (() => void) | null,
+  onConstruct: null as (() => void) | null,
+  constructed: vi.fn(),
+  logs: [] as unknown[],
 }));
 export { scene };
 
@@ -71,6 +76,8 @@ vi.mock('./MapScene', () => ({
       scene.loadError = onLoadError;
       scene.onFog = onFog;
       scene.onMove = onMove;
+      scene.constructed();
+      scene.onConstruct?.();
     }
     showPluginArea = scene.showPluginArea;
     showPluginRange = scene.showPluginRange;
@@ -127,7 +134,17 @@ vi.mock('@/shared/pixi/PixiHost', async () => {
           onError?.(scene.rendererError);
           return undefined;
         }
-        return onReady({});
+        let disposed = false;
+        let release: (() => void) | undefined;
+        const ready = () => {
+          if (!disposed) release = onReady({});
+        };
+        scene.ready = ready;
+        if (!scene.deferredReady) ready();
+        return () => {
+          disposed = true;
+          release?.();
+        };
         // eslint-disable-next-line react-hooks/exhaustive-deps
       }, []);
       return null;
@@ -170,6 +187,7 @@ export function mountView(
   role: Role = 'gm',
   fog: FogDto[] = [],
   extra: Partial<Snapshot> = {},
+  options: { strictMode?: boolean } = {},
 ) {
   let snapshot: Snapshot = {
     seq: 1,
@@ -200,7 +218,10 @@ export function mountView(
   mockIPC((cmd, args) => {
     if (cmd === 'get_snapshot') return snapshot;
     if (cmd === 'campaign_current') return info;
-    if (cmd === 'log_frontend') return null;
+    if (cmd === 'log_frontend') {
+      scene.logs.push(args);
+      return null;
+    }
     if (cmd === 'submit_intent') {
       sent.push((args as { envelope: IntentEnvelope }).envelope);
       return submitResponse();
@@ -208,7 +229,9 @@ export function mountView(
     throw new Error(`unexpected command ${cmd}`);
   });
   const client = new QueryClient();
-  const rendered = render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
+  const rendered = render(<QueryClientProvider client={client}>{node}</QueryClientProvider>, {
+    reactStrictMode: options.strictMode ?? false,
+  });
   return {
     sent,
     client,
@@ -235,6 +258,12 @@ beforeEach(() => {
   scene.editing = [];
   scene.selectedZone = null;
   scene.rendererError = null;
+  scene.deferredReady = false;
+  scene.ready = null;
+  scene.onConstruct = null;
+  scene.constructed.mockClear();
+  scene.logs = [];
+  scene.clearZoneOverride.mockClear();
   scene.showPluginArea.mockClear();
   scene.showPluginRange.mockClear();
   scene.showPluginEffects.mockClear();

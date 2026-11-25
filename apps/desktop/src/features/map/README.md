@@ -2,8 +2,8 @@
 
 `MapScene.ts` соединяет слои, контроллеры и жизненный цикл карты. Визуализация,
 ресурсы, редактирование зон, перенос токенов, рисование и camera/pan выделены отдельно.
-React передаёт данные через прежний API. Прицеливание хоста `MapView.tsx` выделено
-отдельно; его остальные lifecycle/callback/zone/drop обязанности продолжают аудит.
+React передаёт данные через прежний API. Прицеливание, создание сцены и общий callback
+bridge хоста `MapView.tsx` выделены отдельно; его zone/drop обязанности продолжают аудит.
 
 | Модуль                  | Ответственность                                                           |
 | ----------------------- | ------------------------------------------------------------------------- |
@@ -187,3 +187,28 @@ MapScene/PixiHost lifecycle, callback refs и остальные MapView ком�
 `MapView.actionEffects.test.tsx` — таймеры, настройки, cleanup и разные lookup keys.
 Новые сценарии прошли на исходном MapView и после переноса; реальная GPU-приёмка
 прицеливания остаётся отдельной проверкой владельца.
+
+## Создание сцены и актуальные callbacks
+
+`mapSceneHost.ts` обрабатывает ready/error события PixiHost: создаёт MapScene только
+на ready, передаёт прежние callbacks, сообщает image/renderer failure и возвращает
+cleanup. Cleanup сначала вызывает setScene(null), затем destroy сцены. PixiHost
+сохраняет владение Application, async init и ресурсами; scene/failure state остаются
+в MapView. Типы callbacks берутся из существующего конструктора MapScene.
+
+`useSceneCallbackRef.ts` заменяет пять повторяющихся ref/effect пар: zoneEdits,
+sendZone, sendMove, tokenClick и sendFog. Ref стабилен в течение mount; начальное
+значение — прежний noop или объект noops. Текущий callback записывается только в
+passive effect после commit и обновляется на каждом render. Относительный порядок
+эффектов сохранён, ref.current во время render не меняется.
+
+Сцена читает ref.current при событии и получает актуальные snapshot/map данные.
+Тела команд, общий submit, version/null/UUID поля и начальный map-контекст целого
+fog batch сохраняются. Ошибка останавливает оставшиеся shapes батча; следующий
+callback может отправить новый. Отложенное переименование сохраняет setTimeout(0).
+
+`MapView.host.test.tsx` проверяет public host/renderer callbacks: обычный и StrictMode
+mount/cleanup, поздний ready, начальные noops, свежий snapshot/selection, LWW, очередь
+fog shapes, map/error контекст, zone rollback/rename и logging/failure. Общий стенд
+`mapViewTestSetup.tsx` поддерживает delayed ready и StrictMode на корне render.
+Эти сценарии прошли до и после переноса; native/GPU-приёмка остаётся владельцу.

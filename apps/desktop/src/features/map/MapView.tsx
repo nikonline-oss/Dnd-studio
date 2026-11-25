@@ -1,9 +1,11 @@
 import { useActionAim } from '@/shared/state/actionAim';
 import type { Application } from 'pixi.js';
-import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
+import { useEffect, useMemo, useState, type DragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DEFAULT_FOG_TOOL, FogToolbar, sceneTool, type FogToolState } from './FogToolbar';
-import { MapScene, type TokenMove, type ZoneEditCallbacks } from './MapScene';
+import type { MapScene, TokenMove, ZoneEditCallbacks } from './MapScene';
+import { mountMapScene, mapRendererError, type MapSceneFailure } from './mapSceneHost';
+import { useSceneCallbackRef } from './useSceneCallbackRef';
 import { snapToGrid, tokenPosition } from './tokenMath';
 import { tokenViews } from './tokenViews';
 import { useMapActionAim } from './useMapActionAim';
@@ -19,7 +21,7 @@ import {
 } from '@/shared/game/useGame';
 import { useShownMap } from '@/shared/game/useShownMap';
 import { useSelection } from '@/shared/state/selection';
-import { logFrontend, type FogOpKind, type FogShape, type ZoneShape } from '@/shared/ipc/client';
+import type { FogOpKind, FogShape, ZoneShape } from '@/shared/ipc/client';
 import { uuidv7 } from '@/shared/ipc/uuid';
 import { PixiHost } from '@/shared/pixi/PixiHost';
 import { ErrorText } from '@/shared/ui/ErrorText';
@@ -72,7 +74,7 @@ export function MapView({ mapId }: { mapId?: string } = {}) {
     submit,
   });
   const { aim, setAim, aimAt } = actionAim;
-  const [failure, setFailure] = useState<'renderer' | 'images' | null>(null);
+  const [failure, setFailure] = useState<MapSceneFailure | null>(null);
   const [chosenTool, setTool] = useState<FogToolState>(DEFAULT_FOG_TOOL);
   // The zone list asks to redraw a zone or add a part to it: the zone tool takes the next rectangle.
   const zoneDrawing = useZoneTool((s) => s.drawing);
@@ -122,12 +124,12 @@ export function MapView({ mapId }: { mapId?: string } = {}) {
   useEffect(() => {
     useZoneTool.getState().select(null);
   }, [shownMapIdForZones]);
-  const zoneEdits = useRef<Omit<ZoneEditCallbacks, 'onRename'>>({
-    onSelect: () => undefined,
-    onEdit: () => undefined,
-  });
-  useEffect(() => {
-    zoneEdits.current = {
+  const zoneEdits = useSceneCallbackRef<Omit<ZoneEditCallbacks, 'onRename'>>(
+    {
+      onSelect: () => undefined,
+      onEdit: () => undefined,
+    },
+    {
       onSelect: (zoneId) => {
         useZoneTool.getState().select(zoneId);
       },
@@ -146,8 +148,8 @@ export function MapView({ mapId }: { mapId?: string } = {}) {
           { onError: () => scene?.clearZoneOverride() },
         );
       },
-    };
-  });
+    },
+  );
   const renamed = renaming ? zones?.find((z) => z.id === renaming) : undefined;
   const renameAt = renamed && scene ? scene.zoneLabelOnCanvas(renamed.id) : null;
   const rename = (name: string) => {
@@ -159,9 +161,9 @@ export function MapView({ mapId }: { mapId?: string } = {}) {
       expectedVersion: renamed.version,
     });
   };
-  const sendZone = useRef<(shape: ZoneShape) => void>(() => undefined);
-  useEffect(() => {
-    sendZone.current = (shape) => {
+  const sendZone = useSceneCallbackRef<(shape: ZoneShape) => void>(
+    () => undefined,
+    (shape) => {
       if (!map) return;
       const drawing = useZoneTool.getState().drawing;
       const target =
@@ -192,8 +194,8 @@ export function MapView({ mapId }: { mapId?: string } = {}) {
           shape,
         },
       });
-    };
-  });
+    },
+  );
 
   const shownMapId = map?.id;
   useEffect(() => {
@@ -206,18 +208,18 @@ export function MapView({ mapId }: { mapId?: string } = {}) {
   }, [scene, shownMapId, snapshot, campaign, selectedTokenId]);
 
   // Token moves are last-write-wins: no version, a new intent id each (ADR-0003).
-  const sendMove = useRef<(move: TokenMove) => void>(() => undefined);
-  useEffect(() => {
-    sendMove.current = ({ id, x, y }) => {
+  const sendMove = useSceneCallbackRef<(move: TokenMove) => void>(
+    () => undefined,
+    ({ id, x, y }) => {
       submit.mutate({ intent: { kind: 'move_token', id, x, y } });
-    };
-  });
+    },
+  );
 
   // Token clicks follow the freshest snapshot (the scene outlives renders): a token with a
   // character shows its sheet in the inspector; other tokens are edited through the inspector.
-  const tokenClick = useRef<(tokenId: string | null) => void>(() => undefined);
-  useEffect(() => {
-    tokenClick.current = (tokenId) => {
+  const tokenClick = useSceneCallbackRef<(tokenId: string | null) => void>(
+    () => undefined,
+    (tokenId) => {
       const selection = useSelection.getState();
       if (tokenId === null) {
         selection.selectToken(null);
@@ -230,13 +232,13 @@ export function MapView({ mapId }: { mapId?: string } = {}) {
       } else {
         selection.selectToken(tokenId);
       }
-    };
-  });
+    },
+  );
 
   // The scene is created once; its fog callback reads the current map through this ref.
-  const sendFog = useRef<(kind: FogOpKind, shapes: FogShape[]) => void>(() => undefined);
-  useEffect(() => {
-    sendFog.current = (kind, shapes) => {
+  const sendFog = useSceneCallbackRef<(kind: FogOpKind, shapes: FogShape[]) => void>(
+    () => undefined,
+    (kind, shapes) => {
       if (!map) return;
       // One intent per shape, in order: a long stroke is several operations (ADR-0019).
       void shapes
@@ -250,53 +252,22 @@ export function MapView({ mapId }: { mapId?: string } = {}) {
           Promise.resolve<unknown>(undefined),
         )
         .catch(() => undefined); // shown by ErrorText below
-    };
-  });
+    },
+  );
 
-  const onReady = (app: Application) => {
-    const created = new MapScene(
-      app,
-      (error) => {
-        logFrontend('error', `map images failed to load: ${String(error)}`);
-        setFailure('images');
-      },
-      (kind, shapes) => {
-        sendFog.current(kind, shapes);
-      },
-      (move) => {
-        sendMove.current(move);
-      },
-      (tokenId) => {
-        tokenClick.current(tokenId);
-      },
-      (shape) => {
-        sendZone.current(shape);
-      },
-      {
-        onSelect: (zoneId) => {
-          zoneEdits.current.onSelect(zoneId);
-        },
-        onEdit: (zone, edit) => {
-          zoneEdits.current.onEdit(zone, edit);
-        },
-        // After the press: its mousedown would take the focus from the field again.
-        onRename: (zoneId) => {
-          window.setTimeout(() => {
-            setRenaming(zoneId);
-          }, 0);
-        },
-      },
-    );
-    setScene(created);
-    return () => {
-      setScene(null);
-      created.destroy();
-    };
-  };
-
+  const onReady = (app: Application) =>
+    mountMapScene(app, {
+      sendFog,
+      sendMove,
+      tokenClick,
+      sendZone,
+      zoneEdits,
+      setScene,
+      setFailure,
+      setRenaming,
+    });
   const onError = (error: unknown) => {
-    logFrontend('error', `map renderer failed to start: ${String(error)}`);
-    setFailure('renderer');
+    mapRendererError(error, setFailure);
   };
 
   // A character dragged from the navigator becomes a token where it is dropped (GM roles).
