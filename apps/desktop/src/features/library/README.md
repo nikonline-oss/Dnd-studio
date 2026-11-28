@@ -23,5 +23,10 @@
 идентификаторов и правила допустимых перемещений. Права игрока, версии сущностей,
 порядок строк, клавиатура и идентификаторы drag-and-drop не меняются при рефакторинге.
 
+Переименование asset/library folder/playlist использует общий
+[mediaRenameRequest.ts](../../shared/game/mediaRenameRequest.ts) с
+[просмотром медиапапки](../images/README.md). Навигатор сохраняет собственные guards,
+focus/no-op и lookup актуального DTO/version/tracks; общий сборщик не нормализует имя.
+
 Проверки: `UnifiedLibrary.test.tsx`, `UnifiedLibrary.context.test.tsx`,
 `UnifiedLibrary.media.test.tsx`, `tree.test.ts` и интеграция `app/LibraryPanel.test.tsx`.

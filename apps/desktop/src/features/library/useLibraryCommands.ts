@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { ipc, type JournalTable, type Library, type PlaylistDto } from '@/shared/ipc/client';
 import { useSubmitIntent } from '@/shared/game/useGame';
 import { uuidv7 } from '@/shared/ipc/uuid';
+import { mediaRenameRequest } from '@/shared/game/mediaRenameRequest';
 import { sameItem, type Item, type Confirmation } from './libraryItems';
 import { assetLibrary, type PendingCreate } from './tree';
 import type { LibraryTree } from './useLibraryTree';
@@ -174,33 +175,19 @@ export function useLibraryCommands(tree: LibraryTree) {
       case 'libraryFolder': {
         const folder = model.libraryFolders.get(item.id);
         if (!folder || folder.name === name) return;
-        submit.mutate({
-          intent: { kind: 'rename_library_folder', id: folder.id, name },
-          expectedVersion: folder.version,
-        });
+        submit.mutate(mediaRenameRequest({ folder }, name));
         return;
       }
       case 'asset': {
         const asset = model.assetById.get(item.id);
         if (!asset) return;
-        submit.mutate({
-          intent: { kind: 'rename_asset', id: asset.id, name },
-          expectedVersion: asset.version,
-        });
+        submit.mutate(mediaRenameRequest({ file: asset }, name));
         return;
       }
       case 'playlist': {
         const playlist = model.playlistById.get(item.id);
         if (!playlist || playlist.name === name) return;
-        submit.mutate({
-          intent: {
-            kind: 'update_playlist',
-            id: playlist.id,
-            name,
-            tracks: playlist.tracks,
-          },
-          expectedVersion: playlist.version,
-        });
+        submit.mutate(mediaRenameRequest({ playlist }, name));
         return;
       }
     }

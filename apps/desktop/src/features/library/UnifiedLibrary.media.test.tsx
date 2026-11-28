@@ -119,11 +119,19 @@ afterEach(() => {
 
 /** The explorer imports files through TanStack mutations, so it needs a query client. */
 function renderLibrary() {
-  return render(
-    <QueryClientProvider client={new QueryClient()}>
+  const client = new QueryClient();
+  const node = () => (
+    <QueryClientProvider client={client}>
       <UnifiedLibrary />
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
+  const view = render(node());
+  return {
+    ...view,
+    refresh: () => {
+      view.rerender(node());
+    },
+  };
 }
 
 function setup(library: Library) {
@@ -160,6 +168,43 @@ it('renames an image from its context menu using its checked version', async () 
     expectedVersion: 3,
   });
 });
+
+it.each(['file', 'folder', 'playlist'] as const)(
+  'renames %s using the latest model instead of the version at input opening',
+  async (kind) => {
+    state.assets = [asset('asset', 'images')];
+    state.playlists = [{ id: 'pl', name: 'Themes', folder_id: null, tracks: [], version: 7 }];
+    const view = renderLibrary();
+    fireEvent.contextMenu(
+      screen.getByRole('treeitem', {
+        name: kind === 'file' ? 'Source' : kind === 'folder' ? 'Pictures' : /Themes/,
+      }),
+    );
+    await userEvent.click(screen.getByRole('menuitem', { name: /Rename/ }));
+    const input = screen.getByRole('textbox');
+    await userEvent.clear(input);
+    await userEvent.type(input, '  Draft  ');
+    const tracks = [
+      { asset_id: 'asset', sha256: 'a'.repeat(64), mime: 'image/webp', title: 'Updated' },
+    ];
+    state.assets = state.assets.map((a) => ({ ...a, version: 9 }));
+    state.folders = state.folders.map((f) => ({ ...f, version: 9 }));
+    state.playlists = state.playlists.map((p) => ({ ...p, version: 9, tracks }));
+    view.refresh();
+    expect(screen.getByRole('textbox')).toBe(input);
+    expect(input).toHaveValue('  Draft  ');
+    await userEvent.keyboard('{Enter}');
+    expect(mutate).toHaveBeenCalledExactlyOnceWith({
+      intent:
+        kind === 'file'
+          ? { kind: 'rename_asset', id: 'asset', name: 'Draft' }
+          : kind === 'folder'
+            ? { kind: 'rename_library_folder', id: 'folder', name: 'Draft' }
+            : { kind: 'update_playlist', id: 'pl', name: 'Draft', tracks },
+      expectedVersion: 9,
+    });
+  },
+);
 
 it('opens a folder from its row while toggling expansion, but not from its context menu', () => {
   renderLibrary();

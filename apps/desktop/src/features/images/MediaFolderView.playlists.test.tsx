@@ -1,48 +1,9 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { mockIPC } from '@tauri-apps/api/mocks';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { audio, tavern, id, mountMedia } from './mediaFolderTestSetup';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { MediaFolderView } from './MediaFolderView';
-import type {
-  AssetDto,
-  CampaignInfo,
-  IntentEnvelope,
-  LibraryFolderDto,
-  PlaylistDto,
-  Snapshot,
-} from '@/shared/ipc/client';
-import { useSelection } from '@/shared/state/selection';
-
-const id = (n: number) => `0190a000-0000-7000-8000-${n.toString(16).padStart(12, '0')}`;
-
-const audio = (n: number, name: string, folderId: string | null = null): AssetDto => ({
-  id: id(n),
-  usage: 'audio',
-  sha256: n.toString(16).padStart(64, '0'),
-  mime: 'audio/ogg',
-  size_bytes: 10,
-  original_name: name,
-  width: 0,
-  height: 0,
-  display_sha256: null,
-  thumbnail_sha256: n.toString(16).padStart(64, '0'),
-  tiles: [],
-  version: 1,
-  folder_id: folderId,
-});
-
-const tavern: PlaylistDto = {
-  id: id(40),
-  name: 'Tavern',
-  folder_id: null,
-  tracks: [
-    { asset_id: id(1), sha256: 'a'.repeat(64), mime: 'audio/ogg', title: 'Lute' },
-    { asset_id: id(2), sha256: 'b'.repeat(64), mime: 'audio/ogg', title: 'Crowd' },
-  ],
-  version: 7,
-};
-
+import type { AssetDto, PlaylistDto, LibraryFolderDto, CampaignInfo } from '@/shared/ipc/client';
 function setup(
   node: React.ReactNode,
   assets: AssetDto[] = [],
@@ -50,52 +11,8 @@ function setup(
   libraryFolders: LibraryFolderDto[] = [],
   role: CampaignInfo['role'] = 'gm',
 ) {
-  const snapshot: Snapshot = {
-    seq: 1,
-    campaign: { name: 'C', description: '', version: 1 },
-    maps: [],
-    tokens: [],
-    characters: [],
-    users: [],
-    journal: [],
-    journal_folders: [],
-    plugins: [],
-    system_plugin: null,
-    boards: [],
-    board_nodes: [],
-    board_edges: [],
-    zones: [],
-    triggers: [],
-    assets,
-    fog: [],
-    combats: [],
-    combatants: [],
-    chat: [],
-    library_folders: libraryFolders,
-    playlists,
-  };
-  const info: CampaignInfo = { name: 'C', path: '/c', user_id: id(99), role };
-  const sent: IntentEnvelope[] = [];
-  mockIPC((cmd, args) => {
-    if (cmd === 'get_snapshot') return snapshot;
-    if (cmd === 'campaign_current') return info;
-    if (cmd === 'submit_intent') {
-      sent.push((args as { envelope: IntentEnvelope }).envelope);
-      return { status: 'accepted', seq: 2 };
-    }
-    throw new Error(`unexpected command ${cmd}`);
-  });
-  (
-    window as unknown as { __TAURI_INTERNALS__: Record<string, unknown> }
-  ).__TAURI_INTERNALS__.convertFileSrc = (hash: string) => `asset://${hash}`;
-  render(<QueryClientProvider client={new QueryClient()}>{node}</QueryClientProvider>);
-  return { sent };
+  return mountMedia(node, { assets, playlists, folders: libraryFolders, role });
 }
-
-afterEach(() => {
-  useSelection.getState().reset();
-});
-
 describe('playlists in the audio library', () => {
   it('creates a playlist from the folder in one click, tracks ordered by name', async () => {
     const folder: LibraryFolderDto = {
