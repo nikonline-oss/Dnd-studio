@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { CompendiumView } from './CompendiumView';
 import { queryKeys } from '@/shared/game/useGame';
 import type { CampaignInfo, IntentEnvelope } from '@/shared/ipc/client';
+import { useSelection } from '@/shared/state/selection';
 
 describe('compendium character templates', () => {
   const template = {
@@ -15,7 +16,7 @@ describe('compendium character templates', () => {
   };
   async function setup(
     role: CampaignInfo['role'],
-    reject = false,
+    reject: boolean | 'token' = false,
     data: unknown = { character_template: template },
     creaturePreview = false,
   ) {
@@ -62,8 +63,10 @@ describe('compendium character templates', () => {
           total: 1,
         };
       if (cmd === 'submit_intent') {
-        sent.push((args as { envelope: IntentEnvelope }).envelope);
-        if (reject) throw new Error('creation failed');
+        const envelope = (args as { envelope: IntentEnvelope }).envelope;
+        sent.push(envelope);
+        if (reject === true || (reject === 'token' && envelope.intent.kind === 'create_token'))
+          throw new Error('creation failed');
         return { status: 'accepted', seq: 2 };
       }
       throw new Error(`unexpected ${cmd}`);
@@ -106,12 +109,31 @@ describe('compendium character templates', () => {
         expect(sent).toHaveLength(2);
       });
       const character = sent[0]?.intent;
-      expect(sent[1]?.intent).toMatchObject({
+      const token = sent[1]?.intent;
+      expect(token).toEqual({
         kind: 'create_token',
+        id: expect.any(String) as unknown,
         character_id: character && 'id' in character ? character.id : null,
         map_id: 'map1',
+        asset_id: null,
+        name: 'Scout',
         x: 800,
         y: 640,
+        rotation: 0,
+        scale: 1,
+        layer: 'tokens',
+        visible: true,
+        disposition: 'neutral',
+      });
+      expect(sent[1]?.expected_version).toBeNull();
+      if (token?.kind !== 'create_token') throw new Error('No token command');
+      await waitFor(() => {
+        expect(useSelection.getState()).toMatchObject({
+          mapId: 'map1',
+          tokenId: token.id,
+          active: { kind: 'map', id: 'map1' },
+        });
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       });
     },
   );
@@ -160,6 +182,20 @@ describe('compendium character templates', () => {
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
     expect(sent).toHaveLength(1);
+  });
+  it('keeps the created character dialog and selection after rejected token placement', async () => {
+    useSelection.getState().reset();
+    const sent = await setup('gm', 'token');
+    await openCreateDialog();
+    await userEvent.click(screen.getByRole('button', { name: 'Create' }));
+    await screen.findByRole('button', { name: 'Open character sheet' });
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Map for token' }), 'map1');
+    await userEvent.click(screen.getByRole('button', { name: 'Place token at map centre' }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open character sheet' })).toBeInTheDocument();
+    expect(useSelection.getState()).toMatchObject({ mapId: null, tokenId: null, active: null });
+    expect(sent).toHaveLength(2);
   });
   it('offers no character form for an entry without a character template', async () => {
     // A stray "create character" form on every entry read as an unexplained dialog: an entry that

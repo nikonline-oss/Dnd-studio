@@ -132,7 +132,43 @@ it('background creation enables drawing and Co-GM can manage tokens', () => {
   const tokens = mount(<TokenList />);
   fireEvent.contextMenu(tokens.container.firstElementChild ?? tokens.container);
   fireEvent.click(screen.getByRole('menuitem', { name: 'tokens.add' }));
-  expect(state.mutate.mock.calls[0]?.[0] as unknown).toMatchObject({
-    intent: { kind: 'create_token', map_id: 'm' },
+  expect(state.mutate).toHaveBeenCalledExactlyOnceWith({
+    intent: {
+      kind: 'create_token',
+      id: expect.any(String) as unknown,
+      map_id: 'm',
+      character_id: null,
+      asset_id: null,
+      name: 'tokens.newName 2',
+      x: 800,
+      y: 800,
+      rotation: 0,
+      scale: 1,
+      layer: 'tokens',
+      visible: true,
+      disposition: 'neutral',
+    },
+  });
+});
+
+it('the GM toolbar creates an unlinked token at map centre with the same defaults', () => {
+  mount(<TokenList />);
+  fireEvent.click(screen.getByRole('button', { name: 'tokens.add' }));
+  expect(state.mutate).toHaveBeenCalledExactlyOnceWith({
+    intent: {
+      kind: 'create_token',
+      id: expect.any(String) as unknown,
+      map_id: 'm',
+      character_id: null,
+      asset_id: null,
+      name: 'tokens.newName 2',
+      x: 800,
+      y: 800,
+      rotation: 0,
+      scale: 1,
+      layer: 'tokens',
+      visible: true,
+      disposition: 'neutral',
+    },
   });
 });

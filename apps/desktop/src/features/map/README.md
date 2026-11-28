@@ -4,7 +4,8 @@
 ресурсы, редактирование зон, перенос токенов, рисование и camera/pan выделены отдельно.
 React передаёт данные через прежний API. Прицеливание, создание сцены, общий callback
 bridge, выбор инструментов и команды зон хоста `MapView.tsx` выделены отдельно;
-его drop обязанности продолжают аудит.
+HTML drop персонажа также выделен в отдельный hook. MapView связывает данные,
+сцену, команды и UI.
 
 | Модуль                  | Ответственность                                                           |
 | ----------------------- | ------------------------------------------------------------------------- |
@@ -240,3 +241,37 @@ focus/select, Enter/Escape через blur, maxLength и позиция сохр
 смену карты, исходную версию edit, nullable поля, rollback, создание и replace/add
 до ack, а также оба переименования ZoneList. Новые сценарии прошли на исходном коде
 и после переноса. Визуальная приёмка инструментов и зон остаётся владельцу.
+
+## Перенос персонажа и создание токена
+
+`useMapCharacterDrop.ts` владеет canDrop/dropping и HTML drag handlers. Он получает
+текущие isGm/map/scene/snapshot и общий submit от MapView; дополнительных query,
+mutation, подписок и effects нет. От сцены нужен только canvasToMap, от snapshot —
+characters. Root сохраняет прежние handlers, data-dropping и hint.
+
+Drop разрешён GM/CoGM при наличии карты/готовой сцены и CHARACTER_DRAG_TYPE. DragOver
+ставит copy и показывает hint; переход к дочернему элементу его не снимает. Drop
+сначала скрывает hint, затем проверяет accepts и ищет персонажа в свежем snapshot.
+Смена карты не добавляет нового сброса dropping.
+
+Координаты: clientX/Y минус root bounding rect → canvasToMap → проверка finite и
+включительных границ карты → Alt либо square snap → clamp/Units16. Общие вычисления
+остаются в tokenMath; правила movement/combat не меняются.
+
+Общий [createTokenRequest.ts](../../shared/game/createTokenRequest.ts) собирает
+совпадающие поля создания токена для drop, TokenList и CompendiumCharacter. Вход
+выведен из Intent; вызывающий код задаёт id/map_id/character_id/name/x/y. Общие
+asset_id null, rotation 0, scale 1, layer tokens, visible true и disposition neutral
+описаны один раз. Сборщик не генерирует UUID и не добавляет expectedVersion.
+
+У каждого вызова сохраняются правила имени и позиции: drop использует snap, список
+и компендий — прежний центр width*8/height*8. UUID создаётся в прежнем месте;
+compendium onSuccess открывает карту, выбирает тот же token id и закрывает диалог.
+Отказ сохраняет созданного персонажа и диалог без смены выбора.
+
+`MapView.drop.test.tsx` проверяет public drag events, роли/MIME/готовность, offsets,
+Alt/grid/clamp/границы, актуальные данные, hint и pending drops. Общий host-стенд
+переиспользуется без изменений. `listContextMenus.test.tsx` и
+`../compendium/characterTemplate.test.tsx` проверяют общие defaults и разные
+create пути/успех/отказ. Новые сценарии прошли до и после переноса; реальная
+native/GPU-приёмка остаётся владельцу.

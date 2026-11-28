@@ -1,6 +1,7 @@
 import { useListCommands } from '@/shared/ui/useListCommands';
 import { useTranslation } from 'react-i18next';
 import { useCampaign, useSnapshotSelect, useSubmitIntent } from '@/shared/game/useGame';
+import { createTokenRequest } from '@/shared/game/createTokenRequest';
 import { uuidv7 } from '@/shared/ipc/uuid';
 import { useSelection } from '@/shared/state/selection';
 import { ErrorText } from '@/shared/ui/ErrorText';
@@ -26,24 +27,17 @@ export function TokenList() {
   }
 
   const addToken = () => {
-    submit.mutate({
-      intent: {
-        kind: 'create_token',
+    submit.mutate(
+      createTokenRequest({
         id: uuidv7(),
         map_id: mapId,
         character_id: null,
-        asset_id: null,
         name: `${t('tokens.newName')} ${tokens.length + 1}`,
         // The centre of the map (Units16); drag it into place from there.
         x: map.width * 8,
         y: map.height * 8,
-        rotation: 0,
-        scale: 1,
-        layer: 'tokens',
-        visible: true,
-        disposition: 'neutral',
-      },
-    });
+      }),
+    );
   };
   const backgroundItems = isGm ? [{ label: t('tokens.add'), onSelect: addToken }] : [];
   return (

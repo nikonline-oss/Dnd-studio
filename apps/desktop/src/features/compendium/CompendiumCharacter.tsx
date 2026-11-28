@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { CompendiumSheetPreview } from './CompendiumSheetPreview';
 import './compendium-character.css';
 import { useCampaign, useSnapshotSelect, useSubmitIntent } from '@/shared/game/useGame';
+import { createTokenRequest } from '@/shared/game/createTokenRequest';
 import { labelText } from '@/shared/i18n/label';
 import type { CompendiumEntryDto } from '@/shared/ipc/client';
 import { uuidv7 } from '@/shared/ipc/uuid';
@@ -104,23 +105,14 @@ export function CompendiumCharacter({ entry }: { entry: CompendiumEntryDto }) {
     if (!map || !created) return;
     const id = uuidv7();
     submit.mutate(
-      {
-        intent: {
-          kind: 'create_token',
-          id,
-          map_id: map.id,
-          character_id: created.id,
-          asset_id: null,
-          name: created.name,
-          x: map.width * 8,
-          y: map.height * 8,
-          rotation: 0,
-          scale: 1,
-          layer: 'tokens',
-          visible: true,
-          disposition: 'neutral',
-        },
-      },
+      createTokenRequest({
+        id,
+        map_id: map.id,
+        character_id: created.id,
+        name: created.name,
+        x: map.width * 8,
+        y: map.height * 8,
+      }),
       {
         onSuccess: () => {
           openMap(map.id);
