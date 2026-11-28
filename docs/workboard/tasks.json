@@ -2,6 +2,70 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-aefc0ca2",
+      "title": "MapView: инструменты, команды зон и общий update request",
+      "description": "План n-727ff033ef9d. Продолжение рекомендованного map-tools-zone-commands-and-shared-request подтверждено владельцем сообщением «продолжи» в текущей беседе 2026-11-28; текст сохранён как free-text answer с provenance. Вынести tool state, zone команды/rename UI и переиспользовать точную сборку update_zone в MapView/ZoneList. Один владелец state, прежние effects/refs/порядок/версии/null/omitted keys/rollback. До переноса исходный эталон и сценарии; затем целевые проверки, сравнения, один полный CI/build, отдельный коммит. Реальные исходные дефекты согласовать отдельно; ручная/native/GPU приёмка владельцем.\n\nРеализован согласованный срез: useMapToolState (29 строк), useMapZoneCommands (95), MapZoneRename (34) и общий zoneUpdateRequest (15) с пятью вызовами в хосте/ZoneList. MapView 441→337 строк. Один submit, Zustand state, committed refs, effects/nullable/omitted поля и исходные версии сохранены. Добавлен 21 public UI сценарий, прошедший до и после переноса; 312 целевых тестов и 29 source сравнений. Полный CI: 735 Rust / 801 frontend / 16 workboard; production build успешен. Коммит 8a4fc40a02e95444419f79ab6193db5f51a36a4b. Карточка verify, ручная/native/GPU приёмка остаётся владельцу.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/map/MapView.tsx",
+        "apps/desktop/src/features/map/ZoneList.tsx",
+        "apps/desktop/src/features/map/zoneTool.ts",
+        "apps/desktop/src/features/map/FogToolbar.tsx",
+        "apps/desktop/src/features/map/MapView.test.tsx",
+        "apps/desktop/src/features/map/MapView.host.test.tsx",
+        "apps/desktop/src/features/map/mapViewTestSetup.tsx",
+        "apps/desktop/src/features/map/mapSceneHost.ts",
+        "apps/desktop/src/features/map/useSceneCallbackRef.ts",
+        "apps/desktop/src/features/map/README.md",
+        "apps/desktop/src/features/map/useMapToolState.ts",
+        "apps/desktop/src/features/map/useMapZoneCommands.ts",
+        "apps/desktop/src/features/map/MapZoneRename.tsx",
+        "apps/desktop/src/features/map/zoneUpdateRequest.ts",
+        "apps/desktop/src/features/map/MapView.zones.test.tsx"
+      ],
+      "checks": [
+        {
+          "label": "Эталон и сценарии инструментов/зон",
+          "state": "pass",
+          "note": "Исходный набор 291/291; добавлены 21 public UI сценарий до переноса. Расширенный эталон 312/312 до и после рефакторинга, 25 файлов. Логи /tmp/dnd-zone-host-expanded-baseline.log и /tmp/dnd-zone-host-targeted.log."
+        },
+        {
+          "label": "Сохранение команд, эффектов и DOM",
+          "state": "pass",
+          "note": "29 AST/byte сравнений: весь MapView после раскрытия hook, исходные тела tool/zone commands, весь ZoneList после раскрытия пяти request вызовов, uncontrolled rename input, порядок effects, один submit, пять callback refs; MapScene/host/aim/tool store/FogToolbar/старые тесты/PixiHost/useGame неизменны. /tmp/dnd-zone-host-review.json."
+        },
+        {
+          "label": "TypeScript и ESLint карты",
+          "state": "pass",
+          "note": "Целевые typecheck и eslint src/features/map завершились exit 0; логи /tmp/dnd-zone-host-types.log и /tmp/dnd-zone-host-lint.log."
+        },
+        {
+          "label": "Полный CI и production build",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh exit 0: 735 Rust, 801 frontend (102 файла), 16 workboard; fmt/Clippy/boundaries/bindings/Prettier/ESLint/TS пройдены. Production build exit 0. Логи /tmp/dnd-zone-host-full-ci.log и /tmp/dnd-zone-host-build.log. Прежний chunk >500 kB warning; release check допускает local work, updater pubkey по-прежнему отсутствует для релиза. Native/GPU не запускались."
+        },
+        {
+          "label": "Ручная приёмка инструментов и зон",
+          "state": "pending",
+          "note": "Владелец: GM/CoGM инструменты и rename, Player без приватных зон; brush→zone edit/redraw/add→возврат; Enter/Escape/blur; смена карты; реальные Pixi/GPU и отказ команды. Native приложение здесь не запускалось."
+        },
+        {
+          "label": "Отдельный коммит среза",
+          "state": "pass",
+          "note": "8a4fc40a02e95444419f79ab6193db5f51a36a4b — Extract map tool state and versioned zone commands. Восемь файлов кода/тестов/README; проверки завершены до коммита, хуки пропущены разово LEFTHOOK=0 по lefthook.yml, подписание не переопределялось. Push этим срезом не выполнялся."
+        },
+        {
+          "label": "README и данные доски",
+          "state": "pass",
+          "note": "README проверен полным Prettier; 53 ссылки на модули существуют. JSON соответствует формату JsonStore; ID задач/уведомлений уникальны, taskId/optionId согласованы, все 15 файлов карточки существуют. Задача verify, общий аудит doing, следующий вопрос n-11cd97e8874f pending; git diff --check пройден."
+        }
+      ],
+      "createdAt": "2026-11-28T10:34:59.370Z",
+      "updatedAt": "2026-11-28T10:59:24.191Z"
+    },
+    {
       "id": "t-94c7fc22",
       "title": "MapView: создание сцены и общие callback refs",
       "description": "Согласован n-98e5acbe486f, map-host-lifecycle-and-shared-refs. Дополнение владельца: после каждого среза делать коммит; закреплено в AGENTS.md, накопленные проверенные изменения сохранены 000264d. Вынести onReady/onError/cleanup в типизированный host-модуль и пять ref/effect пар в общий helper с прежним passive-effect timing/noop/порядком. Команды, state, effects, UI и Scene/PixiHost lifetime сохраняются. Сначала эталон и public host/callback сценарии до переноса, затем целевые проверки/сравнения, полный CI/build и отдельный коммит. Новые дефекты согласовать отдельно; manual/native/GPU приёмка владельцем.\n\nРезультат host/callback среза MapView: 470 → 441 строк; mapSceneHost 81, общий useSceneCallbackRef 10 строк. Пять одинаковых ref/effect пар переиспользуют helper: initial noops, stable ref, passive update каждый render и прежний порядок effects. Создание/cleanup/error/callbacks вынесены; MapView сохраняет scene/failure state и команды. Scene/PixiHost/aim/useGame и прежние тесты не менялись. 279 исходных целевых тестов; 12 новых public host-сценариев прошли до переноса, 291/291 после; 51 AST/байтовая проверка совпала. Полный CI: 735 Rust / 780 frontend / 16 workboard; production build прошёл. Отдельный source-коммит 8f406e4 (8f406e4c78eb9b85c114cd9ea0d493bfb7dd1b40) выполнен после проверок. Логи /tmp/dnd-host-{baseline,expanded-baseline,targeted,controller-targeted,types,lint-fix,full-ci,build}.log, review.json. Ручная/native/GPU-приёмка владельцем pending; общий аудит продолжается.",
@@ -1447,11 +1511,21 @@
         {
           "label": "Следующий план MapView",
           "state": "pending",
-          "note": "n-727ff033ef9d: инструменты и zone команды/rename UI, общая точная сборка update_zone в MapView/ZoneList. До ответа код нового этапа не меняется; после CI/build — отдельный коммит."
+          "note": "n-11cd97e8874f: предложены useMapCharacterDrop и общий createTokenRequest для трёх одинаковых envelope (drop/TokenList/compendium), с сохранением разных правил координат/UUID/callbacks. До ответа только чтение/подготовка; код следующего среза не менялся."
+        },
+        {
+          "label": "MapView: инструменты и команды зон",
+          "state": "pass",
+          "note": "t-aefc0ca2 / 8a4fc40: MapView 441→337; tool state, zone commands/rename input и общий request в 5 местах. 312 целевых / 29 source checks, полный CI 735/801/16 и build pass. Срез verify, manual/native/GPU pending; аудит остаётся doing."
+        },
+        {
+          "label": "Коммиты после каждого среза",
+          "state": "pass",
+          "note": "Правило владельца n-98e5acbe486f сохранено в AGENTS.md. Текущий завершённый срез t-aefc0ca2 имеет отдельный коммит 8a4fc40a02e95444419f79ab6193db5f51a36a4b; предыдущий host — 8f406e4. Хеши записаны в карточках."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-11-25T09:41:51.623Z"
+      "updatedAt": "2026-11-28T10:58:46.557Z"
     },
     {
       "id": "t-bbf940b9",

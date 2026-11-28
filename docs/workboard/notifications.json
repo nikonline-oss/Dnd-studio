@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-11cd97e8874f",
+      "kind": "question",
+      "title": "Следующий срез: перенос персонажа на карту и общий create_token",
+      "description": "После инструментов/зон предлагаю завершить отдельную обязанность MapView: HTML drag-and-drop персонажа. Изучены accepts/dropCharacter и три drag handlers, CHARACTER_DRAG_TYPE/CharacterList, canvasToMap, snapToGrid/tokenPosition и TokenInteraction, все три продуктовых create_token (MapView, TokenList, CompendiumCharacter), их существующие UI-тесты и общий host-стенд. Этот код до ответа не меняю; начало после успешных CI/build и отдельного коммита t-aefc0ca2.\n\nПлан:\n1. Вынести canDrop/dropping/accepts/dropCharacter и onDragOver/onDragLeave/onDrop в useMapCharacterDrop. Hook получает текущие isGm/map/scene/snapshot и прежний submit; без второго query/mutation, snapshot/state copy, новой подписки или эффекта. Единственный dropping state переезжает вместе с обработчиками; MapView явно подключает handlers и сохраняет data-dropping/подсказку.\n2. Сохранить GM/CoGM + map + ready scene + точный MIME guard; dragOver preventDefault/dropEffect copy, переход к дочернему элементу не снимает hint, drop сначала снимает hint и лишь затем проверяет accepts. Не добавлять новый reset/drag policy на смене карты/прав/renderer. Получение character ID/name идёт из актуального snapshot.\n3. Координаты по-прежнему clientX/Y минус root bounding rect → scene.canvasToMap; до snap отклоняются non-finite и точки строго вне карты, границы включительны. Затем Alt или прежний square snap, clamp/Units16 через существующие tokenMath. Эти общие helpers уже используются движением токенов; combat/path правила не объединять с drop.\n4. Повторяющийся create_token envelope оформить общим чистым createTokenRequest в shared/game, не импортируя feature из feature. Тип входа вывести из существующего Intent: id/map_id/character_id/name/x/y задаёт вызывающий код, одинаковые kind/asset_id null/rotation 0/scale 1/layer tokens/visible true/disposition neutral описать один раз. IntentRequest сохраняется, expectedVersion не добавляется. UUID остаётся у каждого вызова в прежний момент; compendium использует тот же id в onSuccess.\n5. Переиспользовать factory в трёх местах: drop, TokenList add и CompendiumCharacter place. Их разные правила имени, character_id, точки (drop snap против центра width*8/height*8), guard/pending, callbacks/openMap/selectToken/close и момент генерации UUID сохранить. TokenList/Compendium остальной UI и character create не менять.\n6. До переноса добавить полезные public сценарии: GM/CoGM/Player, unknown MIME/ID, no-map/not-ready, root offsets/Alt/square offsets/hex/no-grid, границы/outside/NaN/Infinity, актуальные map/snapshot, hint/дочерний leave и одна команда на drop. Для трёх create путей проверить одинаковые defaults при разных именах/позициях/character_id и прежний compendium success ID. Исходные ошибки поведения — отдельный вопрос до исправления. Существующие host/zone/aim/controller тесты сохранить; стенд переиспользовать.\n7. Сравнить незатронутые команды/effects/DOM и payload до/после. TypeScript/ESLint/Prettier, README, целевые тесты, один полный CI + production build, отдельный коммит и хеш в карточке. Визуальная/native/GPU-приёмка владельцем. Scene/host/zone/aim/fog/token movement lifecycle, протокол/дизайн/зависимости без изменений.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "character-drop-and-shared-token-request",
+          "label": "Drop и общий create_token",
+          "description": "Рекомендую: отдельный hook для HTML drop и единая сборка одинакового token request в трёх сценариях; разные правила остаются у вызовов.",
+          "recommended": true
+        },
+        {
+          "id": "character-drop-only",
+          "label": "Пока только drop",
+          "description": "Выделить hook и проверить перенос; общую фабрику и изменения TokenList/CompendiumCharacter отложить отдельным срезом.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другой приоритет или границы — уточню план до изменений кода.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-28T10:58:46.511Z",
+      "updatedAt": "2026-11-28T10:58:46.511Z"
+    },
+    {
       "id": "n-727ff033ef9d",
       "kind": "question",
       "title": "Следующий срез MapView: инструменты и команды зон",
@@ -27,16 +64,23 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "",
+        "text": "продолжи",
+        "answeredAt": "2026-11-28T10:34:58.774Z"
+      },
+      "resolution": {
+        "note": "Владелец написал в текущей беседе «продолжи» 2026-11-28. Дословный текст сохранён как free-text answer без выдуманного выбора optionId. По последнему предложенному плану и прежнему порядку продолжения принимаю это как согласование рекомендованного map-tools-zone-commands-and-shared-request: tool state, zone commands/rename UI и общий update request. Начинаю с исходного эталона; после CI/build — отдельный коммит. Повторная доставка не повторяет выполненные действия.\n\nВыполнено 2026-11-28: Реализован согласованный срез: useMapToolState (29 строк), useMapZoneCommands (95), MapZoneRename (34) и общий zoneUpdateRequest (15) с пятью вызовами в хосте/ZoneList. MapView 441→337 строк. Один submit, Zustand state, committed refs, effects/nullable/omitted поля и исходные версии сохранены. Добавлен 21 public UI сценарий, прошедший до и после переноса; 312 целевых тестов и 29 source сравнений. Полный CI: 735 Rust / 801 frontend / 16 workboard; production build успешен. Коммит 8a4fc40a02e95444419f79ab6193db5f51a36a4b. Карточка verify, ручная/native/GPU приёмка остаётся владельцу. Повторная доставка не повторяет завершённые действия.",
+        "at": "2026-11-28T10:58:46.305Z"
+      },
       "delivery": {
-        "state": "not_required",
+        "state": "pending",
         "attempts": 0,
         "error": ""
       },
       "createdAt": "2026-11-25T09:41:51.593Z",
-      "updatedAt": "2026-11-25T09:41:51.593Z"
+      "updatedAt": "2026-11-28T10:58:46.305Z"
     },
     {
       "id": "n-4765d28462b6",
@@ -45,16 +89,19 @@
       "description": "Результат host/callback среза MapView: 470 → 441 строк; mapSceneHost 81, общий useSceneCallbackRef 10 строк. Пять одинаковых ref/effect пар переиспользуют helper: initial noops, stable ref, passive update каждый render и прежний порядок effects. Создание/cleanup/error/callbacks вынесены; MapView сохраняет scene/failure state и команды. Scene/PixiHost/aim/useGame и прежние тесты не менялись. 279 исходных целевых тестов; 12 новых public host-сценариев прошли до переноса, 291/291 после; 51 AST/байтовая проверка совпала. Полный CI: 735 Rust / 780 frontend / 16 workboard; production build прошёл. Отдельный source-коммит 8f406e4 (8f406e4c78eb9b85c114cd9ea0d493bfb7dd1b40) выполнен после проверок. Логи /tmp/dnd-host-{baseline,expanded-baseline,targeted,controller-targeted,types,lint-fix,full-ci,build}.log, review.json. Ручная/native/GPU-приёмка владельцем pending; общий аудит продолжается.\n\nВ карточке — реальная native/GPU-приёмка init/errors/tab cleanup и свежих callbacks для token/fog/zones при смене snapshot/map. В done переносит владелец.",
       "taskId": "t-94c7fc22",
       "options": [],
-      "status": "pending",
+      "status": "resolved",
       "answer": null,
-      "resolution": null,
+      "resolution": {
+        "note": "Прочитано владельцем",
+        "at": "2026-11-28T10:37:39.759Z"
+      },
       "delivery": {
         "state": "not_required",
         "attempts": 0,
         "error": ""
       },
       "createdAt": "2026-11-25T09:41:51.221Z",
-      "updatedAt": "2026-11-25T09:41:51.221Z"
+      "updatedAt": "2026-11-28T10:37:39.759Z"
     },
     {
       "id": "n-98e5acbe486f",
