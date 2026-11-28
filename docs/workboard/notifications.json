@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-073fc9171ddc",
+      "kind": "question",
+      "title": "Следующий срез: инспектор токена и общий update_token",
+      "description": "После медиапапки предлагаю TokenInspector.tsx (358 строк): координатор, форма свойств и effect row с таймером находятся вместе. Прочитаны TokenInspector, TokenInspectorPolicy, TokenList, оба существующих token inspector test файла, tokenLook, все четыре update_token вызова и актуальные Intent/TokenDto/TokenField/EffectDuration bindings. Найдены одинаковые базовые/all поля инспектора и сборка шести nullable update полей. Код до ответа не меняю; начало после CI/build и отдельного коммита t-5fbc278e.\n\nПлан:\n1. Вынести TokenForm с локальными name/rotation, update/delete и вариантами layer/disposition/scale в TokenForm.tsx. Оставить coordinator/subscriptions/selection/видимость rows в TokenInspector. Сохранить ключ token.id:version: новая версия или token id по-прежнему перемонтирует форму и сбрасывает draft. DOM/class/ids/aria/labels/focus/pending/error остаются прежними.\n2. Вынести TokenEffect и тесно связанный useNow в TokenEffect.tsx. Сохранить per-effect submit/pending, effect.id key и version удаления; condition labelText/lang/fallback, game clock selector и все пять типов duration. Начальный now null, немедленный tick в passive effect, interval 30_000 и cleanup каждого instance прежние; общий глобальный таймер/новые deadline правила не вводить.\n3. Дублирующиеся BASE_FIELDS и список ALL/FIELDS вынести в tokenInspectorFields.ts и переиспользовать в координаторе и policy form с прежним порядком. Нормализованный Policy тип вывести из существующего TokenInspectorPolicy. Сохранить fallback для старого server без token_inspector, GM полную видимость, player/spectator поля от полученного view, reveal/conceal/effect precedence и исходные разные правила вычисления; новую клиентскую авторизацию не добавлять.\n4. Общий tokenUpdateRequest разместить внутри features/tokens: все потребители в одной feature. Patch/Changes вывести из существующего update_token Intent, id/version из TokenDto, результат IntentRequest. Шесть полей name/rotation/scale/layer/visible/disposition по-прежнему получают значение ?? null; false/0/пустая строка сохраняются. Inspector key отсутствует без переданного значения, явно переданные null/объект/пустой override сохраняются. Переиспользовать в Form update, Policy choose и двух TokenList context updates. Trim/no-op, нужный snapshot/version, разрешения и callbacks остаются у вызовов; createTokenRequest и прочие create/delete/removeEffect пути не менять.\n5. Сохранить отдельные существующие mutations/error/pending у формы, каждого effect и policy form; не переносить их в один общий submit координатора и не добавлять новых. Rename остаётся trim/blur/Enter с прежним no-op, включая прежнее разрешение пустого имени; rotation String(round) / finite / сравнение с round и scale custom option/sort сохраняются. TokenForm delete по-прежнему сначала mutate, затем сразу onDeleted/selectToken(null), не дожидаясь ack; изменение этого поведения — отдельный вопрос. Policy choose сохраняет empty override и разные token/campaign expectedVersion.\n6. До переноса — исходный набор и полезные public сценарии: роли/empty/поля/старый server, custom scales/disposition default/false/0/nullable/omitted inspector, draft при snapshot/version/token switch, blur/Enter/no-op/rotation/pending/error, delete до ack/при reject, все duration/locale/clock/timer cleanup и независимые effect mutations. Для TokenList/Policy сохранить существующие public проверки и усилить полные payload/версии; тестовый стенд переиспользовать, разные mocks не объединять принудительно. Реальный исходный дефект согласовать отдельно.\n7. Сравнить исходные DOM/keys/handlers/подписки/guards и payload после раскрытия helper. TypeScript/ESLint/Prettier/README и целевые тесты, один полный CI+production build; затем отдельный коммит и хеш в карточке, verify с ручной/native приёмкой владельца. MapScene/controllers, TokenInspectorPolicy UI/алгоритмы, token look, серверные visibility правила, протокол/зависимости/дизайн не менять.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "token-inspector-modules-and-shared-update",
+          "label": "Модули и общий update",
+          "description": "Рекомендую: выделить Form/Effect, общие списки полей и сборку update_token для четырёх потребителей с сохранением их разных правил.",
+          "recommended": true
+        },
+        {
+          "id": "token-inspector-modules-only",
+          "label": "Модули без общего update",
+          "description": "Выделить Form/Effect и общие fields; общий update request и изменения TokenList отложить отдельным срезом.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другие границы или приоритет — уточню до кода.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-28T12:15:56.565Z",
+      "updatedAt": "2026-11-28T12:15:56.565Z"
+    },
+    {
       "id": "n-2f012d22af22",
       "kind": "question",
       "title": "Следующий срез: MediaFolderView и общие запросы переименования",
@@ -27,16 +64,24 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "media-folder-modules-and-shared-rename",
+        "text": "",
+        "answeredAt": "2026-11-28T11:49:28.220Z"
+      },
+      "resolution": {
+        "note": "Принят media-folder-modules-and-shared-rename: выделяю data/commands/menu/form/files/preview MediaFolderView и shared mediaRenameRequest для трёх соответствующих rename веток навигатора. Предыдущий drop срез завершён CI/build и коммитом 3f961c9. Сначала baseline/public сценарии, затем перенос с сохранением разных политик, один полный CI/build и отдельный коммит. При повторной доставке проверить карточку/коммит, не повторять выполненное.\n\nВыполнен выбранный media-folder-modules-and-shared-rename. MediaFolderView 522→119 строк; data/types, commands/menu, files/preview/form выделены по обязанностям (новые product modules не больше 165 строк). Shared mediaRenameRequest используется в пяти местах, сохраняет captured folder DTO и свежий navigator lookup, версии/tracks/trim/no-op. Четыре прежних state, один submit и подписки/DOM/keys/политики сохранены. Общий тестовый стенд заменил три повтора; 21 новый public сценарий прошёл до/после, 122 targeted и 58 source checks. Полный CI 735 Rust / 852 frontend / 16 workboard и production build pass. Отдельный коммит 539d002779bc822fc0a855831a185532185dbee5. Verify; ручная/native/media приёмка владельцем. Повторная доставка этого ID не повторяет завершённые действия.",
+        "at": "2026-11-28T12:15:56.360Z"
+      },
       "delivery": {
-        "state": "not_required",
-        "attempts": 0,
-        "error": ""
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-28T11:49:28.912Z"
       },
       "createdAt": "2026-11-28T11:19:40.451Z",
-      "updatedAt": "2026-11-28T11:19:40.451Z"
+      "updatedAt": "2026-11-28T12:15:56.360Z"
     },
     {
       "id": "n-11cd97e8874f",
