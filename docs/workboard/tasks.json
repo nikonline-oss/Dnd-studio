@@ -2,6 +2,65 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-77258f1b",
+      "title": "MapView: drop персонажа и общий create_token",
+      "description": "План n-11cd97e8874f, выбран владельцем character-drop-and-shared-token-request. Выделить HTML drag-and-drop персонажа в useMapCharacterDrop; общую сборку create_token переиспользовать в MapView/TokenList/CompendiumCharacter через shared/game, типы вывести из Intent. Сохранить роли/MIME/координаты/Alt/границы/hint/актуальные данные, разные правила имени/позиции/UUID и compendium callbacks. Без новых query/mutation/state copies/effects и без изменений scene/host/aim/zone/movement/protocol/design/dependencies. Сначала эталон и public сценарии до переноса, затем целевые проверки/AST comparison, один полный CI+build, отдельный коммит. Исходные дефекты отдельно согласовать. Manual/native/GPU приёмка владельцем.\n\nВыполнен выбранный character-drop-and-shared-token-request. useMapCharacterDrop (64 строки) владеет HTML drop/state/guards; createTokenRequest (28) объединяет одинаковые поля в трёх путях. MapView 337→290. UUID/name/position/success callbacks остаются у вызовов, один прежний submit, без новых effects/query/state copies. 30 новых public сценариев и усиленные existing checks прошли до и после: 371 целевой тест; 31 source comparison. Полный CI 735 Rust / 831 frontend / 16 workboard и production build pass. Отдельный коммит 3f961c99522f7ef60bcd0cfc65f73a6a55f454cf. Verify; native/GPU и ручная приёмка остаются владельцу.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/map/MapView.tsx",
+        "apps/desktop/src/features/map/useMapCharacterDrop.ts",
+        "apps/desktop/src/shared/game/createTokenRequest.ts",
+        "apps/desktop/src/features/tokens/TokenList.tsx",
+        "apps/desktop/src/features/compendium/CompendiumCharacter.tsx",
+        "apps/desktop/src/features/map/mapViewTestSetup.tsx",
+        "apps/desktop/src/features/map/README.md",
+        "apps/desktop/src/features/map/MapView.drop.test.tsx",
+        "apps/desktop/src/features/map/listContextMenus.test.tsx",
+        "apps/desktop/src/features/compendium/characterTemplate.test.tsx"
+      ],
+      "checks": [
+        {
+          "label": "Исходный эталон и public сценарии",
+          "state": "pass",
+          "note": "Исходные 341/341. Добавлены 30 сценариев: 28 drop + token toolbar + отказ compendium placement, усилены полные defaults/success id existing list/context/compendium. 371/371 (29 файлов) до и после переноса. /tmp/dnd-drop-expanded-baseline.log и /tmp/dnd-drop-targeted.log."
+        },
+        {
+          "label": "Сохранение поведения и переиспользование",
+          "state": "pass",
+          "note": "31 AST/byte comparison: весь MapView после раскрытия hook, все три HTML callbacks, полный TokenList/CompendiumCharacter после раскрытия factory; единые defaults, Intent-derived input, 3 consumer, один dropping state и без дополнительных effect/query/mutation. Scene/host/zone/aim/movement/tokenMath/dragTypes/CharacterList/useGame/общий стенд/старые MapView tests неизменны. /tmp/dnd-drop-review.json."
+        },
+        {
+          "label": "TypeScript, ESLint и форматирование",
+          "state": "pass",
+          "note": "Целевые typecheck и ESLint пройдены exit 0; Prettier всех 9 изменённых/новых source/test/README файлов и git diff --check pass. /tmp/dnd-drop-types.log, /tmp/dnd-drop-lint.log."
+        },
+        {
+          "label": "Полный CI и production build",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh exit 0: 735 Rust, 831 frontend (103 файла), 16 workboard; fmt/Clippy/boundaries/bindings/Prettier/ESLint/TS пройдены. Production build exit 0. /tmp/dnd-drop-full-ci.log и /tmp/dnd-drop-build.log. Прежний chunk >500 kB warning; updater pubkey по-прежнему отсутствует для release, local readiness pass. Native/GPU не запускались."
+        },
+        {
+          "label": "Ручная приёмка переноса и создания токенов",
+          "state": "pending",
+          "note": "Владелец: GM/CoGM drag из навигатора, Player без drop; Alt/zoom/pan/границы/child leave/hint; TokenList центр и Compendium create/place/success/rejection. Native/GPU здесь не запускались."
+        },
+        {
+          "label": "README и данные доски",
+          "state": "pass",
+          "note": "README/Prettier pass; 58 ссылок на модули/локальные файлы существуют. JsonStore JSON format, уникальность ID/taskId/optionId и все 10 файлов карточки проверены; git diff --check pass. Предыдущий ответ n-11cd97e8874f принят/resolve; аудит doing, срез verify, manual pending."
+        },
+        {
+          "label": "Отдельный коммит среза",
+          "state": "pass",
+          "note": "3f961c99522f7ef60bcd0cfc65f73a6a55f454cf — Extract character map drop and shared token creation. Девять файлов кода/тестов/README. Все проверки до коммита; LEFTHOOK=0 разово по lefthook.yml, signing не переопределялся. Push этим срезом не выполнялся."
+        }
+      ],
+      "createdAt": "2026-11-28T11:00:33.336Z",
+      "updatedAt": "2026-11-28T11:19:39.977Z"
+    },
+    {
       "id": "t-aefc0ca2",
       "title": "MapView: инструменты, команды зон и общий update request",
       "description": "План n-727ff033ef9d. Продолжение рекомендованного map-tools-zone-commands-and-shared-request подтверждено владельцем сообщением «продолжи» в текущей беседе 2026-11-28; текст сохранён как free-text answer с provenance. Вынести tool state, zone команды/rename UI и переиспользовать точную сборку update_zone в MapView/ZoneList. Один владелец state, прежние effects/refs/порядок/версии/null/omitted keys/rollback. До переноса исходный эталон и сценарии; затем целевые проверки, сравнения, один полный CI/build, отдельный коммит. Реальные исходные дефекты согласовать отдельно; ручная/native/GPU приёмка владельцем.\n\nРеализован согласованный срез: useMapToolState (29 строк), useMapZoneCommands (95), MapZoneRename (34) и общий zoneUpdateRequest (15) с пятью вызовами в хосте/ZoneList. MapView 441→337 строк. Один submit, Zustand state, committed refs, effects/nullable/omitted поля и исходные версии сохранены. Добавлен 21 public UI сценарий, прошедший до и после переноса; 312 целевых тестов и 29 source сравнений. Полный CI: 735 Rust / 801 frontend / 16 workboard; production build успешен. Коммит 8a4fc40a02e95444419f79ab6193db5f51a36a4b. Карточка verify, ручная/native/GPU приёмка остаётся владельцу.",
@@ -1510,8 +1569,8 @@
         },
         {
           "label": "Следующий план MapView",
-          "state": "pending",
-          "note": "n-11cd97e8874f: предложены useMapCharacterDrop и общий createTokenRequest для трёх одинаковых envelope (drop/TokenList/compendium), с сохранением разных правил координат/UUID/callbacks. До ответа только чтение/подготовка; код следующего среза не менялся."
+          "state": "pass",
+          "note": "n-11cd97e8874f выбран владельцем, выполнен t-77258f1b / 3f961c9; проверки и commit pass, manual pending. MapView остаётся координатором (290 строк). Следующий предложенный участок — MediaFolderView, до ответа код не меняется."
         },
         {
           "label": "MapView: инструменты и команды зон",
@@ -1521,11 +1580,21 @@
         {
           "label": "Коммиты после каждого среза",
           "state": "pass",
-          "note": "Правило владельца n-98e5acbe486f сохранено в AGENTS.md. Текущий завершённый срез t-aefc0ca2 имеет отдельный коммит 8a4fc40a02e95444419f79ab6193db5f51a36a4b; предыдущий host — 8f406e4. Хеши записаны в карточках."
+          "note": "Правило n-98e5acbe486f сохранено в AGENTS.md. Текущий t-77258f1b имеет отдельный коммит 3f961c99522f7ef60bcd0cfc65f73a6a55f454cf; предыдущие zone — 8a4fc40, host — 8f406e4. Хеши в карточках."
+        },
+        {
+          "label": "MapView: drop и создание токенов",
+          "state": "pass",
+          "note": "t-77258f1b / 3f961c9: MapView 337→290; отдельный drop hook и единый createTokenRequest для drop/TokenList/compendium. 371 targeted / 31 source comparison, full CI 735/831/16 и build pass. Срез verify, native/GPU/manual pending; аудит остаётся doing."
+        },
+        {
+          "label": "Следующий план аудита frontend",
+          "state": "pending",
+          "note": "n-2f012d22af22: MediaFolderView — data/commands/menu/form/files/preview и общий rename request для трёх одинаковых rename путей folder view/навигатора. Альтернатива — только локальные модули без shared/library изменений. До ответа только чтение и подготовка, код следующего среза не менялся."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-11-28T10:58:46.557Z"
+      "updatedAt": "2026-11-28T11:19:40.480Z"
     },
     {
       "id": "t-bbf940b9",

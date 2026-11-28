@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-2f012d22af22",
+      "kind": "question",
+      "title": "Следующий срез: MediaFolderView и общие запросы переименования",
+      "description": "После drop/create_token предлагаю перейти от координатора карты к MediaFolderView (522 строки): там вместе находятся выбор файлов/плейлистов, контекстное меню, состояние команд, сборка intents, форма и просмотр медиа. Прочитаны MediaFolderView, его image/playlist тесты, LibraryTreeModel/mediaMenus/useLibraryMenu/useLibraryCommands/libraryMoves/libraryItems и контракт feature→shared. Найдены три совпадающих rename request; при этом сортировка, snapshot capture, guards, move/delete callbacks и обход дерева у навигатора отличаются. Код следующего среза до ответа не меняю; начало после CI/build и отдельного коммита t-77258f1b.\n\nПлан:\n1. Оставить MediaFolderView координатором существующих campaign/assets/folders/playlists и selection подписок с прежним submit. Вынести собственные модели edit/menu target в тесно связанные типы, без нового доменного состояния/копии snapshot/query/mutation. Разделить UI на MediaFolderFiles (список/шапка), MediaFolderPreview (изображение/тайлы/плеер/плейлист) и MediaCommandForm (форма/подтверждение). Публичные props library/folderId, DOM/class/aria/порядок/ключи выбранного player/playlist, focus/required/maxLength и дизайн сохранить.\n2. Состояние edit/name/destination, begin/reset и save перенести в useMediaFolderCommands; menu state/context/items — в useMediaFolderMenu. Типы общие между потребителями, один владелец каждого state. Сохранить preventDefault/stopPropagation/context coordinates, открытие файлов/папок/playlist: id, порядок menu items/separators, GM/CoGM vs Player/Spectator и старые guards. Не вводить новый reset на смене folder/library или snapshot.\n3. Чистые выборки и folder path/descendants вынести в mediaFolderData. Сохранить audio usage vs остальные images, null/undefined folder_id, original_name/hash fallback, localeCompare файлов/плейлистов, исходный порядок children/destinations. Descendants по-прежнему включает исходный id, path использует seen guard и прежнее поведение для пропавшего parent; исключение самого folder/потомков и подсчёт вложенных файлов сохранить. Не подменять это LibraryTreeModel: у навигатора numeric collator, другое поведение dangling parents/playlist nesting; mediaMenus ограничивает путь 32 элементами вместо seen guard.\n4. Повторяющиеся rename_asset / rename_library_folder / update_playlist(name + прежние tracks) объединить в shared/game/mediaRenameRequest с общим MediaTarget на существующих AssetDto/LibraryFolderDto/PlaylistDto и IntentRequest. Входное имя передаётся как есть; trim и no-op guards остаются у вызовов. Переиспользовать в MediaFolder commands и трёх соответствующих ветках useLibraryCommands, не импортируя feature из feature. Сохранить captured edit-target/version/tracks в folder view и свежий model lookup/version/tracks в навигаторе.\n5. В folder view сохранить create_folder/create_playlist, playlist-from-folder по текущим files в порядке имён, rename/move/delete, UUID, omitted expectedVersion при create и исходную version при edit. Общий submit и onSuccess закрывают edit в прежний момент; reject/pending/Escape/Cancel/пустое trim оставляют прежние правила. У навигатора менять только три rename payload вызова; его state/focus/no-op/permissions и прочие create/move/delete/playback/import команды сохраняются. Общие методы с разной политикой не объединять. PlaylistView, SessionAudioPlayer и playback lifecycles не переписывать.\n6. До переноса — исходный набор и полезные public сценарии: images/audio/роли, selection и menu target, folder navigation/root, сортировка/nullable names/fallback, preview/tiled images и player keys, rename/move/delete/create/form validation, descendants/path, pending/error/cancel, captured target после snapshot update, playlist tracks/version/from-folder order. Существующие library rename проверки и media тесты сохранить; повторяющийся тестовый стенд переиспользовать. Если обнаружится исходный дефект, отдельно согласовать исправление.\n7. Сравнить неизменённые DOM/команды/guards/подписки и payload после раскрытия helpers; typecheck/ESLint/Prettier/README и связанные тесты, один полный CI + production build. Затем отдельный коммит с хешем в карточке, verify с ручной/native/media-приёмкой владельца. Протокол/зависимости/дизайн без изменений.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "media-folder-modules-and-shared-rename",
+          "label": "Модули и общий rename",
+          "description": "Рекомендую: разделить MediaFolderView по обязанностям и переиспользовать три совпадающих rename payload в folder view и навигаторе.",
+          "recommended": true
+        },
+        {
+          "id": "media-folder-modules-only",
+          "label": "Пока только MediaFolderView",
+          "description": "Разделить внутренние обязанности MediaFolderView; общий rename request и useLibraryCommands отложить отдельным срезом.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другой приоритет или границы — уточню до кода.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-28T11:19:40.451Z",
+      "updatedAt": "2026-11-28T11:19:40.451Z"
+    },
+    {
       "id": "n-11cd97e8874f",
       "kind": "question",
       "title": "Следующий срез: перенос персонажа на карту и общий create_token",
@@ -27,16 +64,24 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "character-drop-and-shared-token-request",
+        "text": "",
+        "answeredAt": "2026-11-28T10:59:46.444Z"
+      },
+      "resolution": {
+        "note": "Принят выбранный владельцем character-drop-and-shared-token-request: выделяю useMapCharacterDrop и общий createTokenRequest для MapView/TokenList/CompendiumCharacter. Предыдущий срез t-aefc0ca2 завершён (CI/build, коммит 8a4fc40); новый код ещё не менялся. Сначала baseline и public сценарии, затем перенос с сохранением разных политик, один полный CI/build и отдельный коммит. Повторная доставка проверяет карточку/коммит и не повторяет завершённые действия.\n\nВыполнен выбранный character-drop-and-shared-token-request. useMapCharacterDrop (64 строки) владеет HTML drop/state/guards; createTokenRequest (28) объединяет одинаковые поля в трёх путях. MapView 337→290. UUID/name/position/success callbacks остаются у вызовов, один прежний submit, без новых effects/query/state copies. 30 новых public сценариев и усиленные existing checks прошли до и после: 371 целевой тест; 31 source comparison. Полный CI 735 Rust / 831 frontend / 16 workboard и production build pass. Отдельный коммит 3f961c99522f7ef60bcd0cfc65f73a6a55f454cf. Verify; native/GPU и ручная приёмка остаются владельцу. Повторная доставка этого ID не повторяет завершённые действия.",
+        "at": "2026-11-28T11:19:40.238Z"
+      },
       "delivery": {
-        "state": "not_required",
-        "attempts": 0,
-        "error": ""
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-28T10:59:46.800Z"
       },
       "createdAt": "2026-11-28T10:58:46.511Z",
-      "updatedAt": "2026-11-28T10:58:46.511Z"
+      "updatedAt": "2026-11-28T11:19:40.238Z"
     },
     {
       "id": "n-727ff033ef9d",
