@@ -1,9 +1,9 @@
 import { useActionAim } from '@/shared/state/actionAim';
 import type { Application } from 'pixi.js';
-import { useEffect, useMemo, useState, type DragEvent } from 'react';
+import { useEffect, useState, type DragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DEFAULT_FOG_TOOL, FogToolbar, sceneTool, type FogToolState } from './FogToolbar';
-import type { MapScene, TokenMove, ZoneEditCallbacks } from './MapScene';
+import { FogToolbar, sceneTool } from './FogToolbar';
+import type { MapScene, TokenMove } from './MapScene';
 import { mountMapScene, mapRendererError, type MapSceneFailure } from './mapSceneHost';
 import { useSceneCallbackRef } from './useSceneCallbackRef';
 import { snapToGrid, tokenPosition } from './tokenMath';
@@ -11,7 +11,9 @@ import { tokenViews } from './tokenViews';
 import { useMapActionAim } from './useMapActionAim';
 import { MapActionButtons } from './MapActionButtons';
 import { MapActionConfirm } from './MapActionConfirm';
-import { useZoneTool, zoneParts } from './zoneTool';
+import { useMapToolState } from './useMapToolState';
+import { useMapZoneCommands } from './useMapZoneCommands';
+import { MapZoneRename } from './MapZoneRename';
 import { CHARACTER_DRAG_TYPE } from '@/shared/dragTypes';
 import {
   useCampaign,
@@ -21,7 +23,7 @@ import {
 } from '@/shared/game/useGame';
 import { useShownMap } from '@/shared/game/useShownMap';
 import { useSelection } from '@/shared/state/selection';
-import type { FogOpKind, FogShape, ZoneShape } from '@/shared/ipc/client';
+import type { FogOpKind, FogShape } from '@/shared/ipc/client';
 import { uuidv7 } from '@/shared/ipc/uuid';
 import { PixiHost } from '@/shared/pixi/PixiHost';
 import { ErrorText } from '@/shared/ui/ErrorText';
@@ -75,26 +77,7 @@ export function MapView({ mapId }: { mapId?: string } = {}) {
   });
   const { aim, setAim, aimAt } = actionAim;
   const [failure, setFailure] = useState<MapSceneFailure | null>(null);
-  const [chosenTool, setTool] = useState<FogToolState>(DEFAULT_FOG_TOOL);
-  // The zone list asks to redraw a zone or add a part to it: the zone tool takes the next rectangle.
-  const zoneDrawing = useZoneTool((s) => s.drawing);
-  const zoneCreating = useZoneTool((s) => s.creating);
-  // Zone edit mode is shared with the zone list ("Edit on the map").
-  const zoneEditing = useZoneTool((s) => s.editing);
-  const selectedZone = useZoneTool((s) => s.selected);
-  const tool = useMemo<FogToolState>(
-    () =>
-      zoneCreating || zoneDrawing.mode !== 'new'
-        ? { ...chosenTool, shape: 'zone' }
-        : zoneEditing
-          ? { ...chosenTool, shape: 'zone_edit' }
-          : chosenTool,
-    [zoneDrawing, zoneCreating, zoneEditing, chosenTool],
-  );
-  const chooseTool = (next: FogToolState) => {
-    useZoneTool.getState().setEditing(next.shape === 'zone_edit');
-    if (next.shape !== 'zone_edit') setTool(next);
-  };
+  const { tool, chooseTool, selectedZone } = useMapToolState();
 
   useEffect(() => {
     scene?.show(map ?? null, background ?? null, fog ?? null, isGm);
@@ -113,89 +96,13 @@ export function MapView({ mapId }: { mapId?: string } = {}) {
   useEffect(() => {
     scene?.setCombatMovement(Boolean(combat) && !aim);
   }, [scene, combat, aim]);
-  // Another map: nothing of the last one stays selected or renamed.
-  const shownMapIdForZones = map?.id;
-  const [renaming, setRenaming] = useState<string | null>(null);
-  const [renamingOn, setRenamingOn] = useState(shownMapIdForZones);
-  if (renamingOn !== shownMapIdForZones) {
-    setRenamingOn(shownMapIdForZones);
-    setRenaming(null);
-  }
-  useEffect(() => {
-    useZoneTool.getState().select(null);
-  }, [shownMapIdForZones]);
-  const zoneEdits = useSceneCallbackRef<Omit<ZoneEditCallbacks, 'onRename'>>(
-    {
-      onSelect: () => undefined,
-      onEdit: () => undefined,
-    },
-    {
-      onSelect: (zoneId) => {
-        useZoneTool.getState().select(zoneId);
-      },
-      onEdit: (zone, edit) => {
-        submit.mutate(
-          {
-            intent: {
-              kind: 'update_zone',
-              id: zone.id,
-              name: null,
-              shape: edit.shape ?? null,
-              label: edit.label ?? null,
-            },
-            expectedVersion: zone.version,
-          },
-          { onError: () => scene?.clearZoneOverride() },
-        );
-      },
-    },
-  );
-  const renamed = renaming ? zones?.find((z) => z.id === renaming) : undefined;
-  const renameAt = renamed && scene ? scene.zoneLabelOnCanvas(renamed.id) : null;
-  const rename = (name: string) => {
-    setRenaming(null);
-    const trimmed = name.trim();
-    if (!renamed || trimmed === '' || trimmed === renamed.name) return;
-    submit.mutate({
-      intent: { kind: 'update_zone', id: renamed.id, name: trimmed, shape: null },
-      expectedVersion: renamed.version,
-    });
-  };
-  const sendZone = useSceneCallbackRef<(shape: ZoneShape) => void>(
-    () => undefined,
-    (shape) => {
-      if (!map) return;
-      const drawing = useZoneTool.getState().drawing;
-      const target =
-        drawing.mode === 'new' ? undefined : zones?.find((z) => z.id === drawing.zoneId);
-      if (drawing.mode !== 'new' && target) {
-        submit.mutate({
-          intent: {
-            kind: 'update_zone',
-            id: target.id,
-            name: null,
-            shape:
-              drawing.mode === 'replace'
-                ? shape
-                : { type: 'union', parts: [...zoneParts(target.shape), shape] },
-          },
-          expectedVersion: target.version,
-        });
-        // One rectangle per request; then back to the tool chosen before.
-        useZoneTool.getState().draw({ mode: 'new' });
-        return;
-      }
-      submit.mutate({
-        intent: {
-          kind: 'create_zone',
-          id: uuidv7(),
-          map_id: map.id,
-          name: `${t('zones.newName')} ${(zones?.length ?? 0) + 1}`,
-          shape,
-        },
-      });
-    },
-  );
+  const { zoneEdits, sendZone, setRenaming, renamed, renameAt, rename } = useMapZoneCommands({
+    map,
+    zones,
+    scene,
+    submit,
+    t,
+  });
 
   const shownMapId = map?.id;
   useEffect(() => {
@@ -376,24 +283,13 @@ export function MapView({ mapId }: { mapId?: string } = {}) {
         </p>
       )}
       {renamed && renameAt && (
-        <input
-          className="zone-rename"
-          aria-label={t('zones.nameOnMap')}
-          style={{ left: renameAt.x, top: renameAt.y }}
-          defaultValue={renamed.name}
-          maxLength={200}
-          autoFocus
-          onFocus={(e) => {
-            e.currentTarget.select();
-          }}
-          onKeyDown={(e) => {
-            // Both end in blur, so the name is sent once.
-            if (e.key === 'Escape') e.currentTarget.dataset.cancelled = 'true';
-            if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur();
-          }}
-          onBlur={(e) => {
-            if (e.currentTarget.dataset.cancelled) setRenaming(null);
-            else rename(e.currentTarget.value);
+        <MapZoneRename
+          name={renamed.name}
+          label={t('zones.nameOnMap')}
+          position={renameAt}
+          onRename={rename}
+          onCancel={() => {
+            setRenaming(null);
           }}
         />
       )}

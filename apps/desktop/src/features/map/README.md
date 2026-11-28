@@ -2,8 +2,9 @@
 
 `MapScene.ts` соединяет слои, контроллеры и жизненный цикл карты. Визуализация,
 ресурсы, редактирование зон, перенос токенов, рисование и camera/pan выделены отдельно.
-React передаёт данные через прежний API. Прицеливание, создание сцены и общий callback
-bridge хоста `MapView.tsx` выделены отдельно; его zone/drop обязанности продолжают аудит.
+React передаёт данные через прежний API. Прицеливание, создание сцены, общий callback
+bridge, выбор инструментов и команды зон хоста `MapView.tsx` выделены отдельно;
+его drop обязанности продолжают аудит.
 
 | Модуль                  | Ответственность                                                           |
 | ----------------------- | ------------------------------------------------------------------------- |
@@ -212,3 +213,30 @@ mount/cleanup, поздний ready, начальные noops, свежий snap
 fog shapes, map/error контекст, zone rollback/rename и logging/failure. Общий стенд
 `mapViewTestSetup.tsx` поддерживает delayed ready и StrictMode на корне render.
 Эти сценарии прошли до и после переноса; native/GPU-приёмка остаётся владельцу.
+
+## Инструменты и команды зон в MapView
+
+`useMapToolState.ts` хранит выбранный fog tool и читает общий `useZoneTool`: создание
+или redraw/add временно включает zone, затем edit mode — zone_edit. Выбор zone_edit
+не перезаписывает сохранённый fog tool. Выбор/режимы зон остаются в Zustand.
+
+`useMapZoneCommands.ts` владеет переименованием и прежними committed callbacks
+zoneEdits/sendZone. Hook расположен после combat effect; порядок обновления сцены,
+сброс выбора при смене карты и начальные noops сохранены. Команды используют общий
+submit хоста: edit отправляет исходную версию grab, rename — актуальную версию зоны.
+Отказ edit снимает override; replace/add сбрасывает drawing сразу после отправки,
+до ack. Составные формы переиспользуют прежний `zoneParts`.
+
+`zoneUpdateRequest.ts` объединяет только envelope update_zone/id/expectedVersion
+для трёх команд хоста и двух переименований ZoneList. Patch выведен из общего Intent;
+trim, null и пропущенные поля остаются политикой вызывающего кода. Другие команды
+ZoneList, UUID/map/count новых зон и протокол не меняются.
+
+`MapZoneRename.tsx` содержит прежний uncontrolled input без отдельного state/key:
+focus/select, Enter/Escape через blur, maxLength и позиция сохранены. Dirty input
+переживает обновление snapshot, а отправка использует актуальную зону.
+
+`MapView.zones.test.tsx` проверяет роли, приоритет инструментов, rename/blur/версию,
+смену карты, исходную версию edit, nullable поля, rollback, создание и replace/add
+до ack, а также оба переименования ZoneList. Новые сценарии прошли на исходном коде
+и после переноса. Визуальная приёмка инструментов и зон остаётся владельцу.

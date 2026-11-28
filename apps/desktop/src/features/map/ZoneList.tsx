@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useListCommands } from '@/shared/ui/useListCommands';
 import { useTranslation } from 'react-i18next';
 import { useZoneTool } from './zoneTool';
+import { zoneUpdateRequest } from './zoneUpdateRequest';
 import { useCampaign, useSnapshotSelect, useSubmitIntent } from '@/shared/game/useGame';
 import { ErrorText } from '@/shared/ui/ErrorText';
 import { Icon } from '@/shared/ui/Icon';
@@ -97,10 +98,7 @@ export function ZoneList({ mapId }: { mapId: string }) {
                     label: t('zones.rename'),
                     onSelect: () => {
                       commands.rename(t('zones.rename'), zone.name, (name) => {
-                        submit.mutate({
-                          intent: { kind: 'update_zone', id: zone.id, name, shape: null },
-                          expectedVersion: zone.version,
-                        });
+                        submit.mutate(zoneUpdateRequest(zone, { name, shape: null }));
                       });
                     },
                   },
@@ -177,10 +175,7 @@ export function ZoneList({ mapId }: { mapId: string }) {
                 value={zone.name}
                 label={t('zones.rename')}
                 onCommit={(name) => {
-                  submit.mutate({
-                    intent: { kind: 'update_zone', id: zone.id, name, shape: null },
-                    expectedVersion: zone.version,
-                  });
+                  submit.mutate(zoneUpdateRequest(zone, { name, shape: null }));
                 }}
               />
               {(['sight', 'effect'] as const).map((channel) => (
