@@ -2,6 +2,74 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-3ab1da74",
+      "title": "PluginsView: контроллер, общие команды, меню и UI-модули",
+      "description": "План n-971533fbea38, ответ plugins-controller-menu-and-views принят.\n\nПосле TableGrid предлагаю PluginsView.tsx (343 строки): selectors/query/четыре mutations, local drag/menu/deleting state, menu builder, installed rows, bundled list и uninstall confirmation в одном файле. Прочитаны весь PluginsView и оба его тестовых файла, PluginSettingsView/тесты, IPC install adapters, useRemote, pluginPalette/theme parser и тесты темы, ConfirmButton и ContextMenu. Начало только после CI/build и отдельного коммита t-010af376; до ответа — чтение/подготовка.\n\nПлан:\n1. PluginsView оставить координатором: useTranslation/lang, usePluginNavigator и сборка прежнего NavSection/empty/drop hints/errors/context menu. usePluginNavigator содержит прежние selection/settings/campaign/remote/snapshot selectors, bundled query, submit и три install mutations, три local state в прежнем порядке и обработчики drag/openMenu. Query key ['pluginBundled'], queryFn и отсутствие enabled/retry tweaks сохраняются; новые effects/timers/cache invalidation не вводить.\n2. Сохранить canManage: GM/co-GM и local/online либо hosted reconnecting. Аналогичный canEdit PluginSettingsView отличается и НЕ объединяется с этим правилом; настройки правил/effects не трогать. NotInstalled по-прежнему исключает только совпадение id+version; system/toDelete/selectedTheme берутся из прежних источников. Busy = четыре прежних pending флага, не добавлять canManage/busy guards в места, где их не было.\n3. Локальные общие menu/commands contracts в pluginNavigatorTypes.ts, DTO через существующие PluginDto/BundledPlugin. Одинаковые команды set_system_plugin/uninstall_plugin и palette toggle из row/context/confirmation используют общие callbacks контроллера. Guards/disabled/подтверждение остаются у вызывающих UI/menu; palette toggle использует прежний selectedTheme и updateSettings, без submit. Чистый pluginMenuItems.ts получает текущие данные/callbacks/t/lang и строит прежние элементы, порядок, guards и Refresh с void refetch.\n4. Stateless InstalledPluginRow, BundledPlugins и PluginRemovalConfirm получают текущие данные/callbacks. Сохранить DOM/aria/keys/badges, unsigned trust, labelText, menu target, palette button, условия system protection/GM. ConfirmButton остаётся тем же экземпляром в row key=plugin.id; его armed state/timer/blur не переносить и не заменять новым подтверждением. Отдельный context uninstall alertdialog сохраняет autofocus, Escape/cancel, busy guard, submit затем setDeleting(null), без ожидания результата.\n5. Drag handlers сохраняют display:contents root, Files guard/dropEffect/capture hint/relatedTarget contains, сброс dropping до canManage, выбор первого case-insensitive .dndplugin, file.arrayBuffer→Uint8Array→number[], fire-and-forget mutate. Busy guard/новая очередь/валидация/новая обработка ошибок file.arrayBuffer не добавляются. Error lines/их приоритет и прежнее возможное повторное отображение installFile error сохраняются; не смешивать их с ошибкой installBytes.\n6. До production переноса: existing plugin/theme/selection tests и общий controlled IPC/QueryClient стенд для public PluginsView сценариев: роли/remote states (включая hosted reconnecting), id/version filtering, install bundled/file cancellation/rejection, pending blockers, system switch/protection, row vs context uninstall/cancel/Escape, palette выбрать/сбросить локально, меню/refresh/координаты, drag hint/leave/первый подходящий файл/bytes/read-only. Сценарии проходят на исходнике и после; исходный дефект — отдельный вопрос до исправления.\n7. Сравнить hooks/query/mutation options, callback/packet bodies, DOM/keys/errors/guards и состояние ConfirmButton до/после. Targeted tests/types/lint/format/README, один полный CI+production build, отдельный source commit с хешем в карточке, verify/manual владельцем. Backend/protocol/catalog installation/подписи/theme parser/settings/i18n/deps/design/права в ядре вне среза.\n\nВыполнен plugins-controller-menu-and-views: PluginsView 343→132 строки; usePluginNavigator, общие setSystem/uninstall/togglePalette callbacks, pure pluginMenuItems, InstalledPluginRow/BundledPlugins/PluginRemovalConfirm и локальные contracts. Сохранены порядок hooks/query/options/mutations/трёх state, canManage/hosted reconnecting, DOM/aria/keys/guards/errors/drag, ConfirmButton lifetime. PluginSettingsView policy отдельно и не менялась. 73 AST/structural checks; 20 файлов byte-identical. Общий IPC/QueryClient стенд переиспользуется исходными и новыми тестами; исходные describe assertions сохранены. 43 исходных + 35 новых public = 78/78 targeted на исходнике и после. Полный CI 735 Rust / 1101 frontend / 16 workboard и build pass. Отдельный коммит d7ba8497c547c4c044a57336f403d72a2b38b83c. Verify/manual native владельцем.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/plugins/PluginsView.tsx",
+        "apps/desktop/src/features/plugins/usePluginNavigator.ts",
+        "apps/desktop/src/features/plugins/pluginNavigatorTypes.ts",
+        "apps/desktop/src/features/plugins/pluginMenuItems.ts",
+        "apps/desktop/src/features/plugins/InstalledPluginRow.tsx",
+        "apps/desktop/src/features/plugins/BundledPlugins.tsx",
+        "apps/desktop/src/features/plugins/PluginRemovalConfirm.tsx",
+        "apps/desktop/src/features/plugins/pluginNavigatorTestSetup.tsx",
+        "apps/desktop/src/features/plugins/plugins.test.tsx",
+        "apps/desktop/src/features/plugins/PluginsView.context.test.tsx",
+        "apps/desktop/src/features/plugins/PluginsView.roles.test.tsx",
+        "apps/desktop/src/features/plugins/PluginsView.commands.test.tsx",
+        "apps/desktop/src/features/plugins/PluginsView.drag.test.tsx",
+        "apps/desktop/src/features/plugins/README.md"
+      ],
+      "checks": [
+        {
+          "label": "Согласование границ с владельцем",
+          "state": "pass",
+          "note": "n-971533fbea38: controller + общие setSystem/uninstall/palette callbacks, pure menu builder и 3 stateless views. Сохраняются hooks/query/mutations/options, remote policy, guards/errors/ConfirmButton lifetime. Новые дефекты отдельно до исправления."
+        },
+        {
+          "label": "Ручная приёмка PluginsView",
+          "state": "pending",
+          "note": "Владелец: local/remote права, install file/bundled/drop, pending/error, system protection, row/context uninstall, palette toggle, focus/контекстное меню в native приложении."
+        },
+        {
+          "label": "Исходное поведение и public regression tests",
+          "state": "pass",
+          "note": "43 существующих plugins/theme/selection tests passed до изменений. После общего IPC/QueryClient стенда и 35 новых public scenarios 78/78 passed на исходном PluginsView; после переноса 78/78 passed. Исправлены предположения тестов о подписи makeSystem/error text, async cache notification и relatedTarget jsdom; production поведения для этого не менялось. Логи /tmp/dnd-plugins-baseline.log, /tmp/dnd-plugins-public-before.log, /tmp/dnd-plugins-targeted.log."
+        },
+        {
+          "label": "Сохранение функций, DOM и hooks",
+          "state": "pass",
+          "note": "PluginsView 343→132 строки; controller113, menu105, row97, bundled43, confirmation48. 73 AST/structural checks: hooks/options/order/state initializers, menu/DOM/guards/bytes/errors/keys, общие command bodies и исходные describe assertions. 20 файлов byte-identical, включая PluginSettingsView/shared IPC/theme/settings/ConfirmButton/ContextMenu. /tmp/dnd-plugins-review.json."
+        },
+        {
+          "label": "Типы и ESLint изменённых модулей",
+          "state": "pass",
+          "note": "tsc --noEmit exit 0. Targeted ESLint нашёл только 2 no-confusing-void-expression в стенде replace cache; добавлены braces, повтор этого файла exit 0, прочие модули прошли. /tmp/dnd-plugins-typecheck.log, /tmp/dnd-plugins-lint.log, /tmp/dnd-plugins-lint-recheck.log. Общий Prettier/ESLint/TS повтор в едином CI."
+        },
+        {
+          "label": "Полный CI и production build",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh exit 0: 735 Rust, 1101 frontend (128 файлов), 16 workboard; fmt/Clippy/boundaries/bindings/Prettier/ESLint/TS pass. Production build exit 0. /tmp/dnd-plugins-full-ci.log и /tmp/dnd-plugins-build.log. Прежний warning chunks >500 kB; local release checks pass, updater pubkey для release ещё отсутствует. Native приложение не запускалось."
+        },
+        {
+          "label": "Отдельный коммит среза",
+          "state": "pass",
+          "note": "d7ba8497c547c4c044a57336f403d72a2b38b83c — Modularize plugin navigator and reuse commands. 14 source/test/README файлов; без backend/protocol/deps/i18n/settings/theme parser. Проверки до коммита; LEFTHOOK=0 разово по lefthook.yml, signing/автор не переопределялись. Push не выполнялся."
+        },
+        {
+          "label": "README и данные доски",
+          "state": "pass",
+          "note": "README описывает 7 production modules, различия canManage/canEdit, commands/guards/ConfirmButton/drop/errors и общий test setup. Prettier, 12 local links, JSON formatting/unique IDs/taskId/optionId/14 task files и git diff --check pass. /tmp/validate-plugins.mjs."
+        }
+      ],
+      "createdAt": "2026-11-29T22:50:46.992Z",
+      "updatedAt": "2026-11-29T23:12:13.878Z"
+    },
+    {
       "id": "t-010af376",
       "title": "TableGrid: контроллеры редактирования и resize, UI-модули",
       "description": "План n-ca22a7854be1, ответ table-grid-controllers-and-views принят.\n\nПосле переводов предлагаю TableGrid.tsx (331 строк): вместе находятся active/edit/ref, keyboard/clipboard, link insertion effect, pointer resize, toolbar/columns/rows/cell DOM. Прочитаны весь TableGrid, table.ts/test, JournalContent/Editor/тесты вставок и таблицы, Markdown и тип JournalTable; иных public UI tests TableGrid пока нет. Начало после CI/build и отдельного коммита t-d5536c77; до ответа только чтение/подготовка.\n\nПлан:\n1. Сохранить внешний TableGrid Props: table/editable/onChange/insertIntoActive/onInserted; JournalEditor/autosave и модель JournalTable не менять. Общий локальный Cell {row,col} и нужные contracts вынести в tableGridTypes.ts, без параллельных DTO. В root остаются useTranslation, координация и прежний effect вставки link.\n2. useTableCellEditor владеет active/editing, editingRef/grid ref и прежними at/clamp/move/focus/commit, onGridKey/onEditKey/copy/paste. SetEditing сначала синхронно обновляет ref, затем state: blur после Escape/Enter не должен повторять запись. Клавиши/порядок preventDefault/guards и onChange(setCell/pasteBlock) копируются, без новых permission/pending/reset правил. State не сбрасывается при обновлении table/editable, кроме прежних обработчиков.\n3. useTableColumnResize владеет resizing ref/liveWidth и start/move/end/widthOf. Hook вызывается после cell hook, effect insert остаётся после обоих — сохранить суммарный порядок трёх state, трёх ref и effect. Pointer capture/preventDefault/stopPropagation, grab col/startX/startWidth, preview и final mutation прежние. Preview использует общий MIN_WIDTH=40 из table.ts; max/round остаются только у resizeColumn. PointerCancel по-прежнему вызывает endResize и commit; не добавлять window listeners/cleanup/cancel-on-blur без отдельного решения.\n4. Stateless TableToolbar, TableColumns (colgroup+thead через Fragment), TableRow и TableCell получают текущие table/controllers/t/handlers. Сохранить DOM/aria/role/keys/style/порядок, maxLength 200 у имени колонки, row/col indices и formula class. focusAtEnd и hasMarkup перенести к TableCell с прежним поведением. Не добавлять DOM wrappers внутрь table и новые ключи, которые сбросят editor/focus.\n5. Переиспользовать имеющиеся table.ts методы/лимиты и Markdown; не создавать ещё один набор table operations. Toolbar по-прежнему задаёт insert/delete позиции и перемещает/ограничивает selection; последняя колонка остаётся. Copy — одна active cell, paste — прежний block/расширение/limits, read-only guards прежние. Enter/Tab/Shift+Tab/Escape/blur, Shift+Enter и буквенный ввод сохраняют семантику; диапазоны, формулы, новый wrapping/navigation/validation не вводить.\n6. Link insertion effect остаётся у root, deps только [insertIntoActive]: при непустом значении берёт прежнюю текущую table/active cell, вызывает onChange и onInserted один раз. Новых guards по editable/editing и новых dependencies не добавлять. Реальные JournalContent/CodeEditor/Markdown, i18n, backend/протокол/import/export/зависимости/дизайн не менять.\n7. До переноса — исходные journal/table/Markdown tests и public TableGrid сценарии: editable/read-only, click/dblclick/active/caret/focus, клавиши/границы/пустая таблица, commit/no-op/Escape+blur, clipboard/пустой paste/limits, toolbar insert/delete/rename/disabled и selection, picked link в active cell/потребление, resize capture/preview/min/final max/round/up/cancel, свежие table props без потери dirty state. Общий controlled grid test setup, без копирования table алгоритмов в assertions. Исходный дефект — отдельное уведомление до исправления.\n8. После переноса сравнить тела функций/DOM/keys/hooks/deps/effect/refs/callbacks с исходником и таблицу snapshots/onChange после public действий. Целевые tests/TS/ESLint/Prettier/README, один полный CI+build, отдельный коммит с хешем, verify/manual владельцем. Контроллеры содержат только локальный UI state и не создают query/mutation/timers.\n\nВыполнен table-grid-controllers-and-views: TableGrid 331→71 строк; useTableCellEditor и useTableColumnResize, stateless Toolbar/Columns/Row/Cell, общий Cell/TableGridProps. Сохранены внешний контракт, DOM/aria/keys, keyboard/clipboard/toolbar/resize callbacks, синхронный editingRef, прежний порядок 3 state/3 ref и root effect [insertIntoActive]. MIN_WIDTH=40 переиспользуется из table.ts, остальные алгоритмы/лимиты не менялись. 69 AST/structural checks; 29 файлов byte-identical. 64 исходных теста и 38 новых public scenarios прошли до переноса; 102/102 targeted после. TS/ESLint/Prettier pass. Полный CI 735 Rust / 1066 frontend / 16 workboard и production build pass. Отдельный коммит 0cc915620b3004e48af99f1d1787354a4b7efa19. Verify/manual native владельцем.",
@@ -2214,7 +2282,7 @@
         {
           "label": "Коммиты после каждого среза",
           "state": "pass",
-          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-010af376 имеет отдельный коммит 0cc915620b3004e48af99f1d1787354a4b7efa19; предыдущие picker translations — 66f1cbe, editor — 331f634, membership — 385d990, initiative — 06ee5d0. Хеши в карточках."
+          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-3ab1da74 имеет отдельный коммит d7ba8497c547c4c044a57336f403d72a2b38b83c; предыдущие TableGrid — 0cc9156, picker translations — 66f1cbe, editor — 331f634, membership — 385d990. Хеши в карточках."
         },
         {
           "label": "MapView: drop и создание токенов",
@@ -2224,7 +2292,7 @@
         {
           "label": "Следующий план аудита frontend",
           "state": "pending",
-          "note": "n-971533fbea38: PluginsView — единый локальный controller/commands, pure menu builder и installed/bundled/confirmation UI. Сохранить отличия canManage/canEdit, guards/remote/drag/errors/ConfirmButton lifetime. Альтернатива — только menu/UI. До ответа чтение/подготовка; код следующего среза не менялся."
+          "note": "n-2dbfaa2e35ee: ZoneList — controller/общие commands, pure row/background menu builder, ZoneRow/DrawingNotice/MergeControls. Сохранить filtered tick order/captured versions/onSuccess, различия pending/trim и color refs/occlusion. Альтернатива только menu/UI. До ответа чтение/подготовка; код следующего среза не менялся."
         },
         {
           "label": "MediaFolderView: модули и rename",
@@ -2270,10 +2338,15 @@
           "label": "Таблица журнала: контроллеры и UI-модули",
           "state": "pass",
           "note": "t-010af376 / 0cc9156: TableGrid 331→71, cell/resize hooks, 4 views, общие types. 38 public до/после, 102 targeted, 69 preservation checks / 29 byte-identical файлов. Full CI 735/1066/16 и build pass; verify/manual pending, аудит doing."
+        },
+        {
+          "label": "Навигатор плагинов: контроллер, команды и UI",
+          "state": "pass",
+          "note": "t-3ab1da74 / d7ba849: PluginsView 343→132, общий controller/commands, pure menu и 3 views. 35 public до/после, 78 targeted, 73 preservation checks / 20 byte-identical файлов. Full CI 735/1101/16 и build pass; verify/manual pending, аудит doing."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-11-29T22:49:35.832Z"
+      "updatedAt": "2026-11-29T23:12:14.405Z"
     },
     {
       "id": "t-bbf940b9",

@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-2dbfaa2e35ee",
+      "kind": "question",
+      "title": "Следующий срез: контроллер и UI-модули списка зон ZoneList",
+      "description": "После PluginsView предлагаю ZoneList.tsx (271 строка): selectors/tool state, map цветовых input refs, повторяющиеся row/menu команды, меню, поля строки, drawing notice и merge controls в одном файле. Прочитаны ZoneList целиком, zoneTool, zoneUpdateRequest, useMapZoneCommands, useListCommands/InlineEdit/ConfirmDelete, существующие listContextMenus/zoneColor/MapView и MapView.zones сценарии. Начало после CI/build и отдельного коммита t-3ab1da74; до ответа только чтение/подготовка.\n\nПлан:\n1. ZoneList оставить координатором: useTranslation, useZoneListController(mapId), GM null guard и прежняя сборка списка/ErrorText/commands.ui. Controller сохраняет порядок submit/useListCommands/campaign/ref/snapshot/tool selectors, colorInputs Map ref, фильтр зон по mapId и ticked по текущим зонам в прежнем порядке. Не добавлять effects/reset на смену mapId/role; useZoneTool/scene/MapView не менять.\n2. Общие callbacks редактирования, rename, redraw/add, delete и merge используются row/menu/buttons. Edit по-прежнему получает useZoneTool.getState(), вызывает setEditing(true), затем select(id); create и draw/cancel сохраняют прежние переходы. Rename переиспользует zoneUpdateRequest(zone,{name,shape:null}) с captured version и без label. Удаление — delete_zone + zone.version. Новых trim/no-op/pending/permission guards в общих callbacks не добавлять: InlineEdit и useListCommands сохраняют разные правила подтверждения/trim.\n3. Merge сохраняет [into,...from] именно из filtered ticked и target по into; версия target, from в прежнем порядке, clearTicks только onSuccess. Контекстное меню disable не учитывает submit.isPending, а кнопка merge учитывает — оставить это различие; обработчики проверяют только target. Menu/form callbacks сохраняют данные на момент открытия, row buttons используют текущие props; не подменять captured snapshot чтением getState на submit.\n4. Чистый zoneListMenuItems.ts собирает background и row menus с прежним порядком семи действий и background tail; useListCommands продолжает владеть menu/form state/UI, context preventDefault/stopPropagation и callbacks. Общие локальные contracts выводятся из controller/существующего ZoneDto, не создавать копию DTO/второй store или универсальный CRUD framework.\n5. Stateless ZoneRow, ZoneDrawingNotice и ZoneMergeControls. Сохранить DOM/roles/aria/keys/ConfirmDelete и InlineEdit lifetime по zone.id, checkbox ticked/selected и aria-current. Color ref callback всё так же set/delete Map; menu color получает актуальный input через ref и click в момент выбора. Color nullish default 0x9b7bff, hex padStart(6), parseInt slice(1), expectedVersion прежние. Occlusion два канала: ??false для обоих, computed channel меняет только выбранный, pending disable прежний. Drawing notice cancel вызывает draw({mode:'new'}).\n6. Не унифицировать busy guards разных действий: только color/occlusion inputs и merge button сейчас disabled при pending; inline rename/row actions/menu semantics прежние. Remote/canManage из PluginsView сюда не переносить: ZoneList GM/co-GM как раньше. Ошибки, подписи/i18n, backend/protocol, зона-геометрия/occlusion engine, импорт/export, зависимости и дизайн вне среза.\n7. До production переноса — существующие zone/list/MapView tests плюс общий public IPC/QueryClient стенд ZoneList: роли/map filtering/empty, selected/edit/create/draw/cancel, tick order и stale ids, merge button/menu/disabled/onSuccess vs rejection, rename inline/context/trim/no-op/cancel/captured version, delete оба подтверждения, color default/zero/ref latest cleanup, occlusion preservation, pending/error, snapshot/map changes и InlineEdit/ConfirmDelete lifetime. Сценарии должны пройти на исходнике и после; найденный дефект отдельно согласовать до исправления.\n8. AST/DOM/callback/packet/hooks сравнение до/после, targeted tests/types/lint/format/README, один полный CI+production build, отдельный source commit/hash в карточке, verify/manual владельцем.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "zone-list-controller-menu-and-views",
+          "label": "Контроллер, меню и UI-модули",
+          "description": "Рекомендую: общие callbacks для одинаковых команд, отдельный menu builder и три представления; сохранить различия guards, captured versions и color refs.",
+          "recommended": true
+        },
+        {
+          "id": "zone-list-menu-and-views-only",
+          "label": "Пока только меню и UI",
+          "description": "Выделить меню и представления, оставив selectors/ref/handlers у ZoneList до отдельного согласования.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другой приоритет или ожидаемое поведение — уточню до кода.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-29T23:12:14.371Z",
+      "updatedAt": "2026-11-29T23:12:14.371Z"
+    },
+    {
       "id": "n-971533fbea38",
       "kind": "question",
       "title": "Следующий срез: модули навигатора PluginsView",
@@ -27,16 +64,24 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "plugins-controller-menu-and-views",
+        "text": "",
+        "answeredAt": "2026-11-29T22:50:07.593Z"
+      },
+      "resolution": {
+        "note": "Принят plugins-controller-menu-and-views, работа t-3ab1da74. До переноса — исходные и public regression tests, затем controller/общие команды, pure menu и три UI-модуля. Сохраняются canManage (включая hosted reconnecting), все прежние guards/query/error/drag rules и ConfirmButton lifetime; PluginSettingsView policy отдельно и не меняется. Один полный CI/build, отдельный source commit, hash в карточке, verify/manual владельцем. При повторной доставке проверяются карточка/хеш; завершённые действия не повторяются.\n\nВыполнен plugins-controller-menu-and-views: PluginsView 343→132 строки; usePluginNavigator, общие setSystem/uninstall/togglePalette callbacks, pure pluginMenuItems, InstalledPluginRow/BundledPlugins/PluginRemovalConfirm и локальные contracts. Сохранены порядок hooks/query/options/mutations/трёх state, canManage/hosted reconnecting, DOM/aria/keys/guards/errors/drag, ConfirmButton lifetime. PluginSettingsView policy отдельно и не менялась. 73 AST/structural checks; 20 файлов byte-identical. Общий IPC/QueryClient стенд переиспользуется исходными и новыми тестами; исходные describe assertions сохранены. 43 исходных + 35 новых public = 78/78 targeted на исходнике и после. Полный CI 735 Rust / 1101 frontend / 16 workboard и build pass. Отдельный коммит d7ba8497c547c4c044a57336f403d72a2b38b83c. Verify/manual native владельцем. Повторная доставка этого ID не повторяет завершённые действия.",
+        "at": "2026-11-29T23:12:14.155Z"
+      },
       "delivery": {
-        "state": "not_required",
-        "attempts": 0,
-        "error": ""
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-29T22:50:08.436Z"
       },
       "createdAt": "2026-11-29T22:49:35.796Z",
-      "updatedAt": "2026-11-29T22:49:35.796Z"
+      "updatedAt": "2026-11-29T23:12:14.155Z"
     },
     {
       "id": "n-ca22a7854be1",
