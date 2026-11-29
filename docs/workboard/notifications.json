@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-fa04684bd6ce",
+      "kind": "question",
+      "title": "Следующий срез: модули трекера инициативы",
+      "description": "После чата предлагаю InitiativePanel.tsx (290 строк): в одном файле подписки и карта, вычисление roster/прав, последовательности команд, start/header/строка, NextTurnButton и числовой editor. Прочитаны InitiativePanel, initiative.test, turnOrder/test, useShownMap, общие ConfirmButton/tokenLook/useGame/selection, вызовы AppShell/GmPanel и ADR-0020. Начало после полного CI/build и отдельного коммита t-18470830; до ответа только чтение/подготовка.\n\nПлан:\n1. Оставить InitiativePanel координатором прежних campaign/submit/shownMap/scopedMap/mapTokens/combat/combatants/characters/life подписок и guards. scopeMapId по-прежнему выбирает scopedMap при truthy id; иначе useShownMap со своим прежним fallback. Selector mapTokens сохраняет только id/name/layer/character_id: координаты не добавлять. Порядок hooks и ранние noMap/noCombat ветки сохранить.\n2. Выделить чистый initiativeRoster.ts: ownsCombatant, isDead и прежние order/current/canPassTurn/unrolled, типы из существующих DTO и rules_view. turnOrder/компаратор остаются общими и неизменными. Dead NPC скрывается, dead PC остаётся с отметкой; остальные null/missing данные и порядок прежние. Не создавать новый roster state, индекс или сортировку.\n3. В initiativeCommands.ts вынести связанный набор newcomers/sequence/addAll/roll, а также отправку end/remove; это обычные функции с переданными submit/t/mapTokens, без hook/query/mutation/effects. Newcomers исключает только background и токены в переданном present; при добавлении в идущий бой present по-прежнему filtered order. Сохранять порядок mapTokens, trim/fallback имени, UUID add внутри выполняемого callback. Sequence начинает со стартового Promise, выполняет по одному, первый отказ останавливает остаток и остаётся в исходном submit.error. Не добавлять откат, повтор или новую очередь. Start combat UUID генерируется перед sequence и передаётся всем add; roll использует захваченную версию combatant.\n4. Выделить InitiativeStart.tsx, InitiativeHeader.tsx, CombatantRow.tsx. Перенести существующие NextTurnButton и InitiativeInput в собственные файлы с прежними локальными hooks/mutations. Новые представления получают данные/команды от координатора; DOM/CSS/aria/keys/order/disabled/состояние подтверждений и ErrorText остаются прежними. Row key=id и вложенный Input key=version сохраняют editor lifetime; общие tokenCssColor/tokenInitial и ConfirmButton/ConfirmDelete переиспользуются как сейчас.\n5. Сохранить отдельный submit/pending/error NextTurnButton и отдельный submit/draft InitiativeInput, без объединения с submit панели. Next turn отправляет combat.version, first/next label зависит от turn===null; disabled учитывает панель, пустой order и свою mutation. Editor trim→null/Number, safe integer guard с возвратом прежнего значения, same-value no-op, Enter через blur и Escape reset прежние. Не добавлять новый pending/permission guard и не менять маршрутизацию ошибок editor. End/remove сохраняют captured/current DTO на прежнем callback шаге, version и двухкликовое подтверждение.\n6. Перед переносом — исходные initiative/turnOrder и связанные GmPanel проверки; новые public сценарии на исходнике: 4 роли/noMap/noCombat/scopeMapId и смена карты, сортировка/ties/dead NPC vs PC/current/owns, исключение background/present, start/add/roll последовательность UUID/версии/порядок и остановка на отказе, pending/error/confirm, Input empty/integer/unsafe/no-op/Enter/blur/Escape/version reset и независимость mutations. Общий render/IPC стенд извлечь/переиспользовать. Если обнаружится исходный дефект — отдельное уведомление до исправления.\n7. После переноса сравнить тела функций/вычисления/DOM/keys/hooks/подписки/пакеты/async callbacks с исходником. Целевые тесты/TS/ESLint/Prettier/README, один полный CI+production build, отдельный коммит с хешем в карточке; verify/manual приёмка владельцем. Backend/протокол/зависимости/дизайн/соседние features и боевые правила не менять.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "initiative-modules-and-commands",
+          "label": "Модули, roster и команды",
+          "description": "Рекомендую: разделить обязанности внутри initiative, сохранив поведение, порядок команд и отдельных владельцев mutations/editor state.",
+          "recommended": true
+        },
+        {
+          "id": "initiative-view-modules-only",
+          "label": "Пока только компоненты UI",
+          "description": "Выделить Start/Header/Row/NextTurnButton/Input; вычисления и команды оставить в InitiativePanel до отдельного согласования.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другой приоритет или границы — уточню до кода.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-29T14:26:09.145Z",
+      "updatedAt": "2026-11-29T14:26:09.145Z"
+    },
+    {
       "id": "n-dbb65cc91919",
       "kind": "question",
       "title": "Следующий срез: разделить отображение и ввод чата",
@@ -27,16 +64,24 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "chat-view-modules",
+        "text": "",
+        "answeredAt": "2026-11-29T14:06:05.810Z"
+      },
+      "resolution": {
+        "note": "Принят chat-view-modules. Предыдущий BoardList срез завершён полным CI/build и коммитом ea646eae087f543a75241e0d7539ce9037083636. Выделяю parser, ChatLine/RollView/systemText, вкладки и форму; state/history/send/hooks остаются у ChatPanel. Сначала исходный и расширенный public baseline, затем перенос с сохранением поведения, один полный CI/build и отдельный коммит. Повторная доставка проверяет карточку/коммит и не повторяет завершённое.\n\nВыполнен chat-view-modules. ChatPanel 317→141 строк; parser 16, systemText 42, ChatLine 46, RollView 32, tabs 43, composer 40. Совместимый parser/type реэкспорт сохранён. Все пять state, ref/selectors/memo/effect и две mutations остаются у координатора; DOM/keys/handlers/packet/UUID/draft/error/history cursor/order/scroll/statistics lifetime и per-line rules subscription прежние. Общий chatTestSetup переиспользуется старыми и новыми public тестами; соседний SystemSheet, personalFeed/statistics/CSS/useGame/selection/label не менялись. 31 новый сценарий прошёл до и после; 51 targeted и 28 source checks, 10 других файлов byte-identical. Полный CI 735 Rust / 944 frontend / 16 workboard и production build pass. Отдельный коммит 8233bba1781248f5b253c3e3c328a301617f38ac. Verify; ручная/native приёмка владельцем. Повторная доставка этого ID не повторяет завершённые действия.",
+        "at": "2026-11-29T14:26:08.921Z"
+      },
       "delivery": {
-        "state": "not_required",
-        "attempts": 0,
-        "error": ""
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-29T14:06:06.543Z"
       },
       "createdAt": "2026-11-29T14:05:37.640Z",
-      "updatedAt": "2026-11-29T14:05:37.640Z"
+      "updatedAt": "2026-11-29T14:26:08.921Z"
     },
     {
       "id": "n-a24894fa514a",
