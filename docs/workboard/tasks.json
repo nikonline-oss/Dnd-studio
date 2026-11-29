@@ -2,6 +2,81 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-010af376",
+      "title": "TableGrid: контроллеры редактирования и resize, UI-модули",
+      "description": "План n-ca22a7854be1, ответ table-grid-controllers-and-views принят.\n\nПосле переводов предлагаю TableGrid.tsx (331 строк): вместе находятся active/edit/ref, keyboard/clipboard, link insertion effect, pointer resize, toolbar/columns/rows/cell DOM. Прочитаны весь TableGrid, table.ts/test, JournalContent/Editor/тесты вставок и таблицы, Markdown и тип JournalTable; иных public UI tests TableGrid пока нет. Начало после CI/build и отдельного коммита t-d5536c77; до ответа только чтение/подготовка.\n\nПлан:\n1. Сохранить внешний TableGrid Props: table/editable/onChange/insertIntoActive/onInserted; JournalEditor/autosave и модель JournalTable не менять. Общий локальный Cell {row,col} и нужные contracts вынести в tableGridTypes.ts, без параллельных DTO. В root остаются useTranslation, координация и прежний effect вставки link.\n2. useTableCellEditor владеет active/editing, editingRef/grid ref и прежними at/clamp/move/focus/commit, onGridKey/onEditKey/copy/paste. SetEditing сначала синхронно обновляет ref, затем state: blur после Escape/Enter не должен повторять запись. Клавиши/порядок preventDefault/guards и onChange(setCell/pasteBlock) копируются, без новых permission/pending/reset правил. State не сбрасывается при обновлении table/editable, кроме прежних обработчиков.\n3. useTableColumnResize владеет resizing ref/liveWidth и start/move/end/widthOf. Hook вызывается после cell hook, effect insert остаётся после обоих — сохранить суммарный порядок трёх state, трёх ref и effect. Pointer capture/preventDefault/stopPropagation, grab col/startX/startWidth, preview и final mutation прежние. Preview использует общий MIN_WIDTH=40 из table.ts; max/round остаются только у resizeColumn. PointerCancel по-прежнему вызывает endResize и commit; не добавлять window listeners/cleanup/cancel-on-blur без отдельного решения.\n4. Stateless TableToolbar, TableColumns (colgroup+thead через Fragment), TableRow и TableCell получают текущие table/controllers/t/handlers. Сохранить DOM/aria/role/keys/style/порядок, maxLength 200 у имени колонки, row/col indices и formula class. focusAtEnd и hasMarkup перенести к TableCell с прежним поведением. Не добавлять DOM wrappers внутрь table и новые ключи, которые сбросят editor/focus.\n5. Переиспользовать имеющиеся table.ts методы/лимиты и Markdown; не создавать ещё один набор table operations. Toolbar по-прежнему задаёт insert/delete позиции и перемещает/ограничивает selection; последняя колонка остаётся. Copy — одна active cell, paste — прежний block/расширение/limits, read-only guards прежние. Enter/Tab/Shift+Tab/Escape/blur, Shift+Enter и буквенный ввод сохраняют семантику; диапазоны, формулы, новый wrapping/navigation/validation не вводить.\n6. Link insertion effect остаётся у root, deps только [insertIntoActive]: при непустом значении берёт прежнюю текущую table/active cell, вызывает onChange и onInserted один раз. Новых guards по editable/editing и новых dependencies не добавлять. Реальные JournalContent/CodeEditor/Markdown, i18n, backend/протокол/import/export/зависимости/дизайн не менять.\n7. До переноса — исходные journal/table/Markdown tests и public TableGrid сценарии: editable/read-only, click/dblclick/active/caret/focus, клавиши/границы/пустая таблица, commit/no-op/Escape+blur, clipboard/пустой paste/limits, toolbar insert/delete/rename/disabled и selection, picked link в active cell/потребление, resize capture/preview/min/final max/round/up/cancel, свежие table props без потери dirty state. Общий controlled grid test setup, без копирования table алгоритмов в assertions. Исходный дефект — отдельное уведомление до исправления.\n8. После переноса сравнить тела функций/DOM/keys/hooks/deps/effect/refs/callbacks с исходником и таблицу snapshots/onChange после public действий. Целевые tests/TS/ESLint/Prettier/README, один полный CI+build, отдельный коммит с хешем, verify/manual владельцем. Контроллеры содержат только локальный UI state и не создают query/mutation/timers.\n\nВыполнен table-grid-controllers-and-views: TableGrid 331→71 строк; useTableCellEditor и useTableColumnResize, stateless Toolbar/Columns/Row/Cell, общий Cell/TableGridProps. Сохранены внешний контракт, DOM/aria/keys, keyboard/clipboard/toolbar/resize callbacks, синхронный editingRef, прежний порядок 3 state/3 ref и root effect [insertIntoActive]. MIN_WIDTH=40 переиспользуется из table.ts, остальные алгоритмы/лимиты не менялись. 69 AST/structural checks; 29 файлов byte-identical. 64 исходных теста и 38 новых public scenarios прошли до переноса; 102/102 targeted после. TS/ESLint/Prettier pass. Полный CI 735 Rust / 1066 frontend / 16 workboard и production build pass. Отдельный коммит 0cc915620b3004e48af99f1d1787354a4b7efa19. Verify/manual native владельцем.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/journal/TableGrid.tsx",
+        "apps/desktop/src/features/journal/tableGridTypes.ts",
+        "apps/desktop/src/features/journal/useTableCellEditor.ts",
+        "apps/desktop/src/features/journal/useTableColumnResize.ts",
+        "apps/desktop/src/features/journal/TableToolbar.tsx",
+        "apps/desktop/src/features/journal/TableColumns.tsx",
+        "apps/desktop/src/features/journal/TableRow.tsx",
+        "apps/desktop/src/features/journal/TableCell.tsx",
+        "apps/desktop/src/features/journal/tableGridTestSetup.tsx",
+        "apps/desktop/src/features/journal/TableGrid.edit.test.tsx",
+        "apps/desktop/src/features/journal/TableGrid.clipboard.test.tsx",
+        "apps/desktop/src/features/journal/TableGrid.toolbar.test.tsx",
+        "apps/desktop/src/features/journal/TableGrid.insert.test.tsx",
+        "apps/desktop/src/features/journal/TableGrid.resize.test.tsx",
+        "apps/desktop/src/features/journal/README.md",
+        "apps/desktop/src/features/journal/table.ts"
+      ],
+      "checks": [
+        {
+          "label": "Согласование границ с владельцем",
+          "state": "pass",
+          "note": "n-ca22a7854be1: два локальных hooks + Toolbar/Columns/Row/Cell. Сохранить поведение, public props, DOM/aria/keys, порядок state/ref/effect. Дефекты отдельно до исправления."
+        },
+        {
+          "label": "Ручная приёмка TableGrid",
+          "state": "pending",
+          "note": "Владелец: клавиатура/focus/blur, copy/paste, таблицы read-only, toolbar, ссылки, drag resize/up/cancel в native приложении."
+        },
+        {
+          "label": "Исходное поведение и public regression tests",
+          "state": "pass",
+          "note": "До production переноса: 64 существующих journal/Markdown tests и 38 новых public TableGrid scenarios в 5 файлах passed. Общий controlled parent без копии table algorithms. /tmp/dnd-table-grid-baseline.log, /tmp/dnd-table-grid-public-before.log. Исправлены только предположения стенда о DOM имени и native/React bubbling; исходных дефектов для исправления не обнаружено."
+        },
+        {
+          "label": "Сохранение функций, DOM и hooks",
+          "state": "pass",
+          "note": "69 AST/structural checks: обработчики, toolbar/colgroup/thead/cell DOM/keys/refs/effect и порядок hooks сохранены. 29 файлов byte-identical, включая table.ts/Editor/Markdown/locales. /tmp/dnd-table-grid-review.json. Новых reset/permission guards/listeners/effects нет; PointerCancel и dirty link insert прежние."
+        },
+        {
+          "label": "Типы и ESLint изменённых модулей",
+          "state": "pass",
+          "note": "tsc --noEmit и targeted ESLint exit 0. /tmp/dnd-table-grid-typecheck.log, /tmp/dnd-table-grid-lint.log. После уточнения scope DOM queries в тесте лимита будет полный CI."
+        },
+        {
+          "label": "Целевые проверки и полный CI",
+          "state": "pass",
+          "note": "102/102 targeted tests (13 файлов). Единственный промежуточный сбой — 5s timeout на 5000 строк; scoped toolbar queries и локальный 30s timeout, повтор 6/6 и 102/102 pass. Полный CI exit 0: 735 Rust / 1066 frontend (125 файлов) / 16 workboard, fmt/Clippy/boundaries/bindings/Prettier/ESLint/TS pass. /tmp/dnd-table-grid-full-ci.log."
+        },
+        {
+          "label": "Production build",
+          "state": "pass",
+          "note": "tsc --noEmit + vite build exit 0. /tmp/dnd-table-grid-build.log. Прежний warning chunks >500 kB; local release readiness pass с прежним отсутствующим updater pubkey для выпуска. Native приложение не запускалось."
+        },
+        {
+          "label": "README и данные доски",
+          "state": "pass",
+          "note": "README описывает ответственность 8 production modules, hook/effect/ref/resize invariants и controlled public tests. Prettier, 11 local README links, JSON formatting/unique IDs/taskId/optionId/16 task files и git diff --check pass. /tmp/validate-table-grid.mjs."
+        },
+        {
+          "label": "Отдельный коммит среза",
+          "state": "pass",
+          "note": "0cc915620b3004e48af99f1d1787354a4b7efa19 — Modularize journal table editing and presentation. 15 source/test/README файлов, без протокола/backend/deps/i18n. Проверки до коммита; LEFTHOOK=0 разово по lefthook.yml, signing/автор не переопределялись. Push не выполнялся."
+        }
+      ],
+      "createdAt": "2026-11-29T22:29:36.094Z",
+      "updatedAt": "2026-11-29T22:49:35.316Z"
+    },
+    {
       "id": "t-d5536c77",
       "title": "Журнал: переводы RU/EN диалога ссылок",
       "description": "Согласован n-ff04b0ddf924, fix-journal-picker-translations. Ровно 7 согласованных ключей journal.linkTargets.{elements,compendium,journal,map,character,board} и compendiumPick.select в RU/EN; логика LinkPickerDialog/query/прав/Markdown/пакетов не меняется. До исправления public RU/EN regressions с падением: вкладки/4 prefixes/combobox label/placeholder, выбор и вставка/закрытие с восстановлением EN после tests. Старые insertion tests обновить с raw fallback на English label, README. Целевые journal/Markdown/locales, TS/ESLint/Prettier/JSON/key checks, один полный CI+build и отдельный коммит с хешем; verify/manual владельцем.\n\nВыполнен fix-journal-picker-translations: ровно 7 согласованных ключей/значений добавлены в каждый RU/EN locale, остальные строки/ключи не изменены. Подписи вкладок, 4 prefixes, accessible label combobox и placeholder локализованы. Логика LinkPickerDialog/query/выбора/Markdown/ref неизменна; 26 файлов byte-identical. 10 public регрессий воспроизведены на исходнике (10 failed/57 passed), после исправления 67/67 targeted; язык после каждого теста восстанавливается EN. JSON/key consistency, TS/ESLint/Prettier pass. Полный CI 735 Rust / 1028 frontend / 16 workboard и build pass. Отдельный коммит 66f1cbedaefc337cfcb5038fc353220879fe8bb7. Verify/manual native владельцем.",
@@ -2139,7 +2214,7 @@
         {
           "label": "Коммиты после каждого среза",
           "state": "pass",
-          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-d5536c77 имеет отдельный коммит 66f1cbedaefc337cfcb5038fc353220879fe8bb7; предыдущие journal refactor — 331f634, membership fix — 385d990, initiative — 06ee5d0, chat — 8233bba. Хеши записаны в карточках."
+          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-010af376 имеет отдельный коммит 0cc915620b3004e48af99f1d1787354a4b7efa19; предыдущие picker translations — 66f1cbe, editor — 331f634, membership — 385d990, initiative — 06ee5d0. Хеши в карточках."
         },
         {
           "label": "MapView: drop и создание токенов",
@@ -2149,7 +2224,7 @@
         {
           "label": "Следующий план аудита frontend",
           "state": "pending",
-          "note": "n-ca22a7854be1: TableGrid — отдельные cell/keyboard/clipboard и resize hooks, Toolbar/Columns/Row/Cell и Cell types; сохранить порядок state/refs/root insert effect и поведение, общий MIN_WIDTH/table helpers/Markdown. Альтернатива — только UI модули. До ответа только чтение/подготовка; код следующего среза не менялся."
+          "note": "n-971533fbea38: PluginsView — единый локальный controller/commands, pure menu builder и installed/bundled/confirmation UI. Сохранить отличия canManage/canEdit, guards/remote/drag/errors/ConfirmButton lifetime. Альтернатива — только menu/UI. До ответа чтение/подготовка; код следующего среза не менялся."
         },
         {
           "label": "MediaFolderView: модули и rename",
@@ -2190,10 +2265,15 @@
           "label": "Журнал: переводы ссылок RU/EN",
           "state": "pass",
           "note": "t-d5536c77 / 66f1cbe: 7 недостающих ключей в RU/EN, остальные строки/логика сохранены. 10 red→green, 67 targeted / 5 grouped preservation checks; full CI 735/1028/16 и build pass. Verify/manual pending, аудит doing."
+        },
+        {
+          "label": "Таблица журнала: контроллеры и UI-модули",
+          "state": "pass",
+          "note": "t-010af376 / 0cc9156: TableGrid 331→71, cell/resize hooks, 4 views, общие types. 38 public до/после, 102 targeted, 69 preservation checks / 29 byte-identical файлов. Full CI 735/1066/16 и build pass; verify/manual pending, аудит doing."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-11-29T22:24:27.609Z"
+      "updatedAt": "2026-11-29T22:49:35.832Z"
     },
     {
       "id": "t-bbf940b9",

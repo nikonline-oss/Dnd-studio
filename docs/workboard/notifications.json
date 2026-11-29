@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-971533fbea38",
+      "kind": "question",
+      "title": "Следующий срез: модули навигатора PluginsView",
+      "description": "После TableGrid предлагаю PluginsView.tsx (343 строки): selectors/query/четыре mutations, local drag/menu/deleting state, menu builder, installed rows, bundled list и uninstall confirmation в одном файле. Прочитаны весь PluginsView и оба его тестовых файла, PluginSettingsView/тесты, IPC install adapters, useRemote, pluginPalette/theme parser и тесты темы, ConfirmButton и ContextMenu. Начало только после CI/build и отдельного коммита t-010af376; до ответа — чтение/подготовка.\n\nПлан:\n1. PluginsView оставить координатором: useTranslation/lang, usePluginNavigator и сборка прежнего NavSection/empty/drop hints/errors/context menu. usePluginNavigator содержит прежние selection/settings/campaign/remote/snapshot selectors, bundled query, submit и три install mutations, три local state в прежнем порядке и обработчики drag/openMenu. Query key ['pluginBundled'], queryFn и отсутствие enabled/retry tweaks сохраняются; новые effects/timers/cache invalidation не вводить.\n2. Сохранить canManage: GM/co-GM и local/online либо hosted reconnecting. Аналогичный canEdit PluginSettingsView отличается и НЕ объединяется с этим правилом; настройки правил/effects не трогать. NotInstalled по-прежнему исключает только совпадение id+version; system/toDelete/selectedTheme берутся из прежних источников. Busy = четыре прежних pending флага, не добавлять canManage/busy guards в места, где их не было.\n3. Локальные общие menu/commands contracts в pluginNavigatorTypes.ts, DTO через существующие PluginDto/BundledPlugin. Одинаковые команды set_system_plugin/uninstall_plugin и palette toggle из row/context/confirmation используют общие callbacks контроллера. Guards/disabled/подтверждение остаются у вызывающих UI/menu; palette toggle использует прежний selectedTheme и updateSettings, без submit. Чистый pluginMenuItems.ts получает текущие данные/callbacks/t/lang и строит прежние элементы, порядок, guards и Refresh с void refetch.\n4. Stateless InstalledPluginRow, BundledPlugins и PluginRemovalConfirm получают текущие данные/callbacks. Сохранить DOM/aria/keys/badges, unsigned trust, labelText, menu target, palette button, условия system protection/GM. ConfirmButton остаётся тем же экземпляром в row key=plugin.id; его armed state/timer/blur не переносить и не заменять новым подтверждением. Отдельный context uninstall alertdialog сохраняет autofocus, Escape/cancel, busy guard, submit затем setDeleting(null), без ожидания результата.\n5. Drag handlers сохраняют display:contents root, Files guard/dropEffect/capture hint/relatedTarget contains, сброс dropping до canManage, выбор первого case-insensitive .dndplugin, file.arrayBuffer→Uint8Array→number[], fire-and-forget mutate. Busy guard/новая очередь/валидация/новая обработка ошибок file.arrayBuffer не добавляются. Error lines/их приоритет и прежнее возможное повторное отображение installFile error сохраняются; не смешивать их с ошибкой installBytes.\n6. До production переноса: existing plugin/theme/selection tests и общий controlled IPC/QueryClient стенд для public PluginsView сценариев: роли/remote states (включая hosted reconnecting), id/version filtering, install bundled/file cancellation/rejection, pending blockers, system switch/protection, row vs context uninstall/cancel/Escape, palette выбрать/сбросить локально, меню/refresh/координаты, drag hint/leave/первый подходящий файл/bytes/read-only. Сценарии проходят на исходнике и после; исходный дефект — отдельный вопрос до исправления.\n7. Сравнить hooks/query/mutation options, callback/packet bodies, DOM/keys/errors/guards и состояние ConfirmButton до/после. Targeted tests/types/lint/format/README, один полный CI+production build, отдельный source commit с хешем в карточке, verify/manual владельцем. Backend/protocol/catalog installation/подписи/theme parser/settings/i18n/deps/design/права в ядре вне среза.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "plugins-controller-menu-and-views",
+          "label": "Контроллер, меню и UI-модули",
+          "description": "Рекомендую: единый локальный controller и команды, отдельные menu/rows/bundled/confirmation; сохранить прежние различия guards и remote policy.",
+          "recommended": true
+        },
+        {
+          "id": "plugins-menu-and-views-only",
+          "label": "Пока только меню и UI",
+          "description": "Вынести menu builder и три представления; все hooks/state/mutations/drag handlers оставить у PluginsView до отдельного согласования.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другой приоритет или ожидаемое поведение — уточню до кода.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-29T22:49:35.796Z",
+      "updatedAt": "2026-11-29T22:49:35.796Z"
+    },
+    {
       "id": "n-ca22a7854be1",
       "kind": "question",
       "title": "Следующий срез: модули таблицы журнала TableGrid",
@@ -27,16 +64,24 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "table-grid-controllers-and-views",
+        "text": "",
+        "answeredAt": "2026-11-29T22:25:44.835Z"
+      },
+      "resolution": {
+        "note": "Принят вариант table-grid-controllers-and-views. Работа по t-010af376: сначала исходные и public controlled TableGrid tests, затем два hooks и четыре UI-модуля, без изменения поведения/модели/протокола. Insert effect у root, порядок state/ref/effect и синхронный editingRef сохраняются. Resize preview переиспользует MIN_WIDTH. Один полный CI/build, отдельный коммит, verify/manual владельцем. Повторная доставка ID сверяет карточку/хеш и продолжает незавершённое, не повторяя выполненное.\n\nВыполнен table-grid-controllers-and-views: TableGrid 331→71 строк; useTableCellEditor и useTableColumnResize, stateless Toolbar/Columns/Row/Cell, общий Cell/TableGridProps. Сохранены внешний контракт, DOM/aria/keys, keyboard/clipboard/toolbar/resize callbacks, синхронный editingRef, прежний порядок 3 state/3 ref и root effect [insertIntoActive]. MIN_WIDTH=40 переиспользуется из table.ts, остальные алгоритмы/лимиты не менялись. 69 AST/structural checks; 29 файлов byte-identical. 64 исходных теста и 38 новых public scenarios прошли до переноса; 102/102 targeted после. TS/ESLint/Prettier pass. Полный CI 735 Rust / 1066 frontend / 16 workboard и production build pass. Отдельный коммит 0cc915620b3004e48af99f1d1787354a4b7efa19. Verify/manual native владельцем. Повторная доставка этого ID не повторяет завершённые действия.",
+        "at": "2026-11-29T22:49:35.571Z"
+      },
       "delivery": {
-        "state": "not_required",
-        "attempts": 0,
-        "error": ""
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-29T22:25:45.418Z"
       },
       "createdAt": "2026-11-29T22:24:27.569Z",
-      "updatedAt": "2026-11-29T22:24:27.569Z"
+      "updatedAt": "2026-11-29T22:49:35.572Z"
     },
     {
       "id": "n-ff04b0ddf924",
