@@ -1,10 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { mockIPC } from '@tauri-apps/api/mocks';
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import { PluginsView } from './PluginsView';
-import type { IntentEnvelope, Role, Snapshot } from '@/shared/ipc/client';
+import { deferred, setupPluginNavigator } from './pluginNavigatorTestSetup';
+import type { IntentOutcome, Role, Snapshot } from '@/shared/ipc/client';
 import { useSelection } from '@/shared/state/selection';
 
 const snapshot: Snapshot = {
@@ -77,43 +75,42 @@ const snapshot: Snapshot = {
   ],
 };
 function setup(role: Role = 'gm', pending = false) {
-  const sent: IntentEnvelope[] = [];
-  const calls: string[] = [];
-  let release = () => {};
-  const waiting = new Promise<{ status: 'accepted'; seq: number }>((resolve) => {
-    release = () => {
-      resolve({ status: 'accepted', seq: 2 });
-    };
+  const waiting = deferred<IntentOutcome>();
+  const f = setupPluginNavigator({
+    role,
+    snapshot,
+    info: { name: 'C', path: '/menus', user_id: 'u', role },
+    queryConfig: { defaultOptions: { queries: { retry: false, staleTime: Infinity } } },
+    respond: (cmd) => {
+      if (cmd === 'plugin_bundled')
+        return [{ id: 'extra', name: 'Extra', version: '1.0.0', kind: 'system', license: 'MIT' }];
+      if (cmd === 'compendium_list')
+        return [
+          {
+            id: 'monsters',
+            plugin_id: 'system',
+            name: 'Monsters',
+            entry_type: 'monster',
+            count: 3,
+          },
+        ];
+      if (
+        pending &&
+        ['plugin_install_bundled', 'plugin_install_file', 'submit_intent'].includes(cmd)
+      )
+        return waiting.promise;
+      return undefined;
+    },
   });
-  mockIPC((cmd, args) => {
-    calls.push(cmd);
-    if (cmd === 'get_snapshot') return snapshot;
-    if (cmd === 'campaign_current') return { name: 'C', path: '/menus', user_id: 'u', role };
-    if (cmd === 'remote_current') return null;
-    if (cmd === 'plugin_bundled')
-      return [{ id: 'extra', name: 'Extra', version: '1.0.0', kind: 'system', license: 'MIT' }];
-    if (cmd === 'compendium_list')
-      return [
-        { id: 'monsters', plugin_id: 'system', name: 'Monsters', entry_type: 'monster', count: 3 },
-      ];
-    if (cmd === 'plugin_install_bundled' || cmd === 'plugin_install_file')
-      return pending ? waiting : { status: 'accepted', seq: 2 };
-    if (cmd === 'submit_intent') {
-      sent.push((args as { envelope: IntentEnvelope }).envelope);
-      return pending ? waiting : { status: 'accepted', seq: 2 };
-    }
-    throw new Error(cmd);
-  });
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, staleTime: Infinity } },
-  });
-  render(
-    <QueryClientProvider client={client}>
-      <PluginsView />
-    </QueryClientProvider>,
-  );
-  return { sent, calls, release, client };
+  return {
+    ...f,
+    calls: f.commands,
+    release: () => {
+      waiting.resolve({ status: 'accepted', seq: 2 });
+    },
+  };
 }
+
 afterEach(() => {
   useSelection.getState().reset();
   localStorage.clear();

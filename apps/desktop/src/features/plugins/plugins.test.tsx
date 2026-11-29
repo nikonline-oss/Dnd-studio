@@ -1,93 +1,15 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { mockIPC } from '@tauri-apps/api/mocks';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { PluginsView } from './PluginsView';
-import type {
-  BundledPlugin,
-  CampaignInfo,
-  IntentEnvelope,
-  IntentOutcome,
-  PluginDto,
-  Role,
-  RemoteInfo,
-  Snapshot,
-} from '@/shared/ipc/client';
-
-const plugin = (id: string, kind: PluginDto['kind'], name: string): PluginDto => ({
-  id,
-  version: '0.1.0',
-  kind,
-  name: { ru: name, en: name },
-  license: 'MIT',
-  attribution: null,
-  archive_sha256: 'a'.repeat(64),
-  system: null,
-});
-
-const BUNDLED: BundledPlugin[] = [
-  { id: 'srd5', name: 'SRD 5.2', version: '0.1.0', kind: 'system', license: 'CC-BY-4.0' },
-  { id: 'generic-d6', name: 'Generic 2d6', version: '0.1.0', kind: 'system', license: 'MIT' },
-];
+import { setupPluginNavigator } from './pluginNavigatorTestSetup';
+import type { IntentOutcome, Role, RemoteInfo } from '@/shared/ipc/client';
 
 function setup(
   role: Role = 'gm',
   remote: RemoteInfo | null = null,
   installResult: IntentOutcome = { status: 'accepted', seq: 2 },
 ) {
-  const snapshot: Snapshot = {
-    seq: 1,
-    campaign: { name: 'C', description: '', version: 1 },
-    maps: [],
-    tokens: [],
-    characters: [],
-    users: [],
-    journal: [],
-    journal_folders: [],
-    assets: [],
-    fog: [],
-    combats: [],
-    combatants: [],
-    chat: [],
-    plugins: [plugin('srd5', 'system', 'SRD 5.2'), plugin('dark', 'theme', 'Dark')],
-    system_plugin: 'srd5',
-    boards: [],
-    board_nodes: [],
-    board_edges: [],
-    zones: [],
-    triggers: [],
-  };
-  const info: CampaignInfo = { name: 'C', path: '/c', user_id: 'u1', role };
-  const sent: IntentEnvelope[] = [];
-  const calls: { cmd: string; args: unknown }[] = [];
-  mockIPC((cmd, args) => {
-    calls.push({ cmd, args });
-    switch (cmd) {
-      case 'get_snapshot':
-        return snapshot;
-      case 'campaign_current':
-        return info;
-      case 'remote_current':
-        return remote;
-      case 'plugin_bundled':
-        return BUNDLED;
-      case 'plugin_install_bundled':
-      case 'plugin_install_bytes':
-        return installResult;
-      case 'submit_intent':
-        sent.push((args as { envelope: IntentEnvelope }).envelope);
-        return { status: 'accepted', seq: 2 };
-      default:
-        throw new Error(`unexpected command ${cmd}`);
-    }
-  });
-  const view = render(
-    <QueryClientProvider client={new QueryClient()}>
-      <PluginsView />
-    </QueryClientProvider>,
-  );
-  return { sent, calls, container: view.container };
+  return setupPluginNavigator({ role, remote, installResult });
 }
 
 describe('PluginsView', () => {
