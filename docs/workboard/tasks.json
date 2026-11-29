@@ -2,6 +2,65 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-d5536c77",
+      "title": "Журнал: переводы RU/EN диалога ссылок",
+      "description": "Согласован n-ff04b0ddf924, fix-journal-picker-translations. Ровно 7 согласованных ключей journal.linkTargets.{elements,compendium,journal,map,character,board} и compendiumPick.select в RU/EN; логика LinkPickerDialog/query/прав/Markdown/пакетов не меняется. До исправления public RU/EN regressions с падением: вкладки/4 prefixes/combobox label/placeholder, выбор и вставка/закрытие с восстановлением EN после tests. Старые insertion tests обновить с raw fallback на English label, README. Целевые journal/Markdown/locales, TS/ESLint/Prettier/JSON/key checks, один полный CI+build и отдельный коммит с хешем; verify/manual владельцем.\n\nВыполнен fix-journal-picker-translations: ровно 7 согласованных ключей/значений добавлены в каждый RU/EN locale, остальные строки/ключи не изменены. Подписи вкладок, 4 prefixes, accessible label combobox и placeholder локализованы. Логика LinkPickerDialog/query/выбора/Markdown/ref неизменна; 26 файлов byte-identical. 10 public регрессий воспроизведены на исходнике (10 failed/57 passed), после исправления 67/67 targeted; язык после каждого теста восстанавливается EN. JSON/key consistency, TS/ESLint/Prettier pass. Полный CI 735 Rust / 1028 frontend / 16 workboard и build pass. Отдельный коммит 66f1cbedaefc337cfcb5038fc353220879fe8bb7. Verify/manual native владельцем.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "bug",
+      "files": [
+        "apps/desktop/src/features/journal/LinkPickerDialog.i18n.test.tsx",
+        "apps/desktop/src/features/journal/JournalEditor.insert.test.tsx",
+        "apps/desktop/src/features/journal/README.md",
+        "apps/desktop/src/shared/i18n/locales/en.json",
+        "apps/desktop/src/shared/i18n/locales/ru.json"
+      ],
+      "checks": [
+        {
+          "label": "Эталон и воспроизведение регрессий",
+          "state": "pass",
+          "note": "Исходные 57/57 (8 файлов journal/Markdown/locales). До изменения JSON десять новых public RU/EN regressions упали, все 57 прежних прошли: 10 failed/57 passed (67, 9 файлов). /tmp/dnd-journal-i18n-baseline.log и -red.log."
+        },
+        {
+          "label": "Целевые тесты после перевода",
+          "state": "pass",
+          "note": "67/67, 9 файлов после изменения JSON. Все 10 red→green: вкладки, prefixes 4 элементов, compendium label/placeholder, выбор/Markdown/close в RU/EN. Язык восстанавливается EN после каждого нового теста. Existing insertion tests используют English label. /tmp/dnd-journal-i18n-targeted.log."
+        },
+        {
+          "label": "Границы перевода и сохранение логики",
+          "state": "pass",
+          "note": "5 grouped preservation checks: ровно 7 новых ключей/согласованных значений в каждом locale; все прочие JSON значения/ключи неизменны. Existing insertion test отличается только двумя English labels. 26 файлов byte-identical, включая LinkPickerDialog/Editor/Markdown/query/ref/i18n runtime. /tmp/dnd-journal-i18n-review.json."
+        },
+        {
+          "label": "TypeScript, ESLint и Prettier",
+          "state": "pass",
+          "note": "Target typecheck, ESLint journal, Prettier changed JSON/tests/README и git diff --check exit 0. Locale key consistency включён в Vitest. /tmp/dnd-journal-i18n-types.log, -lint.log и -format-check.log."
+        },
+        {
+          "label": "Полный CI и production build",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh exit 0: 735 Rust, 1028 frontend (120 файлов), 16 workboard; fmt/Clippy/boundaries/bindings/Prettier/ESLint/TS pass. Production build exit 0. /tmp/dnd-journal-i18n-full-ci.log и /tmp/dnd-journal-i18n-build.log. Прежний chunk >500 kB warning; release check допускает local work, updater pubkey для release ещё отсутствует. Native приложение не запускалось."
+        },
+        {
+          "label": "Ручная приёмка переводов ссылок",
+          "state": "pending",
+          "note": "Установленное приложение, RU и EN: вкладки Elements/Compendia, prefixes записи/карты/персонажа/доски, accessible label compensium select и placeholder, выбор/вставка Markdown/закрытие. Public tests pass; native запуск недоступен. Done отмечает владелец."
+        },
+        {
+          "label": "Отдельный коммит среза",
+          "state": "pass",
+          "note": "66f1cbedaefc337cfcb5038fc353220879fe8bb7 — Translate journal link picker controls in RU and EN. 5 файлов JSON/tests/README; проверки до коммита. LEFTHOOK=0 разово по lefthook.yml, signing не переопределялся. Push этим срезом не выполнялся."
+        },
+        {
+          "label": "README и данные доски",
+          "state": "pass",
+          "note": "Prettier pass, 16 ссылок на модули README существуют. JSON соответствует JsonStore, уникальные ID/taskId/optionId и 5 файлов карточки проверены; git diff --check pass. /tmp/validate-journal-i18n.mjs. README описывает отдельно согласованный перевод и public red→green."
+        }
+      ],
+      "createdAt": "2026-11-29T22:07:43.647Z",
+      "updatedAt": "2026-11-29T22:24:27.021Z"
+    },
+    {
       "id": "t-e013fd0e",
       "title": "Журнал: модули Editor/UI и общий update request",
       "description": "Согласован n-835444c41836, journal-editor-modules-and-shared-update. JournalEditor оболочка, Editor со всеми state/refs/autosave/effects одним блоком в JournalEntryEditor; Header/Pickers/Actions/Conflict/Content и общие Content/debounce types с совместимым reexport. Shared journalUpdateRequest из Intent для saveText/metadata Editor и rename/access library: nullish 4 поля и optional table undefined omitted/null/object preserved. Сохранить DOM/keys/hooks/query/mutation/roles/draft/inflight identity/conflict/2000ms/unmount/version/UUID/deletion/pickers/ref/table lifetime; без изменения TableGrid/CodeMirror/sanitizer/import/export/backend/протокола/зависимостей/дизайна. Сначала baseline/public сценарии до production изменений; исходные дефекты отдельно согласовать. Затем targeted/source/types/lint/README, один полный CI+build, отдельный коммит с хешем; verify/manual приёмка владельцем.\n\nВыполнен journal-editor-modules-and-shared-update. JournalEditor 319→16 строк, Editor 154, 5 stateless UI views 37–88 и общие Content/ref/debounce contracts. Все 6 state/2 ref/3 effects/cleanup/autosave/conflict остаются вместе; DOM/keys/версии/draft identity/preview/roles/pickers/ref/active table cell/deletion/error прежние. Shared journalUpdateRequest 24 строки переиспользуется в 4 местах Editor/library, сохраняя nullish fields/false/empty/optional table и явный content version. 38 новых public сценариев прошли до/после; 129 targeted, 30 source checks и 19 packet probes, 30 других файлов byte-identical. Полный CI 735 Rust / 1018 frontend / 16 workboard и build pass. Отдельный коммит 331f634bdc113c64ed0e1c2a1a12a8d7319c1d39. Исходные 7 отсутствующих переводов LinkPickerDialog сохранены, исправление предложено отдельно. Verify/manual native владельцем.",
@@ -63,7 +122,7 @@
         {
           "label": "Ручная приёмка редактора журнала",
           "state": "pending",
-          "note": "Установленное приложение: текст/таблица, 4 роли/shared edit, preview/rename/visibility/checkbox/delete, debounce/inflight/version/conflict/apply/discard/unmount, picture/element/compendium insertion/ref/активная table cell/закрытие picker. Native CodeMirror/focus/GPU запуск недоступен; public tests и реальный CodeEditor test pass. Исходные 7 отсутствующих переводов сохранены до отдельного решения. Done отмечает владелец."
+          "note": "Установленное приложение: текст/таблица, 4 роли/shared edit, preview/rename/visibility/checkbox/delete, debounce/inflight/version/conflict/apply/discard/unmount, picture/element/compendium insertion/ref/активная table cell/закрытие picker. Native CodeMirror/focus/GPU запуск недоступен; public tests и реальный CodeEditor test pass. Исходные 7 отсутствующих переводов сохранены до отдельного решения. Done отмечает владелец. Переводы picker уже исправлены отдельно: 66f1cbe, t-d5536c77; прежнее сохранение отсутствующих ключей относится к 331f634."
         },
         {
           "label": "Отдельный коммит среза",
@@ -74,10 +133,15 @@
           "label": "README и данные доски",
           "state": "pass",
           "note": "Prettier pass, 15 ссылок на модули README существуют. JSON соответствует JsonStore, уникальные ID/taskId/optionId и 19 файлов карточки проверены; git diff --check pass. /tmp/validate-journal.mjs. README описывает autosave/ref/lifetime/optional table и исходные отсутствующие переводы."
+        },
+        {
+          "label": "Отдельное исправление отсутствующих переводов",
+          "state": "pass",
+          "note": "Сохранённые в 331f634 отсутствующие 7 ключей RU/EN исправлены по n-ff04b0ddf924 отдельным t-d5536c77, 66f1cbedaefc337cfcb5038fc353220879fe8bb7. Logic/query/Markdown прежние. 10 red→green, 67 targeted, full CI 735/1028/16 и build pass. Ручная приёмка владельцем."
         }
       ],
       "createdAt": "2026-11-29T21:29:24.567Z",
-      "updatedAt": "2026-11-29T21:53:13.893Z"
+      "updatedAt": "2026-11-29T22:24:27.052Z"
     },
     {
       "id": "t-e98ce7c4",
@@ -2075,7 +2139,7 @@
         {
           "label": "Коммиты после каждого среза",
           "state": "pass",
-          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-e013fd0e имеет отдельный коммит 331f634bdc113c64ed0e1c2a1a12a8d7319c1d39; предыдущие membership fix — 385d990, initiative refactor — 06ee5d0, chat — 8233bba, BoardList — ea646ea. Хеши записаны в карточках."
+          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-d5536c77 имеет отдельный коммит 66f1cbedaefc337cfcb5038fc353220879fe8bb7; предыдущие journal refactor — 331f634, membership fix — 385d990, initiative — 06ee5d0, chat — 8233bba. Хеши записаны в карточках."
         },
         {
           "label": "MapView: drop и создание токенов",
@@ -2085,7 +2149,7 @@
         {
           "label": "Следующий план аудита frontend",
           "state": "pending",
-          "note": "n-ff04b0ddf924: отдельное исправление 7 отсутствующих RU/EN переводов LinkPickerDialog/compendium placeholder с public red→green; поведение/query/Markdown прежние. Альтернатива — отложить и выбрать следующий архитектурный участок либо уточнить формулировки. До ответа только чтение/подготовка, locale fix не вносился."
+          "note": "n-ca22a7854be1: TableGrid — отдельные cell/keyboard/clipboard и resize hooks, Toolbar/Columns/Row/Cell и Cell types; сохранить порядок state/refs/root insert effect и поведение, общий MIN_WIDTH/table helpers/Markdown. Альтернатива — только UI модули. До ответа только чтение/подготовка; код следующего среза не менялся."
         },
         {
           "label": "MediaFolderView: модули и rename",
@@ -2121,10 +2185,15 @@
           "label": "Журнал: Editor/UI и общий update",
           "state": "pass",
           "note": "t-e013fd0e / 331f634: JournalEditor 319→16, Editor 154, 5 stateless views/types и shared update в 4 местах. 129 targeted / 30 source / 19 packet probes; full CI 735/1018/16 и build pass. Verify/manual pending, аудит doing; отсутствие 7 переводов выделено отдельно."
+        },
+        {
+          "label": "Журнал: переводы ссылок RU/EN",
+          "state": "pass",
+          "note": "t-d5536c77 / 66f1cbe: 7 недостающих ключей в RU/EN, остальные строки/логика сохранены. 10 red→green, 67 targeted / 5 grouped preservation checks; full CI 735/1028/16 и build pass. Verify/manual pending, аудит doing."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-11-29T21:53:14.402Z"
+      "updatedAt": "2026-11-29T22:24:27.609Z"
     },
     {
       "id": "t-bbf940b9",

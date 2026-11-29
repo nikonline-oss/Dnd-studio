@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-ca22a7854be1",
+      "kind": "question",
+      "title": "Следующий срез: модули таблицы журнала TableGrid",
+      "description": "После переводов предлагаю TableGrid.tsx (331 строк): вместе находятся active/edit/ref, keyboard/clipboard, link insertion effect, pointer resize, toolbar/columns/rows/cell DOM. Прочитаны весь TableGrid, table.ts/test, JournalContent/Editor/тесты вставок и таблицы, Markdown и тип JournalTable; иных public UI tests TableGrid пока нет. Начало после CI/build и отдельного коммита t-d5536c77; до ответа только чтение/подготовка.\n\nПлан:\n1. Сохранить внешний TableGrid Props: table/editable/onChange/insertIntoActive/onInserted; JournalEditor/autosave и модель JournalTable не менять. Общий локальный Cell {row,col} и нужные contracts вынести в tableGridTypes.ts, без параллельных DTO. В root остаются useTranslation, координация и прежний effect вставки link.\n2. useTableCellEditor владеет active/editing, editingRef/grid ref и прежними at/clamp/move/focus/commit, onGridKey/onEditKey/copy/paste. SetEditing сначала синхронно обновляет ref, затем state: blur после Escape/Enter не должен повторять запись. Клавиши/порядок preventDefault/guards и onChange(setCell/pasteBlock) копируются, без новых permission/pending/reset правил. State не сбрасывается при обновлении table/editable, кроме прежних обработчиков.\n3. useTableColumnResize владеет resizing ref/liveWidth и start/move/end/widthOf. Hook вызывается после cell hook, effect insert остаётся после обоих — сохранить суммарный порядок трёх state, трёх ref и effect. Pointer capture/preventDefault/stopPropagation, grab col/startX/startWidth, preview и final mutation прежние. Preview использует общий MIN_WIDTH=40 из table.ts; max/round остаются только у resizeColumn. PointerCancel по-прежнему вызывает endResize и commit; не добавлять window listeners/cleanup/cancel-on-blur без отдельного решения.\n4. Stateless TableToolbar, TableColumns (colgroup+thead через Fragment), TableRow и TableCell получают текущие table/controllers/t/handlers. Сохранить DOM/aria/role/keys/style/порядок, maxLength 200 у имени колонки, row/col indices и formula class. focusAtEnd и hasMarkup перенести к TableCell с прежним поведением. Не добавлять DOM wrappers внутрь table и новые ключи, которые сбросят editor/focus.\n5. Переиспользовать имеющиеся table.ts методы/лимиты и Markdown; не создавать ещё один набор table operations. Toolbar по-прежнему задаёт insert/delete позиции и перемещает/ограничивает selection; последняя колонка остаётся. Copy — одна active cell, paste — прежний block/расширение/limits, read-only guards прежние. Enter/Tab/Shift+Tab/Escape/blur, Shift+Enter и буквенный ввод сохраняют семантику; диапазоны, формулы, новый wrapping/navigation/validation не вводить.\n6. Link insertion effect остаётся у root, deps только [insertIntoActive]: при непустом значении берёт прежнюю текущую table/active cell, вызывает onChange и onInserted один раз. Новых guards по editable/editing и новых dependencies не добавлять. Реальные JournalContent/CodeEditor/Markdown, i18n, backend/протокол/import/export/зависимости/дизайн не менять.\n7. До переноса — исходные journal/table/Markdown tests и public TableGrid сценарии: editable/read-only, click/dblclick/active/caret/focus, клавиши/границы/пустая таблица, commit/no-op/Escape+blur, clipboard/пустой paste/limits, toolbar insert/delete/rename/disabled и selection, picked link в active cell/потребление, resize capture/preview/min/final max/round/up/cancel, свежие table props без потери dirty state. Общий controlled grid test setup, без копирования table алгоритмов в assertions. Исходный дефект — отдельное уведомление до исправления.\n8. После переноса сравнить тела функций/DOM/keys/hooks/deps/effect/refs/callbacks с исходником и таблицу snapshots/onChange после public действий. Целевые tests/TS/ESLint/Prettier/README, один полный CI+build, отдельный коммит с хешем, verify/manual владельцем. Контроллеры содержат только локальный UI state и не создают query/mutation/timers.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "table-grid-controllers-and-views",
+          "label": "Контроллеры и UI-модули",
+          "description": "Рекомендую: разнести редактирование/keyboard/clipboard, resize и четыре тесно связанные представления; сохранить поведение и существующие table helpers.",
+          "recommended": true
+        },
+        {
+          "id": "table-grid-view-modules-only",
+          "label": "Пока только UI-модули",
+          "description": "Выделить Toolbar/Columns/Row/Cell, оставив state/refs/handlers/effect у TableGrid до отдельного согласования.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другой приоритет или ожидаемое поведение — уточню до кода.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-29T22:24:27.569Z",
+      "updatedAt": "2026-11-29T22:24:27.569Z"
+    },
+    {
       "id": "n-ff04b0ddf924",
       "kind": "question",
       "title": "Журнал: добавить отсутствующие переводы диалога ссылок?",
@@ -27,16 +64,24 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "fix-journal-picker-translations",
+        "text": "",
+        "answeredAt": "2026-11-29T22:07:01.178Z"
+      },
+      "resolution": {
+        "note": "Принят fix-journal-picker-translations: добавляю ровно семь согласованных RU/EN ключей для LinkPickerDialog. Срез Editor завершён CI/build и коммитом 331f634bdc113c64ed0e1c2a1a12a8d7319c1d39. Сначала public RU/EN регрессии с падением на исходнике, затем JSON/ожидания/README, targeted/типы/линтер, один полный CI/build и отдельный коммит. Логика dialog/query/прав/Markdown не меняется. Повторная доставка проверяет карточку/коммит и не повторяет сделанное.\n\nВыполнен fix-journal-picker-translations: ровно 7 согласованных ключей/значений добавлены в каждый RU/EN locale, остальные строки/ключи не изменены. Подписи вкладок, 4 prefixes, accessible label combobox и placeholder локализованы. Логика LinkPickerDialog/query/выбора/Markdown/ref неизменна; 26 файлов byte-identical. 10 public регрессий воспроизведены на исходнике (10 failed/57 passed), после исправления 67/67 targeted; язык после каждого теста восстанавливается EN. JSON/key consistency, TS/ESLint/Prettier pass. Полный CI 735 Rust / 1028 frontend / 16 workboard и build pass. Отдельный коммит 66f1cbedaefc337cfcb5038fc353220879fe8bb7. Verify/manual native владельцем. Повторная доставка этого ID не повторяет завершённые действия.",
+        "at": "2026-11-29T22:24:27.310Z"
+      },
       "delivery": {
-        "state": "not_required",
-        "attempts": 0,
-        "error": ""
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-29T22:07:01.658Z"
       },
       "createdAt": "2026-11-29T21:53:14.370Z",
-      "updatedAt": "2026-11-29T21:53:14.370Z"
+      "updatedAt": "2026-11-29T22:24:27.310Z"
     },
     {
       "id": "n-835444c41836",
