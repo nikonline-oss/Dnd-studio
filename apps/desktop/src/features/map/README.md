@@ -1,5 +1,22 @@
 # Сцена карты
 
+## Общие запросы обновления карты
+
+[mapUpdateRequest.ts](../../shared/game/mapUpdateRequest.ts) используется восемью
+путями: четыре в `MapList.tsx`, `GridForm.tsx`, `MapDescription.tsx`, map ветка
+`../boards/useBoardListController.ts` и переименование в `../boards/BoardDialogs.tsx`.
+Patch выведен из существующего Intent, id/version — из MapDto; четыре nullable поля
+name/description/grid/visible_to_players получают значение через `?? null`.
+Пустая строка и false сохраняются. Сборщик не валидирует и не хранит состояние.
+
+Trim/no-op/validation, guards, draft keys, captured/current version и callbacks
+остаются у вызывающего кода. В частности, меню MapList сохраняет захваченную версию,
+inline editor — текущую, диалог BoardDialogs — версию открытого переименования.
+Public тесты этих путей проверяют полные nullable payload и различия версий;
+сценарии прошли до и после замены сборки request.
+
+## Модули сцены
+
 `MapScene.ts` соединяет слои, контроллеры и жизненный цикл карты. Визуализация,
 ресурсы, редактирование зон, перенос токенов, рисование и camera/pan выделены отдельно.
 React передаёт данные через прежний API. Прицеливание, создание сцены, общий callback

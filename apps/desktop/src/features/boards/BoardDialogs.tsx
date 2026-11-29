@@ -1,3 +1,4 @@
+import { mapUpdateRequest } from '@/shared/game/mapUpdateRequest';
 import { useTranslation } from 'react-i18next';
 import type { BoardEdgeDto, BoardNodeDto } from '@/shared/ipc/client';
 import { ContextMenu } from '@/shared/ui/ContextMenu';
@@ -79,17 +80,7 @@ export function BoardDialogs({ menus, byId, edges, submit, commands, setSelected
             e.preventDefault();
             const name = mapRename.name.trim();
             if (!name) return;
-            submit.mutate({
-              intent: {
-                kind: 'update_map',
-                id: mapRename.id,
-                name,
-                description: null,
-                grid: null,
-                visible_to_players: null,
-              },
-              expectedVersion: mapRename.version,
-            });
+            submit.mutate(mapUpdateRequest(mapRename, { name }));
             setMapRename(null);
           }}
         >

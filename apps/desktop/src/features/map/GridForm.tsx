@@ -1,3 +1,4 @@
+import { mapUpdateRequest } from '@/shared/game/mapUpdateRequest';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MAX_CELL_SIZE, MIN_CELL_SIZE } from './gridPattern';
@@ -43,17 +44,7 @@ export function GridForm({ map }: { map: MapDto }) {
       onSubmit={(e) => {
         e.preventDefault();
         if (!valid) return;
-        submit.mutate({
-          intent: {
-            kind: 'update_map',
-            id: map.id,
-            name: null,
-            description: null,
-            grid,
-            visible_to_players: null,
-          },
-          expectedVersion: map.version,
-        });
+        submit.mutate(mapUpdateRequest(map, { grid }));
       }}
     >
       <label htmlFor="grid-kind">{t('inspector.grid')}</label>

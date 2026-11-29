@@ -598,6 +598,7 @@ describe('GridForm', () => {
         kind: 'update_map',
         id: id(1),
         name: null,
+        description: null,
         visible_to_players: null,
         grid: { kind: 'hex_flat', cell_size: 100, offset_x: 5, offset_y: 0 },
       },

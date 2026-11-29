@@ -1,3 +1,4 @@
+import { mapUpdateRequest } from '@/shared/game/mapUpdateRequest';
 import { useListCommands } from '@/shared/ui/useListCommands';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -143,17 +144,7 @@ export function MapList() {
                             label: t('maps.rename'),
                             onSelect: () => {
                               commands.rename(t('maps.rename'), map.name, (name) => {
-                                submit.mutate({
-                                  intent: {
-                                    kind: 'update_map',
-                                    id: map.id,
-                                    name,
-                                    description: null,
-                                    grid: null,
-                                    visible_to_players: null,
-                                  },
-                                  expectedVersion: map.version,
-                                });
+                                submit.mutate(mapUpdateRequest(map, { name }));
                               });
                             },
                           },
@@ -164,17 +155,11 @@ export function MapList() {
                                 : 'context.showPlayers',
                             ),
                             onSelect: () => {
-                              submit.mutate({
-                                intent: {
-                                  kind: 'update_map',
-                                  id: map.id,
-                                  name: null,
-                                  description: null,
-                                  grid: null,
+                              submit.mutate(
+                                mapUpdateRequest(map, {
                                   visible_to_players: !map.visible_to_players,
-                                },
-                                expectedVersion: map.version,
-                              });
+                                }),
+                              );
                             },
                           },
                           {
@@ -206,17 +191,7 @@ export function MapList() {
                     value={map.name}
                     label={t('maps.rename')}
                     onCommit={(name) => {
-                      submit.mutate({
-                        intent: {
-                          kind: 'update_map',
-                          id: map.id,
-                          name,
-                          description: null,
-                          grid: null,
-                          visible_to_players: null,
-                        },
-                        expectedVersion: map.version,
-                      });
+                      submit.mutate(mapUpdateRequest(map, { name }));
                     }}
                   />
                 ) : (
@@ -237,17 +212,9 @@ export function MapList() {
                       aria-label={t('maps.visibleHint')}
                       checked={map.visible_to_players}
                       onChange={(e) => {
-                        submit.mutate({
-                          intent: {
-                            kind: 'update_map',
-                            id: map.id,
-                            name: null,
-                            description: null,
-                            grid: null,
-                            visible_to_players: e.target.checked,
-                          },
-                          expectedVersion: map.version,
-                        });
+                        submit.mutate(
+                          mapUpdateRequest(map, { visible_to_players: e.target.checked }),
+                        );
                       }}
                     />
                     <Icon name={map.visible_to_players ? 'eye' : 'eyeOff'} />

@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { mockConvertFileSrc, mockIPC } from '@tauri-apps/api/mocks';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -87,10 +87,11 @@ function renderWithIpc(node: ReactNode, options: Options = {}) {
     role,
   };
   const sent: IntentEnvelope[] = [];
+  let current = structuredClone(snapshot);
   const commands: string[] = [];
   mockIPC((cmd, args) => {
     commands.push(cmd);
-    if (cmd === 'get_snapshot') return snapshot;
+    if (cmd === 'get_snapshot') return current;
     if (cmd === 'campaign_current') return info;
     if (cmd === 'submit_intent') {
       sent.push((args as { envelope: IntentEnvelope }).envelope);
@@ -104,8 +105,19 @@ function renderWithIpc(node: ReactNode, options: Options = {}) {
     throw new Error(`unexpected command ${cmd}`);
   });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
-  return { sent, commands };
+  const view = render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
+  return {
+    ...view,
+    sent,
+    commands,
+    get snapshot() {
+      return current;
+    },
+    replaceSnapshot: (next: Snapshot) => {
+      current = next;
+      client.setQueryData(['snapshot'], next);
+    },
+  };
 }
 
 afterEach(() => {
@@ -142,6 +154,89 @@ describe('MapList', () => {
       intent: { kind: 'update_map', visible_to_players: true },
     });
   });
+
+  it.each([
+    'contextRename',
+    'inlineRename',
+    'contextShow',
+    'checkboxShow',
+    'contextHide',
+    'checkboxHide',
+  ] as const)('keeps the complete nullable request for %s', async (path) => {
+    const f = renderWithIpc(<MapList />);
+    await screen.findByText('Crypt');
+    const hide = path.endsWith('Hide');
+    await act(async () => {
+      f.replaceSnapshot({
+        ...f.snapshot,
+        maps: f.snapshot.maps.map((m) => ({ ...m, visible_to_players: hide, version: 9 })),
+      });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    await waitFor(() => {
+      expect(screen.getByRole('checkbox')).toHaveProperty('checked', hide);
+    });
+    if (path === 'inlineRename') {
+      await userEvent.dblClick(screen.getByText('Crypt'));
+      await userEvent.clear(screen.getByRole('textbox', { name: 'Rename' }));
+      await userEvent.type(screen.getByRole('textbox', { name: 'Rename' }), 'Named{Enter}');
+    } else if (path.startsWith('context')) {
+      fireEvent.contextMenu(screen.getByText('Crypt'));
+      await userEvent.click(
+        screen.getByRole('menuitem', {
+          name:
+            path === 'contextRename' ? 'Rename' : hide ? 'Hide from players' : 'Show to players',
+        }),
+      );
+      if (path === 'contextRename') {
+        await userEvent.clear(screen.getByRole('textbox', { name: 'Rename' }));
+        await userEvent.type(screen.getByRole('textbox', { name: 'Rename' }), 'Named');
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+      }
+    } else await userEvent.click(screen.getByRole('checkbox'));
+    await waitFor(() => {
+      expect(f.sent).toHaveLength(1);
+    });
+    expect(f.sent[0]?.expected_version).toBe(9);
+    expect(f.sent[0]?.intent).toEqual({
+      kind: 'update_map',
+      id: MAP_ID,
+      name: path.endsWith('Rename') ? 'Named' : null,
+      description: null,
+      grid: null,
+      visible_to_players: path.endsWith('Rename') ? null : !hide,
+    });
+  });
+
+  it.each(['context', 'inline'] as const)(
+    'keeps the %s rename version policy after a snapshot update',
+    async (path) => {
+      const f = renderWithIpc(<MapList />);
+      await screen.findByText('Crypt');
+      if (path === 'context') {
+        fireEvent.contextMenu(screen.getByText('Crypt'));
+        await userEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
+      } else await userEvent.dblClick(screen.getByText('Crypt'));
+      const input = screen.getByRole('textbox', { name: 'Rename' });
+      await userEvent.clear(input);
+      await userEvent.type(input, 'Draft');
+      await act(async () => {
+        f.replaceSnapshot({
+          ...f.snapshot,
+          maps: f.snapshot.maps.map((m) => ({ ...m, name: 'Server name', version: 9 })),
+        });
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      expect(screen.getByRole('textbox', { name: 'Rename' })).toBe(input);
+      expect(input).toHaveValue('Draft');
+      if (path === 'context') await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+      else await userEvent.keyboard('{Enter}');
+      await waitFor(() => {
+        expect(f.sent).toHaveLength(1);
+      });
+      expect(f.sent[0]?.expected_version).toBe(path === 'context' ? 3 : 9);
+    },
+  );
 
   it('shows a localized message when the core rejects an intent', async () => {
     renderWithIpc(<MapList />, {

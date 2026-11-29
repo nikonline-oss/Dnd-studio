@@ -1,11 +1,49 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { id, setupBoard, boardSurface as surface } from './boardTestSetup';
+import { crypt, id, setupBoard, boardSurface as surface } from './boardTestSetup';
 import { queryKeys } from '@/shared/game/useGame';
 import type { Snapshot } from '@/shared/ipc/client';
 import { useSelection } from '@/shared/state/selection';
 describe('Board command contracts', () => {
+  it('keeps map-card rename validation, captured version and the full nullable request', async () => {
+    const f = setupBoard('gm');
+    const { canvas } = await surface();
+    const card = within(canvas)
+      .getByRole('button', { name: 'Sunken Crypt' })
+      .closest('.board-card');
+    if (!card) throw new Error('No card');
+    fireEvent.contextMenu(card);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
+    const input = screen.getByRole('textbox', { name: 'Rename' });
+    await userEvent.clear(input);
+    await userEvent.type(input, '   ');
+    const form = input.closest('form');
+    if (!form) throw new Error('No form');
+    fireEvent.submit(form);
+    expect(f.sent).toHaveLength(0);
+    expect(input).toBeInTheDocument();
+    act(() => {
+      f.replaceSnapshot({ ...f.snapshot, maps: [{ ...crypt, name: 'Fresh map', version: 9 }] });
+    });
+    await within(canvas).findByRole('button', { name: 'Fresh map' });
+    await userEvent.clear(input);
+    await userEvent.type(input, '  Draft  ');
+    fireEvent.submit(form);
+    await waitFor(() => {
+      expect(f.sent).toHaveLength(1);
+    });
+    expect(f.sent[0]?.expected_version).toBe(1);
+    expect(f.sent[0]?.intent).toEqual({
+      kind: 'update_map',
+      id: crypt.id,
+      name: 'Draft',
+      description: null,
+      grid: null,
+      visible_to_players: null,
+    });
+    expect(screen.queryByRole('textbox', { name: 'Rename' })).not.toBeInTheDocument();
+  });
   it('updates edge direction and its label with null fields and the edge version', async () => {
     const { sent, client } = setupBoard('gm');
     await surface();

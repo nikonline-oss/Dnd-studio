@@ -6,12 +6,14 @@ import { BoardList } from './BoardList';
 import { BoardView } from './BoardView';
 import type {
   BoardNodeDto,
+  BoardDto,
   CampaignInfo,
   IntentEnvelope,
   MapDto,
   Role,
   Snapshot,
 } from '@/shared/ipc/client';
+import { useSelection } from '@/shared/state/selection';
 
 export const id = (n: number) => `0190a000-0000-7000-8000-${n.toString(16).padStart(12, '0')}`;
 
@@ -38,8 +40,20 @@ export const crypt: MapDto = {
   version: 1,
 };
 
-export function setupBoard(role: Role, cancelImport = false) {
-  const snapshot: Snapshot = {
+export const plot: BoardDto = {
+  id: id(1),
+  name: 'Plot',
+  sort_order: 0,
+  visible_to_players: true,
+  version: 1,
+};
+
+export function setupBoard(
+  role: Role,
+  cancelImport = false,
+  options: { listOnly?: boolean; extra?: Partial<Snapshot> } = {},
+) {
+  let snapshot: Snapshot = {
     seq: 1,
     campaign: { name: 'C', description: '', version: 1 },
     maps: [crypt],
@@ -50,7 +64,7 @@ export function setupBoard(role: Role, cancelImport = false) {
     journal_folders: [],
     plugins: [],
     system_plugin: null,
-    boards: [{ id: id(1), name: 'Plot', sort_order: 0, visible_to_players: true, version: 1 }],
+    boards: [plot],
     board_nodes: [
       note(2, 'The missing mayor', 'players'),
       note(3, 'Secret passage', 'gm'),
@@ -80,9 +94,11 @@ export function setupBoard(role: Role, cancelImport = false) {
     combats: [],
     combatants: [],
     chat: [],
+    ...options.extra,
   };
-  const info: CampaignInfo = { name: 'C', path: '/c', user_id: id(99), role };
+  let info: CampaignInfo = { name: 'C', path: '/c', user_id: id(99), role };
   const sent: IntentEnvelope[] = [];
+  let response: () => unknown = () => ({ status: 'accepted', seq: 2 });
   mockIPC((cmd, args) => {
     if (cmd === 'get_snapshot') return snapshot;
     if (cmd === 'campaign_current') return info;
@@ -93,22 +109,45 @@ export function setupBoard(role: Role, cancelImport = false) {
         : { map_id: id(200), downscaled: false, source_width: 800, source_height: 600 };
     if (cmd === 'submit_intent') {
       sent.push((args as { envelope: IntentEnvelope }).envelope);
-      return { status: 'accepted', seq: 2 };
+      return response();
     }
     throw new Error(`unexpected command ${cmd}`);
   });
   const client = new QueryClient();
-  render(
+  const view = render(
     <QueryClientProvider client={client}>
       <BoardList />
-      <BoardView boardId={id(1)} />
+      {!options.listOnly && <BoardView boardId={id(1)} />}
     </QueryClientProvider>,
   );
-  return { sent, snapshot, client };
+  return {
+    ...view,
+    sent,
+    client,
+    get snapshot() {
+      return snapshot;
+    },
+    replaceSnapshot: (next: Snapshot) => {
+      snapshot = next;
+      client.setQueryData(['snapshot'], next);
+    },
+    replaceRole: (role: Role) => {
+      info = { ...info, role };
+      client.setQueryData(['campaign'], info);
+    },
+    respondWith: (next: () => unknown) => {
+      response = next;
+    },
+  };
 }
 
 export function setup(role: Role, cancelImport = false) {
   return setupBoard(role, cancelImport).sent;
+}
+
+export function setupBoardList(role: Role = 'gm', extra: Partial<Snapshot> = {}) {
+  useSelection.getState().reset();
+  return setupBoard(role, false, { listOnly: true, extra });
 }
 
 // jsdom does not capture pointers.

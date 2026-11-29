@@ -1,3 +1,4 @@
+import { mapUpdateRequest } from '@/shared/game/mapUpdateRequest';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCampaign, useSubmitIntent } from '@/shared/game/useGame';
@@ -49,17 +50,7 @@ function MapDescriptionForm({ map }: { map: MapDto }) {
         onSubmit={(e) => {
           e.preventDefault();
           if (!changed || tooLong) return;
-          submit.mutate({
-            intent: {
-              kind: 'update_map',
-              id: map.id,
-              name: null,
-              description: trimmed,
-              grid: null,
-              visible_to_players: null,
-            },
-            expectedVersion: map.version,
-          });
+          submit.mutate(mapUpdateRequest(map, { description: trimmed }));
         }}
       >
         <label htmlFor="map-description">{t('inspector.description')}</label>
