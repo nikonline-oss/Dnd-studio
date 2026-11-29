@@ -2,6 +2,84 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-e013fd0e",
+      "title": "Журнал: модули Editor/UI и общий update request",
+      "description": "Согласован n-835444c41836, journal-editor-modules-and-shared-update. JournalEditor оболочка, Editor со всеми state/refs/autosave/effects одним блоком в JournalEntryEditor; Header/Pickers/Actions/Conflict/Content и общие Content/debounce types с совместимым reexport. Shared journalUpdateRequest из Intent для saveText/metadata Editor и rename/access library: nullish 4 поля и optional table undefined omitted/null/object preserved. Сохранить DOM/keys/hooks/query/mutation/roles/draft/inflight identity/conflict/2000ms/unmount/version/UUID/deletion/pickers/ref/table lifetime; без изменения TableGrid/CodeMirror/sanitizer/import/export/backend/протокола/зависимостей/дизайна. Сначала baseline/public сценарии до production изменений; исходные дефекты отдельно согласовать. Затем targeted/source/types/lint/README, один полный CI+build, отдельный коммит с хешем; verify/manual приёмка владельцем.\n\nВыполнен journal-editor-modules-and-shared-update. JournalEditor 319→16 строк, Editor 154, 5 stateless UI views 37–88 и общие Content/ref/debounce contracts. Все 6 state/2 ref/3 effects/cleanup/autosave/conflict остаются вместе; DOM/keys/версии/draft identity/preview/roles/pickers/ref/active table cell/deletion/error прежние. Shared journalUpdateRequest 24 строки переиспользуется в 4 местах Editor/library, сохраняя nullish fields/false/empty/optional table и явный content version. 38 новых public сценариев прошли до/после; 129 targeted, 30 source checks и 19 packet probes, 30 других файлов byte-identical. Полный CI 735 Rust / 1018 frontend / 16 workboard и build pass. Отдельный коммит 331f634bdc113c64ed0e1c2a1a12a8d7319c1d39. Исходные 7 отсутствующих переводов LinkPickerDialog сохранены, исправление предложено отдельно. Verify/manual native владельцем.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/journal/JournalActions.tsx",
+        "apps/desktop/src/features/journal/JournalConflict.tsx",
+        "apps/desktop/src/features/journal/JournalContent.tsx",
+        "apps/desktop/src/features/journal/JournalEditor.draft.test.tsx",
+        "apps/desktop/src/features/journal/JournalEditor.insert.test.tsx",
+        "apps/desktop/src/features/journal/JournalEditor.state.test.tsx",
+        "apps/desktop/src/features/journal/JournalEntryEditor.tsx",
+        "apps/desktop/src/features/journal/JournalHeader.tsx",
+        "apps/desktop/src/features/journal/JournalPickers.tsx",
+        "apps/desktop/src/features/journal/README.md",
+        "apps/desktop/src/features/journal/journalEditorTypes.ts",
+        "apps/desktop/src/features/journal/journalTestCodeEditor.tsx",
+        "apps/desktop/src/features/journal/journalTestSetup.tsx",
+        "apps/desktop/src/shared/game/journalUpdateRequest.ts",
+        "apps/desktop/src/features/journal/JournalEditor.tsx",
+        "apps/desktop/src/features/journal/journal.test.tsx",
+        "apps/desktop/src/features/library/UnifiedLibrary.context.test.tsx",
+        "apps/desktop/src/features/library/UnifiedLibrary.test.tsx",
+        "apps/desktop/src/features/library/useLibraryCommands.ts"
+      ],
+      "checks": [
+        {
+          "label": "Исходный и расширенный baseline",
+          "state": "pass",
+          "note": "Исходные 91/91 (11 файлов journal/library/CodeEditor/Markdown/ElementPicker/LibraryPanel); расширенные 129/129 (14 файлов) до production изменений. 38 новых public сценариев: state 13, draft 10, insert 11, access library 4; старые tests переиспользуют общий journalTestSetup и editor/ref adapter. Первичные ожидания query readiness/error routing/labels уточнены без production изменений. /tmp/dnd-journal-baseline.log и -expanded-baseline.log."
+        },
+        {
+          "label": "Целевые тесты после переноса",
+          "state": "pass",
+          "note": "129/129, 14 файлов после переноса и точечного исправления exactOptionalPropertyTypes через прежний ??null в metadata patch. Роли/keys/version/metadata/delete, debounce/inflight/conflict/cleanup/table, реальные pickers/ref/cell, 4 builder consumers. /tmp/dnd-journal-targeted.log."
+        },
+        {
+          "label": "Сохранение исходного поведения",
+          "state": "pass",
+          "note": "30 AST/source проверок: весь Editor и library commands после раскрытия helper, вся оболочка и 5 views/props, DOM/handlers/keys/6 state/2 ref/3 effects/deps/cleanup/hooks/один submit. 19 packet probes включая false/empty/optional table/identity/явный version. 30 других файлов byte-identical (TableGrid/pickers/CodeEditor/Markdown/ElementPicker/import/export/useGame/selection). /tmp/dnd-journal-review.json."
+        },
+        {
+          "label": "TypeScript, ESLint и Prettier",
+          "state": "pass",
+          "note": "Target typecheck, ESLint journal/library/shared builder и Prettier изменённых files/README exit 0. JournalEditor 319→16, Editor 154, 5 views 37–88 строк, общий request 24 строки/4 потребителя. /tmp/dnd-journal-types.log, -lint.log и -format-check.log."
+        },
+        {
+          "label": "Исходные отсутствующие переводы picker",
+          "state": "pass",
+          "note": "Проверены оба locale: отсутствуют 7 ключей journal.linkTargets.{elements,compendium,journal,map,character,board} и compendiumPick.select. Existing UI показывает raw keys; public insertion tests подтверждают прежний fallback, LinkPickerDialog/locale не менялись. Исправление будет отдельно предложено на доске после текущего среза."
+        },
+        {
+          "label": "Полный CI и production build",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh exit 0: 735 Rust, 1018 frontend (119 файлов), 16 workboard; fmt/Clippy/boundaries/bindings/Prettier/ESLint/TS pass. Production build exit 0. /tmp/dnd-journal-full-ci.log и /tmp/dnd-journal-build.log. Прежний chunk >500 kB warning; release check допускает local work, updater pubkey для release ещё отсутствует. Native приложение не запускалось."
+        },
+        {
+          "label": "Ручная приёмка редактора журнала",
+          "state": "pending",
+          "note": "Установленное приложение: текст/таблица, 4 роли/shared edit, preview/rename/visibility/checkbox/delete, debounce/inflight/version/conflict/apply/discard/unmount, picture/element/compendium insertion/ref/активная table cell/закрытие picker. Native CodeMirror/focus/GPU запуск недоступен; public tests и реальный CodeEditor test pass. Исходные 7 отсутствующих переводов сохранены до отдельного решения. Done отмечает владелец."
+        },
+        {
+          "label": "Отдельный коммит среза",
+          "state": "pass",
+          "note": "331f634bdc113c64ed0e1c2a1a12a8d7319c1d39 — Split journal editor and reuse update requests. 19 файлов кода/тестов/README; проверки до коммита. LEFTHOOK=0 разово по lefthook.yml, signing не переопределялся. Push этим срезом не выполнялся."
+        },
+        {
+          "label": "README и данные доски",
+          "state": "pass",
+          "note": "Prettier pass, 15 ссылок на модули README существуют. JSON соответствует JsonStore, уникальные ID/taskId/optionId и 19 файлов карточки проверены; git diff --check pass. /tmp/validate-journal.mjs. README описывает autosave/ref/lifetime/optional table и исходные отсутствующие переводы."
+        }
+      ],
+      "createdAt": "2026-11-29T21:29:24.567Z",
+      "updatedAt": "2026-11-29T21:53:13.893Z"
+    },
+    {
       "id": "t-e98ce7c4",
       "title": "Инициатива: исключить повторный add скрытого dead NPC",
       "description": "Согласован n-7c40125ebd55, fix-initiative-membership. Разделить полный members текущего combat и отображаемый order после life filter, используя прежний turnOrder один раз. Missing/count и addAll используют members; display/current/unrolled/owns/права/сортировка/start([])/sequence stop-on-error/версии/UUID и отдельные mutations прежние. До исправления — регрессии с падением на baseline; существующий preservation-тест обновить под согласованное исключение. Затем source comparison/targeted/types/lint/README, один полный CI+build, отдельный коммит с хешем; verify/manual. Backend/протокол/зависимости/дизайн/боевые правила не менять.\n\nВыполнен fix-initiative-membership. Roster вычисляет полный members текущего combat одним turnOrder, затем прежний order display filter. Missing/count и header addAll используют members: уже состоящий в бою dead NPC не предлагается повторно и не блокирует добавление новых токенов. Display/dead PC/current/owns/unrolled, start([]), background/map/combat/null token_id, UUID/версии/sequence stop-on-real-error и отдельные mutations сохранены. До исправления 7 ожидаемых регрессий падали (44 остальных pass), после 51/51 targeted; 26 source checks, 16 файлов byte-identical, включая backend/shared/commands. Полный CI 735 Rust / 980 frontend / 16 workboard и production build pass. Отдельный коммит 385d99017dbc576848c01b1937966b03fca34b42. Verify, ручная/native приёмка владельцем.",
@@ -1997,7 +2075,7 @@
         {
           "label": "Коммиты после каждого среза",
           "state": "pass",
-          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-e98ce7c4 имеет отдельный коммит 385d99017dbc576848c01b1937966b03fca34b42; предыдущие initiative refactor — 06ee5d0, chat — 8233bba, BoardList — ea646ea, inspector — 1a59eb4. Хеши записаны в карточках."
+          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-e013fd0e имеет отдельный коммит 331f634bdc113c64ed0e1c2a1a12a8d7319c1d39; предыдущие membership fix — 385d990, initiative refactor — 06ee5d0, chat — 8233bba, BoardList — ea646ea. Хеши записаны в карточках."
         },
         {
           "label": "MapView: drop и создание токенов",
@@ -2007,7 +2085,7 @@
         {
           "label": "Следующий план аудита frontend",
           "state": "pending",
-          "note": "n-835444c41836: редактор журнала — Editor с сохранением autosave/effects одним блоком, Header/Pickers/Actions/Conflict/Content и общий journalUpdateRequest для 4 путей Editor/library с сохранением optional table. Альтернатива — только модули Editor без общей сборки/изменений библиотеки. До ответа только чтение/подготовка; код нового среза не менялся."
+          "note": "n-ff04b0ddf924: отдельное исправление 7 отсутствующих RU/EN переводов LinkPickerDialog/compendium placeholder с public red→green; поведение/query/Markdown прежние. Альтернатива — отложить и выбрать следующий архитектурный участок либо уточнить формулировки. До ответа только чтение/подготовка, locale fix не вносился."
         },
         {
           "label": "MediaFolderView: модули и rename",
@@ -2038,10 +2116,15 @@
           "label": "Инициатива: полная принадлежность для add",
           "state": "pass",
           "note": "t-e98ce7c4 / 385d990: повторный add уже состоящего в бою dead NPC устранён через members до display filter. 7 red→green, 51 targeted / 26 source; full CI 735/980/16 и build pass. Verify/manual pending; общий аудит doing."
+        },
+        {
+          "label": "Журнал: Editor/UI и общий update",
+          "state": "pass",
+          "note": "t-e013fd0e / 331f634: JournalEditor 319→16, Editor 154, 5 stateless views/types и shared update в 4 местах. 129 targeted / 30 source / 19 packet probes; full CI 735/1018/16 и build pass. Verify/manual pending, аудит doing; отсутствие 7 переводов выделено отдельно."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-11-29T20:23:38.055Z"
+      "updatedAt": "2026-11-29T21:53:14.402Z"
     },
     {
       "id": "t-bbf940b9",

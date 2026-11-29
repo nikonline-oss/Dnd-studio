@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-ff04b0ddf924",
+      "kind": "question",
+      "title": "Журнал: добавить отсутствующие переводы диалога ссылок?",
+      "description": "При public проверке JournalEditor найден исходный UI-дефект: LinkPickerDialog использует 7 ключей, которых нет ни в ru.json, ни в en.json. Вкладки/подписи элементов, combobox компендиума и пустая option отображают имена ключей вместо перевода. Проверены обращения в LinkPickerDialog и оба JSON; базовые insertion tests используют прежний fallback. Текущий t-e013fd0e сохраняет эти файлы/поведение и заканчивается отдельным проверенным коммитом.\n\nПредлагаю отдельный небольшой срез после его CI/build и коммита:\n1. Добавить одинаковые 7 ключей в RU/EN:\n• journal.linkTargets.elements: «Элементы» / «Elements»;\n• journal.linkTargets.compendium: «Компендиумы» / «Compendia»;\n• journal.linkTargets.journal: «Запись» / «Entry»;\n• journal.linkTargets.map: «Карта» / «Map»;\n• journal.linkTargets.character: «Персонаж» / «Character»;\n• journal.linkTargets.board: «Доска» / «Board»;\n• compendiumPick.select: «Выберите компендиум» / «Select a compendium».\n2. Код LinkPickerDialog/query/прав/выбора/формирования Markdown не менять. Общий compendium key остаётся прежним для вкладки и accessible label combobox. Prefix элементов по-прежнему собирается через существующий t(key)+название; новые placeholders не вводить.\n3. До исправления — public RU/EN regression tests с падением на исходнике: текст вкладок, подписи 4 видов элементов, label combobox и placeholder option. Проверить выбор элемента/компендиума, закрытие диалога и вставку прежнего Markdown; после tests восстановить язык EN. Текущие Editor insertion tests переключить с raw fallback на English label.\n4. Обновить README, что найденный дефект исправлен; прочие строки/локали и dependencies не менять. Целевые journal/Markdown/locales tests, TypeScript/ESLint/Prettier/JSON/key consistency, один полный CI+build, отдельный коммит с хешем в карточке, verify/manual. Если нужна иная формулировка — уточню до кода.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "fix-journal-picker-translations",
+          "label": "Добавить переводы RU/EN",
+          "description": "Рекомендую: семь недостающих ключей и public regressions; логика диалога и Markdown остаётся прежней.",
+          "recommended": true
+        },
+        {
+          "id": "defer-journal-picker-translations",
+          "label": "Отложить исправление",
+          "description": "Зафиксировать исходный дефект и подготовить следующий архитектурный участок; текущий fallback пока сохранить.",
+          "recommended": false
+        },
+        {
+          "id": "revise-wording-or-plan",
+          "label": "Изменить формулировки или план",
+          "description": "Напиши нужные названия/ожидаемое поведение либо другой приоритет — уточню до кода.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-29T21:53:14.370Z",
+      "updatedAt": "2026-11-29T21:53:14.370Z"
+    },
+    {
       "id": "n-835444c41836",
       "kind": "question",
       "title": "Следующий срез: модули редактора журнала и общий update",
@@ -27,16 +64,24 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "journal-editor-modules-and-shared-update",
+        "text": "",
+        "answeredAt": "2026-11-29T21:28:44.432Z"
+      },
+      "resolution": {
+        "note": "Принят journal-editor-modules-and-shared-update. Membership fix завершён CI/build и коммитом 385d99017dbc576848c01b1937966b03fca34b42. Выделяю Editor/UI и общий journalUpdateRequest для четырёх путей, сохраняя шесть state, refs/autosave/effects/cleanup одним блоком и optional table. Сначала baseline/public сценарии на исходнике, затем перенос/source comparison, один полный CI/build и отдельный коммит. Исходные дефекты согласовываются отдельно; повторная доставка проверяет карточку/коммит и не повторяет сделанное.\n\nВыполнен journal-editor-modules-and-shared-update. JournalEditor 319→16 строк, Editor 154, 5 stateless UI views 37–88 и общие Content/ref/debounce contracts. Все 6 state/2 ref/3 effects/cleanup/autosave/conflict остаются вместе; DOM/keys/версии/draft identity/preview/roles/pickers/ref/active table cell/deletion/error прежние. Shared journalUpdateRequest 24 строки переиспользуется в 4 местах Editor/library, сохраняя nullish fields/false/empty/optional table и явный content version. 38 новых public сценариев прошли до/после; 129 targeted, 30 source checks и 19 packet probes, 30 других файлов byte-identical. Полный CI 735 Rust / 1018 frontend / 16 workboard и build pass. Отдельный коммит 331f634bdc113c64ed0e1c2a1a12a8d7319c1d39. Исходные 7 отсутствующих переводов LinkPickerDialog сохранены, исправление предложено отдельно. Verify/manual native владельцем. Повторная доставка этого ID не повторяет завершённые действия.",
+        "at": "2026-11-29T21:53:14.147Z"
+      },
       "delivery": {
-        "state": "not_required",
-        "attempts": 0,
-        "error": ""
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-29T21:28:45.073Z"
       },
       "createdAt": "2026-11-29T20:23:38.019Z",
-      "updatedAt": "2026-11-29T20:23:38.019Z"
+      "updatedAt": "2026-11-29T21:53:14.147Z"
     },
     {
       "id": "n-7c40125ebd55",
