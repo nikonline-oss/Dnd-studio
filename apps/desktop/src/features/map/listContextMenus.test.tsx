@@ -49,6 +49,8 @@ vi.mock('@/shared/ui/VirtualList', () => ({
 beforeEach(() => {
   state.role = 'gm';
   state.mutate.mockClear();
+  const token = state.snapshot.tokens[0];
+  if (token) token.visible = true;
   useSelection.setState({ mapId: 'm' });
 });
 function mount(component: React.ReactNode) {
@@ -93,6 +95,30 @@ it('renames token using a checked existing intent', () => {
       scale: null,
       layer: null,
       visible: null,
+      disposition: null,
+    },
+    expectedVersion: 5,
+  });
+});
+
+it.each([true, false])('updates token visibility from %s without an inspector key', (visible) => {
+  const token = state.snapshot.tokens[0];
+  if (!token) throw new Error('No token');
+  token.visible = visible;
+  mount(<TokenList />);
+  fireEvent.contextMenu(screen.getByText('Token'));
+  fireEvent.click(
+    screen.getByRole('menuitem', { name: visible ? 'context.hidePlayers' : 'context.showPlayers' }),
+  );
+  expect(state.mutate).toHaveBeenCalledExactlyOnceWith({
+    intent: {
+      kind: 'update_token',
+      id: 't',
+      name: null,
+      rotation: null,
+      scale: null,
+      layer: null,
+      visible: !visible,
       disposition: null,
     },
     expectedVersion: 5,

@@ -2,6 +2,7 @@ import { useListCommands } from '@/shared/ui/useListCommands';
 import { useTranslation } from 'react-i18next';
 import { useCampaign, useSnapshotSelect, useSubmitIntent } from '@/shared/game/useGame';
 import { createTokenRequest } from '@/shared/game/createTokenRequest';
+import { tokenUpdateRequest } from './tokenUpdateRequest';
 import { uuidv7 } from '@/shared/ipc/uuid';
 import { useSelection } from '@/shared/state/selection';
 import { ErrorText } from '@/shared/ui/ErrorText';
@@ -98,19 +99,7 @@ export function TokenList() {
                               t('tokens.rename', { defaultValue: 'Rename token' }),
                               token.name,
                               (name) => {
-                                submit.mutate({
-                                  intent: {
-                                    kind: 'update_token',
-                                    id: token.id,
-                                    name,
-                                    rotation: null,
-                                    scale: null,
-                                    layer: null,
-                                    visible: null,
-                                    disposition: null,
-                                  },
-                                  expectedVersion: token.version,
-                                });
+                                submit.mutate(tokenUpdateRequest(token, { name }));
                               },
                             );
                           },
@@ -118,19 +107,7 @@ export function TokenList() {
                         {
                           label: t(token.visible ? 'context.hidePlayers' : 'context.showPlayers'),
                           onSelect: () => {
-                            submit.mutate({
-                              intent: {
-                                kind: 'update_token',
-                                id: token.id,
-                                name: null,
-                                rotation: null,
-                                scale: null,
-                                layer: null,
-                                visible: !token.visible,
-                                disposition: null,
-                              },
-                              expectedVersion: token.version,
-                            });
+                            submit.mutate(tokenUpdateRequest(token, { visible: !token.visible }));
                           },
                         },
                         {

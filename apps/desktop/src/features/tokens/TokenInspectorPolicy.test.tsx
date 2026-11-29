@@ -53,6 +53,9 @@ describe('TokenInspectorPolicyForm', () => {
     });
     expect(nameBox.checked).toBe(true);
     expect(effectsBox.checked).toBe(false);
+    expect(screen.getAllByRole('checkbox').map((e) => e.getAttribute('aria-label'))).toEqual(
+      ['name', 'size', 'disposition', 'character', 'conditions', 'effects', 'position'].map(name),
+    );
   });
 
   it('opens a campaign field with the campaign version', () => {

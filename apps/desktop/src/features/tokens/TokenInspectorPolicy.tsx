@@ -3,25 +3,13 @@ import { useSubmitIntent } from '@/shared/game/useGame';
 import type { CampaignMeta, TokenDto, TokenField, TokenInspectorPolicy } from '@/shared/ipc/client';
 import { ErrorText } from '@/shared/ui/ErrorText';
 import { Icon } from '@/shared/ui/Icon';
-
-/** Inspector rows in the order the server draws them (ADR-0061). */
-const FIELDS: TokenField[] = [
-  'name',
-  'size',
-  'disposition',
-  'character',
-  'conditions',
-  'effects',
-  'position',
-];
-
-/** Rows open when the campaign never changed the policy. */
-const BASE_FIELDS: TokenField[] = ['name', 'size', 'character', 'conditions'];
+import { BASE_FIELDS, INSPECTOR_FIELDS as FIELDS } from './tokenInspectorFields';
+import { tokenUpdateRequest } from './tokenUpdateRequest';
 
 type Choice = 'inherit' | 'open' | 'close';
 
 /** `reveal` and `conceal` are optional on the wire, so read them through this. */
-type Policy = { reveal: TokenField[]; conceal: TokenField[] };
+type Policy = Required<TokenInspectorPolicy>;
 
 const CHOICES: Choice[] = ['inherit', 'open', 'close'];
 
@@ -91,21 +79,12 @@ export function TokenInspectorPolicyForm({
     const conceal = override.conceal.filter((f) => f !== field);
     if (value === 'open') reveal.push(field);
     if (value === 'close') conceal.push(field);
-    submit.mutate({
-      intent: {
-        kind: 'update_token',
-        id: token.id,
-        name: null,
-        rotation: null,
-        scale: null,
-        layer: null,
-        visible: null,
-        disposition: null,
+    submit.mutate(
+      tokenUpdateRequest(token, {
         // An empty override is how the token follows the campaign again.
         inspector: { reveal, conceal },
-      },
-      expectedVersion: token.version,
-    });
+      }),
+    );
   };
 
   return (

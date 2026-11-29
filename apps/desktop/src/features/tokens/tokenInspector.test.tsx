@@ -1,93 +1,13 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { mockIPC } from '@tauri-apps/api/mocks';
-import { render, screen, waitFor } from '@testing-library/react';
+import { mountInspector } from './tokenInspectorTestSetup';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { TokenInspector } from './TokenInspector';
-import type {
-  CampaignInfo,
-  IntentEnvelope,
-  Role,
-  Snapshot,
-  TokenDto,
-  TokenField,
-} from '@/shared/ipc/client';
+import type { Role, TokenField } from '@/shared/ipc/client';
 import { useSelection } from '@/shared/state/selection';
-
-const token: TokenDto = {
-  id: 't1',
-  map_id: 'm1',
-  character_id: 'c1',
-  asset_id: null,
-  name: 'Restless Knight',
-  x: 0,
-  y: 0,
-  rotation: 0,
-  scale: 1,
-  layer: 'tokens',
-  visible: true,
-  version: 4,
-};
-
 function setup(role: Role, linked = true, fields?: TokenField[]) {
-  const selectedToken = linked ? token : { ...token, character_id: null };
-  const snapshot: Snapshot = {
-    seq: 1,
-    campaign: { name: 'C', description: '', version: 1 },
-    maps: [],
-    tokens: [selectedToken],
-    characters: [
-      {
-        id: 'c1',
-        kind: 'npc',
-        name: 'Knight',
-        owner: null,
-        status: 'active',
-        sheet_json: '{}',
-        version: 1,
-      },
-    ],
-    users: [],
-    journal: [],
-    journal_folders: [],
-    plugins: [],
-    system_plugin: null,
-    boards: [],
-    board_nodes: [],
-    board_edges: [],
-    zones: [],
-    triggers: [],
-    assets: [],
-    fog: [],
-    combats: [],
-    combatants: [],
-    chat: [],
-    ...(fields ? { token_inspector: [{ token: 't1', fields }] } : {}),
-  };
-  const info: CampaignInfo = { name: 'C', path: '/c', user_id: 'u1', role };
-  const sent: IntentEnvelope[] = [];
-  mockIPC((cmd, args) => {
-    if (cmd === 'get_snapshot') return snapshot;
-    if (cmd === 'campaign_current') return info;
-    if (cmd === 'submit_intent') {
-      sent.push((args as { envelope: IntentEnvelope }).envelope);
-      return { status: 'accepted', seq: 2 };
-    }
-    throw new Error(`unexpected command ${cmd}`);
-  });
-  useSelection.getState().selectToken('t1');
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <TokenInspector />
-    </QueryClientProvider>,
-  );
-  return sent;
+  return mountInspector(<TokenInspector />, { role, linked, ...(fields ? { fields } : {}) }).sent;
 }
-
-afterEach(() => {
-  useSelection.getState().reset();
-});
-
 describe('TokenInspector', () => {
   it('shows the token and its character', async () => {
     setup('gm');
