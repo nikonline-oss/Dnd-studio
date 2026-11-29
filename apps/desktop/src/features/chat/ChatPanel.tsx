@@ -1,42 +1,20 @@
 import { useMutation } from '@tanstack/react-query';
-import type { TFunction } from 'i18next';
 import { useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
-import { personalFeedFilter } from './personalFeed';
-import { RollStatistics } from './RollStatistics';
-import './personalFeed.css';
 import { useTranslation } from 'react-i18next';
 import { useCampaign, useSnapshotSelect, useSubmitIntent } from '@/shared/game/useGame';
-import { labelText } from '@/shared/i18n/label';
-import {
-  commands,
-  unwrap,
-  type ChatMessageDto,
-  type DiceRollDto,
-  type SystemMessage,
-  type SystemRulesDto,
-} from '@/shared/ipc/client';
+import { commands, unwrap, type ChatMessageDto } from '@/shared/ipc/client';
 import { uuidv7 } from '@/shared/ipc/uuid';
 import { useSelection } from '@/shared/state/selection';
 import { ErrorText } from '@/shared/ui/ErrorText';
-import { Icon } from '@/shared/ui/Icon';
+import { personalFeedFilter } from './personalFeed';
+import { RollStatistics } from './RollStatistics';
+import { parseChatInput } from './chatInput';
+import { ChatLine } from './ChatLine';
+import { ChatFeedTabs, type ChatFeed } from './ChatFeedTabs';
+import { ChatComposer } from './ChatComposer';
+import './personalFeed.css';
 
-export type ChatInput =
-  | { kind: 'text'; body: string }
-  | { kind: 'roll'; expression: string; hidden: boolean }
-  | { kind: 'empty' };
-
-/** `/r` or `/roll` rolls publicly, `/gr` or `/gmroll` rolls hidden; anything else is text. */
-export function parseChatInput(input: string): ChatInput {
-  const text = input.trim();
-  if (text === '') return { kind: 'empty' };
-  const match = /^\/(r|roll|gr|gmroll)(?:\s+(.*))?$/is.exec(text);
-  if (!match) return { kind: 'text', body: text };
-  const command = (match[1] ?? '').toLowerCase();
-  const expression = (match[2] ?? '').trim();
-  if (expression === '') return { kind: 'empty' };
-  return { kind: 'roll', expression, hidden: command === 'gr' || command === 'gmroll' };
-}
-
+export { parseChatInput, type ChatInput } from './chatInput';
 const PAGE = 50;
 
 /** Chat with dice rolls (bottom panel). */
@@ -46,7 +24,7 @@ export function ChatPanel() {
   const submit = useSubmitIntent();
   const characterId = useSelection((s) => s.characterId);
   const [input, setInput] = useState('');
-  const [feed, setFeed] = useState<'all' | 'mine' | 'statistics'>('all');
+  const [feed, setFeed] = useState<ChatFeed>('all');
   const [older, setOlder] = useState<ChatMessageDto[]>([]);
   const [noMore, setNoMore] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -112,36 +90,7 @@ export function ChatPanel() {
 
   return (
     <section className="chat-panel" aria-label={t('panels.chat')}>
-      <div className="chat-feed-tabs" role="group" aria-label={t('chat.feedFilter')}>
-        <button
-          type="button"
-          aria-pressed={feed === 'all'}
-          onClick={() => {
-            setFeed('all');
-          }}
-        >
-          {t('chat.allFeed')}
-        </button>
-        <button
-          type="button"
-          aria-pressed={feed === 'mine'}
-          title={t('chat.mineHint')}
-          onClick={() => {
-            setFeed('mine');
-          }}
-        >
-          {t('chat.myFeed')}
-        </button>
-        <button
-          type="button"
-          aria-pressed={feed === 'statistics'}
-          onClick={() => {
-            setFeed('statistics');
-          }}
-        >
-          {t('chat.statistics.title')}
-        </button>
-      </div>
+      <ChatFeedTabs feed={feed} setFeed={setFeed} t={t} />
       {feed === 'statistics' ? (
         <RollStatistics />
       ) : (
@@ -171,30 +120,14 @@ export function ChatPanel() {
             ))}
             <div ref={bottom} />
           </ol>
-          <form className="chat-input" onSubmit={send}>
-            <Icon name="dice" className="chat-input-icon" />
-            <input
-              aria-label={t('chat.input')}
-              placeholder={t('chat.placeholder')}
-              value={input}
-              maxLength={4000}
-              onChange={(e) => {
-                setInput(e.target.value);
-              }}
-            />
-            {rollAs && (
-              <span className="chat-as">{t('chat.rollingAs', { name: rollAs.name })}</span>
-            )}
-            <button
-              type="submit"
-              className="icon-button btn-primary"
-              aria-label={t('chat.send')}
-              title={t('chat.send')}
-              disabled={submit.isPending}
-            >
-              <Icon name="send" />
-            </button>
-          </form>
+          <ChatComposer
+            input={input}
+            setInput={setInput}
+            send={send}
+            rollAs={rollAs}
+            submit={submit}
+            t={t}
+          />
           {localError && (
             <p role="alert" className="error-text">
               {localError}
@@ -204,114 +137,5 @@ export function ChatPanel() {
         </>
       )}
     </section>
-  );
-}
-
-/** The text of a system message; resources and conditions by their names in the system. */
-function systemText(
-  message: SystemMessage,
-  t: TFunction,
-  rules: SystemRulesDto | null | undefined,
-  lang: string,
-): string {
-  switch (message.code) {
-    case 'plugin_action_resolved':
-      return t(`chat.system.action_${message.outcome}`, { action: labelText(message.label, lang) });
-    case 'character_submitted':
-    case 'character_approved':
-    case 'character_returned':
-      return t(`chat.system.${message.code}`, { name: message.name });
-    case 'narration':
-      return message.text;
-    case 'resource_changed': {
-      const def = rules?.resources.find((r) => r.id === message.resource);
-      return t(message.delta < 0 ? 'chat.system.resource_lost' : 'chat.system.resource_gained', {
-        name: message.name,
-        resource: def ? labelText(def.label, lang) : message.resource,
-        amount: Math.abs(message.delta),
-      });
-    }
-    case 'condition_changed': {
-      const def = rules?.conditions?.find((c) => c.id === message.condition);
-      return t(message.added ? 'chat.system.condition_added' : 'chat.system.condition_removed', {
-        name: message.name,
-        condition: def ? labelText(def.label, lang) : message.condition,
-      });
-    }
-    case 'item_given':
-      return t('chat.system.item_given', { name: message.name, item: message.item });
-    case 'roll_requested':
-      return t('chat.system.roll_requested', { name: message.name, label: message.label });
-    case 'roll_request_cancelled':
-      return t('chat.system.roll_request_cancelled', { name: message.name, label: message.label });
-  }
-}
-
-function ChatLine({ message: m }: { message: ChatMessageDto }) {
-  const { t, i18n } = useTranslation();
-  const rules = useSnapshotSelect(
-    (s) => s.plugins.find((p) => p.id === s.system_plugin)?.system ?? null,
-  );
-  const time =
-    m.at_ms === null
-      ? ''
-      : new Date(m.at_ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  if (m.kind === 'system' && m.system) {
-    return (
-      <li className="chat-line" data-kind="system" data-hidden={m.visibility === 'gm'}>
-        <Icon name="sparkle" />
-        <em>{systemText(m.system, t, rules, i18n.resolvedLanguage ?? i18n.language)}</em>
-        <time>{time}</time>
-      </li>
-    );
-  }
-  const name = m.sender_name || t('chat.unknownSender');
-  return (
-    <li className="chat-line" data-kind={m.kind} data-hidden={m.visibility === 'gm'}>
-      <span className="avatar" aria-hidden="true">
-        {name.trim().charAt(0).toUpperCase()}
-      </span>
-      <div className="chat-body">
-        <div className="chat-head">
-          <strong>{name}</strong>
-          {m.visibility === 'gm' && (
-            <span className="badge" data-status="pending_approval">
-              {t('chat.hidden')}
-            </span>
-          )}
-          <time>{time}</time>
-        </div>
-        {m.roll ? <RollView roll={m.roll} typed={m.body} /> : <p className="chat-text">{m.body}</p>}
-      </div>
-    </li>
-  );
-}
-
-function RollView({ roll, typed }: { roll: DiceRollDto; typed: string }) {
-  const { t } = useTranslation();
-  return (
-    <div className="roll" title={typed}>
-      <Icon name="dice" className="roll-icon" />
-      <span className="roll-expr">{roll.expression}</span>
-      <span className="roll-terms">
-        {roll.terms.map((term, n) => (
-          <span key={n} className="roll-term">
-            {term.negative ? <span className="op">−</span> : n > 0 && <span className="op">+</span>}
-            {term.dice.length > 0 ? (
-              term.dice.map((d, i) => (
-                <span key={i} className="die" data-kept={d.kept}>
-                  {d.value}
-                </span>
-              ))
-            ) : (
-              <span className="roll-const">{term.notation}</span>
-            )}
-          </span>
-        ))}
-      </span>
-      <strong className="roll-total" aria-label={t('chat.total')}>
-        {roll.total}
-      </strong>
-    </div>
   );
 }
