@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-dbb65cc91919",
+      "kind": "question",
+      "title": "Следующий срез: разделить отображение и ввод чата",
+      "description": "После навигатора досок предлагаю ChatPanel.tsx (317 строк): рядом находятся parser команд, правила отправки/истории, вкладки, форма, строка сообщения, системный текст и отображение костей. Прочитаны ChatPanel, chat.test, personalFeed/test, RollStatistics/test, SystemSheet/systemSheet.test, useGame, i18n label/test setup и единственные два roll_dice пути. Начало после полного CI/build и отдельного коммита t-6802d162; до ответа только чтение/подготовка.\n\nПлан:\n1. Вынести ChatInput/parseChatInput в chatInput.ts с прежним реэкспортом из ChatPanel для совместимости. Сохранить trim, регистр, /r|roll|gr|gmroll, multiline, пустую expression и неизвестные slash-команды как текст; никаких новых команд/лимитов.\n2. Перенести существующие ChatLine и RollView в свои файлы, systemText — в chatSystemText.ts. Они уже отдельные функции: сохранить их props, hooks, DOM/ключи, локализацию, null timestamp, stored sender/unknown fallback, hidden badges, все system codes и resource/condition label fallback. Per-line подписка на system rules остаётся у ChatLine. Dice terms/signs/constants/kept/total/title остаются прежними; labelText переиспользуется как сейчас.\n3. Вынести тесно связанные три кнопки feed tabs в ChatFeedTabs.tsx (локальный ChatFeed type), форму ввода — в ChatComposer.tsx. Новые представления получают t/значения/handlers от координатора, без собственных state/query/mutation/effects. Сохранить порядок кнопок, aria/title/disabled, maxLength 4000, текущую условную монтировку формы и draft при переключении statistics. Ошибки и list bottom ref оставить на прежних местах в ChatPanel.\n4. ChatPanel остаётся владельцем всех пяти state, bottom ref, прежних selectors/useMemo/effect и двух mutations (submit/history); порядок hooks и dependencies не менять. Оставить merge [...older,...recent] через Map: порядок первого появления id и приоритет свежего recent; без новой сортировки/visibility фильтрации. History cursor — первое сообщение общей, не отфильтрованной ленты, PAGE=50, короткая страница устанавливает noMore; ошибки и retry/pending прежние. Scroll только по recent.length/feed; statistics не вычисляется из страниц чата, существующий RollStatistics и его query/lifetime не меняются.\n5. Отправку/parse guard/GM-CoGM hidden guard и rollAs (GM или владелец выбранного персонажа) оставить в координаторе. UUID в прежней ветке, полный nullable roll payload/character_id/roll:null и отсутствие expectedVersion сохранить. Input очищается только в прежнем onSuccess; отказ/draft/localError и приоритет submit.error ?? history.error не менять. Spectator и pending сохраняют исходное поведение, без нового permission/pending guard в send.\n6. Общие DTO/labelText/useGame/personalFeed уже переиспользуются. Другой roll_dice путь SystemSheet задаёт системную формулу и roll.id, а чат — введённую строку и roll:null; их правила в этом срезе сохраняются у собственных вызовов. Shared builder ради одной лишь оболочки сейчас не вводить, SystemSheet и соседние features не менять.\n7. Сначала исходные chat/personalFeed/statistics тесты и новые public сценарии на исходнике: четыре роли/hidden, выбранный свой/чужой/отсутствующий персонаж и свежий snapshot, полный text/roll payload/UUID/success/reject/draft/error; вкладки/история/overlap/cursor/noMore/pending/retry/scroll; system codes RU/EN/fallback/timestamp/sender и dice signs/kept/constant. Общий renderChat вынести/расширить как единый test setup при необходимости. Новые исходные дефекты отдельно вынести на доску до исправления.\n8. После переноса сравнить полные тела старых функций/DOM/handlers/keys, selectors/state/mutations/effect и packet сборку. Целевые тесты, TypeScript/ESLint/Prettier/README, один полный CI+production build, отдельный коммит с хешем в карточке; verify, ручная/native приёмка владельцем. Протокол, backend, зависимости, дизайн и правила доступа не менять.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "chat-view-modules",
+          "label": "Разделить модули чата",
+          "description": "Рекомендую: parser, строка/кости/system text, вкладки и форма; state, история и отправка остаются у координатора с прежними правилами.",
+          "recommended": true
+        },
+        {
+          "id": "chat-message-modules-only",
+          "label": "Пока только сообщения и parser",
+          "description": "Выделить chatInput, ChatLine, RollView и system text; вкладки и форму оставить в ChatPanel до отдельного согласования.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другой приоритет или границы — уточню до кода.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-29T14:05:37.640Z",
+      "updatedAt": "2026-11-29T14:05:37.640Z"
+    },
+    {
       "id": "n-a24894fa514a",
       "kind": "question",
       "title": "Следующий срез: навигатор досок и общий update_map",
@@ -27,16 +64,24 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "board-list-modules-and-shared-map-update",
+        "text": "",
+        "answeredAt": "2026-11-29T13:33:48.484Z"
+      },
+      "resolution": {
+        "note": "Принят board-list-modules-and-shared-map-update: выделяю controller/menu/name/group/map row/delete и построение групп BoardList, общий mapUpdateRequest для восьми путей. Предыдущий inspector срез завершён CI/build и коммитом 1a59eb4. Сначала baseline/public сценарии, затем перенос с сохранением DOM/порядка/версий/guards/callbacks, один полный CI/build и отдельный коммит. При повторной доставке проверить карточку/коммит и не повторять выполненное.\n\nВыполнен board-list-modules-and-shared-map-update. BoardList 363→87 строк; controller 101, menu 62, общие name/group/map row/delete и DTO/store types. Чистые группы 30 строк: индекс links сохраняет stable sort/map order/dedup/dangling/shared membership без мутации входов. Shared mapUpdateRequest 22 строки используется в восьми путях boards/map; сохранены четыре nullable поля, false/empty string, captured/current версии и guards/callbacks. Сохранены DOM/keys/4 состояния/подписки/один submit, create UUID/open success и немедленное закрытие delete до ack. 31 новый public сценарий прошёл до и после; 408 targeted, 40 source checks, 1000 сравнений групп, 98 других файлов byte-identical. Полный CI 735 Rust / 913 frontend / 16 workboard и production build pass. Отдельный коммит ea646eae087f543a75241e0d7539ce9037083636. Verify; ручная/native приёмка владельцем. Повторная доставка этого ID не повторяет завершённые действия.",
+        "at": "2026-11-29T14:05:37.435Z"
+      },
       "delivery": {
-        "state": "not_required",
-        "attempts": 0,
-        "error": ""
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-29T13:33:49.113Z"
       },
       "createdAt": "2026-11-29T13:30:41.173Z",
-      "updatedAt": "2026-11-29T13:30:41.173Z"
+      "updatedAt": "2026-11-29T14:05:37.436Z"
     },
     {
       "id": "n-073fc9171ddc",
