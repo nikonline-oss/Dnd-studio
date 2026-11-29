@@ -2,6 +2,79 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-50e85aae",
+      "title": "Инициатива: roster, команды и компоненты",
+      "description": "Согласован n-fa04684bd6ce, initiative-modules-and-commands. Выделить initiativeRoster и initiativeCommands, Start/Header/Row, существующие NextTurnButton и InitiativeInput. Сохранить coordinator hooks/selectors/guards/scopeMapId, lean mapTokens, turnOrder/dead PC vs NPC/owns, sequence stop-on-error/UUID/captured DTO/version, DOM/keys/confirm/pending и отдельные mutations/editor lifetime. Типы из существующих DTO/rules_view; соседние features/backend/протокол/зависимости/дизайн/боевые правила не менять. Сначала baseline и public сценарии до production изменений, затем source comparison/targeted/types/lint/README, один полный CI+build и отдельный коммит с хешем; verify/manual приёмка владельцем. Исходные дефекты отдельно согласовать.\n\nВыполнен initiative-modules-and-commands. InitiativePanel 290→86 строк; roster 30, commands 60, Start/Header/Row и отдельные NextTurnButton/Input. Сохранены scope/lean selectors/guards/turnOrder/dead PC vs NPC/owns, hooks/независимые mutations/draft/version keys, DOM/handlers/confirm, UUID/версии/async sequence stop-on-error. 30 новых public сценариев прошли до и после; 45 targeted, 34 source checks, 8 других файлов byte-identical. Полный CI 735 Rust / 974 frontend / 16 workboard и production build pass. Отдельный коммит 06ee5d024687fd082b92c1989c3f5ab0edaadc28. Исходный дефект повторного add dead NPC воспроизведён и сохранён согласно согласованному filtered-order поведению; исправление вынесено в отдельный вопрос. Verify; ручная/native приёмка владельцем.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/initiative/CombatantRow.tsx",
+        "apps/desktop/src/features/initiative/InitiativeHeader.tsx",
+        "apps/desktop/src/features/initiative/InitiativeInput.tsx",
+        "apps/desktop/src/features/initiative/InitiativePanel.commands.test.tsx",
+        "apps/desktop/src/features/initiative/InitiativePanel.input.test.tsx",
+        "apps/desktop/src/features/initiative/InitiativePanel.roster.test.tsx",
+        "apps/desktop/src/features/initiative/InitiativeStart.tsx",
+        "apps/desktop/src/features/initiative/NextTurnButton.tsx",
+        "apps/desktop/src/features/initiative/README.md",
+        "apps/desktop/src/features/initiative/initiativeCommands.ts",
+        "apps/desktop/src/features/initiative/initiativeRoster.ts",
+        "apps/desktop/src/features/initiative/initiativeTestSetup.tsx",
+        "apps/desktop/src/features/initiative/InitiativePanel.tsx",
+        "apps/desktop/src/features/initiative/initiative.test.tsx"
+      ],
+      "checks": [
+        {
+          "label": "Исходный и расширенный baseline",
+          "state": "pass",
+          "note": "Исходные 15/15 (initiative/turnOrder/GmPanel, 3 файла); расширенные 45/45 (6 файлов) до production изменений. 30 новых public сценариев: roster/scope/roles 12, input 11, commands 7. Общий initiativeTestSetup переиспользован; initial lint fixture исправлен. /tmp/dnd-initiative-baseline.log и -expanded-baseline.log."
+        },
+        {
+          "label": "Целевые тесты после переноса",
+          "state": "pass",
+          "note": "45/45, 6 файлов: initiative/turnOrder/GmPanel. Роли/scopeMapId/fallback, dead PC vs NPC, ownership, sequence/UUID/версии/stop-on-reject, confirm/new callbacks, safe integer/blur/Enter/Escape/draft/version reset/независимые mutations. Промежуточная ошибка извлечения roster исправлена, повторные тесты/types/lint pass. /tmp/dnd-initiative-targeted.log."
+        },
+        {
+          "label": "Сохранение исходного поведения",
+          "state": "pass",
+          "note": "34 AST/source проверки: полные тела commands/roster/NextTurnButton/Input и expanded coordinator, прежние DOM/keys/handlers/hooks/selectors/guards/ранние ветки/payload/версии/async callbacks. Новые factory/views без hooks/state/mutations; 8 других файлов byte-identical, включая turnOrder/shared/GmPanel. /tmp/dnd-initiative-review.json."
+        },
+        {
+          "label": "TypeScript, ESLint и Prettier",
+          "state": "pass",
+          "note": "Целевые typecheck, ESLint и Prettier initiative/README exit 0. InitiativePanel 290→86, roster 30, commands 60, Start 38, Header 69, Row 68, NextTurn 29, Input 43 строки. /tmp/dnd-initiative-types.log, -lint.log и -format-check.log."
+        },
+        {
+          "label": "README и данные доски",
+          "state": "pass",
+          "note": "Prettier pass, 15 ссылок на модули README существуют. JSON соответствует JsonStore, уникальные ID/taskId/optionId и 14 файлов карточки проверены; git diff --check pass. /tmp/validate-initiative.mjs. README описывает владельцев mutations/sequence/draft и исходный дефект filtered-order."
+        },
+        {
+          "label": "Исходный дефект: повторное добавление dead NPC",
+          "state": "pass",
+          "note": "Public baseline и после переноса воспроизводят: NPC уже в combatants, life=dead скрывает его из order; newcomers(order) предлагает этот token снова и отправляет add_combatant. Core combat.rs add проверяет всех members и возвращает AlreadyExists для того же token_id. В текущем n-fa04684bd6ce явно согласовано сохранение filtered order; исправление не внесено. Следующий отдельный вопрос предложит full combat membership для missing/add без изменения display/боевых правил."
+        },
+        {
+          "label": "Полный CI и production build",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh exit 0: 735 Rust, 974 frontend (115 файлов), 16 workboard; fmt/Clippy/boundaries/bindings/Prettier/ESLint/TS pass. Production build exit 0. /tmp/dnd-initiative-full-ci.log и /tmp/dnd-initiative-build.log. Прежний chunk >500 kB warning; release check допускает local work, updater pubkey для release ещё отсутствует. Native приложение не запускалось."
+        },
+        {
+          "label": "Ручная приёмка инициативы",
+          "state": "pending",
+          "note": "В установленном приложении: 4 роли, карта и scope GmPanel, noMap/noCombat/start/add/roll/next/end/remove, pending/ошибки/подтверждение, dead PC/NPC/current/ownership, Input empty/integer/Enter/blur/Escape/draft/version reset. Native запуск недоступен; public сценарии пройдены. Известный исходный повторный add dead NPC сохраняется до отдельного решения. Done отмечает владелец."
+        },
+        {
+          "label": "Отдельный коммит среза",
+          "state": "pass",
+          "note": "06ee5d024687fd082b92c1989c3f5ab0edaadc28 — Modularize initiative roster and commands. 14 файлов кода/тестов/README; проверки до коммита. LEFTHOOK=0 разово по lefthook.yml, signing не переопределялся. Push этим срезом не выполнялся."
+        }
+      ],
+      "createdAt": "2026-11-29T14:27:17.070Z",
+      "updatedAt": "2026-11-29T14:48:26.636Z"
+    },
+    {
       "id": "t-18470830",
       "title": "Чат: модули отображения, parser и форма",
       "description": "Согласован n-dbb65cc91919, chat-view-modules. Выделить chatInput с совместимым реэкспортом, ChatLine/RollView/chatSystemText, ChatFeedTabs и ChatComposer. ChatPanel сохраняет все 5 state, selectors/memo/effect/ref и две mutations, send/history/merge/cursor/guards/UUID/error/draft правила. Сохранить DOM/keys/CSS/i18n и per-line rules subscription, statistics query/lifetime; без изменений соседних features, протокола/зависимостей/дизайна/ролей. Сначала baseline и public сценарии до production изменений, затем source comparison/targeted/types/lint/README, один полный CI+build, отдельный коммит с хешем; verify/manual приёмка владельцем. Исходные дефекты отдельно согласовать.\n\nВыполнен chat-view-modules. ChatPanel 317→141 строк; parser 16, systemText 42, ChatLine 46, RollView 32, tabs 43, composer 40. Совместимый parser/type реэкспорт сохранён. Все пять state, ref/selectors/memo/effect и две mutations остаются у координатора; DOM/keys/handlers/packet/UUID/draft/error/history cursor/order/scroll/statistics lifetime и per-line rules subscription прежние. Общий chatTestSetup переиспользуется старыми и новыми public тестами; соседний SystemSheet, personalFeed/statistics/CSS/useGame/selection/label не менялись. 31 новый сценарий прошёл до и после; 51 targeted и 28 source checks, 10 других файлов byte-identical. Полный CI 735 Rust / 944 frontend / 16 workboard и production build pass. Отдельный коммит 8233bba1781248f5b253c3e3c328a301617f38ac. Verify; ручная/native приёмка владельцем.",
@@ -1859,7 +1932,7 @@
         {
           "label": "Коммиты после каждого среза",
           "state": "pass",
-          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-18470830 имеет отдельный коммит 8233bba1781248f5b253c3e3c328a301617f38ac; предыдущие BoardList — ea646ea, inspector — 1a59eb4, media — 539d002, drop — 3f961c9. Хеши записаны в карточках."
+          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-50e85aae имеет отдельный коммит 06ee5d024687fd082b92c1989c3f5ab0edaadc28; предыдущие chat — 8233bba, BoardList — ea646ea, inspector — 1a59eb4, media — 539d002. Хеши записаны в карточках."
         },
         {
           "label": "MapView: drop и создание токенов",
@@ -1869,7 +1942,7 @@
         {
           "label": "Следующий план аудита frontend",
           "state": "pending",
-          "note": "n-fa04684bd6ce: трекер инициативы — roster/commands, Start/Header/Row/NextTurnButton/Input; coordinator сохраняет выбор карты/подписки/guards, отдельные mutations/editor state и порядок async команд. Альтернатива — только UI компоненты. До ответа только чтение/подготовка, код следующего среза не менялся."
+          "note": "n-7c40125ebd55: отдельно исправить повторное добавление уже состоящего в бою dead NPC — проверять missing/add по полным members текущего боя до display filter; сохранять UI roster/start/sequence/боевые правила. Альтернатива — отложить и выбрать следующий архитектурный участок. До ответа только чтение/подготовка; исправление не внесено."
         },
         {
           "label": "MediaFolderView: модули и rename",
@@ -1890,10 +1963,15 @@
           "label": "Чат: модули отображения и ввод",
           "state": "pass",
           "note": "t-18470830 / 8233bba: ChatPanel 317→141, parser/line/roll/system text/tabs/composer; state/history/send остаются у координатора. 51 targeted / 28 source; full CI 735/944/16 и build pass. Срез verify, ручная/native pending; аудит doing."
+        },
+        {
+          "label": "Инициатива: roster, команды и UI",
+          "state": "pass",
+          "note": "t-50e85aae / 06ee5d0: InitiativePanel 290→86, roster/commands и 5 UI компонентов. 45 targeted / 34 source; full CI 735/974/16 и build pass. Срез verify, ручная/native pending; аудит doing. Исходный повторный add dead NPC сохранён, исправление согласуется отдельно."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-11-29T14:26:09.184Z"
+      "updatedAt": "2026-11-29T14:48:27.163Z"
     },
     {
       "id": "t-bbf940b9",

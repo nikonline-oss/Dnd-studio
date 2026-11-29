@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-7c40125ebd55",
+      "kind": "question",
+      "title": "Инициатива: исправить повторное добавление мёртвого NPC?",
+      "description": "При baseline среза инициативы найден исходный дефект, воспроизведённый до и после переноса в InitiativePanel.roster.test.tsx: NPC уже состоит в бою, life=dead скрывает его из order, но newcomers(order) снова считает его токен новым. Нажатие Add отправляет повторный add_combatant. В crates/dnd-game-core/src/combat.rs add проверяет полный список участников и возвращает AlreadyExists для повторного token_id; sequence останавливается на первом отказе, поэтому следующие действительно новые токены также могут не добавиться. Public UI подтверждает повторный request; backend исходник подтверждает правило отказа.\n\nВ n-fa04684bd6ce было явно согласовано сохранить filtered order, поэтому t-50e85aae заканчивается без изменения этой семантики. Предлагаю отдельный небольшой срез после его полного CI/build и коммита. До нового ответа исправление не вносится.\n\nПлан исправления:\n1. В initiativeRoster выделить members текущего combat до фильтра dead NPC, используя один существующий turnOrder; order по-прежнему фильтруется из members. Members/order — вычисленные DTO arrays без нового state/query и без мутации snapshot.\n2. Missing/count и addAll для идущего боя проверяют members, а не отображаемый order. Передать тот же список в header add callback. Newcomers и его background/token_id правила остаются общими. Принадлежность к другому combat не исключает токен из текущего.\n3. Отображение dead NPC/PC, current/unrolled/owns/права и сортировка прежние; start с present=[] не менять. Sequence по-прежнему останавливается на настоящем отказе: не вводить catch-and-skip, повтор или новую обработку AlreadyExists. Версии/UUID/текущая карта/отдельные mutations и backend не менять.\n4. До исправления воспроизвести ожидаемое корректное поведение с падением на baseline: только dead NPC уже в бою → Add отсутствует; dead NPC + новый token → count 1 и отправка только нового token; новые токены после старого dead не блокируются повторной командой. Проверить dead PC, другую карту/бой, null token_id, порядок/background и неизменность UI roster. Исходный preservation-тест обновить под отдельно согласованное исключение.\n5. Сравнить остальные bodies/DOM/handlers/commands с исходником; целевые initiative/turnOrder/GmPanel, TS/ESLint/Prettier/README, один полный CI+build, отдельный коммит с хешем, verify/manual. Боевую логику ядра, протокол, зависимости и дизайн не менять.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "fix-initiative-membership",
+          "label": "Исправить отдельным срезом",
+          "description": "Рекомендую: считать присутствие по всем участникам текущего боя, сохранив фильтр отображения и остановку sequence на настоящих ошибках.",
+          "recommended": true
+        },
+        {
+          "id": "defer-initiative-membership",
+          "label": "Отложить исправление",
+          "description": "Зафиксировать исходный дефект и подготовить следующий архитектурный участок; текущее поведение пока сохранить.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить решение",
+          "description": "Укажи другой приоритет или ожидаемое поведение — уточню до кода.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-29T14:48:27.136Z",
+      "updatedAt": "2026-11-29T14:48:27.136Z"
+    },
+    {
       "id": "n-fa04684bd6ce",
       "kind": "question",
       "title": "Следующий срез: модули трекера инициативы",
@@ -27,16 +64,24 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "initiative-modules-and-commands",
+        "text": "",
+        "answeredAt": "2026-11-29T14:26:40.843Z"
+      },
+      "resolution": {
+        "note": "Принят initiative-modules-and-commands. Предыдущий chat срез завершён CI/build и коммитом 8233bba1781248f5b253c3e3c328a301617f38ac. Разделяю roster, команды и UI трекера, сохраняя подписки, отдельные mutations/editor state, версии и порядок async команд. Сначала исходный и расширенный baseline, затем перенос/сравнение, один полный CI/build и отдельный коммит. Исходные дефекты согласовываются отдельно; повторная доставка проверяет карточку/коммит и не повторяет сделанное.\n\nВыполнен initiative-modules-and-commands. InitiativePanel 290→86 строк; roster 30, commands 60, Start/Header/Row и отдельные NextTurnButton/Input. Сохранены scope/lean selectors/guards/turnOrder/dead PC vs NPC/owns, hooks/независимые mutations/draft/version keys, DOM/handlers/confirm, UUID/версии/async sequence stop-on-error. 30 новых public сценариев прошли до и после; 45 targeted, 34 source checks, 8 других файлов byte-identical. Полный CI 735 Rust / 974 frontend / 16 workboard и production build pass. Отдельный коммит 06ee5d024687fd082b92c1989c3f5ab0edaadc28. Исходный дефект повторного add dead NPC воспроизведён и сохранён согласно согласованному filtered-order поведению; исправление вынесено в отдельный вопрос. Verify; ручная/native приёмка владельцем. Повторная доставка этого ID не повторяет завершённые действия.",
+        "at": "2026-11-29T14:48:26.902Z"
+      },
       "delivery": {
-        "state": "not_required",
-        "attempts": 0,
-        "error": ""
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-29T14:26:41.336Z"
       },
       "createdAt": "2026-11-29T14:26:09.145Z",
-      "updatedAt": "2026-11-29T14:26:09.145Z"
+      "updatedAt": "2026-11-29T14:48:26.903Z"
     },
     {
       "id": "n-dbb65cc91919",
