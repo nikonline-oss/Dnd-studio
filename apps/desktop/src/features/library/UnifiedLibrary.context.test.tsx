@@ -140,6 +140,46 @@ describe('unified library context menus', () => {
     });
   });
 
+  it.each([
+    ['gm', false, 'Show to players', 'visibility', 'players'],
+    ['players', false, 'Hide from players', 'visibility', 'gm'],
+    ['players', false, 'Players can edit', 'players_can_edit', true],
+    ['players', true, 'Disallow player editing', 'players_can_edit', false],
+  ] as const)(
+    'keeps the full nullable access request for %s/%s',
+    async (visibility, players_can_edit, label, field, value) => {
+      const f = setup();
+      await screen.findByText('Shared note');
+      await act(async () => {
+        f.client.setQueryData(['snapshot'], {
+          ...snapshot,
+          journal: snapshot.journal.map((e) => ({
+            ...e,
+            visibility,
+            players_can_edit,
+            version: 9,
+          })),
+        });
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      fireEvent.contextMenu(screen.getByText('Shared note'));
+      await userEvent.click(screen.getByRole('menuitem', { name: label }));
+      await waitFor(() => {
+        expect(f.sent).toHaveLength(1);
+      });
+      expect(f.sent[0]?.expected_version).toBe(9);
+      expect(f.sent[0]?.intent).toEqual({
+        kind: 'update_journal_entry',
+        id: 'entry',
+        title: null,
+        markdown: null,
+        visibility: field === 'visibility' ? value : null,
+        players_can_edit: field === 'players_can_edit' ? value : null,
+      });
+      expect(f.sent[0]?.intent).not.toHaveProperty('table');
+    },
+  );
+
   it('moves the clicked entry through a destination dialog', async () => {
     const { sent } = setup();
     fireEvent.contextMenu(await screen.findByText('Shared note'));

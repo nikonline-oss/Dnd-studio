@@ -186,7 +186,14 @@ describe('UnifiedLibrary journal commands', () => {
     });
     expect(sent[0]).toMatchObject({
       expected_version: 5,
-      intent: { kind: 'update_journal_entry', id: 'plan', title: 'Scheme', markdown: null },
+      intent: {
+        kind: 'update_journal_entry',
+        id: 'plan',
+        title: 'Scheme',
+        markdown: null,
+        visibility: null,
+        players_can_edit: null,
+      },
     });
   });
 

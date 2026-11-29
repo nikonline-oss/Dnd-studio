@@ -1,55 +1,14 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { mockIPC } from '@tauri-apps/api/mocks';
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DRAFT_DEBOUNCE_MS, JournalEditor } from './JournalEditor';
-import type {
-  CampaignInfo,
-  IntentEnvelope,
-  IntentOutcome,
-  JournalEntryDto,
-  JournalEntryMeta,
-  Role,
-} from '@/shared/ipc/client';
+import { DRAFT_DEBOUNCE_MS } from './JournalEditor';
+import type { IntentEnvelope, IntentOutcome, JournalEntryDto, Role } from '@/shared/ipc/client';
+import { entry, setupJournal } from './journalTestSetup';
 import { useSelection } from '@/shared/state/selection';
 import { Markdown } from '@/shared/ui/Markdown';
 
-vi.mock('@/shared/ui/CodeEditor', () => ({
-  CodeEditor: ({
-    value,
-    onChange,
-    label,
-  }: {
-    value: string;
-    onChange: (v: string) => void;
-    label: string;
-  }) => (
-    <textarea
-      aria-label={label}
-      value={value}
-      onChange={(e) => {
-        onChange(e.target.value);
-      }}
-    />
-  ),
+vi.mock('@/shared/ui/CodeEditor', async () => ({
+  CodeEditor: (await import('./journalTestCodeEditor')).TestCodeEditor,
 }));
-
-const meta = (patch: Partial<JournalEntryMeta>): JournalEntryMeta => ({
-  id: 'x',
-  folder_id: null,
-  title: 'T',
-  sort_order: 0,
-  visibility: 'gm',
-  players_can_edit: false,
-  author: null,
-  version: 1,
-  ...patch,
-});
-
-const entry: JournalEntryDto = {
-  ...meta({ id: '0190a000-0000-7000-8000-0000000000e1', title: 'Gods', version: 3 }),
-  markdown: '# Pantheon',
-};
 
 describe('Markdown', () => {
   it('renders formatting but no HTML, scripts or navigable links', () => {
@@ -74,30 +33,9 @@ describe('JournalEditor', () => {
   let sent: IntentEnvelope[];
 
   function renderEditor(role: Role, e: JournalEntryDto = entry) {
-    const info: CampaignInfo = {
-      name: 'C',
-      path: '/c',
-      user_id: '0190a000-0000-7000-8000-000000000001',
-      role,
-    };
-    mockIPC((cmd, args) => {
-      if (cmd === 'journal_entry') return e;
-      if (cmd === 'campaign_current') return info;
-      if (cmd === 'get_snapshot') throw new Error('not needed');
-      if (cmd === 'submit_intent') {
-        sent.push((args as { envelope: IntentEnvelope }).envelope);
-        return outcomes.shift() ?? { status: 'accepted', seq: 9 };
-      }
-      throw new Error(`unexpected command ${cmd}`);
-    });
-    useSelection.setState({ journalId: e.id, center: 'journal' });
-    render(
-      <QueryClientProvider
-        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-      >
-        <JournalEditor />
-      </QueryClientProvider>,
-    );
+    sent = setupJournal(role, e, {
+      respond: () => outcomes.shift() ?? { status: 'accepted', seq: 9 },
+    }).sent;
   }
 
   beforeEach(() => {

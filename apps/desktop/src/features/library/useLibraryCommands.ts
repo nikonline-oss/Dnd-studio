@@ -1,3 +1,4 @@
+import { journalUpdateRequest } from '@/shared/game/journalUpdateRequest';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { ipc, type JournalTable, type Library, type PlaylistDto } from '@/shared/ipc/client';
@@ -159,17 +160,7 @@ export function useLibraryCommands(tree: LibraryTree) {
       case 'entry': {
         const entry = model.entryById.get(item.id);
         if (!entry || entry.title === name) return;
-        submit.mutate({
-          intent: {
-            kind: 'update_journal_entry',
-            id: entry.id,
-            title: name,
-            markdown: null,
-            visibility: null,
-            players_can_edit: null,
-          },
-          expectedVersion: entry.version,
-        });
+        submit.mutate(journalUpdateRequest(entry, { title: name }));
         return;
       }
       case 'libraryFolder': {
@@ -304,18 +295,7 @@ export function useLibraryCommands(tree: LibraryTree) {
   ) => {
     const entry = model.entryById.get(id);
     if (!entry || !isGm || busy) return;
-    submit.mutate({
-      intent: {
-        kind: 'update_journal_entry',
-        id,
-        title: null,
-        markdown: null,
-        visibility: null,
-        players_can_edit: null,
-        ...patch,
-      },
-      expectedVersion: entry.version,
-    });
+    submit.mutate(journalUpdateRequest({ id, version: entry.version }, patch));
   };
 
   return {
