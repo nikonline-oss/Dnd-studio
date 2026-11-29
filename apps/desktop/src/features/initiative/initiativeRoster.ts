@@ -12,7 +12,8 @@ interface Context {
 export function initiativeRoster({ combatants, combat, characters, life, userId, isGm }: Context) {
   const isDead = (c: CombatantDto) =>
     life?.find((v) => v.character === c.character_id)?.life === 'dead';
-  const order = turnOrder(combatants, combat.id).filter(
+  const members = turnOrder(combatants, combat.id);
+  const order = members.filter(
     (c) => !isDead(c) || characters.find((v) => v.id === c.character_id)?.kind === 'pc',
   );
   const owns = (c: CombatantDto) => ownsCombatant(characters, c, userId);
@@ -20,7 +21,7 @@ export function initiativeRoster({ combatants, combat, characters, life, userId,
   const canPassTurn = isGm || (current !== undefined && owns(current));
   const unrolled = order.filter((c) => c.initiative === null);
 
-  return { isDead, order, owns, current, canPassTurn, unrolled };
+  return { members, isDead, order, owns, current, canPassTurn, unrolled };
 }
 function ownsCombatant(characters: CharacterDto[], c: CombatantDto, userId: string): boolean {
   return (

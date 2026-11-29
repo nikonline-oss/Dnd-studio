@@ -7,7 +7,7 @@ import { NextTurnButton } from './NextTurnButton';
 
 interface Props {
   combat: CombatDto;
-  roster: Pick<InitiativeRoster, 'current' | 'canPassTurn' | 'unrolled' | 'order'>;
+  roster: Pick<InitiativeRoster, 'members' | 'current' | 'canPassTurn' | 'unrolled' | 'order'>;
   missing: ReturnType<InitiativeCommands['newcomers']>;
   commands: Pick<InitiativeCommands, 'sequence' | 'addAll' | 'roll' | 'end'>;
   submit: Pick<InitiativeSubmit, 'isPending'>;
@@ -15,7 +15,7 @@ interface Props {
   t: TFunction;
 }
 export function InitiativeHeader({ combat, roster, missing, commands, submit, isGm, t }: Props) {
-  const { current, canPassTurn, unrolled, order } = roster;
+  const { members, current, canPassTurn, unrolled, order } = roster;
   const { sequence, addAll, roll, end } = commands;
   return (
     <header className="initiative-header">
@@ -44,7 +44,7 @@ export function InitiativeHeader({ combat, roster, missing, commands, submit, is
           variant="default"
           disabled={submit.isPending}
           onClick={() => {
-            sequence(addAll(combat.id, order));
+            sequence(addAll(combat.id, members));
           }}
         >
           {t('initiative.addTokens', { count: missing.length })}

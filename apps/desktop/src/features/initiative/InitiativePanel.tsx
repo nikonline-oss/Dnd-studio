@@ -51,8 +51,8 @@ export function InitiativePanel({ scopeMapId }: { scopeMapId?: string | undefine
     userId: campaign.user_id,
     isGm,
   });
-  const { order } = roster;
-  const missing = newcomers(order);
+  const { members, order } = roster;
+  const missing = newcomers(members);
 
   return (
     <section className="initiative-panel" aria-label={t('panels.initiative')}>

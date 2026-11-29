@@ -72,7 +72,7 @@ describe('initiative scope and roster', () => {
     });
     expect(await screen.findByText('Open a map to track initiative on it')).toBeInTheDocument();
   });
-  it('preserves dead PC display and the filtered roster used by add/roll commands', async () => {
+  it('preserves dead PC display and rolls while excluding all existing members from add', async () => {
     const deadNpc = {
       id: 'npc',
       name: 'Dead NPC',
@@ -111,16 +111,8 @@ describe('initiative scope and roster', () => {
       expect(f.sent).toHaveLength(1);
     });
     expect(f.sent[0]?.intent).toEqual({ kind: 'roll_initiative', id: id(102) });
-    await userEvent.click(screen.getByRole('button', { name: 'Add 1 token' }));
-    await waitFor(() => {
-      expect(f.sent).toHaveLength(2);
-    });
-    // Existing behavior: a dead NPC excluded from order is offered again; changing that needs owner approval.
-    expect(f.sent[1]?.intent).toMatchObject({
-      kind: 'add_combatant',
-      token_id: id(3),
-      combat_id: id(50),
-    });
+    expect(screen.queryByRole('button', { name: /^Add \d+ tokens?$/ })).not.toBeInTheDocument();
+    expect(f.sent).toHaveLength(1);
   });
   it('keeps tie order, empty initiative, active marker and ownership changes', async () => {
     const f = setupInitiative('player', combat(id(102)), [
