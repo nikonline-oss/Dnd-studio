@@ -419,7 +419,18 @@
     "destination": "Destination folder",
     "disallowPlayerEditing": "Disallow player editing",
     "root": "Root",
-    "insertCompendiumLink": "Compendium link"
+    "insertCompendiumLink": "Compendium link",
+    "linkTargets": {
+      "elements": "Elements",
+      "compendium": "Compendia",
+      "journal": "Entry",
+      "map": "Map",
+      "character": "Character",
+      "board": "Board"
+    }
+  },
+  "compendiumPick": {
+    "select": "Select a compendium"
   },
   "chat": {
     "input": "Message",

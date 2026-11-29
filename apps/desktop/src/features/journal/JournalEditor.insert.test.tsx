@@ -115,7 +115,7 @@ describe('journal insertion boundaries', () => {
     const input = await screen.findByRole('textbox', { name: 'Entry text (Markdown)' });
     await userEvent.click(screen.getByRole('button', { name: 'Compendium link' }));
     await userEvent.selectOptions(
-      await screen.findByRole('combobox', { name: 'journal.linkTargets.compendium' }),
+      await screen.findByRole('combobox', { name: 'Compendia' }),
       'rules/lore',
     );
     await userEvent.click(await screen.findByRole('button', { name: 'Zeus' }));
@@ -137,7 +137,7 @@ describe('journal insertion boundaries', () => {
     await userEvent.click(await screen.findByRole('gridcell', { name: 'Right' }));
     await userEvent.click(screen.getByRole('button', { name: 'Compendium link' }));
     await userEvent.selectOptions(
-      await screen.findByRole('combobox', { name: 'journal.linkTargets.compendium' }),
+      await screen.findByRole('combobox', { name: 'Compendia' }),
       'rules/lore',
     );
     await userEvent.click(await screen.findByRole('button', { name: 'Zeus' }));

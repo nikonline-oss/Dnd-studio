@@ -423,7 +423,18 @@
     "destination": "Папка назначения",
     "disallowPlayerEditing": "Запретить редактирование игроками",
     "root": "Корень",
-    "insertCompendiumLink": "Ссылка на компендиум"
+    "insertCompendiumLink": "Ссылка на компендиум",
+    "linkTargets": {
+      "elements": "Элементы",
+      "compendium": "Компендиумы",
+      "journal": "Запись",
+      "map": "Карта",
+      "character": "Персонаж",
+      "board": "Доска"
+    }
+  },
+  "compendiumPick": {
+    "select": "Выберите компендиум"
   },
   "chat": {
     "input": "Сообщение",

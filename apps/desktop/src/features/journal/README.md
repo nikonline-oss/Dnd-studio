@@ -36,9 +36,9 @@ callbacks и порядок команд остаются у вызывающе�
 Picture alt и обычные asset/audio/playlist ссылки сохраняют разные преобразования
 имени. linkMarkdown общий для element links. Compendium вставляется через ref
 в текст либо через pendingLink в активную cell таблицы с прежним onInserted.
-В исходном LinkPickerDialog отсутствуют переводы journal.linkTargets.* и
-compendiumPick.select в обоих locales; этот срез сохраняет поведение, решение об
-исправлении принимается отдельно на доске.
+По отдельному решению n-ff04b0ddf924 добавлены семь недостающих RU/EN переводов
+journal.linkTargets.* и compendiumPick.select. Подписи вкладок, элементов,
+combobox и пустой option локализованы; логика query/выбора/Markdown сохраняется.
 
 Общий render/IPC стенд — `journalTestSetup.tsx`, adapter editor/ref —
 `journalTestCodeEditor.tsx`. Исходные `journal.test.tsx` переиспользуют их.
@@ -48,3 +48,8 @@ compendiumPick.select в обоих locales; этот срез сохраняе�
 прошли на исходнике и после переноса; реальные CodeEditor/Markdown/ElementPicker
 и library проверяются тем же целевым прогоном. Ручная/native приёмка выполняется
 владельцем отдельно.
+
+`LinkPickerDialog.i18n.test.tsx` проверяет реальные RU/EN вкладки, четыре вида
+элементов, accessible label/placeholder компендиума, вставку Markdown и закрытие
+окна. Десять регрессий воспроизведены с падением до перевода и прошли после него;
+после каждого теста восстанавливается EN.
