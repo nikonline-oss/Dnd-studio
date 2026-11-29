@@ -2,6 +2,69 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-eddfcc71",
+      "title": "Инспектор токена: модули и общий update_token",
+      "description": "План n-073fc9171ddc, владелец выбрал token-inspector-modules-and-shared-update. Выделить TokenForm и TokenEffect с локальным useNow; общие BASE/ALL fields для inspector/policy; tokenUpdateRequest из существующего Intent для Form/Policy/двух TokenList updates. Сохранить отдельные mutations, DOM/keys/drafts/версии, nullish/optional inspector, роли/поля, timer cadence/cleanup, delete mutate→немедленный deselect. Прочие create/delete/effect команды, протокол/зависимости/дизайн не менять. Сначала baseline и public сценарии до переноса, затем targeted/сравнение, один полный CI+build и отдельный коммит. Исходные дефекты отдельно согласовать; ручная/native приёмка владельцем.\n\nВыполнен выбранный token-inspector-modules-and-shared-update. TokenInspector 358→130 строк; TokenForm 135, TokenEffect/useNow 78, общие fields и tokenUpdateRequest 26. Helper переиспользуется в четырёх местах, типы patch/Policy выведены из существующих Intent/DTO. Сохранены DOM/keys/draft reset, подписки, отдельные mutations, версии/nullish/optional inspector, timer interval/cleanup и немедленный deselect после delete. 30 новых public сценариев прошли до/после: 59 targeted, 34 source checks; общий test setup переиспользован. Полный CI 735 Rust / 882 frontend / 16 workboard и build pass. Отдельный коммит 1a59eb4d62241c75a3d5b86a63762c2731893e4b. Verify, ручная/native приёмка владельцем.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/tokens/README.md",
+        "apps/desktop/src/features/tokens/TokenEffect.tsx",
+        "apps/desktop/src/features/tokens/TokenForm.tsx",
+        "apps/desktop/src/features/tokens/TokenInspector.effects.test.tsx",
+        "apps/desktop/src/features/tokens/TokenInspector.form.test.tsx",
+        "apps/desktop/src/features/tokens/tokenInspectorFields.ts",
+        "apps/desktop/src/features/tokens/tokenInspectorTestSetup.tsx",
+        "apps/desktop/src/features/tokens/tokenUpdateRequest.ts",
+        "apps/desktop/src/features/map/listContextMenus.test.tsx",
+        "apps/desktop/src/features/tokens/TokenInspector.tsx",
+        "apps/desktop/src/features/tokens/TokenInspectorPolicy.test.tsx",
+        "apps/desktop/src/features/tokens/TokenInspectorPolicy.tsx",
+        "apps/desktop/src/features/tokens/TokenList.tsx",
+        "apps/desktop/src/features/tokens/tokenInspector.test.tsx"
+      ],
+      "checks": [
+        {
+          "label": "Исходный эталон и новые сценарии",
+          "state": "pass",
+          "note": "Исходные 29/29. Добавлены 30 public сценариев: Form 18, Effect/time 10, TokenList visibility 2; усилен порядок Policy fields. Общий inspector IPC/query стенд переиспользован, отличающиеся policy/menu mocks сохранены. Expanded baseline и после переноса 59/59 (6 файлов). /tmp/dnd-inspector-expanded-baseline.log и /tmp/dnd-inspector-targeted.log."
+        },
+        {
+          "label": "Сохранение поведения и переиспользование",
+          "state": "pass",
+          "note": "34 AST/byte проверки: целые coordinator/Form/Effect/Policy/List после раскрытия helper, DOM/keys/handlers/guards/subscriptions, timer hook, option arrays, shared fields, DTO-derived patch/Policy, optional inspector, 4 callers, прежние mutations/state. Token look, useGame, createTokenRequest, selection неизменны. /tmp/dnd-inspector-review.json."
+        },
+        {
+          "label": "TypeScript, ESLint и форматирование",
+          "state": "pass",
+          "note": "Целевые TS и ESLint exit 0, Prettier source/test/README и git diff --check pass. /tmp/dnd-inspector-types.log, /tmp/dnd-inspector-lint.log."
+        },
+        {
+          "label": "Полный CI и production build",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh exit 0: 735 Rust, 882 frontend (107 файлов), 16 workboard; fmt/Clippy/boundaries/bindings/Prettier/ESLint/TS pass. Production build exit 0. /tmp/dnd-inspector-full-ci.log и /tmp/dnd-inspector-build.log. Прежний chunk >500 kB warning; release readiness допускает local work, updater pubkey ещё отсутствует для release. Native приложение не запускалось."
+        },
+        {
+          "label": "Ручная приёмка инспектора токена",
+          "state": "pending",
+          "note": "Владелец: GM/CoGM свойства/версии/draft reset, Player/Spectator view/legacy fields, policy override, эффекты/время/удаление/pending/error. Native приложение здесь не запускалось."
+        },
+        {
+          "label": "README и данные доски",
+          "state": "pass",
+          "note": "README/Prettier pass, 10 ссылок на модули существуют. JSON соответствует JsonStore; ID/taskId/optionId и все 14 файлов карточки проверены, git diff --check pass. Ответ n-073fc9171ddc принят/resolve, аудит doing, срез verify, manual pending."
+        },
+        {
+          "label": "Отдельный коммит среза",
+          "state": "pass",
+          "note": "1a59eb4d62241c75a3d5b86a63762c2731893e4b — Split token inspector and reuse update requests. 14 файлов кода/тестов/README. Проверки до коммита; LEFTHOOK=0 разово по lefthook.yml, signing не переопределялся. Push этим срезом не выполнялся."
+        }
+      ],
+      "createdAt": "2026-11-29T13:06:45.733Z",
+      "updatedAt": "2026-11-29T13:30:40.637Z"
+    },
+    {
       "id": "t-5fbc278e",
       "title": "MediaFolderView: модули и общий rename request",
       "description": "План n-2f012d22af22, владелец выбрал media-folder-modules-and-shared-rename. Разделить MediaFolderView: data/commands/menu/form/files/preview, общие edit/menu types; shared mediaRenameRequest переиспользовать в folder view и трёх rename ветках useLibraryCommands. Один владелец каждого state и прежний submit/query/selection; сохранить DOM/keys/focus/валидацию, версии и captured target, порядок меню/данных/команд, разные политики навигатора. Без изменений playback/протокола/зависимостей/дизайна. Сначала baseline и public сценарии до переноса, затем targeted/AST review, один полный CI+build, отдельный коммит; manual/native/media приёмка владельцем. Исходные дефекты согласовать отдельно.\n\nВыполнен выбранный media-folder-modules-and-shared-rename. MediaFolderView 522→119 строк; data/types, commands/menu, files/preview/form выделены по обязанностям (новые product modules не больше 165 строк). Shared mediaRenameRequest используется в пяти местах, сохраняет captured folder DTO и свежий navigator lookup, версии/tracks/trim/no-op. Четыре прежних state, один submit и подписки/DOM/keys/политики сохранены. Общий тестовый стенд заменил три повтора; 21 новый public сценарий прошёл до/после, 122 targeted и 58 source checks. Полный CI 735 Rust / 852 frontend / 16 workboard и production build pass. Отдельный коммит 539d002779bc822fc0a855831a185532185dbee5. Verify; ручная/native/media приёмка владельцем.",
@@ -1648,7 +1711,7 @@
         {
           "label": "Коммиты после каждого среза",
           "state": "pass",
-          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-5fbc278e имеет отдельный коммит 539d002779bc822fc0a855831a185532185dbee5; предыдущие drop — 3f961c9, zone — 8a4fc40, host — 8f406e4. Хеши записаны в карточках."
+          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-eddfcc71 имеет отдельный коммит 1a59eb4d62241c75a3d5b86a63762c2731893e4b; предыдущие media — 539d002, drop — 3f961c9, zone — 8a4fc40. Хеши записаны в карточках."
         },
         {
           "label": "MapView: drop и создание токенов",
@@ -1658,16 +1721,21 @@
         {
           "label": "Следующий план аудита frontend",
           "state": "pending",
-          "note": "n-073fc9171ddc: TokenInspector — Form/Effect с таймером, общие inspector fields и tokenUpdateRequest для 4 мест. Сохраняются версии/optional inspector/isolated mutations/timer/delete timing; альтернатива — без общего update. До ответа только чтение/подготовка, код следующего среза не менялся."
+          "note": "n-a24894fa514a: BoardList — controller/menu/name/group/map row/delete и чистая группировка, общий mapUpdateRequest для 8 путей boards/map. Альтернатива — только BoardList без соседних форм/списка. До ответа только чтение/подготовка, код следующего среза не менялся."
         },
         {
           "label": "MediaFolderView: модули и rename",
           "state": "pass",
           "note": "t-5fbc278e / 539d002: 522→119 строк, восемь modules/types/helper по обязанностям, общий rename в 5 местах. 122 targeted / 58 source checks, full CI 735/852/16 и build pass. Verify, ручная/native/media pending; аудит остаётся doing."
+        },
+        {
+          "label": "Инспектор токена: модули и update",
+          "state": "pass",
+          "note": "t-eddfcc71 / 1a59eb4: TokenInspector 358→130, Form/Effect, общие fields и update request в 4 местах. 59 targeted / 34 source checks; full CI 735/882/16 и build pass. Срез verify, ручная/native pending; аудит остаётся doing."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-11-28T12:15:56.594Z"
+      "updatedAt": "2026-11-29T13:30:41.214Z"
     },
     {
       "id": "t-bbf940b9",
@@ -1729,7 +1797,7 @@
       "id": "t-9d699f44",
       "title": "ссылка",
       "description": "Ссылки: журнал ссылается на запись компендиума [текст](compendium:плагин/книга/запись) — открывает книгу с выбранной записью; ячейки таблиц показывают Markdown-ссылки, а ссылка из диалога попадает в выбранную ячейку.",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1753,7 +1821,7 @@
         }
       ],
       "createdAt": "2026-11-10T00:25:01.300Z",
-      "updatedAt": "2026-11-10T00:26:47.176Z"
+      "updatedAt": "2026-11-29T13:15:00.568Z"
     },
     {
       "id": "t-cf2e57ef",
@@ -1829,7 +1897,7 @@
       "id": "t-56217eb8",
       "title": "панель задач",
       "description": "Панель предметов: карточка без полей ввода, все изменения в модалках; свои значения для плагинов; лишние элементы убраны, минималистично.",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "task",
       "files": [],
@@ -1851,7 +1919,7 @@
         }
       ],
       "createdAt": "2026-11-10T00:09:58.249Z",
-      "updatedAt": "2026-11-10T00:14:50.619Z"
+      "updatedAt": "2026-11-29T13:15:08.035Z"
     },
     {
       "id": "t-4648a3ce",
@@ -1970,7 +2038,7 @@
       "id": "t-a9eeabe6",
       "title": "инспектор у игрока",
       "description": "Инспектор игрока: одна панель по выбору — персонаж, токен или карта с описанием; вкладок нет. 5 vitest. ADR-0061.",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "task",
       "files": [],
@@ -1987,7 +2055,7 @@
         }
       ],
       "createdAt": "2026-11-09T16:59:32.917Z",
-      "updatedAt": "2026-11-10T01:11:59.799Z"
+      "updatedAt": "2026-11-29T13:14:54.399Z"
     },
     {
       "id": "t-bab8c9bb",

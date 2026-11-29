@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-a24894fa514a",
+      "kind": "question",
+      "title": "Следующий срез: навигатор досок и общий update_map",
+      "description": "После инспектора токена предлагаю BoardList.tsx (363 строки): список/вложенные карты, состояние меню/редактирования/удаления, команды и DOM находятся вместе. Прочитаны BoardList, boardTestSetup/boards.test, boardNavigation/boardTypes/README, MapList, BoardDialogs, GridForm, MapDescription и все восемь update_map путей. BoardView уже выделен отдельно; canvas/жесты не затрагиваются. Новый код до ответа не меняю; начало после CI/build и отдельного коммита t-eddfcc71.\n\nПлан:\n1. Оставить BoardList координатором прежних boards/maps/nodes/campaign/selection подписок и одного submit. Вынести общий BoardListTarget/edit state на существующих BoardDto/MapDto в boardListTypes; четыре local state expanded/menu/editing/deleting и toggle/add/open/update/context/commit/confirmDelete — в useBoardListController. Сохранить их порядок и единственного владельца, без новых query/mutation/effects/state copies. Не смешивать этот target с BoardLink: у них разные виды и навигационные правила.\n2. Построение menu items вынести в boardListMenu, inline name/input — в BoardListName, board group/nested map rows — в тесно связанные компоненты BoardListGroup/BoardListMapRow, подтверждение — в BoardListDelete. Оставить существующие DOM/class/CSS/aria/keys, активную вкладку, maxLength/autofocus/click/key propagation и порядок пунктов. Board и map rows используют общий name/editor; их различающиеся проверки kind/id и способ отображения сохраняются. Generic dialog из useListCommands не подменяет текущий inline edit/confirm.\n3. Чистое построение групп вынести в boardListGroups: сортировать копию boards по sort_order со стабильными ties; учитывать только link→map nodes нужной board. Индекс links boardId→Set(mapId) строить один раз, а children по-прежнему выбирать в исходном порядке maps. Повторные ссылки не дублируют map, dangling links игнорируются, одна карта может быть под несколькими boards; visibility и прочие client filters не добавлять. Сохранить count/empty/expanded по текущему snapshot и отсутствие отдельной группы несвязанных карт. Проверить индекс относительно исходных public сценариев до/после.\n4. Общий mapUpdateRequest вынести в shared/game (потребители в boards и map). Patch вывести из update_map Intent, target id/version — Pick<MapDto>, результат IntentRequest. Четыре поля name/description/grid/visible_to_players получают значение ?? null, включая сохранение пустой строки и false. Переиспользовать в map ветке BoardList, четырёх update путях MapList, BoardDialogs map rename, GridForm и MapDescription — восемь потребителей. Разные trim/no-op/validation/pending/draft keys, captured vs current DTO/version и callbacks оставить у вызовов. Board update остаётся отдельным kind; create/delete/import и остальные команды этих файлов не менять.\n5. Сохранить add UUID/current board count и openBoard того же id только на success; inline rename trim/empty/same-name, Enter/blur/Escape и captured target/version; меню rename/delete/visibility disabled при pending. Не вводить новый pending/role guard в commit и не сбрасывать state на snapshot/role смене. Delete по-прежнему отправляет захваченную version и сразу закрывает подтверждение до ack; Cancel остаётся прежним. Удаление map из этой UI — глобальное удаление карты, не удаление её ссылки. Внешний ErrorText и прежняя маршрутизация ошибок сохраняются.\n6. До переноса — исходный набор и public сценарии: GM/CoGM/Player/Spectator, пустой список, stable sort/maps order/link dedup/dangling links, раскрытие/активная вкладка/навигация, background/row/more menu и propagation, rename/visibility/delete board+map с версиями, snapshot/draft capture, pending/reject/cancel, create success/failure id. Существующий board стенд переиспользовать. Для восьми update_map путей сохранить и усилить проверки полных nullable payload/версий/разных guards, GridForm и description. Реальный исходный дефект — отдельный вопрос до исправления.\n7. Сравнить исходные DOM/handlers/keys/команды/подписки и payload после раскрытия helpers; целевые тесты, TypeScript/ESLint/Prettier/README, один полный CI+production build. Затем отдельный коммит с хешем в карточке и verify с ручной/native приёмкой владельца. Canvas/BoardView/gestures, MapScene/controllers, протокол/зависимости/дизайн не менять.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "board-list-modules-and-shared-map-update",
+          "label": "Модули и общий update_map",
+          "description": "Рекомендую: разделить BoardList, построить группы без повторного сканирования nodes и объединить одинаковую сборку map request в восьми местах.",
+          "recommended": true
+        },
+        {
+          "id": "board-list-modules-only",
+          "label": "Пока только BoardList",
+          "description": "Выделить внутренние обязанности и группировку BoardList; общий map request и изменения соседних форм/списка отложить отдельным срезом.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другой приоритет или границы — уточню до кода.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-29T13:30:41.173Z",
+      "updatedAt": "2026-11-29T13:30:41.173Z"
+    },
+    {
       "id": "n-073fc9171ddc",
       "kind": "question",
       "title": "Следующий срез: инспектор токена и общий update_token",
@@ -27,16 +64,24 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "token-inspector-modules-and-shared-update",
+        "text": "",
+        "answeredAt": "2026-11-29T13:06:06.150Z"
+      },
+      "resolution": {
+        "note": "Принят token-inspector-modules-and-shared-update: выделяю TokenForm/TokenEffect, общие inspector fields и tokenUpdateRequest для четырёх потребителей. Предыдущий media срез завершён CI/build и коммитом 539d002. Сначала baseline/public сценарии, затем перенос с сохранением мутаций/версий/keys/timer/delete timing, один полный CI/build и отдельный коммит. При повторной доставке проверить карточку/коммит, не повторять выполненное.\n\nВыполнен выбранный token-inspector-modules-and-shared-update. TokenInspector 358→130 строк; TokenForm 135, TokenEffect/useNow 78, общие fields и tokenUpdateRequest 26. Helper переиспользуется в четырёх местах, типы patch/Policy выведены из существующих Intent/DTO. Сохранены DOM/keys/draft reset, подписки, отдельные mutations, версии/nullish/optional inspector, timer interval/cleanup и немедленный deselect после delete. 30 новых public сценариев прошли до/после: 59 targeted, 34 source checks; общий test setup переиспользован. Полный CI 735 Rust / 882 frontend / 16 workboard и build pass. Отдельный коммит 1a59eb4d62241c75a3d5b86a63762c2731893e4b. Verify, ручная/native приёмка владельцем. Повторная доставка этого ID не повторяет завершённые действия.",
+        "at": "2026-11-29T13:30:40.935Z"
+      },
       "delivery": {
-        "state": "not_required",
-        "attempts": 0,
-        "error": ""
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-29T13:06:06.366Z"
       },
       "createdAt": "2026-11-28T12:15:56.565Z",
-      "updatedAt": "2026-11-28T12:15:56.565Z"
+      "updatedAt": "2026-11-29T13:30:40.935Z"
     },
     {
       "id": "n-2f012d22af22",
