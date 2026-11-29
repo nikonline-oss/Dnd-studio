@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-835444c41836",
+      "kind": "question",
+      "title": "Следующий срез: модули редактора журнала и общий update",
+      "description": "После исправления membership предлагаю JournalEditor.tsx (319 строк). Сейчас вместе находятся выбор записи, шесть UI/draft state, autosave/conflict/cleanup, заголовок, три picker, доступ/delete и ветки text/table. Прочитаны JournalEditor/journal.test, TableGrid/table, LinkPickerDialog, useJournalExchange/exchange tests, useGame/useSelection, API CodeEditor/ElementPicker/Markdown и CodeEditor tests, четыре update_journal_entry пути Editor/library и menu callers. Начало после полного CI/build и отдельного коммита t-e98ce7c4; до ответа только чтение/подготовка.\n\nПлан:\n1. JournalEditor оставить оболочкой прежних selectedJournalId/entryId??selectedId, useJournalEntry, pending/missing и Editor key=entry.id. Внутренний Editor перенести в JournalEntryEditor.tsx, сохранив все шесть state, два ref, hooks/selectors/единственный submit, saveText/update и три effects как единый блок. Общие Content=string|JournalTable и DRAFT_DEBOUNCE_MS вынести в journalEditorTypes.ts с прежним реэкспортом константы из JournalEditor. Версия записи не становится новым key.\n2. Связанный UI выделить в JournalHeader, JournalPickers, JournalActions, JournalConflict и JournalContent. Новые представления получают t/значения/setters/handlers/ref от Editor и не создают state/query/mutation/effects. Сохранить DOM/CSS/aria/keys/порядок, InlineEdit, расположение alerts/ErrorText, CodeEditor ref и прежнее монтирование TableGrid/Markdown/CodeEditor. Общие CodeEditor/InlineEdit/ElementPicker/Markdown/TableGrid/LinkPickerDialog переиспользуются; их внутренний код и дизайн не менять.\n3. Autosave оставить у Editor: draft??entry.table??entry.markdown, debounce 2000 мс после последнего ввода, deps [draft,conflict,entry.version], cleanup таймера; pending ref обновляется passive effect каждый render, unmount effect [] сохраняет последний committed draft только без конфликта. OnSuccess очищает draft только при current===saved (для table — та же identity), onError открывает conflict только для IntentRejected stale_version. ApplyMine использует текущую entry.version, Discard очищает draft; не добавлять retry/сброс/pending guard/flush политики и не менять очередь мутаций.\n4. Сохранить права GM/CoGM и editable shared Player, read-only/preview и все state при version/role изменениях. Delete отправляет текущую version и сразу closeTab; cleanup/unmount порядок прежний. Picture alt (снятие расширения/скобок) и обычные asset/audio/playlist/element ссылки сохраняют разные regex/форматы; linkMarkdown остаётся общим. Compendium вставляется через editor ref для текста либо pendingLink→активная cell таблицы с прежним onInserted. Pickers закрываются прежними callbacks.\n5. Общий journalUpdateRequest вынести в shared/game, patch — Partial из update_journal_entry Intent, target id/version — Pick существующего JournalEntryMeta/DTO, результат IntentRequest. title/markdown/visibility/players_can_edit получают ?? null; false/пустые строки сохранить. table — отдельное optional поле: undefined не отправлять, null/object передавать без копии. Четыре потребителя: saveText и metadata update Editor, rename entry и updateAccess библиотеки. saveText передаёт прежний явный version аргумент; остальные берут прежний current DTO. Trim/no-op/isGm/busy/close/focus и callbacks остаются у вызовов; rename/access не добавляют table:null.\n6. Сначала исходные journal/library/CodeEditor/Markdown проверки и новые public сценарии на исходнике: 4 роли/read-only/entryId vs selection/missing/key/version, text/table nullable payload, debounce/reschedule/in-flight typing/unmount/conflict/apply/discard/errors, metadata/rename/access/delete/version, preview и все вставки/закрытие picker/активная table cell. Общий render/IPC и CodeEditor adapter test setup переиспользовать; фактический CodeEditor сохраняет свои tests. Исходный дефект отдельно вынести на доску до исправления.\n7. Сравнить полные тела функций/DOM/handlers/hooks/keys/effects/cleanup/пакеты после раскрытия helper. Целевые tests/TS/ESLint/Prettier/README, один полный CI+build, отдельный коммит с хешем в карточке; verify/manual приёмка владельцем. Библиотеку менять только в двух update packet сборках; TableGrid/CodeMirror/sanitizer/import/export/backend/протокол/зависимости/дизайн не менять.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "journal-editor-modules-and-shared-update",
+          "label": "Модули и общий update",
+          "description": "Рекомендую: разделить UI журнала, сохранить autosave/effects единым блоком и переиспользовать точную сборку update request в четырёх местах.",
+          "recommended": true
+        },
+        {
+          "id": "journal-editor-modules-only",
+          "label": "Пока только модули редактора",
+          "description": "Выделить внутренний Editor и UI; общий request и изменения библиотеки отложить отдельным срезом.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другой приоритет или границы — уточню до кода.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-29T20:23:38.019Z",
+      "updatedAt": "2026-11-29T20:23:38.019Z"
+    },
+    {
       "id": "n-7c40125ebd55",
       "kind": "question",
       "title": "Инициатива: исправить повторное добавление мёртвого NPC?",
@@ -27,16 +64,24 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "fix-initiative-membership",
+        "text": "",
+        "answeredAt": "2026-11-29T14:59:27.798Z"
+      },
+      "resolution": {
+        "note": "Принят fix-initiative-membership. Предыдущий модульный срез завершён CI/build и коммитом 06ee5d024687fd082b92c1989c3f5ab0edaadc28. Отдельно исправляю missing/add по полным members текущего combat до фильтра отображения; start/sequence/версии/UUID/права/DOM/backend сохраняются. Сначала регрессии с падением на исходнике, затем минимальное исправление/целевые проверки, один полный CI/build и отдельный коммит. Повторная доставка проверяет карточку/коммит и не повторяет сделанное.\n\nВыполнен fix-initiative-membership. Roster вычисляет полный members текущего combat одним turnOrder, затем прежний order display filter. Missing/count и header addAll используют members: уже состоящий в бою dead NPC не предлагается повторно и не блокирует добавление новых токенов. Display/dead PC/current/owns/unrolled, start([]), background/map/combat/null token_id, UUID/версии/sequence stop-on-real-error и отдельные mutations сохранены. До исправления 7 ожидаемых регрессий падали (44 остальных pass), после 51/51 targeted; 26 source checks, 16 файлов byte-identical, включая backend/shared/commands. Полный CI 735 Rust / 980 frontend / 16 workboard и production build pass. Отдельный коммит 385d99017dbc576848c01b1937966b03fca34b42. Verify, ручная/native приёмка владельцем. Повторная доставка этого ID не повторяет завершённые действия.",
+        "at": "2026-11-29T20:23:37.768Z"
+      },
       "delivery": {
-        "state": "not_required",
-        "attempts": 0,
-        "error": ""
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-11-29T14:59:28.591Z"
       },
       "createdAt": "2026-11-29T14:48:27.136Z",
-      "updatedAt": "2026-11-29T14:48:27.136Z"
+      "updatedAt": "2026-11-29T20:23:37.768Z"
     },
     {
       "id": "n-fa04684bd6ce",
