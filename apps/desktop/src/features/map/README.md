@@ -292,3 +292,44 @@ Alt/grid/clamp/границы, актуальные данные, hint и pendin
 `../compendium/characterTemplate.test.tsx` проверяют общие defaults и разные
 create пути/успех/отказ. Новые сценарии прошли до и после переноса; реальная
 native/GPU-приёмка остаётся владельцу.
+
+## Список зон
+
+[ZoneList.tsx](ZoneList.tsx) координирует локализацию, GM guard и прежний список,
+empty/error, drawing/merge controls и UI `useListCommands`.
+
+| Модуль                                               | Ответственность                                                      |
+| ---------------------------------------------------- | -------------------------------------------------------------------- |
+| [useZoneListController.ts](useZoneListController.ts) | Прежние hooks/selectors, Map цветовых refs и общие callbacks команд  |
+| [zoneListMenuItems.ts](zoneListMenuItems.ts)         | Чистая сборка background/row menus с прежним порядком и guards       |
+| [ZoneRow.tsx](ZoneRow.tsx)                           | Поля/действия строки, InlineEdit, ConfirmDelete и color ref callback |
+| [ZoneDrawingNotice.tsx](ZoneDrawingNotice.tsx)       | Notice replace/add и прежний cancel drawing                          |
+| [ZoneMergeControls.tsx](ZoneMergeControls.tsx)       | Кнопка merge с прежним pending disable и hint                        |
+
+Порядок submit/useListCommands/campaign/ref/snapshot/tool hooks сохранён. При смене
+mapId/role новых reset/effects нет. Ticked фильтруются по текущим зонам, сохраняя
+порядок; первый становится target, остальные from. Merge передаёт target.version
+и clearTicks только через onSuccess. Context menu не учитывает pending в disabled,
+а merge button учитывает; это различие сохраняется.
+
+Одинаковые create/edit/rename/redraw/add/delete/merge команды переиспользуются из
+контроллера. Callers передают захваченные ZoneDto/from, без нового чтения snapshot
+при submit. InlineEdit использует свежую версию строки, а открытые context
+menu/form сохраняют исходную; trim/no-op остаются разными у двух shared UI.
+Rename использует прежний zoneUpdateRequest с name/shape:null без label.
+
+Key=zone.id сохраняет InlineEdit и ConfirmDelete при reorder/version update.
+Color menu в момент выбора читает актуальный input из Map ref; ref callback
+по-прежнему set/delete при mount/unmount. Default color/zero/hex/parseInt и версии
+сохранены. Occlusion defaults обоих каналов — false; меняется только один канал.
+Color/occlusion inputs disabled при pending, tick/inline/row actions — как раньше.
+
+[zoneListTestSetup.tsx](zoneListTestSetup.tsx) — общий IPC/QueryClient стенд для
+[ZoneList.tools.test.tsx](ZoneList.tools.test.tsx),
+[ZoneList.commands.test.tsx](ZoneList.commands.test.tsx) и
+[ZoneList.fields.test.tsx](ZoneList.fields.test.tsx). 39 новых публичных сценариев
+прошли на исходнике; после переноса вместе с существующими MapView/zone/list
+проверками — 135. Проверяются tool transitions, captured/current versions,
+menu/row confirmation, refs после unmount/remount, merge success/rejection и
+pending различия. Геометрия, Zustand store, MapView, shared UI, протокол и i18n
+этим срезом не меняются; native приёмку выполняет владелец.
