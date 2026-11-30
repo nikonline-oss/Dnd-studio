@@ -2,6 +2,71 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-30023065",
+      "title": "ZoneList: контроллер, общие команды, меню и UI-модули",
+      "description": "План n-2dbfaa2e35ee, вариант zone-list-controller-menu-and-views подтверждён по прямому указанию владельца в беседе.\n\nПосле PluginsView предлагаю ZoneList.tsx (271 строка): selectors/tool state, map цветовых input refs, повторяющиеся row/menu команды, меню, поля строки, drawing notice и merge controls в одном файле. Прочитаны ZoneList целиком, zoneTool, zoneUpdateRequest, useMapZoneCommands, useListCommands/InlineEdit/ConfirmDelete, существующие listContextMenus/zoneColor/MapView и MapView.zones сценарии. Начало после CI/build и отдельного коммита t-3ab1da74; до ответа только чтение/подготовка.\n\nПлан:\n1. ZoneList оставить координатором: useTranslation, useZoneListController(mapId), GM null guard и прежняя сборка списка/ErrorText/commands.ui. Controller сохраняет порядок submit/useListCommands/campaign/ref/snapshot/tool selectors, colorInputs Map ref, фильтр зон по mapId и ticked по текущим зонам в прежнем порядке. Не добавлять effects/reset на смену mapId/role; useZoneTool/scene/MapView не менять.\n2. Общие callbacks редактирования, rename, redraw/add, delete и merge используются row/menu/buttons. Edit по-прежнему получает useZoneTool.getState(), вызывает setEditing(true), затем select(id); create и draw/cancel сохраняют прежние переходы. Rename переиспользует zoneUpdateRequest(zone,{name,shape:null}) с captured version и без label. Удаление — delete_zone + zone.version. Новых trim/no-op/pending/permission guards в общих callbacks не добавлять: InlineEdit и useListCommands сохраняют разные правила подтверждения/trim.\n3. Merge сохраняет [into,...from] именно из filtered ticked и target по into; версия target, from в прежнем порядке, clearTicks только onSuccess. Контекстное меню disable не учитывает submit.isPending, а кнопка merge учитывает — оставить это различие; обработчики проверяют только target. Menu/form callbacks сохраняют данные на момент открытия, row buttons используют текущие props; не подменять captured snapshot чтением getState на submit.\n4. Чистый zoneListMenuItems.ts собирает background и row menus с прежним порядком семи действий и background tail; useListCommands продолжает владеть menu/form state/UI, context preventDefault/stopPropagation и callbacks. Общие локальные contracts выводятся из controller/существующего ZoneDto, не создавать копию DTO/второй store или универсальный CRUD framework.\n5. Stateless ZoneRow, ZoneDrawingNotice и ZoneMergeControls. Сохранить DOM/roles/aria/keys/ConfirmDelete и InlineEdit lifetime по zone.id, checkbox ticked/selected и aria-current. Color ref callback всё так же set/delete Map; menu color получает актуальный input через ref и click в момент выбора. Color nullish default 0x9b7bff, hex padStart(6), parseInt slice(1), expectedVersion прежние. Occlusion два канала: ??false для обоих, computed channel меняет только выбранный, pending disable прежний. Drawing notice cancel вызывает draw({mode:'new'}).\n6. Не унифицировать busy guards разных действий: только color/occlusion inputs и merge button сейчас disabled при pending; inline rename/row actions/menu semantics прежние. Remote/canManage из PluginsView сюда не переносить: ZoneList GM/co-GM как раньше. Ошибки, подписи/i18n, backend/protocol, зона-геометрия/occlusion engine, импорт/export, зависимости и дизайн вне среза.\n7. До production переноса — существующие zone/list/MapView tests плюс общий public IPC/QueryClient стенд ZoneList: роли/map filtering/empty, selected/edit/create/draw/cancel, tick order и stale ids, merge button/menu/disabled/onSuccess vs rejection, rename inline/context/trim/no-op/cancel/captured version, delete оба подтверждения, color default/zero/ref latest cleanup, occlusion preservation, pending/error, snapshot/map changes и InlineEdit/ConfirmDelete lifetime. Сценарии должны пройти на исходнике и после; найденный дефект отдельно согласовать до исправления.\n8. AST/DOM/callback/packet/hooks сравнение до/после, targeted tests/types/lint/format/README, один полный CI+production build, отдельный source commit/hash в карточке, verify/manual владельцем.\n\nПо прямому указанию владельца подтверждён и выполнен zone-list-controller-menu-and-views: ZoneList 271→74 строки; useZoneListController, общие create/edit/rename/redraw/add/delete/merge, pure row/background menu builder, ZoneRow/ZoneDrawingNotice/ZoneMergeControls. Сохранены hooks/ref/tool transitions, tick filter/order/captured DTO/version/from, onSuccess clearTicks, различия guards/trim/pending, DOM/keys/InlineEdit/ConfirmDelete/color refs/occlusion. 56 AST/structural checks; 82 файлов byte-identical. До переноса 96 исходных и 39 новых public tests passed; после 135/135 targeted (10 файлов), fields recheck 8/8. Полный CI 735 Rust / 1140 frontend / 16 workboard и build pass. Отдельный коммит ceacafe9342ab973db628f06323c44385fce5974. Verify/manual native владельцем.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/map/ZoneList.tsx",
+        "apps/desktop/src/features/map/useZoneListController.ts",
+        "apps/desktop/src/features/map/zoneListMenuItems.ts",
+        "apps/desktop/src/features/map/ZoneRow.tsx",
+        "apps/desktop/src/features/map/ZoneDrawingNotice.tsx",
+        "apps/desktop/src/features/map/ZoneMergeControls.tsx",
+        "apps/desktop/src/features/map/zoneListTestSetup.tsx",
+        "apps/desktop/src/features/map/ZoneList.tools.test.tsx",
+        "apps/desktop/src/features/map/ZoneList.commands.test.tsx",
+        "apps/desktop/src/features/map/ZoneList.fields.test.tsx",
+        "apps/desktop/src/features/map/README.md"
+      ],
+      "checks": [
+        {
+          "label": "Согласование границ с владельцем",
+          "state": "pass",
+          "note": "n-2dbfaa2e35ee: владелец в беседе прямо поручил подтвердить рекомендованное уведомление и продолжать. Ответ записан через NotificationStore.answer, т.к. CLI не имеет answer. Controller/common commands, pure menus, 3 UI; прежние captured versions/guards/refs/tool transitions."
+        },
+        {
+          "label": "Ручная приёмка ZoneList",
+          "state": "pending",
+          "note": "Владелец: выбор/rename/цвет/occlusion, оба меню и подтверждения, create/redraw/add/cancel на карте, merge tick order, pending/errors и смена карты в native приложении."
+        },
+        {
+          "label": "Исходное поведение и public regression tests",
+          "state": "pass",
+          "note": "До production переноса: 96 существующих zone/list/MapView tests и 39 новых public ZoneList tests passed. Общий IPC/QueryClient стенд; уточнены только фактические EN labels и Cancel selector. После переноса 135/135 targeted (10 файлов) pass; отдельный fields recheck 8/8 после добавления утверждения числа write. Логи /tmp/dnd-zone-list-baseline.log, /tmp/dnd-zone-list-public-before.log, /tmp/dnd-zone-list-targeted.log."
+        },
+        {
+          "label": "Сохранение hooks, DOM, refs и packets",
+          "state": "pass",
+          "note": "ZoneList 271→74; controller76/menu95/row132/notice20/merge22. 56 AST/structural checks: одинаковые callbacks/пакеты объединены (edit/rename/redraw/add/delete/merge по 2 caller, create 1), guards/versions/onSuccess, полная row DOM/refs/InlineEdit/ConfirmDelete, меню и порядок hooks сохранены. 82 файлов byte-identical; /tmp/dnd-zone-list-review.json."
+        },
+        {
+          "label": "Типы и ESLint изменённых файлов",
+          "state": "pass",
+          "note": "Первый tsc/ESLint нашли только unused f в новом pending fields test. Добавлена содержательная проверка ровно одного write; повтор lint этого файла и tsc exit 0. Остальные изменённые модули lint прошли. Prettier pass. /tmp/dnd-zone-list-typecheck.log и /tmp/dnd-zone-list-lint-recheck.log."
+        },
+        {
+          "label": "Полный CI и production build",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh exit 0: 735 Rust, 1140 frontend (131 файлов), 16 workboard; fmt/Clippy/boundaries/bindings/Prettier/ESLint/TS pass. Production build exit 0. /tmp/dnd-zone-list-full-ci.log и /tmp/dnd-zone-list-build.log. Прежний warning chunks >500 kB; local release checks pass, updater pubkey для release ещё отсутствует. Native приложение не запускалось."
+        },
+        {
+          "label": "Отдельный коммит среза",
+          "state": "pass",
+          "note": "ceacafe9342ab973db628f06323c44385fce5974 — Modularize zone list and reuse commands. 11 source/test/README файлов; без backend/protocol/deps/i18n/ZoneTool/MapView/shared UI. Проверки до коммита; LEFTHOOK=0 разово по lefthook.yml, signing/автор не переопределялись. Push не выполнялся."
+        },
+        {
+          "label": "README и данные доски",
+          "state": "pass",
+          "note": "README описывает 6 production modules, captured/current versions, merge/pending/trim differences и color refs, общий test setup. Prettier, 12 local links, JSON formatting/unique IDs/taskId/optionId/11 task files и git diff --check pass. /tmp/validate-zone-list.mjs."
+        }
+      ],
+      "createdAt": "2026-11-30T13:01:54.805Z",
+      "updatedAt": "2026-11-30T13:22:31.646Z"
+    },
+    {
       "id": "t-3ab1da74",
       "title": "PluginsView: контроллер, общие команды, меню и UI-модули",
       "description": "План n-971533fbea38, ответ plugins-controller-menu-and-views принят.\n\nПосле TableGrid предлагаю PluginsView.tsx (343 строки): selectors/query/четыре mutations, local drag/menu/deleting state, menu builder, installed rows, bundled list и uninstall confirmation в одном файле. Прочитаны весь PluginsView и оба его тестовых файла, PluginSettingsView/тесты, IPC install adapters, useRemote, pluginPalette/theme parser и тесты темы, ConfirmButton и ContextMenu. Начало только после CI/build и отдельного коммита t-010af376; до ответа — чтение/подготовка.\n\nПлан:\n1. PluginsView оставить координатором: useTranslation/lang, usePluginNavigator и сборка прежнего NavSection/empty/drop hints/errors/context menu. usePluginNavigator содержит прежние selection/settings/campaign/remote/snapshot selectors, bundled query, submit и три install mutations, три local state в прежнем порядке и обработчики drag/openMenu. Query key ['pluginBundled'], queryFn и отсутствие enabled/retry tweaks сохраняются; новые effects/timers/cache invalidation не вводить.\n2. Сохранить canManage: GM/co-GM и local/online либо hosted reconnecting. Аналогичный canEdit PluginSettingsView отличается и НЕ объединяется с этим правилом; настройки правил/effects не трогать. NotInstalled по-прежнему исключает только совпадение id+version; system/toDelete/selectedTheme берутся из прежних источников. Busy = четыре прежних pending флага, не добавлять canManage/busy guards в места, где их не было.\n3. Локальные общие menu/commands contracts в pluginNavigatorTypes.ts, DTO через существующие PluginDto/BundledPlugin. Одинаковые команды set_system_plugin/uninstall_plugin и palette toggle из row/context/confirmation используют общие callbacks контроллера. Guards/disabled/подтверждение остаются у вызывающих UI/menu; palette toggle использует прежний selectedTheme и updateSettings, без submit. Чистый pluginMenuItems.ts получает текущие данные/callbacks/t/lang и строит прежние элементы, порядок, guards и Refresh с void refetch.\n4. Stateless InstalledPluginRow, BundledPlugins и PluginRemovalConfirm получают текущие данные/callbacks. Сохранить DOM/aria/keys/badges, unsigned trust, labelText, menu target, palette button, условия system protection/GM. ConfirmButton остаётся тем же экземпляром в row key=plugin.id; его armed state/timer/blur не переносить и не заменять новым подтверждением. Отдельный context uninstall alertdialog сохраняет autofocus, Escape/cancel, busy guard, submit затем setDeleting(null), без ожидания результата.\n5. Drag handlers сохраняют display:contents root, Files guard/dropEffect/capture hint/relatedTarget contains, сброс dropping до canManage, выбор первого case-insensitive .dndplugin, file.arrayBuffer→Uint8Array→number[], fire-and-forget mutate. Busy guard/новая очередь/валидация/новая обработка ошибок file.arrayBuffer не добавляются. Error lines/их приоритет и прежнее возможное повторное отображение installFile error сохраняются; не смешивать их с ошибкой installBytes.\n6. До production переноса: existing plugin/theme/selection tests и общий controlled IPC/QueryClient стенд для public PluginsView сценариев: роли/remote states (включая hosted reconnecting), id/version filtering, install bundled/file cancellation/rejection, pending blockers, system switch/protection, row vs context uninstall/cancel/Escape, palette выбрать/сбросить локально, меню/refresh/координаты, drag hint/leave/первый подходящий файл/bytes/read-only. Сценарии проходят на исходнике и после; исходный дефект — отдельный вопрос до исправления.\n7. Сравнить hooks/query/mutation options, callback/packet bodies, DOM/keys/errors/guards и состояние ConfirmButton до/после. Targeted tests/types/lint/format/README, один полный CI+production build, отдельный source commit с хешем в карточке, verify/manual владельцем. Backend/protocol/catalog installation/подписи/theme parser/settings/i18n/deps/design/права в ядре вне среза.\n\nВыполнен plugins-controller-menu-and-views: PluginsView 343→132 строки; usePluginNavigator, общие setSystem/uninstall/togglePalette callbacks, pure pluginMenuItems, InstalledPluginRow/BundledPlugins/PluginRemovalConfirm и локальные contracts. Сохранены порядок hooks/query/options/mutations/трёх state, canManage/hosted reconnecting, DOM/aria/keys/guards/errors/drag, ConfirmButton lifetime. PluginSettingsView policy отдельно и не менялась. 73 AST/structural checks; 20 файлов byte-identical. Общий IPC/QueryClient стенд переиспользуется исходными и новыми тестами; исходные describe assertions сохранены. 43 исходных + 35 новых public = 78/78 targeted на исходнике и после. Полный CI 735 Rust / 1101 frontend / 16 workboard и build pass. Отдельный коммит d7ba8497c547c4c044a57336f403d72a2b38b83c. Verify/manual native владельцем.",
@@ -2282,7 +2347,7 @@
         {
           "label": "Коммиты после каждого среза",
           "state": "pass",
-          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-3ab1da74 имеет отдельный коммит d7ba8497c547c4c044a57336f403d72a2b38b83c; предыдущие TableGrid — 0cc9156, picker translations — 66f1cbe, editor — 331f634, membership — 385d990. Хеши в карточках."
+          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-30023065 имеет отдельный коммит ceacafe9342ab973db628f06323c44385fce5974; предыдущие PluginsView — d7ba849, TableGrid — 0cc9156, picker translations — 66f1cbe, editor — 331f634. Хеши в карточках."
         },
         {
           "label": "MapView: drop и создание токенов",
@@ -2292,7 +2357,7 @@
         {
           "label": "Следующий план аудита frontend",
           "state": "pending",
-          "note": "n-2dbfaa2e35ee: ZoneList — controller/общие commands, pure row/background menu builder, ZoneRow/DrawingNotice/MergeControls. Сохранить filtered tick order/captured versions/onSuccess, различия pending/trim и color refs/occlusion. Альтернатива только menu/UI. До ответа чтение/подготовка; код следующего среза не менялся."
+          "note": "n-bca36c8349ac: CharacterList — controller/menu/toolbar/row/delete dialog, общий lifecycle request (3 list paths + editor transitions). Разные role/ownership rules, captured DTO/version и parent/child pending сохраняются; альтернативно только menu/UI без editor/helper. До отдельного ответа только чтение/подготовка. Указание подтвердить рекомендацию относилось к n-2dbfaa2e35ee; следующие решения автоматически не подтверждались."
         },
         {
           "label": "MediaFolderView: модули и rename",
@@ -2343,10 +2408,15 @@
           "label": "Навигатор плагинов: контроллер, команды и UI",
           "state": "pass",
           "note": "t-3ab1da74 / d7ba849: PluginsView 343→132, общий controller/commands, pure menu и 3 views. 35 public до/после, 78 targeted, 73 preservation checks / 20 byte-identical файлов. Full CI 735/1101/16 и build pass; verify/manual pending, аудит doing."
+        },
+        {
+          "label": "Список зон: контроллер, команды и UI",
+          "state": "pass",
+          "note": "t-30023065 / ceacafe: ZoneList 271→74, controller/общие commands, pure menus и 3 views. 39 public до/после, 135 targeted, 56 preservation checks / 82 byte-identical файлов. Full CI 735/1140/16 и build pass; verify/manual pending, аудит doing."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-11-29T23:12:14.405Z"
+      "updatedAt": "2026-11-30T13:22:32.140Z"
     },
     {
       "id": "t-bbf940b9",

@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-bca36c8349ac",
+      "kind": "question",
+      "title": "Следующий срез: CharacterList и общие lifecycle requests",
+      "description": "После ZoneList предлагаю CharacterList.tsx (263 строки): local menu/delete/create state, selectors/submit, VirtualList row, сложное меню и delete dialog вместе. Прочитаны весь CharacterList, CreateCharacterDialog, CharacterEditor, characters.test/selection, VirtualList/Dialog/ContextMenu, map drop tests и drag MIME. Начало после CI/build и отдельного коммита t-30023065; до ответа только чтение/подготовка.\n\nПлан:\n1. CharacterList оставить координатором useTranslation и прежнего NavSection/VirtualList/ErrorText/ContextMenu/CreateCharacterDialog. useCharacterListController содержит прежние 3 state в порядке menu/deleting/creating, campaign/submit/selection/snapshot selectors и create(kind) с прежним if(!campaign)return. Menu/deleting продолжают хранить сам captured CharacterDto, а не id с поиском свежего DTO. Новых effects/reset/query/options/remote guards не добавлять.\n2. Stateless CharacterListToolbar, CharacterListRow, CharacterDeleteDialog; чистый characterListMenuItems.ts. Props/types выводятся из controller/CharacterDto и существующих контрактов. Сохранить VirtualList, NAV_ROW_HEIGHT, getKey=id, renderRow/key/DOM/aria/status/hidden-name/avatar trim+first letter, отсутствие новых wrappers и scroll/focus resets. Background context только preventDefault, row context preventDefault→stopPropagation→selectCharacter→setMenu с координатами/DTO. Click выбирает inspector, openSheet читает useSelection.getState().openCharacter при выборе.\n3. Drag сохраняет draggable=isGm/title только GM и прежний onDragStart setData(CHARACTER_DRAG_TYPE,id), effectAllowed=copy. Нового guard внутри handler/нового MIME/drop behavior не добавлять. Root count/empty/ErrorText и role gates сохраняются: GM/co-GM PC+NPC, player PC, spectator без создания; canCreate не переносить в editor ownership rules.\n4. Общий локальный characterLifecycleRequest(character,kind): только submit/approve/return/archive/delete, Intent-derived kind union и Pick<CharacterDto,id/version>. Собрать прежние {intent:{kind,id},expectedVersion:version} без guards/UUID/callbacks. Использовать в 3 list paths (status menu, submit draft, delete) и у transition buttons CharacterEditor. Там сузить только тип существующего transitions.intent до его четырёх фактических kinds и заменить только send(tr.intent) общим request; остальные send/update/owner/raw-sheet/create запросы не менять. Menu использует captured DTO/version, editor — текущую version; helper не объединяет разные правила прав.\n5. Menu порядок прежний: openSheet, PC, NPC, approve/return для pending, archive если не archived, submit только draft и GM/own player, delete GM. Busy disable, optional menu.character guards, label mapping и snapshots остаются у callers. Delete item только setDeleting(captured DTO). В delete Dialog прежний size sm/dismissible=!listSubmit.isPending, ErrorText; submit delete с onSuccess close, отказ оставляет dialog. Footer Cancel по-прежнему доступен при pending, header/Escape/backdrop зависят от dismissible — не исправлять это различие в рефакторинге.\n6. CreateCharacterDialog сохраняет собственный submit/state/default name/typed/kind/UUID/owner/trim, onCreated select→onClose и lifetime, без новых key. Parent submit.isPending и child create pending не объединять. Compendium create_character имеет другие defaults/template semantics и не входит в lifecycle helper. SheetProblem/RawSheet/SystemSheet/Conditions/CharacterActions, ядро/протокол/ACL/i18n/deps/design вне среза.\n7. До production переноса — existing character/editor/system/selection/VirtualList/map drop tests и общий public IPC/QueryClient стенд: роли/status/owner матрица menu order/guards, create toolbar vs context PC/NPC/cancel/selection, row click/context/open/drag, captured versions через snapshot updates, delete pending/error/onSuccess/footer cancel/dismissibility, virtualized reorder/scroll/keys, avatar/hidden name, parent vs child pending. Lifecycle helper проверяется через реальные list/editor действия и полученные packets, без зеркальных тестов реализации. Исходный дефект — отдельное уведомление до исправления.\n8. Сравнить hooks/state order/DOM/keys/callbacks/guards/menu captured DTO/lifecycle packets и editor transition поведение. Targeted tests/types/lint/format/README, один полный CI+production build, отдельный source commit/hash в карточке, verify/manual владельцем.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "character-list-controller-menu-and-shared-lifecycle",
+          "label": "Контроллер, UI и общие requests",
+          "description": "Рекомендую: разделить список и переиспользовать одинаковые lifecycle envelopes в списке и transition buttons редактора, сохранив разные guards/версии.",
+          "recommended": true
+        },
+        {
+          "id": "character-list-menu-and-views-only",
+          "label": "Пока только меню и UI",
+          "description": "Выделить menu builder/toolbar/row/delete dialog, оставить hooks/handlers в CharacterList; editor и общий request пока не менять.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другой приоритет или ожидаемое поведение — уточню до кода.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-30T13:22:32.107Z",
+      "updatedAt": "2026-11-30T13:22:32.107Z"
+    },
+    {
       "id": "n-2dbfaa2e35ee",
       "kind": "question",
       "title": "Следующий срез: контроллер и UI-модули списка зон ZoneList",
@@ -27,16 +64,23 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "zone-list-controller-menu-and-views",
+        "text": "По прямому указанию владельца в текущей беседе: подтвердить рекомендованный вариант и продолжить.",
+        "answeredAt": "2026-11-30T13:01:54.778Z"
+      },
+      "resolution": {
+        "note": "По прямому указанию владельца в беседе подтверждён рекомендованный zone-list-controller-menu-and-views. Выполняется t-30023065: сначала исходные/public tests, затем controller/common callbacks, pure menu builder и 3 views. Сохранить порядок hooks, tick filtering/order, captured versions, onSuccess clearTicks, различия guards/trim, color refs и occlusion. Новые дефекты отдельно до исправления. Один полный CI/build, отдельный commit/hash, verify/manual владельцем. Повторная доставка сверяет карточку/хеш и не повторяет завершённое.\n\nПо прямому указанию владельца подтверждён и выполнен zone-list-controller-menu-and-views: ZoneList 271→74 строки; useZoneListController, общие create/edit/rename/redraw/add/delete/merge, pure row/background menu builder, ZoneRow/ZoneDrawingNotice/ZoneMergeControls. Сохранены hooks/ref/tool transitions, tick filter/order/captured DTO/version/from, onSuccess clearTicks, различия guards/trim/pending, DOM/keys/InlineEdit/ConfirmDelete/color refs/occlusion. 56 AST/structural checks; 82 файлов byte-identical. До переноса 96 исходных и 39 новых public tests passed; после 135/135 targeted (10 файлов), fields recheck 8/8. Полный CI 735 Rust / 1140 frontend / 16 workboard и build pass. Отдельный коммит ceacafe9342ab973db628f06323c44385fce5974. Verify/manual native владельцем. Повторная доставка этого ID не повторяет завершённые действия.",
+        "at": "2026-11-30T13:22:31.890Z"
+      },
       "delivery": {
-        "state": "not_required",
+        "state": "pending",
         "attempts": 0,
         "error": ""
       },
       "createdAt": "2026-11-29T23:12:14.371Z",
-      "updatedAt": "2026-11-29T23:12:14.371Z"
+      "updatedAt": "2026-11-30T13:22:31.891Z"
     },
     {
       "id": "n-971533fbea38",
