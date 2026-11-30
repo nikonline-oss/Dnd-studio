@@ -2,6 +2,75 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-fbe717ad",
+      "title": "CharacterList: модули списка и общие lifecycle requests",
+      "description": "План n-bca36c8349ac, вариант character-list-controller-menu-and-shared-lifecycle подтверждён по прямому указанию владельца в беседе.\n\nПосле ZoneList предлагаю CharacterList.tsx (263 строки): local menu/delete/create state, selectors/submit, VirtualList row, сложное меню и delete dialog вместе. Прочитаны весь CharacterList, CreateCharacterDialog, CharacterEditor, characters.test/selection, VirtualList/Dialog/ContextMenu, map drop tests и drag MIME. Начало после CI/build и отдельного коммита t-30023065; до ответа только чтение/подготовка.\n\nПлан:\n1. CharacterList оставить координатором useTranslation и прежнего NavSection/VirtualList/ErrorText/ContextMenu/CreateCharacterDialog. useCharacterListController содержит прежние 3 state в порядке menu/deleting/creating, campaign/submit/selection/snapshot selectors и create(kind) с прежним if(!campaign)return. Menu/deleting продолжают хранить сам captured CharacterDto, а не id с поиском свежего DTO. Новых effects/reset/query/options/remote guards не добавлять.\n2. Stateless CharacterListToolbar, CharacterListRow, CharacterDeleteDialog; чистый characterListMenuItems.ts. Props/types выводятся из controller/CharacterDto и существующих контрактов. Сохранить VirtualList, NAV_ROW_HEIGHT, getKey=id, renderRow/key/DOM/aria/status/hidden-name/avatar trim+first letter, отсутствие новых wrappers и scroll/focus resets. Background context только preventDefault, row context preventDefault→stopPropagation→selectCharacter→setMenu с координатами/DTO. Click выбирает inspector, openSheet читает useSelection.getState().openCharacter при выборе.\n3. Drag сохраняет draggable=isGm/title только GM и прежний onDragStart setData(CHARACTER_DRAG_TYPE,id), effectAllowed=copy. Нового guard внутри handler/нового MIME/drop behavior не добавлять. Root count/empty/ErrorText и role gates сохраняются: GM/co-GM PC+NPC, player PC, spectator без создания; canCreate не переносить в editor ownership rules.\n4. Общий локальный characterLifecycleRequest(character,kind): только submit/approve/return/archive/delete, Intent-derived kind union и Pick<CharacterDto,id/version>. Собрать прежние {intent:{kind,id},expectedVersion:version} без guards/UUID/callbacks. Использовать в 3 list paths (status menu, submit draft, delete) и у transition buttons CharacterEditor. Там сузить только тип существующего transitions.intent до его четырёх фактических kinds и заменить только send(tr.intent) общим request; остальные send/update/owner/raw-sheet/create запросы не менять. Menu использует captured DTO/version, editor — текущую version; helper не объединяет разные правила прав.\n5. Menu порядок прежний: openSheet, PC, NPC, approve/return для pending, archive если не archived, submit только draft и GM/own player, delete GM. Busy disable, optional menu.character guards, label mapping и snapshots остаются у callers. Delete item только setDeleting(captured DTO). В delete Dialog прежний size sm/dismissible=!listSubmit.isPending, ErrorText; submit delete с onSuccess close, отказ оставляет dialog. Footer Cancel по-прежнему доступен при pending, header/Escape/backdrop зависят от dismissible — не исправлять это различие в рефакторинге.\n6. CreateCharacterDialog сохраняет собственный submit/state/default name/typed/kind/UUID/owner/trim, onCreated select→onClose и lifetime, без новых key. Parent submit.isPending и child create pending не объединять. Compendium create_character имеет другие defaults/template semantics и не входит в lifecycle helper. SheetProblem/RawSheet/SystemSheet/Conditions/CharacterActions, ядро/протокол/ACL/i18n/deps/design вне среза.\n7. До production переноса — existing character/editor/system/selection/VirtualList/map drop tests и общий public IPC/QueryClient стенд: роли/status/owner матрица menu order/guards, create toolbar vs context PC/NPC/cancel/selection, row click/context/open/drag, captured versions через snapshot updates, delete pending/error/onSuccess/footer cancel/dismissibility, virtualized reorder/scroll/keys, avatar/hidden name, parent vs child pending. Lifecycle helper проверяется через реальные list/editor действия и полученные packets, без зеркальных тестов реализации. Исходный дефект — отдельное уведомление до исправления.\n8. Сравнить hooks/state order/DOM/keys/callbacks/guards/menu captured DTO/lifecycle packets и editor transition поведение. Targeted tests/types/lint/format/README, один полный CI+production build, отдельный source commit/hash в карточке, verify/manual владельцем.\n\nПо прямому указанию владельца подтверждён и выполнен character-list-controller-menu-and-shared-lifecycle: CharacterList 263→108; controller, pure menu, toolbar/row/delete dialog и characterLifecycleRequest. Helper собирает только 5 kind/id/version envelopes для 3 list paths и editor transitions; guards/callbacks/UUID вне helper. Сохранены hooks/3 state, captured DTO/version, role/ownership distinctions, VirtualList/DOM/keys/drag и CreateCharacterDialog lifetime/parent-child pending. Editor меняет только import/type/transition sender. 55 AST/structural checks, 3 packet proofs и 72 guard cases; 10 файлов byte-identical. 57 исходных + 43 новых public = 100/100 до/после; TS/lint/format pass. Полный CI 735 Rust / 1183 frontend / 16 workboard и build pass. Отдельный коммит 4d935dbbd8535aa975b3a7d232236db9c49ca188. Verify/manual native владельцем.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/characters/CharacterList.tsx",
+        "apps/desktop/src/features/characters/CharacterEditor.tsx",
+        "apps/desktop/src/features/characters/useCharacterListController.ts",
+        "apps/desktop/src/features/characters/characterLifecycleRequest.ts",
+        "apps/desktop/src/features/characters/characterListMenuItems.ts",
+        "apps/desktop/src/features/characters/CharacterListToolbar.tsx",
+        "apps/desktop/src/features/characters/CharacterListRow.tsx",
+        "apps/desktop/src/features/characters/CharacterDeleteDialog.tsx",
+        "apps/desktop/src/features/characters/characterListTestSetup.tsx",
+        "apps/desktop/src/features/characters/characterTestCodeEditor.tsx",
+        "apps/desktop/src/features/characters/characters.test.tsx",
+        "apps/desktop/src/features/characters/CharacterList.navigation.test.tsx",
+        "apps/desktop/src/features/characters/CharacterList.lifecycle.test.tsx",
+        "apps/desktop/src/features/characters/CharacterList.create.test.tsx",
+        "apps/desktop/src/features/characters/README.md"
+      ],
+      "checks": [
+        {
+          "label": "Согласование границ с владельцем",
+          "state": "pass",
+          "note": "n-bca36c8349ac: владелец в беседе прямо поручил подтвердить рекомендованное уведомление и продолжать. Ответ записан через NotificationStore.answer, т.к. CLI не имеет answer. Controller, pure menu, 3 UI, общий lifecycleRequest с editor transitions; captured DTO/version/разные rights/parent-child pending сохраняются."
+        },
+        {
+          "label": "Ручная приёмка CharacterList",
+          "state": "pending",
+          "note": "Владелец: role/status menus, create PC/NPC, selection/open/drag, lifecycle/delete/versions, pending/errors/dialog focus в native приложении."
+        },
+        {
+          "label": "Исходное поведение и public regression tests",
+          "state": "pass",
+          "note": "57 existing character/system/selection/VirtualList/map drop tests pass до изменений. Общий IPC/QueryClient/CodeEditor test adapter переиспользуется прежними и новыми тестами; исходные describe assertions сохранены. 43 новых public scenarios + 57 = 100/100 на исходнике и после переноса (9 файлов). /tmp/dnd-character-list-baseline.log, /tmp/dnd-character-list-public-before.log, /tmp/dnd-character-list-targeted.log."
+        },
+        {
+          "label": "Сохранение callbacks, DOM и hooks",
+          "state": "pass",
+          "note": "CharacterList 263→108, controller44/menu98/toolbar30/row42/delete54/helper24. 55 AST/structural checks, 3 list lifecycle packets и 72 owner/campaign guard cases. 10 файлов byte-identical, включая CreateCharacterDialog/shared UI/selection и другие character modules. Editor: только import/type/transition sender; остальные runtime bodies идентичны. /tmp/dnd-character-list-review.json."
+        },
+        {
+          "label": "Типы и ESLint изменённых файлов",
+          "state": "pass",
+          "note": "Targeted tests 100/100, tsc --noEmit и targeted ESLint exit 0 с первого прогона после переноса. Prettier pass. /tmp/dnd-character-list-typecheck.log, /tmp/dnd-character-list-lint.log. Отдельных mirrored helper tests нет; helper проверяется public list/editor действиями."
+        },
+        {
+          "label": "Полный CI и production build",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh exit 0: 735 Rust, 1183 frontend (134 файлов), 16 workboard; fmt/Clippy/boundaries/bindings/Prettier/ESLint/TS pass. Production build exit 0. /tmp/dnd-character-list-full-ci.log и /tmp/dnd-character-list-build.log. Прежний warning chunks >500 kB; local release checks pass, updater pubkey для release ещё отсутствует. Native приложение не запускалось."
+        },
+        {
+          "label": "Отдельный коммит среза",
+          "state": "pass",
+          "note": "4d935dbbd8535aa975b3a7d232236db9c49ca188 — Modularize character list and share lifecycle requests. 15 source/test/README файлов; backend/protocol/deps/i18n/CreateCharacterDialog/shared UI/selection не менялись. Проверки до коммита; LEFTHOOK=0 разово по lefthook.yml, signing/автор не переопределялись. Push не выполнялся."
+        },
+        {
+          "label": "README и данные доски",
+          "state": "pass",
+          "note": "README описывает controller/menu/UI/lifecycle helper, captured/current versions, VirtualList и независимые pending/guards. Prettier, 14 local links, JSON formatting/unique IDs/taskId/optionId/15 task files и git diff --check pass. /tmp/validate-character-list.mjs."
+        }
+      ],
+      "createdAt": "2026-11-30T14:58:24.829Z",
+      "updatedAt": "2026-11-30T15:18:16.969Z"
+    },
+    {
       "id": "t-30023065",
       "title": "ZoneList: контроллер, общие команды, меню и UI-модули",
       "description": "План n-2dbfaa2e35ee, вариант zone-list-controller-menu-and-views подтверждён по прямому указанию владельца в беседе.\n\nПосле PluginsView предлагаю ZoneList.tsx (271 строка): selectors/tool state, map цветовых input refs, повторяющиеся row/menu команды, меню, поля строки, drawing notice и merge controls в одном файле. Прочитаны ZoneList целиком, zoneTool, zoneUpdateRequest, useMapZoneCommands, useListCommands/InlineEdit/ConfirmDelete, существующие listContextMenus/zoneColor/MapView и MapView.zones сценарии. Начало после CI/build и отдельного коммита t-3ab1da74; до ответа только чтение/подготовка.\n\nПлан:\n1. ZoneList оставить координатором: useTranslation, useZoneListController(mapId), GM null guard и прежняя сборка списка/ErrorText/commands.ui. Controller сохраняет порядок submit/useListCommands/campaign/ref/snapshot/tool selectors, colorInputs Map ref, фильтр зон по mapId и ticked по текущим зонам в прежнем порядке. Не добавлять effects/reset на смену mapId/role; useZoneTool/scene/MapView не менять.\n2. Общие callbacks редактирования, rename, redraw/add, delete и merge используются row/menu/buttons. Edit по-прежнему получает useZoneTool.getState(), вызывает setEditing(true), затем select(id); create и draw/cancel сохраняют прежние переходы. Rename переиспользует zoneUpdateRequest(zone,{name,shape:null}) с captured version и без label. Удаление — delete_zone + zone.version. Новых trim/no-op/pending/permission guards в общих callbacks не добавлять: InlineEdit и useListCommands сохраняют разные правила подтверждения/trim.\n3. Merge сохраняет [into,...from] именно из filtered ticked и target по into; версия target, from в прежнем порядке, clearTicks только onSuccess. Контекстное меню disable не учитывает submit.isPending, а кнопка merge учитывает — оставить это различие; обработчики проверяют только target. Menu/form callbacks сохраняют данные на момент открытия, row buttons используют текущие props; не подменять captured snapshot чтением getState на submit.\n4. Чистый zoneListMenuItems.ts собирает background и row menus с прежним порядком семи действий и background tail; useListCommands продолжает владеть menu/form state/UI, context preventDefault/stopPropagation и callbacks. Общие локальные contracts выводятся из controller/существующего ZoneDto, не создавать копию DTO/второй store или универсальный CRUD framework.\n5. Stateless ZoneRow, ZoneDrawingNotice и ZoneMergeControls. Сохранить DOM/roles/aria/keys/ConfirmDelete и InlineEdit lifetime по zone.id, checkbox ticked/selected и aria-current. Color ref callback всё так же set/delete Map; menu color получает актуальный input через ref и click в момент выбора. Color nullish default 0x9b7bff, hex padStart(6), parseInt slice(1), expectedVersion прежние. Occlusion два канала: ??false для обоих, computed channel меняет только выбранный, pending disable прежний. Drawing notice cancel вызывает draw({mode:'new'}).\n6. Не унифицировать busy guards разных действий: только color/occlusion inputs и merge button сейчас disabled при pending; inline rename/row actions/menu semantics прежние. Remote/canManage из PluginsView сюда не переносить: ZoneList GM/co-GM как раньше. Ошибки, подписи/i18n, backend/protocol, зона-геометрия/occlusion engine, импорт/export, зависимости и дизайн вне среза.\n7. До production переноса — существующие zone/list/MapView tests плюс общий public IPC/QueryClient стенд ZoneList: роли/map filtering/empty, selected/edit/create/draw/cancel, tick order и stale ids, merge button/menu/disabled/onSuccess vs rejection, rename inline/context/trim/no-op/cancel/captured version, delete оба подтверждения, color default/zero/ref latest cleanup, occlusion preservation, pending/error, snapshot/map changes и InlineEdit/ConfirmDelete lifetime. Сценарии должны пройти на исходнике и после; найденный дефект отдельно согласовать до исправления.\n8. AST/DOM/callback/packet/hooks сравнение до/после, targeted tests/types/lint/format/README, один полный CI+production build, отдельный source commit/hash в карточке, verify/manual владельцем.\n\nПо прямому указанию владельца подтверждён и выполнен zone-list-controller-menu-and-views: ZoneList 271→74 строки; useZoneListController, общие create/edit/rename/redraw/add/delete/merge, pure row/background menu builder, ZoneRow/ZoneDrawingNotice/ZoneMergeControls. Сохранены hooks/ref/tool transitions, tick filter/order/captured DTO/version/from, onSuccess clearTicks, различия guards/trim/pending, DOM/keys/InlineEdit/ConfirmDelete/color refs/occlusion. 56 AST/structural checks; 82 файлов byte-identical. До переноса 96 исходных и 39 новых public tests passed; после 135/135 targeted (10 файлов), fields recheck 8/8. Полный CI 735 Rust / 1140 frontend / 16 workboard и build pass. Отдельный коммит ceacafe9342ab973db628f06323c44385fce5974. Verify/manual native владельцем.",
@@ -2347,7 +2416,7 @@
         {
           "label": "Коммиты после каждого среза",
           "state": "pass",
-          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-30023065 имеет отдельный коммит ceacafe9342ab973db628f06323c44385fce5974; предыдущие PluginsView — d7ba849, TableGrid — 0cc9156, picker translations — 66f1cbe, editor — 331f634. Хеши в карточках."
+          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-fbe717ad имеет отдельный коммит 4d935dbbd8535aa975b3a7d232236db9c49ca188; предыдущие ZoneList — ceacafe, PluginsView — d7ba849, TableGrid — 0cc9156, picker translations — 66f1cbe. Хеши в карточках."
         },
         {
           "label": "MapView: drop и создание токенов",
@@ -2357,7 +2426,7 @@
         {
           "label": "Следующий план аудита frontend",
           "state": "pending",
-          "note": "n-bca36c8349ac: CharacterList — controller/menu/toolbar/row/delete dialog, общий lifecycle request (3 list paths + editor transitions). Разные role/ownership rules, captured DTO/version и parent/child pending сохраняются; альтернативно только menu/UI без editor/helper. До отдельного ответа только чтение/подготовка. Указание подтвердить рекомендацию относилось к n-2dbfaa2e35ee; следующие решения автоматически не подтверждались."
+          "note": "n-653ec13cf239: CharacterEditor wrapper/entry/raw/validator + 3 UI modules и общий update request на rename/raw/SystemSheet путях. Сохранить keys/independent mutations/permissions/validation/layout. Альтернатива только UI без helper. До отдельного ответа только чтение/подготовка. Указание подтвердить рекомендацию применено к n-bca36c8349ac; следующие решения автоматически не подтверждаются."
         },
         {
           "label": "MediaFolderView: модули и rename",
@@ -2413,10 +2482,15 @@
           "label": "Список зон: контроллер, команды и UI",
           "state": "pass",
           "note": "t-30023065 / ceacafe: ZoneList 271→74, controller/общие commands, pure menus и 3 views. 39 public до/после, 135 targeted, 56 preservation checks / 82 byte-identical файлов. Full CI 735/1140/16 и build pass; verify/manual pending, аудит doing."
+        },
+        {
+          "label": "Список персонажей и lifecycle requests",
+          "state": "pass",
+          "note": "t-fbe717ad / 4d935db: CharacterList 263→108, controller/menu/3 UI и общий lifecycle request с editor transitions. 43 public до/после, 100 targeted, 55 preservation checks / 10 byte-identical файлов / 72 guards. Full CI 735/1183/16 и build pass; verify/manual pending, аудит doing."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-11-30T13:22:32.140Z"
+      "updatedAt": "2026-11-30T15:18:17.499Z"
     },
     {
       "id": "t-bbf940b9",

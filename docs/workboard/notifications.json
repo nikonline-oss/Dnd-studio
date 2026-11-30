@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-653ec13cf239",
+      "kind": "question",
+      "title": "Следующий срез: модули CharacterEditor и общий update request",
+      "description": "После CharacterList предлагаю CharacterEditor: wrapper + Editor + RawSheet + sheetProblem находятся вместе (исходно 228 строк, после lifecycle type/import немного больше). Прочитаны весь редактор, SystemSheet, Conditions/CharacterActions interface uses, character/system tests, shared InlineEdit/CodeEditor и уже проверенные lifecycle/selection contracts. Начало после CI/build и отдельного коммита t-fbe717ad; до ответа только чтение/подготовка.\n\nПлан:\n1. CharacterEditor оставить wrapper: useTranslation/selectedId/character lookup, prop characterId override и прежний empty hint. В CharacterEntryEditor перенести текущий Editor целиком: useTranslation/openCharacter/campaign/submit/users/rules hooks в прежнем порядке, isGm/isOwner/canEdit, generic send, transitions descriptors и прежнюю сборку UI. Root key=character.id и inTab сохраняются; версия не сбрасывает весь editor. Новых effects/state/query/options/remote guards не добавлять.\n2. sheetProblem вынести в sheetProblem.ts с реэкспортом из CharacterEditor для существующего API/tests. Алгоритм JSON.parse/объект/safe integer recursion по массивам и object values скопировать без новых правил/ограничений. Не объединять с SystemSheet.parseSheet: тот возвращает fallback {} и имеет другую семантику. RawCharacterSheet отдельный компонент с прежними useTranslation/useSubmitIntent/useState и ключом character.version на обоих render paths; props CodeEditor, validation/error/Save disable и draft reset по версии сохраняются.\n3. Stateless CharacterMetadata (<dl> name/kind/status/owner), CharacterSheetContent (Conditions/SystemSheet/GiveItem/raw branches) и CharacterLifecycleButtons. Общие локальные contracts только по фактическим props/DTO; не создавать копию CharacterDto/SystemRulesDto/новый state store. Сохранить DOM/keys/InlineEdit lifetime, inTab/open button, owner fallback/пустая строка→null, GM/owner/draft-active gates, raw details только GM при наличии rules, raw branch всем без rules. CodeEditor readonly/pending props не менять.\n4. Общий characterUpdateRequest(character,patch) для 3 одинаковых update_character envelopes: metadata rename, raw JSON save и SystemSheet onChange. Тип patch из Intent update_character, id/version из Pick<CharacterDto>; name/sheet_json через ??null, пустые строки сохранить, без trim/валидации/JSON.parse/stringify/UUID/callbacks. Имя trim/no-op остаётся InlineEdit; raw sheet валидирует существующим sheetProblem, SystemSheet делает прежний JSON.stringify(next) до helper. Все три передают ту же текущую DTO.version. Другие generic send/assign_owner/lifecycle/conditions/items/roll/create requests не менять.\n5. В SystemSheet заменить только onChange packet builder; весь parseSheet/useMemo/queryKey/queryFn/keepPreviousData/effects/resources/computed/adjusted/layout/action/roll код сохранить. RawSheet и Editor используют разные mutations/errors; не объединять их pending или ErrorText и не переносить draft state выше version key. CharacterLifecycleButtons переиспользует существующий characterLifecycleRequest без изменения descriptor order/predicates/versions. Guards редактора не объединять с canCreate списка или CharacterActions permissions.\n6. До production переноса — существующие character/system/lifecycle/selection/sheet tests и public editor scenarios с общим IPC/QueryClient/CodeEditor adapter: selected vs explicit id, inspector vs center/key/empty, GM/coGM/player/owner/status permission matrix, metadata rename/owner packets/versions, raw validation/unchanged/Save/dirty-version reset/error, raw-vs-system branches/layout/conditions/items/rolls, lifecycle current version, pending/error separation и shared update packets на реальных rename/raw/SystemSheet actions. Старые describe assertions сохранить; helper не проверять зеркальными тестами реализации. Исходный дефект — отдельный вопрос до исправления.\n7. AST/callback/packet/DOM/hooks/keys сравнение до/после, targeted tests/types/lint/format/README, один полный CI+production build, отдельный source commit/hash в карточке, verify/manual владельцем. Backend/protocol/ACL/i18n/deps/design, JSON validation policy, system rules и sheet algorithms вне среза.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "character-editor-modules-and-shared-update",
+          "label": "Модули и общий update request",
+          "description": "Рекомендую: разнести wrapper/editor/raw/validator и stateless UI, общий update envelope на трёх путях; сохранить права, ключи и независимые mutations.",
+          "recommended": true
+        },
+        {
+          "id": "character-editor-ui-only",
+          "label": "Пока только UI-модули",
+          "description": "Вынести Metadata/SheetContent/LifecycleButtons, оставив Editor/RawSheet/sheetProblem и packet builders в текущих файлах.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Изменить план или участок",
+          "description": "Укажи другой приоритет или ожидаемое поведение — уточню до кода.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-11-30T15:18:17.470Z",
+      "updatedAt": "2026-11-30T15:18:17.470Z"
+    },
+    {
       "id": "n-bca36c8349ac",
       "kind": "question",
       "title": "Следующий срез: CharacterList и общие lifecycle requests",
@@ -27,16 +64,23 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "character-list-controller-menu-and-shared-lifecycle",
+        "text": "По прямому указанию владельца в текущей беседе: подтвердить рекомендованный вариант и продолжить.",
+        "answeredAt": "2026-11-30T14:58:24.798Z"
+      },
+      "resolution": {
+        "note": "По прямому указанию владельца в беседе подтверждён рекомендованный character-list-controller-menu-and-shared-lifecycle. Выполняется t-fbe717ad: сначала исходные/public tests, затем controller/menu/toolbar/row/delete dialog и общий lifecycle request с editor transitions. Сохранить hooks/state order, captured DTO/version, разные guards/parent-child pending, VirtualList/drag/CreateCharacterDialog lifetime. Новые дефекты отдельно до исправления. Один полный CI/build, отдельный commit/hash, verify/manual владельцем. Повторная доставка сверяет карточку/хеш и не повторяет завершённое.\n\nПо прямому указанию владельца подтверждён и выполнен character-list-controller-menu-and-shared-lifecycle: CharacterList 263→108; controller, pure menu, toolbar/row/delete dialog и characterLifecycleRequest. Helper собирает только 5 kind/id/version envelopes для 3 list paths и editor transitions; guards/callbacks/UUID вне helper. Сохранены hooks/3 state, captured DTO/version, role/ownership distinctions, VirtualList/DOM/keys/drag и CreateCharacterDialog lifetime/parent-child pending. Editor меняет только import/type/transition sender. 55 AST/structural checks, 3 packet proofs и 72 guard cases; 10 файлов byte-identical. 57 исходных + 43 новых public = 100/100 до/после; TS/lint/format pass. Полный CI 735 Rust / 1183 frontend / 16 workboard и build pass. Отдельный коммит 4d935dbbd8535aa975b3a7d232236db9c49ca188. Verify/manual native владельцем. Повторная доставка этого ID не повторяет завершённые действия.",
+        "at": "2026-11-30T15:18:17.240Z"
+      },
       "delivery": {
-        "state": "not_required",
+        "state": "pending",
         "attempts": 0,
         "error": ""
       },
       "createdAt": "2026-11-30T13:22:32.107Z",
-      "updatedAt": "2026-11-30T13:22:32.107Z"
+      "updatedAt": "2026-11-30T15:18:17.240Z"
     },
     {
       "id": "n-2dbfaa2e35ee",
