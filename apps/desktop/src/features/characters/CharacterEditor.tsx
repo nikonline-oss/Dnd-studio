@@ -1,4 +1,8 @@
 import { useState } from 'react';
+import {
+  characterLifecycleRequest,
+  type CharacterTransitionIntent,
+} from './characterLifecycleRequest';
 import { useTranslation } from 'react-i18next';
 import { useCampaign, useSnapshotSelect, useSubmitIntent } from '@/shared/game/useGame';
 import type { CharacterDto, Intent } from '@/shared/ipc/client';
@@ -62,7 +66,7 @@ function Editor({ character, inTab }: { character: CharacterDto; inTab: boolean 
     submit.mutate({ intent, expectedVersion: character.version });
   };
 
-  const transitions: { label: string; intent: Intent; allowed: boolean }[] = [
+  const transitions: { label: string; intent: CharacterTransitionIntent; allowed: boolean }[] = [
     {
       label: t('characters.submit'),
       intent: { kind: 'submit_character', id: character.id },
@@ -173,7 +177,7 @@ function Editor({ character, inTab }: { character: CharacterDto; inTab: boolean 
               type="button"
               disabled={submit.isPending}
               onClick={() => {
-                send(tr.intent);
+                submit.mutate(characterLifecycleRequest(character, tr.intent.kind));
               }}
             >
               {tr.label}
