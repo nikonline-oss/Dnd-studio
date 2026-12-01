@@ -2,6 +2,45 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-1bf0295a81b8",
+      "kind": "question",
+      "title": "EV-0.1: техническая рецензия границы runtime и baseline",
+      "description": "По запросу владельца продолжена техническая подготовка с учётом docs/new.md. Конкретный документ docs/plugin-runtime-contract.md (связи из ADR0063 и Evolution plan) содержит: фактические engine/local/server entrypoints; recall до guest/package I/O; proposed executor вне pure game-core; staged untrusted effects→pure validation→одна DB transaction→personal broadcast; pinned content hash/read-set/generation fencing; fresh realm; no-op receipt/RNG policy/Safe Mode/offline/replay failure matrix; legacy baseline и критерии thread/process исследования.\n\nНовые факты: RNG используется apply_traced до commit без rewind API; старый DB-fault test не бросает dice. No-op batch не создаёт строк event_log, durable recall нужно определить. Safe Mode сейчас после обычного open/materialize_pending; новые executable guest нельзя запускать раньше Safe Mode. Переиспользуемый VM heap не должен стать скрытым authoritative state.\n\nПлан текущего среза:1) read-only code+official Runtime/QuickJS/Rust docs research;2) целевой существующий dnd-db engine/runtime_store и dnd-plugin baseline;3) документ/ADR links и уточнения acceptance в существующих EV cards;4) ссылки/формат/JSON/graph/diff checks, промежуточный doc commit с hash в карточке. EV-0.1 остаётся doing до открытых решений; полный CI после завершения связанной серии по AGENTS.md. Production code/dependencies/DB/protocol/old hash bytes не меняются. Три прежних owner-вопроса отдельно pending, ответ на этот вопрос их не подменяет.\n\nЭто техническая рецензия, которую агент-рецензент может выполнить по поручению владельца. Подтверждение означает пригодную базу для отдельного плана исследовательского стенда EV-0.2, не принятие всего ADR и не разрешение незаметно запустить production PluginHost. До кода стенда — отдельные конкретные boundaries/проверки/уведомление.",
+      "taskId": "t-9e04a71a",
+      "options": [
+        {
+          "id": "reviewed-basis-for-runtime-research",
+          "label": "Подтвердить техническую базу",
+          "description": "Рекомендую после проверки: контракт/acceptance достаточно конкретны для отдельного плана стенда; product decisions и integration остаются открытыми.",
+          "recommended": true
+        },
+        {
+          "id": "revise-runtime-contract",
+          "label": "Исправить технический контракт",
+          "description": "Указать конкретные ошибки/неполные failure cases до плана стенда; production реализация ещё не начата.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "reviewed-basis-for-runtime-research",
+        "text": "Рецензент-агент по прямому поручению владельца проверил docs/plugin-runtime-contract.md, опубликованные границы и ссылки ADR0063/Evolution, текущие engine/local/server entrypoints и существующие install/receipt/RNG tests. Техническая база пригодна для отдельного конкретного плана исследования EV-0.2. Факты отделены от proposals: apply_traced потребляет RNG до commit без rewind API; zero-event success не имеет durable event-log receipt; rejected outcomes сейчас recent-only; Safe Mode должен исключить guest до pending materialization; fresh realm исключает скрытый VM heap state; generation/read-set fencing и pinned package content identity предусмотрены. Сохраняются legacy PayloadHash bytes, package formats1/2, install DTO equality/app/deps/ACL, атомарность и commit-before-personal-broadcast. Официальные rquickjs Runtime 0.15.0, QuickJS C API и Rust catch_unwind перепроверены: allocator caveat, interrupt controls и ограничение unwind/abort изложены корректно; wall/CPU/VM memory/RSS не смешаны. Для будущего стенда полезно явно различать JS source bundle и engine-specific bytecode: QuickJS предупреждает, что недоверенный bytecode не проходит safety validation. Это уточнение acceptance исследования, не выбор executable формата. Подтверждение относится к технической базе/документам и отдельному плану стенда, не к запуску стенда сейчас, production integration, новым зависимостям/DB/protocol, принятию всего ADR или трём продуктовым решениям владельца. Ручная/native приёмка владельца не подменяется.",
+        "answeredAt": "2026-12-01T13:42:32.782Z"
+      },
+      "resolution": {
+        "note": "Прочитан и принят ответ агента-рецензента reviewed-basis-for-runtime-research по поручению владельца. Технический контракт EV-0.1 дополнен запретом недоверенного QuickJS bytecode с официальным источником. Существующий baseline:11 dnd-db engine/runtime_store +51 dnd-plugin tests pass;doc format/local links/board graph checks. Принимается техническая база для отдельного плана исследования; стенд/deps/production integration не начаты,3 owner product questions не подменяются. EV-0.1 остаётся doing. Повторная доставка сверяет этот ID/карточку/хеш и не повторяет выполненное. Промежуточный документационный коммит defff89a86b176d821df9657b3a971861e6a65d7. Результат и проверки в t-9e04a71a;повтор ID не запускает выполненное заново.",
+        "at": "2026-12-01T13:44:41.645Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 2,
+        "error": "",
+        "queuedAt": "2026-12-01T13:42:42.222Z"
+      },
+      "createdAt": "2026-12-01T13:41:36.477Z",
+      "updatedAt": "2026-12-01T13:44:41.646Z"
+    },
+    {
       "id": "n-e47229cfab58",
       "kind": "question",
       "title": "Evolution: кто вправе отменять события и делать retroactive void?",

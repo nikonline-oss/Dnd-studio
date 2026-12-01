@@ -1014,10 +1014,15 @@
           "label": "Коммит и ручная приёмка",
           "state": "pending",
           "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Технические ограничения текущего baseline",
+          "state": "pending",
+          "note": "Executable no-op должен иметь durable completion receipt/fact: сейчас accepted_intent берётся из event_log, empty batch не пишет rows. No-op→restart→retry проверяет host count=1 без выдуманной правки sheet."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.040Z",
-      "updatedAt": "2026-12-01T13:10:40.607Z"
+      "updatedAt": "2026-12-01T13:41:36.578Z"
     },
     {
       "id": "t-a2313e6a",
@@ -1129,10 +1134,15 @@
           "label": "Коммит и ручная приёмка",
           "state": "pending",
           "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Технические ограничения текущего baseline",
+          "state": "pending",
+          "note": "Реальный GameRng не rewind-aware: apply_traced использует RNG до commit. Для FAILED uncommitted attempt определить retry/transcript policy; counting-RNG+DB fault тест обязателен. Accepted retry уже не расходует RNG. Не обещать OS RNG rollback."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.993Z",
-      "updatedAt": "2026-12-01T13:10:40.557Z"
+      "updatedAt": "2026-12-01T13:41:36.560Z"
     },
     {
       "id": "t-98dc2b56",
@@ -1167,10 +1177,15 @@
           "label": "Коммит и ручная приёмка",
           "state": "pending",
           "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Технические ограничения текущего baseline",
+          "state": "pending",
+          "note": "Recall до package/guest I/O; сохранить legacy PayloadHash bytes. Pin executable payload к package content hash,entrypoint,input/read-version contract. Validate generation/read-set/actor capability после async; late cancelled result не коммитить."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.978Z",
-      "updatedAt": "2026-12-01T13:10:40.536Z"
+      "updatedAt": "2026-12-01T13:41:36.593Z"
     },
     {
       "id": "t-08087527",
@@ -1239,10 +1254,15 @@
           "label": "Коммит и ручная приёмка",
           "state": "pending",
           "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Технические ограничения текущего baseline",
+          "state": "pending",
+          "note": "Guest module heap не authoritative state: fresh realm per invocation либо отдельно доказанный reset/persist contract. Safe Mode должен исключить guest ещё до materialize_pending. Process isolation не равна OS sandbox; allocator/interrupt limits проверять измерениями."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.952Z",
-      "updatedAt": "2026-12-01T13:10:40.503Z"
+      "updatedAt": "2026-12-01T13:41:36.610Z"
     },
     {
       "id": "t-f2d38670",
@@ -1324,7 +1344,7 @@
       "id": "t-9e04a71a",
       "title": "[EV-0.1] Согласовать ADR, совместимость и этапы Evolution",
       "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nПревратить проект ADR-0063 и матрицу docs/plugin-evolution-plan.md в согласованные решения. Явно сравнить с CLAUDE §9, ADR0001/0023/0049/0050/0051/0052/0054/0062. Определить приоритет относительно MVP/аудита, package/API versions, сохранение свободного инвентаря, план миграции и границы следующих ADR. 0062 не переиспользовать; существующий format2 не переопределять.\n\nПриёмка:\nВсе открытые вопросы имеют ответ/явный deferred scope; действующие нормы и предлагаемые замены различимы. Обновлены ссылки plugin-format/protocol/roadmap, UI/Studio specs; baseline старых пакетов/кампаний определён. ADR не имеет статуса «Принято» до решения.\n\nЗависимости: нет; исследование/согласование без нового production кода. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: входная задача; родитель=t-1dcfc70d.",
-      "column": "backlog",
+      "column": "doing",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1334,7 +1354,8 @@
         "docs/adr/0063-hybrid-executable-plugins.md",
         "docs/plugin-format.md",
         "docs/protocol.md",
-        "docs/roadmap.md"
+        "docs/roadmap.md",
+        "docs/plugin-runtime-contract.md"
       ],
       "checks": [
         {
@@ -1361,10 +1382,40 @@
           "label": "Открытое решение владельца",
           "state": "pending",
           "note": "n-44d09e50d7d3: Evolution: с чего продолжить после разбора нового документа? Ответ через уведомления; агент не выбирает новую продуктовую политику вместо владельца."
+        },
+        {
+          "label": "Продолжение по запросу владельца",
+          "state": "pass",
+          "note": "Владелец в чате: продолжай с учётом новых правок. Продолжается независимая техническая подготовка EV-0.1: runtime boundary/transaction/idempotency/legacy baseline. Три продуктовых уведомления остаются без выбранного ответа; inventory/void/source activation не внедряются."
+        },
+        {
+          "label": "Технический контракт и рецензия",
+          "state": "pass",
+          "note": "n-1bf0295a81b8: агентская technical review accepted/resolved;bytecode caveat учтён. Контракт: фактические границы engine/local/server, proposed phased pipeline, RNG before commit,no-op receipt,Safe Mode/offline,fresh realm,fencing. Это техническая база исследования,не принятие всего ADR/3 продуктовых решений."
+        },
+        {
+          "label": "Legacy baseline перед runtime",
+          "state": "pass",
+          "note": "62 existing Rust tests:8 engine+3 runtime_store+51 dnd-plugin. Logs /tmp/dnd-evolution-contract-baseline.log и /tmp/dnd-evolution-contract-plugin-baseline.log. Пакеты/ACL/receipts/hash/pending-runtime baseline;новые executable guarantees не объявлены протестированными."
+        },
+        {
+          "label": "Документационные проверки",
+          "state": "pass",
+          "note": "Prettier изменённых3 docs,138 local links,JSON formatting/unique IDs/taskId/optionId/files,34 EV tasks и acyclic dependencies,git diff --check pass. /tmp/validate-runtime-contract.mjs. Production source/Cargo/lock/IPC unchanged."
+        },
+        {
+          "label": "Полный CI связанной серии",
+          "state": "pending",
+          "note": "EV-0.1 продолжается: открытые owner choices и будущий отдельный план исследования. Эта правка — промежуточные docs/board без production code. По AGENTS.md один full CI+build после завершения связанной серии;этот результат не назван полным CI нового runtime. Последняя база831ba5c:735Rust/1270frontend/16workboard+build pass."
+        },
+        {
+          "label": "Промежуточный коммит технической подготовки",
+          "state": "pass",
+          "note": "defff89a86b176d821df9657b3a971861e6a65d7 — Define executable plugin runtime boundaries and baseline;3 docs files. 62 targeted baseline tests/docs checks pass. Task остаётся doing,полный CI после завершения серии. LEFTHOOK=0 по lefthook.yml,автор/signing не переопределены,push не выполнялся."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.904Z",
-      "updatedAt": "2026-12-01T13:12:40.704Z"
+      "updatedAt": "2026-12-01T13:44:41.374Z"
     },
     {
       "id": "t-1dcfc70d",
@@ -1405,10 +1456,15 @@
           "label": "Документационный коммит и проверки",
           "state": "pass",
           "note": "65a5f0145738c4a314b24bf8df24621efc3fd02d;triage t-2ccf259e verify.34 EV задачи backlog,120 local links/graph/JSON/diff pass,full CI735/1270/16+build. Это подтверждает разбор/документацию,не готовность нового runtime/форм/void. Решения в3 pending уведомлениях."
+        },
+        {
+          "label": "Техническая подготовка EV-0.1",
+          "state": "pass",
+          "note": "defff89a86b176d821df9657b3a971861e6a65d7;technical contract и reviewed baseline готовы для отдельного плана исследования.62 existing tests pass. EV-0.1 doing;implementation tasks backlog,inventory/void/priority pending. Это не готовность runtime."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.884Z",
-      "updatedAt": "2026-12-01T13:25:33.759Z"
+      "updatedAt": "2026-12-01T13:44:41.415Z"
     },
     {
       "id": "t-befd928c",
@@ -4121,10 +4177,15 @@
           "label": "Новый документ владельца: Evolution",
           "state": "pass",
           "note": "t-2ccf259e/65a5f01: docs/new.md→34 EV backlog tasks+parent t-1dcfc70d;coverage/ADR0063/specs/graph/120links/JSON pass;fullCI735/1270/16+build. Открытые решения в n-44d09e50d7d3,n-e95f8e8249c4,n-e47229cfab58. Production Evolution не начат;audit doing."
+        },
+        {
+          "label": "Evolution: техническая подготовка runtime",
+          "state": "pass",
+          "note": "t-9e04a71a/defff89: конкретный runtime contract/review n-1bf0295a81b8 resolved,62 legacy tests,138 links/graph/docs checks. Найдены constraints RNG/no-op receipt/SafeMode/offline/VM state;зафиксированы в EV cards. Промежуточный результат,EV-0.1 doing;3 owner questions pending,production код не меняется."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-12-01T13:25:33.774Z"
+      "updatedAt": "2026-12-01T13:44:41.399Z"
     },
     {
       "id": "t-bbf940b9",
