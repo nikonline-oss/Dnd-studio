@@ -1,0 +1,227 @@
+# DndStudio Evolution: разбор предложений и очередь работ
+
+Статус: **план и вопросы на согласование, 2026-12-01**.
+Источник — [new.md](new.md), прочитан полностью (455 строк). Это несколько версий
+одной переписки, а не три независимых ТЗ. Последняя фраза источника обрывается;
+отсутствующее продолжение не восстанавливается по предположениям.
+
+Владелец поручил разобрать документ и распределить работу на доске. Реализация
+PluginHost, смена протокола и замена БД этим разбором не начинаются. Перед каждым
+срезом кода остаётся согласование конкретного плана через уведомления по AGENTS.md.
+Требования из источника сохранены ниже, но противоречивые решения помечены как
+открытые. Старые ADR действуют до принятия заменяющих ADR; существующие задачи
+и результаты ручной проверки не переносятся в другие колонки.
+
+## Что уже существует
+
+| Область источника                                     | Состояние репозитория и следствие для очереди                                                                                                                         |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| «Кода ещё нет», написать Event Store с нуля           | Уже есть CampaignEngine и атомарные event_log + SQL-проекция. EV-2.2 расширяет существующий путь, сохраняя idempotency и commit-before-broadcast                      |
+| `.dndplugin v2` как новый executable формат           | `PLUGIN_FORMAT = 2`, загрузчик принимает 1/2; оба декларативны. Исполняемый формат/feature negotiation нужно определить отдельно, не переопределять уже выпущенный v2 |
+| ADR `0062-hybrid-executable-plugins`                  | Номер 0062 занят принятым [инвентарём](adr/0062-items-inventory.md). Предложение получает свободный 0063 со статусом «Предложено»                                     |
+| Только plugin blueprints, все instances от GM         | ADR-0062 разрешает свободные предметы без плагина, кампанийные шаблоны, дублирование и правки владельца. Сохранение либо замена этих возможностей требует ответа      |
+| CAS и библиотека как новые подсистемы                 | Хэши/served assets уже в dnd-assets; библиотека — UnifiedLibrary. EV-3.3/8.2 проверяют пробелы, не создают второй CAS и проводник                                     |
+| Новая UI schema                                       | Уже есть LayoutNode/SheetNode, JSON Schema, RU/EN Label, авторитетная фильтрация приватных полей. Новый авторский формат требует адаптера или согласованной миграции  |
+| `ctx.creatures` с HP/AC; rquickjs внутри чистого ядра | Конфликтует с системной независимостью/чистотой ADR-0001/0005. Место runtime и обобщённый host API — отдельное решение; D&D facade остаётся в плагине                 |
+| Void только GM / только Owner для retroactive         | В источнике две политики, а текущие роли gm/co_gm/player/spectator не содержат Owner. Нужна явная матрица прав                                                        |
+
+Основания: [model.rs](../crates/dnd-plugin/src/model.rs),
+[event.rs](../crates/dnd-protocol/src/event.rs),
+[engine.rs](../crates/dnd-db/src/engine.rs),
+[event_log.rs](../crates/dnd-db/src/campaign/event_log.rs),
+[assets](../crates/dnd-assets/src/lib.rs),
+[UnifiedLibrary](../apps/desktop/src/features/library/UnifiedLibrary.tsx),
+[sheet model](../apps/desktop/src/shared/sheet/model.ts),
+[ADR-0023](adr/0023-plugins-and-rule-systems.md),
+[ADR-0049](adr/0049-character-visibility.md),
+[ADR-0050](adr/0050-randomness.md), [ADR-0051](adr/0051-runtime-version.md),
+[ADR-0052](adr/0052-execution-stages.md), [ADR-0054](adr/0054-model-boundaries.md).
+
+## Границы и последовательность
+
+1. EV-0.*: зафиксировать совместимость, авторитетный runtime и модель изоляции.
+   Исследование QuickJS и вариантов исполнения заканчивается измерениями и ADR,
+   а не добавлением зависимости в production.
+2. После решений независимы спецификация форм, модель проекта Studio, модель
+   хранения и event envelope. Старые пакеты/кампании остаются baseline fixtures.
+3. Event Store и upcasters — основа replay/snapshots/void; store/cache policy и
+   SDK — основа подключения runtime к игре. Host нельзя подключать обходным
+   IPC-путём, который обходит права, intent idempotency и commit-before-broadcast.
+4. Формы и Studio собираются отдельными проверяемыми срезами. Окно/проект/редактор
+   не требуют заранее разрешать network или автоматически исполнять собранный код.
+5. Установка тестового пакета, corpus и local/remote сценарии проверяют интеграцию.
+   Notes importer остаётся исследованием; новые изменения библиотеки — после аудита
+   имеющихся возможностей и отдельного плана.
+
+У карточек используются существующие поля title/description/files/checks/column;
+новое неподдерживаемое поле `dependencies` в tasks.json не вводится. Зависимости
+записаны кодами EV и реальными ID в описаниях, а также таблицей ниже. Все задачи
+реализации создаются в backlog. Ни одна не объявлена выполненной из-за наличия плана.
+
+## Требования, которые нельзя потерять при реализации
+
+### Runtime, SDK и пакет
+
+- TS — исходник для authoring/build; QuickJS получает определённый сборкой JS,
+  а не сырой TypeScript. `server.ts`, `client.ts` и `triggers/*.ts` из источника
+  должны получить разные доверительные границы. Client module не авторитет правил.
+- Отдельный OS thread, очередь mpsc, backpressure, отмена, timeout, restart и
+  структурированный PluginError исследуются на локальном клиенте и session-server.
+  Thread и catch_unwind сами по себе не доказывают изоляцию всего процесса.
+- Пределы 100 ms / 50 MB из текста — кандидаты для измерений, не обещанные гарантии.
+  Проверяются бесконечный цикл, рекурсия, память, объём результата и исчерпание очереди;
+  после сбоя не остаётся частичных store writes, событий или двойного расхода RNG.
+- Список доступных globals, imports и host capabilities определяется allowlist.
+  Freeze прототипа или удаление globalThis не считаются полной спецификацией.
+  Время и случайность поступают от host; все пути Date/Math.random должны иметь
+  определённый запрет. Сеть/ФС/таймеры по умолчанию недоступны; возможные исключения
+  network/storage/rpc сначала проходят отдельную модель прав и доверия.
+- `ctx.dice.roll`, `ctx.rng`, `ctx.journal.record`, `ctx.store`, `ctx.cache` покрываются
+  SDK types и runtime validation. Правила HP/AC/isAlive/applyDamage и nat 1/20
+  принадлежат конкретной системе/плагину. Произвольный plugin journal payload не
+  становится авторитетным Event без проверки namespace, размера, доступа и схемы.
+- Dice audit записывается один раз вместе с batch; replay использует сохранённые
+  результаты. Cache — производный, его наличие/TTL не должно менять итог правил.
+- Раздельно фиксируются package format, pluginVersion, apiVersion, per-object
+  schemaVersion и существующие protocol/runtime/storage versions. Новые поля
+  манифеста, provenance событий, подпись, compatibility и Safe Mode проверяются
+  до активации. Runtime и build toolchain не получают полномочия редактора Studio.
+
+### Журнал, replay и отмена
+
+- `touched[].before/after` из источника частичные: сравнивать нужно canonical hash
+  той же затронутой проекции, а не частичный before со всем состоянием. Определить
+  missing/null, arrays, удаления, object IDs/schemaVersion, safe integers, порядок
+  ключей и границы batch. `STATE_DIVERGED` не должен оставлять частичную запись.
+- Миграция typed full-entity events в новый envelope требует legacy fixtures;
+  старый журнал не переписывается без явного плана миграции/бэкапа. Персональный
+  network snapshot не является авторитетным snapshot для replay.
+- Кандидаты: snapshots каждые 100 событий и scene.end; journal_seq/state_hash/
+  journal_prefix_hash; fallback на полный replay при неверном prefix. Частота
+  уточняется измерениями, snapshot фиксирует завершённый атомарный batch.
+- `event.void`: target_seq/reason/retroactive, запрет отмены scene.end, окно после
+  последней границы, зависимые события сначала. Определить scene lifecycle, права
+  Owner/GM/CoGM, повтор void, отмену void, устаревшие target и зависимости.
+  Инвалидировать snapshots с journal_seq >= target; сохранить журнал редактуры,
+  проверку видимости, восстановление после crash и local/remote resync.
+  Отдельно решить отмену seq внутри EventBatch: нельзя разорвать атомарность,
+  потерять durable intent receipt/hash или повторно принять intent после reconnect.
+  Replay/void восстанавливает также pending PluginRuntime (saves/reactions/movement),
+  roll requests и dice audit, а не только sheet projection.
+- «Зелёная зона add/remove» не даёт автоматического разрешения терять данные:
+  defaults/required/references и удаление непустого поля требуют проверок. Остальные
+  преобразования fail-closed; миграция и её ошибка не должны портить кампанию.
+  Проверяются также bind форм, computed/resource mechanics и visibility policy;
+  преобразование закреплено content hash исторического пакета, включая runtime.
+
+### Объекты, формы и Studio
+
+- Immutable plugin template: id/name/type/icon/description/base_stats в пакете.
+  Instance: UUID, template provenance, owner, current_state в кампании через intent.
+  Обновление/удаление плагина не должно терять существующие экземпляры. Вопрос о
+  свободных предметах и кампанийных шаблонах вынесен отдельно.
+- UI schema и макет подробно вынесены в [ui-schema.md](ui-schema.md) и
+  [studio-ui-plan.md](studio-ui-plan.md). Различие JSON/YAML, readonly как widget
+  либо flag, array-tags/Array и item-reference не замалчивается.
+- Visibility формы не заменяет авторитетную фильтрацию payload на сервере.
+  Validation min/max/required как UI hints не отменяет проверку схемы ядром.
+- Пакетирование, подпись, test install и запуск — разные этапы. Авторские ключи
+  не зашиваются в проект/пакет; локальный тест не обходит trust model каталога.
+- Новые библиотеки rquickjs/Monaco/esbuild/js-yaml/dnd-kit названы источником как
+  кандидаты. Выбор версий, совместимость и необходимость новых зависимостей
+  проверяются в соответствующем срезе; сейчас зависимости не добавляются.
+- CAS сохраняет исходные ассеты для export/re-processing. TTL/GC применяется только
+  к восстановимому кэшу с учётом pin/references; оригиналы, пакеты и offline/replay
+  данные не выселяются молча. Cross-campaign dedup не обходит права доступа.
+
+## Покрытие исходных списков
+
+| Последний список источника | Декомпозиция для согласования  |
+| -------------------------- | ------------------------------ |
+| T-1.1 PluginHost           | EV-0.1–0.3, EV-1.1             |
+| T-1.2 Prelude              | EV-1.2, EV-1.4, EV-2.1, EV-3.1 |
+| T-1.3 Tauri Commands       | EV-1.3                         |
+| T-2.1 Event Store          | EV-2.1, EV-2.2                 |
+| T-2.2 Replay & Snapshots   | EV-2.3                         |
+| T-2.3 Void                 | EV-2.4, EV-2.5                 |
+| T-3.1 Studio Window        | EV-5.1                         |
+| T-3.2 Studio Layout        | EV-5.2, EV-5.3                 |
+| T-4.1 Schema Parser        | EV-4.1–4.3                     |
+| T-4.2 Palette & Canvas     | EV-4.4                         |
+| T-4.3 Inspector            | EV-4.5                         |
+| T-5.1 Monaco               | EV-6.1                         |
+| T-5.2 Build Pipeline       | EV-1.5, EV-6.2, EV-6.3         |
+| T-6.1 Corpus Runner        | EV-7.1                         |
+| T-6.2 Trap 8 cases         | EV-7.2                         |
+| T-7.1 CAS                  | EV-3.1, EV-3.3                 |
+| T-7.2 Library              | EV-8.2                         |
+
+Из предыдущего списка Task 1.1…5.1 дополнительно сохранены upcasters/версии
+(EV-2.6), template/instance (EV-3.2), Campaign DB/Cache DB (EV-3.1),
+[Import-future](Import-future.md) (EV-8.1) и спецификации/ADR (EV-0.1/4.1/5.2).
+Повторные упоминания не создают дубли карточек.
+
+## Проверки и приёмка
+
+Для каждого среза: конкретный plan/варианты на доске → baseline → public сценарии
+и фикстуры → код → targeted tests/types/format → один полный CI и desktop build
+по AGENTS.md → отдельный коммит/хеш → verify. AST comparison применим к сохранению
+существующей логики, а не заменяет tests нового поведения. Native/GPU, два окна,
+права/подписи/remote/crash recovery проверяются отдельно; done ставит проверивший
+владелец. Исследование закрывается отчётом и согласованным решением, а не наличием кода.
+
+Приоритет Evolution относительно текущего MVP и архитектурного аудита — открытый
+вопрос. До решения не останавливаем необходимые исправления и не объявляем все
+новые функции обязательными для текущего релиза.
+
+<!-- EVOLUTION_TASK_TABLE -->
+
+## Карточки доски и зависимости
+
+Родитель: **t-1dcfc70d**. Всего 34 подзадач в backlog.
+
+| Код    | ID доски   | Результат                                               | Зависит от                             |
+| ------ | ---------- | ------------------------------------------------------- | -------------------------------------- |
+| EV-0.1 | t-9e04a71a | Согласовать ADR, совместимость и этапы Evolution        | —                                      |
+| EV-0.2 | t-aceda9ca | Исследовать runtime и границу чистого ядра              | EV-0.1                                 |
+| EV-0.3 | t-f2d38670 | Специфицировать sandbox, capabilities и доверие         | EV-0.1, EV-0.2                         |
+| EV-1.1 | t-de953dca | Реализовать изолированный PluginHost                    | EV-0.2, EV-0.3                         |
+| EV-1.2 | t-08087527 | Определить и реализовать Prelude SDK v0                 | EV-1.1, EV-2.1, EV-3.1                 |
+| EV-1.3 | t-98dc2b56 | Подключить запуск плагина к авторитетному pipeline      | EV-1.2, EV-2.2                         |
+| EV-1.4 | t-ca6444f9 | Обеспечить RNG и dice audit без повторных бросков       | EV-1.2, EV-2.2                         |
+| EV-1.5 | t-4a17f802 | Версионировать и валидировать исполняемый пакет         | EV-0.1, EV-0.3                         |
+| EV-2.1 | t-a2313e6a | Специфицировать Event envelope и touched patches        | EV-0.1                                 |
+| EV-2.2 | t-4a750a98 | Расширить существующий Event Store и атомарную проекцию | EV-2.1, EV-2.6                         |
+| EV-2.3 | t-c1fdf1ff | Реализовать Replay и валидируемые Snapshots             | EV-2.2                                 |
+| EV-2.4 | t-9ed0db9b | Реализовать event.void и восстановление проекций        | EV-2.3, EV-2.5                         |
+| EV-2.5 | t-2d716c93 | Согласовать сцены и права отмены                        | EV-0.1, EV-2.1                         |
+| EV-2.6 | t-4c0293d1 | Разделить версии и добавить безопасные upcasters        | EV-1.5, EV-2.1                         |
+| EV-3.1 | t-4328765b | Разделить полномочия ctx.store и ctx.cache              | EV-0.1, EV-2.1                         |
+| EV-3.2 | t-535b2090 | Совместить plugin blueprints и кампанийные экземпляры   | EV-0.1, EV-1.5                         |
+| EV-3.3 | t-f256bac7 | Аудировать CAS, cache lifecycle и GC                    | EV-3.1                                 |
+| EV-4.1 | t-ab47a0fe | Согласовать UI Schema v0 и адаптер старых форм          | EV-0.1                                 |
+| EV-4.2 | t-a57148d2 | Реализовать parser и round-trip авторских форм          | EV-4.1, EV-1.5                         |
+| EV-4.3 | t-320ed7ae | Подключить renderer и серверную видимость форм          | EV-4.2                                 |
+| EV-4.4 | t-eb27b1fc | Построить palette и grid canvas форм                    | EV-4.2, EV-5.2                         |
+| EV-4.5 | t-a0d9861b | Реализовать inspector полей и preview                   | EV-4.4, EV-4.3                         |
+| EV-5.1 | t-76c1dcd1 | Создать отдельное окно Studio и typed bridge            | EV-0.1, EV-0.3                         |
+| EV-5.2 | t-6780db26 | Создать workspace model и layout Studio                 | EV-5.1                                 |
+| EV-5.3 | t-3a63d40e | Добавить editor настроек и допустимых theme tokens      | EV-5.2, EV-1.5                         |
+| EV-6.1 | t-a5370df3 | Подключить TS editor и SDK diagnostics                  | EV-5.2, EV-1.2                         |
+| EV-6.2 | t-158a41b3 | Собрать контролируемый TS→JS→package pipeline           | EV-1.5, EV-5.2, EV-1.2                 |
+| EV-6.3 | t-26bcfaa6 | Реализовать подпись и Test in Client                    | EV-6.2, EV-1.3                         |
+| EV-7.1 | t-0094a998 | Построить versioned Golden Corpus runner                | EV-2.3, EV-1.4                         |
+| EV-7.2 | t-f7b9dfd4 | Добавить plugin trap.dc13.dex и восемь golden cases     | EV-1.2, EV-6.2, EV-7.1                 |
+| EV-7.3 | t-295dccfa | Проверить интеграцию и совместимость Evolution          | EV-6.3, EV-7.2, EV-2.4, EV-3.2, EV-4.3 |
+| EV-7.4 | t-d9753b90 | Провести ручную приёмку и release go/no-go              | EV-7.3, EV-4.5, EV-5.3, EV-6.1         |
+| EV-8.1 | t-6e896c01 | Исследовать импорт Markdown/Obsidian и HTML             | —                                      |
+| EV-8.2 | t-536385c0 | Аудировать пробелы Library UI из нового плана           | EV-3.3                                 |
+
+## Уведомления для решения владельцем
+
+- **n-44d09e50d7d3** (t-9e04a71a): Evolution: с чего продолжить после разбора нового документа?
+- **n-e95f8e8249c4** (t-535b2090): Evolution: сохранить свободные предметы и шаблоны кампании?
+- **n-e47229cfab58** (t-2d716c93): Evolution: кто вправе отменять события и делать retroactive void?
+
+Варианты и последствия опубликованы во вкладке уведомлений. Эти ответы не
+подменяются автоматическим одобрением продуктовой политики агентом-рецензентом.

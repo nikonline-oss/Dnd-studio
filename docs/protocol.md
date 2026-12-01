@@ -4,6 +4,12 @@
 `crates/dnd-protocol/tests/snapshots/`, TS-типы — там же (`snapshots__typescript_bindings.snap`).
 Решения о кодировании — [ADR-0007](adr/0007-protocol-encoding.md).
 
+Новый event envelope, provenance плагина, replay/snapshots и event.void из
+`docs/new.md` пока являются [предложением Evolution](plugin-evolution-plan.md)
+(EV-2.*). Они не добавлены в действующий протокол этой документационной правкой.
+До реализации нужны согласованные schema/compatibility, права, миграция и typed
+bindings; называть plugin payload авторитетным Event без проверки нельзя.
+
 ## Конверт
 
 ```json
