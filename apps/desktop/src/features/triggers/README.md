@@ -66,3 +66,41 @@ Discard сбрасывает данные и ошибку редактирова
 `TriggerEditor.draft.test.tsx` проверяет этот жизненный цикл, отказы, ожидание Save,
 порядок шагов, выбор зон/токенов и сохранение выражений. Общий стенд этих проверок
 и `mapScope.test.tsx` находится в `triggerEditorTestSetup.tsx`.
+
+## Диалог шаблонов
+
+[TemplateDialog.tsx](TemplateDialog.tsx) координирует прежнюю локализацию,
+GM/board guard, Dialog, параметры, actions и ErrorText. Публичный fillTemplate
+сохраняет реэкспорт из диалога.
+
+| Модуль                                                         | Ответственность                                                         |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [fillTemplate.ts](fillTemplate.ts)                             | Прежняя рекурсивная подстановка строк/чисел, неизменные keys/primitives |
+| [useTriggerTemplateCreation.ts](useTriggerTemplateCreation.ts) | Прежние selectors/2 state/complete и async trigger→card создание        |
+| [TriggerTemplateList.tsx](TriggerTemplateList.tsx)             | Stateless listbox/options, identity selection и values reset            |
+| [TriggerTemplateActions.tsx](TriggerTemplateActions.tsx)       | Stateless incomplete status/footer/disabled/cancel                      |
+| [TriggerTemplateParamField.tsx](TriggerTemplateParamField.tsx) | Прежние собственные hooks/rules, ElementField/options/number/text       |
+| [triggerTemplateTypes.ts](triggerTemplateTypes.ts)             | Общий внешний контракт dialog/controller                                |
+
+Chosen хранит DTO: сравнение ===tpl и reset values даже при повторном выборе
+сохранены. Snapshot/board/role изменения не создают нового сброса. Description
+использует truthy fallback: пустая строка показывает plugin, не пустой label.
+ParamField сохраняет undefined-options→input и []→select с пустым option;
+число хранится строкой до fillTemplate. Complete проверяет только trim, не число.
+
+Create сохраняет прежний try/catch и последовательность: UUID trigger до fill,
+create_trigger с map_ids??[], затем только после accepted новый UUID и board card
+4160×2400/GM. Второй отказ не откатывает первый запрос. Captured board/position/
+chosen/values/callbacks сохраняются через await; успех openTrigger→onClose.
+Dialog/fields/list/cancel остаются доступными при pending как раньше; unmount
+не добавляет отмены текущего async создания. Новых effects/listeners/retry нет.
+
+[templateTestSetup.tsx](templateTestSetup.tsx) использует реальный IPC/QueryClient/
+ElementPicker controlled host. 33 public сценария в
+[TemplateDialog.fields.test.tsx](TemplateDialog.fields.test.tsx),
+[TemplateDialog.create.test.tsx](TemplateDialog.create.test.tsx) и
+[fillTemplate.regression.test.ts](fillTemplate.regression.test.ts) прошли на
+исходнике и после переноса; вместе с прежними triggers/ElementPicker tests — 80.
+Проверены роли/labels/description, все field kinds, identity/rules/options, packets/
+UUID sequence/versions/captured props, оба rejection и cancel/in-flight behavior,
+whole numeric/legacy kinds/ordered substitutions. Native приёмка остаётся владельцу.
