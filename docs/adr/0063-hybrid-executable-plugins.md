@@ -40,3 +40,12 @@ pipeline. Store writes и host effects сначала проходят пров�
 
 Детальные альтернативы/границы/проверки — EV-0.1–0.3 на доске. Ни один пункт
 не объявляется реализованным или согласованным только после публикации ADR.
+
+## Техническая подготовка EV-0.1
+
+[Контракт runtime](../plugin-runtime-contract.md) связывает предложение с текущими
+entrypoints, фазами submit/commit, legacy baseline и критериями стенда EV-0.2.
+В нём отдельно разобраны RNG до commit, пустой accepted batch без durable receipt,
+Safe Mode до pending materialization, late results и несохранённый VM heap.
+Техническая рецензия этого документа не принимает продуктовые решения и не
+разрешает автоматически интегрировать executor в действующую кампанию.
