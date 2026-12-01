@@ -13,6 +13,7 @@ members = [
     "apps/desktop/src-tauri",
     "tools/plugin-tool",
     "tools/spike-map-gen",
+    "tools/spike-plugin-runtime",
     "tools/perf-harness",
 ]
 
@@ -113,6 +114,8 @@ tracing-appender = "0.2.5"
 proptest = "1.12.0"
 insta = { version = "1.49.0", features = ["json", "yaml"] }
 tempfile = "3.27.0"
+# Dev-only runtime spike; production crates do not depend on this engine.
+rquickjs = { version = "=0.15.0", default-features = false, features = ["std"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

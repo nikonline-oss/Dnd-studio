@@ -673,6 +673,8 @@ Wasm-плагины и монетизация. Этот пересмотр не 
 Исполняемые плагины — [проект ADR-0063](adr/0063-hybrid-executable-plugins.md),
 не принятое изменение CLAUDE §9. Существующий package format2 не переопределён;
 новая UI schema/Studio/replay/void требуют своих согласованных контрактов.
-Приоритет программы относительно MVP/аудита, сохранение возможностей ADR0062
-и матрица void/Owner вынесены во вкладку уведомлений. До ответов — подготовка и
-документация; каждый production срез начинается с конкретного плана по AGENTS.md.
+Выбрана архитектура Evolution сначала, сохранение возможностей ADR0062 и матрица
+void ordinary GM/CoGM / retro GM без новой Owner identity: [журнал решений](plugin-evolution-decisions.md).
+По отдельному плану подготовлен [dev-only runtime стенд](plugin-runtime-spike-report.md);
+production integration остаётся отдельной задачей. Каждый новый кодовый срез
+начинается с конкретного плана по AGENTS.md.

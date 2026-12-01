@@ -36,7 +36,7 @@ pipeline. Store writes и host effects сначала проходят пров�
 - Версия исполняемого формата и feature negotiation; v1/v2 legacy fixtures.
 - Обобщённый SDK вместо системных HP/AC в host, доверие и permissions.
 - Event envelope/provenance, приватность, staged effects и однократный RNG audit.
-- Порядок запуска программы Evolution и сохранение возможностей ADR-0062.
+- Точные контракты replay/миграций и activation policy после исследования.
 
 Детальные альтернативы/границы/проверки — EV-0.1–0.3 на доске. Ни один пункт
 не объявляется реализованным или согласованным только после публикации ADR.
@@ -49,3 +49,7 @@ entrypoints, фазами submit/commit, legacy baseline и критериями
 Safe Mode до pending materialization, late results и несохранённый VM heap.
 Техническая рецензия этого документа не принимает продуктовые решения и не
 разрешает автоматически интегрировать executor в действующую кампанию.
+
+Направления очередности, совместимости инвентаря и матрицы void согласованы
+делегированными ответами: [журнал решений](../plugin-evolution-decisions.md).
+Первый dev-only стенд и его ограничения: [отчёт](../plugin-runtime-spike-report.md).
