@@ -2,6 +2,117 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-e47229cfab58",
+      "kind": "question",
+      "title": "Evolution: кто вправе отменять события и делать retroactive void?",
+      "description": "В docs/new.md обычный event.void обозначен GM-only, ретроактивный в другой версии — Owner-only. В текущем протоколе роли gm/co_gm/player/spectator; Owner как роль отсутствует. Нужно выбрать целевую матрицу до EV-2.4. Scene.end, окно отмены, dependency graph, void внутри атомарного batch, receipts/pending runtime и privacy ещё требуют спецификации EV-2.1/2.5.\n\nРекомендую обычную отмену GM/CoGM и ретроактивную только GM, если владелец не требует отдельной campaign-owner identity. Это предложение, не внедрённая политика. Можно свободным ответом задать другую матрицу/ограничение; рецензент от имени владельца этот продуктовый выбор не делает.",
+      "taskId": "t-2d716c93",
+      "options": [
+        {
+          "id": "gm-cogm-normal-gm-retro",
+          "label": "Обычная GM/CoGM, ретро GM",
+          "description": "Рекомендую: использовать существующие роли, отдельного Owner не вводить; аудит и права закрепить ADR/tests.",
+          "recommended": true
+        },
+        {
+          "id": "gm-only-all-void",
+          "label": "Любая отмена только GM",
+          "description": "Более узкая политика: CoGM не получает новый void, GM выполняет обычный и retroactive варианты.",
+          "recommended": false
+        },
+        {
+          "id": "owner-identity-for-retro",
+          "label": "Для ретро нужна identity Owner",
+          "description": "Сначала определить campaign/session owner, перенос владения, remote/offline и миграцию; это отдельный контракт от роли GM.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-12-01T13:11:42.398Z",
+      "updatedAt": "2026-12-01T13:11:42.398Z"
+    },
+    {
+      "id": "n-e95f8e8249c4",
+      "kind": "question",
+      "title": "Evolution: сохранить свободные предметы и шаблоны кампании?",
+      "description": "docs/new.md предлагает только immutable plugin blueprints и создание instances GM. Но принятый ADR0062 и реализованная t-a873d105 уже позволяют свободные предметы без плагина/type/template, кампанийные шаблоны, дублирование, owner editing/state. Это прямое расхождение, не косметическая смена моделей. Предлагаю добавить версионированный plugin provenance и immutable package blueprints, сохранив текущие возможности. Номер ADR0062 не переиспользован, новое предложение — ADR0063.\n\nЛюбая смена прав/удаление возможностей — отдельные ADR, migration/backup, old-campaign fixtures и план до кода. Этот вопрос владельцу; рецензент не выбирает новую продуктовую политику вместо владельца. Текущая инвентарная карточка не переоткрыта.",
+      "taskId": "t-535b2090",
+      "options": [
+        {
+          "id": "preserve-free-and-plugin-items",
+          "label": "Сохранить текущий инвентарь",
+          "description": "Рекомендую: свободные/кампанийные шаблоны продолжают работать, immutable plugin templates добавляются совместимо.",
+          "recommended": true
+        },
+        {
+          "id": "plugin-only-for-new-items",
+          "label": "Новые предметы только из плагинов",
+          "description": "Меняет продуктовую политику: отдельно проектируем ограничения новых предметов, судьбу legacy/free data, прав и migration до кода.",
+          "recommended": false
+        },
+        {
+          "id": "inventory-design-separately",
+          "label": "Отдельно пересмотреть инвентарь",
+          "description": "Сначала отдельное обсуждение целевого UX/прав/моделей; реализацию EV-3.2 не начинать.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-12-01T13:11:42.184Z",
+      "updatedAt": "2026-12-01T13:11:42.184Z"
+    },
+    {
+      "id": "n-44d09e50d7d3",
+      "kind": "question",
+      "title": "Evolution: с чего продолжить после разбора нового документа?",
+      "description": "Прочитан docs/new.md целиком. В docs/plugin-evolution-plan.md сведены 17 последних T-задач и требования предыдущих версий в34 карточки EV-* с зависимостями; parent t-1dcfc70d. Созданы проекты ADR0063/ui-schema/studio-ui-plan/Import-future. Существующие EventStore/format2/CAS/Library/inventory учтены, текущие ADR не перезаписаны. MapList завершён5b88c6f,735Rust/1270frontend/16workboard+build,taskverify.\n\nНужно выбрать следующий приоритет; это вопрос владельцу о направлении, а не автоматическое одобрение кода агентом. Рекомендую EV-0.1: согласовать действующие→новые контракты/версионирование/чистоту ядра, затем EV-0.2/0.3 — read-only research/изолированный прототип runtime+security по отдельному конкретному плану. Не запускать одновременно PluginHost и новый EventStore, пока не согласован единый transaction/effects контракт. Новые production зависимости и изменения старых кампаний сейчас не внесены. Схемы форм/Studio можно специфицировать независимо после выбора приоритета. До каждого кода — отдельный plan/варианты и baseline; прежний аудит остаётся doing.",
+      "taskId": "t-9e04a71a",
+      "options": [
+        {
+          "id": "evolution-architecture-first",
+          "label": "Сначала архитектура Evolution",
+          "description": "Рекомендую: EV-0.1, затем исследование runtime/security; согласовать границы и legacy coexistence до production PluginHost/EventStore.",
+          "recommended": true
+        },
+        {
+          "id": "studio-and-forms-first",
+          "label": "Сначала Studio и формы",
+          "description": "Сначала спецификации EV-4.1/5.2 и самостоятельный план shell; исполняемый runtime/новый журнал остаются backlog.",
+          "recommended": false
+        },
+        {
+          "id": "continue-current-audit",
+          "label": "Продолжить прежний аудит",
+          "description": "Evolution остаётся подробно оформленным backlog; следующий существующий модуль проходит обычное уведомление перед кодом.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-12-01T13:11:41.969Z",
+      "updatedAt": "2026-12-01T13:11:41.969Z"
+    },
+    {
       "id": "n-3f0e5480d9fa",
       "kind": "question",
       "title": "Следующий срез: controller, команды и UI списка карт MapList",

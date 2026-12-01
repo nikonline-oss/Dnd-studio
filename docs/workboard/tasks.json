@@ -2,6 +2,1415 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-2ccf259e",
+      "title": "[EV-PLAN] Разбор нового документа и задачи Evolution",
+      "description": "По прямому запросу владельца прочитать docs/new.md, сопоставить с проектом и распределить требования по задачам/доске. Полный текст прочитан; повторные версии сведены. Созданы parent t-1dcfc70d и34 EV backlog tasks с зависимостями/критериями. Предложенные ADR/UI/Studio/Import-future не являются принятыми решениями. Три продуктовых вопроса — владельцу; новая production реализация не начата. Эта карточка относится только к разбору/документации/доске.\n\nРазобран docs/new.md;34 задачи EV-*+parent t-1dcfc70d,coverage всех17 T-задач и ранних требований,без циклов/дублей. Проекты ADR0063/UI schema/Studio/Import-future,корректировка header format2,ссылки protocol/roadmap.10 docs/source файлов,новый production код/зависимости не добавлялись. Коммит 65a5f0145738c4a314b24bf8df24621efc3fd02d. Полный CI 735 Rust /1270 frontend/16 workboard и build pass;Prettier,120 links,JSON/ID/files/graph/diff checks pass.3 новых вопроса владельцу,реализация Evolution остаётся backlog.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "docs/adr/0063-hybrid-executable-plugins.md",
+        "docs/ui-schema.md",
+        "docs/studio-ui-plan.md",
+        "docs/Import-future.md",
+        "docs/plugin-format.md",
+        "docs/protocol.md",
+        "docs/adr/README.md",
+        "docs/roadmap.md"
+      ],
+      "checks": [
+        {
+          "label": "Чтение и покрытие источника",
+          "state": "pass",
+          "note": "Прочитан исходный new.md целиком455 строк;17 последних T-требований и ранние upcasters/store-cache/instances/import notes покрыты матрицей EV. Исходный текст сохранён с Prettier форматированием; оборванный конец не дописывался."
+        },
+        {
+          "label": "Декомпозиция и зависимости",
+          "state": "pass",
+          "note": "34 EV tasks в backlog +parent,реальные IDs/dependencies в docs и карточках. Граф без циклов; EV6.1 включён в release acceptance EV7.4. Существующие tasks сохранены, audit doing,MapList verify."
+        },
+        {
+          "label": "Рецензия и вопросы владельцу",
+          "state": "pass",
+          "note": "Агент проверил источник/ADR/code/coverage/graph read-only; учтены batch/receipts/runtime/CAS originals/migration bind deps/RNG/privacy. n-44d09e50d7d3,n-e95f8e8249c4,n-e47229cfab58 pending; продуктовая политика за владельца не выбиралась."
+        },
+        {
+          "label": "Документационные проверки",
+          "state": "pass",
+          "note": "Prettier,120 local links,JSON formatting/unique IDs/taskId/optionId/actual files/EV-code links,acyclic graph и git diff --check pass. /tmp/validate-evolution.mjs."
+        },
+        {
+          "label": "Полный CI и production build",
+          "state": "pass",
+          "note": "Один tools/ci/local-ci.sh exit0: 735 Rust,1270 frontend(143 files),16workboard;fmt/Clippy/boundaries/bindings/format/lint/types pass. Desktop production build exit0. /tmp/dnd-evolution-full-ci.log и /tmp/dnd-evolution-build.log. Native Studio отсутствует: это план,не реализация."
+        },
+        {
+          "label": "Ручная проверка плана на доске",
+          "state": "pending",
+          "note": "Владелец: проверить новые карточки/зависимости/макет Studio и ответить на3 уведомления. Проверивший переводит EV-PLAN в done; parent/implementation tasks остаются backlog."
+        },
+        {
+          "label": "Коммит документации",
+          "state": "pass",
+          "note": "65a5f0145738c4a314b24bf8df24621efc3fd02d — Plan plugin evolution and document architecture decisions;10 docs/source files. Проверки завершены до коммита,LEFTHOOK=0 по lefthook.yml,автор/signing не переопределены,push не выполнялся. Данные доски отдельным metadata commit."
+        }
+      ],
+      "createdAt": "2026-12-01T13:14:50.777Z",
+      "updatedAt": "2026-12-01T13:25:33.739Z"
+    },
+    {
+      "id": "t-536385c0",
+      "title": "[EV-8.2] Аудировать пробелы Library UI из нового плана",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСопоставить требование проводника заметок/музыки с имеющимися UnifiedLibrary/folders/journal/assets/sounds/playlists и t-cf2e57ef. Зафиксировать только отсутствующие сценарии; не переоткрывать прежнюю задачу и не создавать второй проводник. Если gaps отсутствуют, принять отчёт без ненужного кода.\n\nПриёмка:\nМатрица existing/gap, reuse paths и отдельные предложения нужных изменений; current folder/notes/music public tests сохраняются. Новая реализация только после утверждения конкретного gap.\n\nЗависимости: EV-3.3. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-3.3=t-f256bac7; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "low",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "apps/desktop/src/features/library/UnifiedLibrary.tsx"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Матрица existing/gap, reuse paths и отдельные предложения нужных изменений; current folder/notes/music public tests сохраняются. Новая реализация только после утверждения конкретного gap."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.428Z",
+      "updatedAt": "2026-12-01T13:10:40.988Z"
+    },
+    {
+      "id": "t-6e896c01",
+      "title": "[EV-8.1] Исследовать импорт Markdown/Obsidian и HTML",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nТолько future research: сопоставить текущий journal import/export/UnifiedLibrary с frontmatter/wikilinks/attachments/anchors/HTML. Составить corpus/support-loss matrix и план dry-run/import/cancel/idempotency, security/path boundaries. Rust parser — возможный следующий срез, не старт сейчас.\n\nПриёмка:\nОтчёт docs/Import-future.md расширен примерами и пробелами; нет новой несовместимой библиотеки/парсера/импорта без отдельного согласования.\n\nЗависимости: нет; исследование/согласование без нового production кода. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: входная задача; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "low",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "docs/Import-future.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Отчёт docs/Import-future.md расширен примерами и пробелами; нет новой несовместимой библиотеки/парсера/импорта без отдельного согласования."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.406Z",
+      "updatedAt": "2026-12-01T13:10:40.965Z"
+    },
+    {
+      "id": "t-d9753b90",
+      "title": "[EV-7.4] Провести ручную приёмку и release go/no-go",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nNative checklist two windows/editor/forms/build/sign/install/run/void/recovery, dark/light, keyboard, performance и совместимость сервер/клиент на поддерживаемых платформах. Определить safe rollout/disable и обновить docs без обещаний непроверенных гарантий.\n\nПриёмка:\nВладелец фиксирует результаты, баги отдельными карточками; release blockers видимы. Verify→done делает проверивший человек. Публикация релиза не выполняется автоматически этой задачей.\n\nЗависимости: EV-7.3, EV-4.5, EV-5.3, EV-6.1.\n\nПеред кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-7.3=t-295dccfa; EV-4.5=t-a0d9861b; EV-5.3=t-3a63d40e; EV-6.1=t-a5370df3; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Владелец фиксирует результаты, баги отдельными карточками; release blockers видимы. Verify→done делает проверивший человек. Публикация релиза не выполняется автоматически этой задачей."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.387Z",
+      "updatedAt": "2026-12-01T13:14:50.742Z"
+    },
+    {
+      "id": "t-295dccfa",
+      "title": "[EV-7.3] Проверить интеграцию и совместимость Evolution",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСквозные old1/2/new package/campaign migration, GM/player/spectator, local/session-server, disconnect/retry, plugin error/upgrade/removed dependency, native Studio build/test и Safe Mode. Проверять factual payload privacy, не только скрытые UI controls.\n\nПриёмка:\nПолный CI+desktop build, сценарии crash/DB failure/limits/replay/void, legacy fixtures и отсутствие двойного эффекта. Ограничения/непройденные платформы записаны; CI не выдаётся за native acceptance.\n\nЗависимости: EV-6.3, EV-7.2, EV-2.4, EV-3.2, EV-4.3. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-6.3=t-26bcfaa6; EV-7.2=t-f7b9dfd4; EV-2.4=t-9ed0db9b; EV-3.2=t-535b2090; EV-4.3=t-320ed7ae; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Полный CI+desktop build, сценарии crash/DB failure/limits/replay/void, legacy fixtures и отсутствие двойного эффекта. Ограничения/непройденные платформы записаны; CI не выдаётся за native acceptance."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.369Z",
+      "updatedAt": "2026-12-01T13:10:40.936Z"
+    },
+    {
+      "id": "t-f7b9dfd4",
+      "title": "[EV-7.2] Добавить plugin trap.dc13.dex и восемь golden cases",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nЭталон из источника, не правило универсального ядра: dead pc→return; nat20→0; nat1→4d6+2d6 независимо от большого modifier; total>=13→floor(4d6/2); иначе4d6. Согласовать путь и связь с существующим plugins/system-srd5, не дублировать систему под непроверенным plugins/dnd5e.\n\nПриёмка:\n8 named cases: dc13-fail/pass/pass-boundary/nat20/nat1/nat1-highmod/dead-pc/pass-odd; assert ordered audit/events/effects/final_state_hash и no extra RNG. Это заданный владельцем example contract, не заявление об официальных D&D правилах.\n\nЗависимости: EV-1.2, EV-6.2, EV-7.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.2=t-08087527; EV-6.2=t-158a41b3; EV-7.1=t-0094a998; родитель=t-1dcfc70d.\n\nУточнение рецензии: До goldens уточнить порядок расходования RNG: dead PC/nat20 не тянут damage dice; nat1/high modifier policy и 4d6+2d6 определяются ruleset. Initial state и canonical hash version закреплены.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "8 named cases: dc13-fail/pass/pass-boundary/nat20/nat1/nat1-highmod/dead-pc/pass-odd; assert ordered audit/events/effects/final_state_hash и no extra RNG. Это заданный владельцем example contract, не заявление об официальных D&D правилах."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Дополнительные критерии рецензии",
+          "state": "pending",
+          "note": "До goldens уточнить порядок расходования RNG: dead PC/nat20 не тянут damage dice; nat1/high modifier policy и 4d6+2d6 определяются ruleset. Initial state и canonical hash version закреплены."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.354Z",
+      "updatedAt": "2026-12-01T13:12:40.688Z"
+    },
+    {
+      "id": "t-0094a998",
+      "title": "[EV-7.1] Построить versioned Golden Corpus runner",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nJSONL fixtures начального состояния, исторических events/rolls, ожидаемых effects и final_state_hash. Canonical hash имеет версию; runner детерминирован, не требует UI/сети/clock. Покрыть legacy migration, snapshots/replay и одинаковые local/server outputs.\n\nПриёмка:\nИзвестная порча event/hash и неправильный порядок выявляются. Повторный запуск даёт тот же итог; runner не генерирует ожидания тем же алгоритмом что проверяет. Fixtures связаны с package/API/object versions.\n\nЗависимости: EV-2.3, EV-1.4. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-2.3=t-c1fdf1ff; EV-1.4=t-ca6444f9; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Известная порча event/hash и неправильный порядок выявляются. Повторный запуск даёт тот же итог; runner не генерирует ожидания тем же алгоритмом что проверяет. Fixtures связаны с package/API/object versions."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.337Z",
+      "updatedAt": "2026-12-01T13:10:40.909Z"
+    },
+    {
+      "id": "t-26bcfaa6",
+      "title": "[EV-6.3] Реализовать подпись и Test in Client",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nРазвести build, signing/trust, explicit install в тестовую кампанию и запуск intent. Reuse catalog ed25519/hash и Safe Mode, не путать local dev trust с каталогом. Ключи вне проекта/пакета; несовместимый пакет и сбой активации восстанавливаются без порчи кампании.\n\nПриёмка:\nПодпись/hash/version/permissions denied; install/update/uninstall/recovery в local и remote. После build без explicit action ничего не исполняется. Native проверка двух окон, тестовой кампании и rollback.\n\nЗависимости: EV-6.2, EV-1.3. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-6.2=t-158a41b3; EV-1.3=t-98dc2b56; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Подпись/hash/version/permissions denied; install/update/uninstall/recovery в local и remote. После build без explicit action ничего не исполняется. Native проверка двух окон, тестовой кампании и rollback."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.317Z",
+      "updatedAt": "2026-12-01T13:10:40.894Z"
+    },
+    {
+      "id": "t-158a41b3",
+      "title": "[EV-6.2] Собрать контролируемый TS→JS→package pipeline",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nValidated project→TS checking→JS bundle→.dndplugin с точными API/format metadata, source maps и diagnostics. esbuild/tsc — кандидаты с зафиксированным toolchain; не выполнять произвольные project scripts/npm hooks. Imports/paths/build outputs/quotas/parallel runs/cancel согласованы.\n\nПриёмка:\nReproducible package fixtures, invalid TS/forbidden import/path traversal/stale output/cancel/build error; old good artifact не заменяется partial. trap fixture собирается выбранным SDK.\n\nЗависимости: EV-1.5, EV-5.2, EV-1.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.5=t-4a17f802; EV-5.2=t-6780db26; EV-1.2=t-08087527; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Reproducible package fixtures, invalid TS/forbidden import/path traversal/stale output/cancel/build error; old good artifact не заменяется partial. trap fixture собирается выбранным SDK."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.299Z",
+      "updatedAt": "2026-12-01T13:10:40.880Z"
+    },
+    {
+      "id": "t-a5370df3",
+      "title": "[EV-6.1] Подключить TS editor и SDK diagnostics",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nИсследовать Monaco vs существующий CodeEditor и выбрать в отдельном плане; интегрировать server/client/trigger documents, virtual SDK declarations, completion и TS diagnostics. Определить workers/CSP/offline, dispose/undo/source diagnostics и потребление ресурсов.\n\nПриёмка:\nCompletion ctx.dice и ошибки запрещённого API проверяются; редактор сохраняет draft/cursor/dirty, закрытие освобождает workers. Native/offline/CSP tests; авторский код не исполняется самим editor.\n\nЗависимости: EV-5.2, EV-1.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-5.2=t-6780db26; EV-1.2=t-08087527; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Completion ctx.dice и ошибки запрещённого API проверяются; редактор сохраняет draft/cursor/dirty, закрытие освобождает workers. Native/offline/CSP tests; авторский код не исполняется самим editor."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.280Z",
+      "updatedAt": "2026-12-01T13:10:40.862Z"
+    },
+    {
+      "id": "t-3a63d40e",
+      "title": "[EV-5.3] Добавить editor настроек и допустимых theme tokens",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nID/version/API/permissions/dependencies/project settings и theme token preview. Переиспользовать theme whitelist ADR0030, не вводить raw arbitrary CSS/URLs под видом tokens.css. Настройки проходят ту же manifest/schema validation что pack.\n\nПриёмка:\nНедопустимые tokens/URLs/permissions/ID rejected с diagnostics; RU/EN name и dark/light preview сохраняются; theme editing не изменяет кампанию.\n\nЗависимости: EV-5.2, EV-1.5. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-5.2=t-6780db26; EV-1.5=t-4a17f802; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "docs/adr/0030-safe-plugin-palettes.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Недопустимые tokens/URLs/permissions/ID rejected с diagnostics; RU/EN name и dark/light preview сохраняются; theme editing не изменяет кампанию."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.265Z",
+      "updatedAt": "2026-12-01T13:10:40.846Z"
+    },
+    {
+      "id": "t-6780db26",
+      "title": "[EV-5.2] Создать workspace model и layout Studio",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nЗавершить studio-ui-plan.md и реализовать rail/tree/tabs/inspector/build console. Один model для объектов/форм/модулей/триггеров/settings; new/open/save/save-as, atomic file writes, dirty/unsaved close/cancel/errors и keyboard. Сначала shell+project lifecycle, затем editors.\n\nПриёмка:\nPublic переключение tree/tabs/focus, dirty/save errors/cancel/reopen и path validation. Native file dialogs/unsaved close/multiple windows. Диагностика не теряется при смене вкладки.\n\nЗависимости: EV-5.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-5.1=t-76c1dcd1; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "docs/studio-ui-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Public переключение tree/tabs/focus, dirty/save errors/cancel/reopen и path validation. Native file dialogs/unsaved close/multiple windows. Диагностика не теряется при смене вкладки."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.249Z",
+      "updatedAt": "2026-12-01T13:10:40.832Z"
+    },
+    {
+      "id": "t-76c1dcd1",
+      "title": "[EV-5.1] Создать отдельное окно Studio и typed bridge",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nWebviewWindow и маршрут Studio, lifecycle open/focus/single-vs-multiple/close и typed межоконный bridge. Ограничить Tauri capabilities/FS project roots, не предоставлять Studio raw campaign access. Session-server не зависит от окна.\n\nПриёмка:\nDOM route tests, native 2-window launch/focus/close, malformed bridge events/unauthorized invoke denied, app shutdown/reopen. Окно клиента и выбранная кампания сохраняют корректный lifecycle.\n\nЗависимости: EV-0.1, EV-0.3. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; EV-0.3=t-f2d38670; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "DOM route tests, native 2-window launch/focus/close, malformed bridge events/unauthorized invoke denied, app shutdown/reopen. Окно клиента и выбранная кампания сохраняют корректный lifecycle."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.228Z",
+      "updatedAt": "2026-12-01T13:10:40.813Z"
+    },
+    {
+      "id": "t-a0d9861b",
+      "title": "[EV-4.5] Реализовать inspector полей и preview",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nInspector label/bind/ui/visibility/options/validation/readonly меняет тот же draft. Preview read-only на sample data через общий sheet renderer, без создания campaign instance или исполнения arbitrary code от смены поля. Сохранить RU/EN и ошибки bind/schema.\n\nПриёмка:\nИзменение inspector отражается в JSON/YAML/preview, смена selection/undo/invalid value предсказуема; private/readonly fields и no side effects подтверждены.\n\nЗависимости: EV-4.4, EV-4.3. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-4.4=t-eb27b1fc; EV-4.3=t-320ed7ae; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Изменение inspector отражается в JSON/YAML/preview, смена selection/undo/invalid value предсказуема; private/readonly fields и no side effects подтверждены."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.212Z",
+      "updatedAt": "2026-12-01T13:10:40.798Z"
+    },
+    {
+      "id": "t-eb27b1fc",
+      "title": "[EV-4.4] Построить palette и grid canvas форм",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nPalette выбранных widgets, section/field selection, grid1/2col, add/move/reorder/delete. Работать через общий workspace draft, с undo/redo/dirty и keyboard equivalent DnD. Если нужны coordinates, сначала принятая schema; не хранить вторую скрытую модель положения.\n\nПриёмка:\nPublic mouse/keyboard create/reorder/delete, stable field IDs/selection/focus, round-trip visual↔source; invalid drop не теряет документ. Native visual acceptance в обеих темах.\n\nЗависимости: EV-4.2, EV-5.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-4.2=t-a57148d2; EV-5.2=t-6780db26; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Public mouse/keyboard create/reorder/delete, stable field IDs/selection/focus, round-trip visual↔source; invalid drop не теряет документ. Native visual acceptance в обеих темах."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.192Z",
+      "updatedAt": "2026-12-01T13:10:40.782Z"
+    },
+    {
+      "id": "t-320ed7ae",
+      "title": "[EV-4.3] Подключить renderer и серверную видимость форм",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nПереиспользовать CharacterSheet/shared sheet widgets. Authoring visibility all/gm/owner переводится в согласованную authoritative field policy; renderer не прячет уже утёкший секрет. UI validation hints не ослабляют Rust schema validation. Readonly/computed нельзя сохранить как прямую правку.\n\nПриёмка:\nActual payload tests gm/co_gm/owner/other-player/spectator, reconnect/cache purge; widgets/readonly/options/integer/error states. Legacy layout regression и отсутствие записи вычисляемых view данных.\n\nЗависимости: EV-4.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-4.2=t-a57148d2; родитель=t-1dcfc70d.\n\nУточнение рецензии: Приватность проверяется в initial snapshot, events/deltas/reconnect, derived fields и разрешённых namespace/bind paths; owner отношение, co_gm по текущим правам.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "apps/desktop/src/shared/sheet/CharacterSheet.tsx",
+        "docs/adr/0049-character-visibility.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Actual payload tests gm/co_gm/owner/other-player/spectator, reconnect/cache purge; widgets/readonly/options/integer/error states. Legacy layout regression и отсутствие записи вычисляемых view данных."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Дополнительные критерии рецензии",
+          "state": "pending",
+          "note": "Приватность проверяется в initial snapshot, events/deltas/reconnect, derived fields и разрешённых namespace/bind paths; owner отношение, co_gm по текущим правам."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.177Z",
+      "updatedAt": "2026-12-01T13:12:40.656Z"
+    },
+    {
+      "id": "t-a57148d2",
+      "title": "[EV-4.2] Реализовать parser и round-trip авторских форм",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nJSON runtime representation + согласованный YAML authoring; parser/schema validation и adapter в общий renderer. Один draft model, diagnostics по path/field, last valid document сохраняется при invalid edits. Безопасные bind paths, ID uniqueness/depth/size, порядок/опции/localization и unknown field policy.\n\nПриёмка:\nPublic round-trip fixtures JSON↔YAML↔model сохраняют семантику id/order/bind/visibility/options/readonly; invalid docs не перезаписывают корректный draft. Выбранная политика комментариев/formatting явно проверена.\n\nЗависимости: EV-4.1, EV-1.5. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-4.1=t-ab47a0fe; EV-1.5=t-4a17f802; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Public round-trip fixtures JSON↔YAML↔model сохраняют семантику id/order/bind/visibility/options/readonly; invalid docs не перезаписывают корректный draft. Выбранная политика комментариев/formatting явно проверена."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.162Z",
+      "updatedAt": "2026-12-01T13:10:40.748Z"
+    },
+    {
+      "id": "t-ab47a0fe",
+      "title": "[EV-4.1] Согласовать UI Schema v0 и адаптер старых форм",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nЗавершить docs/ui-schema.md: form id/layout/sections, field id/Label/bind/ui/visibility/options/validation/readonly. Единый список input/number/select/checkbox/textarea/array-tags/readonly и статус Array/GridSection/item link. Выбрать authoring adapter→существующий LayoutNode либо explicit version migration; уточнить grid coords vs ordered sections.\n\nПриёмка:\nПримеры RU/EN, матрица существующих nodes/schema, limits/unknown keys/readonly/enum/int semantics. Выбраны JSON/YAML round-trip и visibility mapping; старые sheet packages не становятся невалидными.\n\nЗависимости: EV-0.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "docs/ui-schema.md",
+        "apps/desktop/src/shared/sheet/model.ts"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Примеры RU/EN, матрица существующих nodes/schema, limits/unknown keys/readonly/enum/int semantics. Выбраны JSON/YAML round-trip и visibility mapping; старые sheet packages не становятся невалидными."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.149Z",
+      "updatedAt": "2026-12-01T13:10:40.731Z"
+    },
+    {
+      "id": "t-f256bac7",
+      "title": "[EV-3.3] Аудировать CAS, cache lifecycle и GC",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nПереиспользовать dnd-assets SHA256/served storage и текущий media cache; выделить реальные gaps cas_blobs/index/TTL/rebuild. Отличить authoritative referenced files от cache. Dedup не объединяет несовместимые type/usage/derivative identities ADR0027; GC учитывает ссылки всех кампаний/версий.\n\nПриёмка:\nОдинаковые допустимые bytes dedup, corruption/hash mismatch, interrupted write/rebuild, concurrent refs и eviction. Результаты кампании/пакеты не повреждаются удалением cache; метрики диска/ссылок.\n\nЗависимости: EV-3.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-3.1=t-4328765b; родитель=t-1dcfc70d.\n\nУточнение рецензии: Originals для export/re-processing, offline/replay packages не являются TTL cache. Pin/refcount и права cross-campaign dedup обязательны до GC.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "crates/dnd-assets/src/lib.rs",
+        "docs/adr/0027-asset-derivative-identity.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Одинаковые допустимые bytes dedup, corruption/hash mismatch, interrupted write/rebuild, concurrent refs и eviction. Результаты кампании/пакеты не повреждаются удалением cache; метрики диска/ссылок."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Дополнительные критерии рецензии",
+          "state": "pending",
+          "note": "Originals для export/re-processing, offline/replay packages не являются TTL cache. Pin/refcount и права cross-campaign dedup обязательны до GC."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.137Z",
+      "updatedAt": "2026-12-01T13:12:40.620Z"
+    },
+    {
+      "id": "t-535b2090",
+      "title": "[EV-3.2] Совместить plugin blueprints и кампанийные экземпляры",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nПосле ответа владельца описать immutable template id/name/type/icon/description/base_stats + package/version provenance; instance UUID/template_ref/owner/current_state через intent. Сохранить свободные предметы/campaign templates/duplicate/owner editing ADR0062 либо подготовить отдельно одобренную миграцию. Не начинать новый inventory с нуля.\n\nПриёмка:\nСоздание GM/CoGM, player/spectator denied or allowed по матрице; независимость копий, template immutable, upgrade/uninstall/missing template не теряет instance. Старые свободные предметы читаются; текущая t-a873d105 не считается отменённой.\n\nЗависимости: EV-0.1, EV-1.5. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; EV-1.5=t-4a17f802; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "docs/adr/0062-items-inventory.md",
+        "crates/dnd-protocol/src/item.rs"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Создание GM/CoGM, player/spectator denied or allowed по матрице; независимость копий, template immutable, upgrade/uninstall/missing template не теряет instance. Старые свободные предметы читаются; текущая t-a873d105 не считается отменённой."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Открытое решение владельца",
+          "state": "pending",
+          "note": "n-e95f8e8249c4: Evolution: сохранить свободные предметы и шаблоны кампании? Ответ через уведомления; агент не выбирает новую продуктовую политику вместо владельца."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.123Z",
+      "updatedAt": "2026-12-01T13:12:40.728Z"
+    },
+    {
+      "id": "t-4328765b",
+      "title": "[EV-3.1] Разделить полномочия ctx.store и ctx.cache",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nADR Campaign DB vs производный Cache DB: namespace/quotas/serialization, staged reads+writes в рамках host transaction, ownership и удаление плагина. ctx.store.set не прямой DB commit; ctx.cache не источник авторитетных правил. План сохранения текущего SQLite file/export/recovery и CAS references.\n\nПриёмка:\nStore commit/rollback/idempotency и restart fixtures; cache eviction/TTL/absence не меняет итог правил и не уничтожает кампанийные ассеты. Определён список authoritative/derived таблиц и перенос старых данных.\n\nЗависимости: EV-0.1, EV-2.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; EV-2.1=t-a2313e6a; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Store commit/rollback/idempotency и restart fixtures; cache eviction/TTL/absence не меняет итог правил и не уничтожает кампанийные ассеты. Определён список authoritative/derived таблиц и перенос старых данных."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.110Z",
+      "updatedAt": "2026-12-01T13:10:40.683Z"
+    },
+    {
+      "id": "t-4c0293d1",
+      "title": "[EV-2.6] Разделить версии и добавить безопасные upcasters",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nРазличить pluginVersion/API/object schemaVersion, protocol version, DB migration и saved runtime version ADR0051. Version-pinned pure upcasters, dry-run, backup/rollback. add/remove — только кандидаты безопасного преобразования: required/defaults/references/nonempty removed data проходят явную проверку; всё остальное fail-closed/manual.\n\nПриёмка:\nCorpus item-v1→v2, missing default, removed nonempty/reference, unknown future version, incompatible pending action, failed migration/restart. Нельзя молча терять поля или обнулять runtime.\n\nЗависимости: EV-1.5, EV-2.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.5=t-4a17f802; EV-2.1=t-a2313e6a; родитель=t-1dcfc70d.\n\nУточнение рецензии: Upcast проверяет bind форм, computed/resource mechanics и visibility policy; версия/identity старого пакета фиксируется content hash. Newer runtime fail-closed, pending state не обнуляется.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "crates/dnd-db/src/runtime_store.rs",
+        "docs/adr/0051-runtime-version.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Corpus item-v1→v2, missing default, removed nonempty/reference, unknown future version, incompatible pending action, failed migration/restart. Нельзя молча терять поля или обнулять runtime."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Дополнительные критерии рецензии",
+          "state": "pending",
+          "note": "Upcast проверяет bind форм, computed/resource mechanics и visibility policy; версия/identity старого пакета фиксируется content hash. Newer runtime fail-closed, pending state не обнуляется."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.097Z",
+      "updatedAt": "2026-12-01T13:12:40.584Z"
+    },
+    {
+      "id": "t-2d716c93",
+      "title": "[EV-2.5] Согласовать сцены и права отмены",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nРазобрать scene.end из источника: кто начинает/завершает, batch/seq граница, отличие от combat end. Owner не существующая роль: определить campaign/session owner identity или явную матрицу gm/co_gm. Обычный/retroactive void и edit log visibility — продуктовые решения, не вывод из названия кнопки.\n\nПриёмка:\nУтверждена permission matrix с owner сменой/отключением/remote; old campaigns without scene markers имеют понятное поведение. Boundary fixtures определяют окно >last_scene_end_seq и запрет отмены самой границы.\n\nЗависимости: EV-0.1, EV-2.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; EV-2.1=t-a2313e6a; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Утверждена permission matrix с owner сменой/отключением/remote; old campaigns without scene markers имеют понятное поведение. Boundary fixtures определяют окно >last_scene_end_seq и запрет отмены самой границы."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Открытое решение владельца",
+          "state": "pending",
+          "note": "n-e47229cfab58: Evolution: кто вправе отменять события и делать retroactive void? Ответ через уведомления; агент не выбирает новую продуктовую политику вместо владельца."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.084Z",
+      "updatedAt": "2026-12-01T13:12:40.750Z"
+    },
+    {
+      "id": "t-9ed0db9b",
+      "title": "[EV-2.4] Реализовать event.void и восстановление проекций",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nGM/retroactive rights по отдельному ответу; target_seq/reason/retroactive, edit audit, окно отмены, dependency graph и запрет scene.end void. Инвалидировать snapshots seq>=target, replay от валидной базы до состояния без отменённых facts; старый event_log не вырезать. Политика void-of-void/duplicate/stale target определена до кода.\n\nПриёмка:\nPublic сценарии внутри/вне сцены, retroactive denied/allowed, dependency denied/order, scene.end denied, repeated void, divergent/corrupt snapshot, crash during replay, privacy и local/remote resync. Ресурсы/RNG не применяются дважды.\n\nЗависимости: EV-2.3, EV-2.5. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-2.3=t-c1fdf1ff; EV-2.5=t-2d716c93; родитель=t-1dcfc70d.\n\nУточнение рецензии: Открытый target внутри batch не должен разрывать атомарность или ломать durable intent receipts/hash; повтор после reconnect не создаёт новый effect. Определить void semantics для pending runtime/roll requests и dice audit.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Public сценарии внутри/вне сцены, retroactive denied/allowed, dependency denied/order, scene.end denied, repeated void, divergent/corrupt snapshot, crash during replay, privacy и local/remote resync. Ресурсы/RNG не применяются дважды."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Дополнительные критерии рецензии",
+          "state": "pending",
+          "note": "Открытый target внутри batch не должен разрывать атомарность или ломать durable intent receipts/hash; повтор после reconnect не создаёт новый effect. Определить void semantics для pending runtime/roll requests и dice audit."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.070Z",
+      "updatedAt": "2026-12-01T13:12:40.552Z"
+    },
+    {
+      "id": "t-c1fdf1ff",
+      "title": "[EV-2.3] Реализовать Replay и валидируемые Snapshots",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\njournal_seq/state_hash/journal_prefix_hash с canonical versioned encoding. Проверить кандидат cadence100/events и scene.end; snapshot только на завершённом batch. Replay применяет исторические facts, не вызывает новые правила/RNG. При неверном prefix/hash — определённый fallback, не тихое принятие повреждённого состояния.\n\nПриёмка:\nС replay и snapshot совпадают final state/hash; corruption/missing snapshot/legacy/restart/batch-boundary тесты. Авторитетный полный snapshot отделён от personal network views. Измерения времени/размера и политика fallback с диагностикой.\n\nЗависимости: EV-2.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-2.2=t-4a750a98; родитель=t-1dcfc70d.\n\nУточнение рецензии: Полнота replay: pending saves/reactions/movement PluginRuntime и roll_requests восстанавливаются вместе с sheet state; saved runtime version не теряется. Legacy journal/chat/index network snapshot не подменяет full replay base.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "crates/dnd-db/src/campaign/load.rs",
+        "crates/dnd-db/src/campaign/history.rs"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "С replay и snapshot совпадают final state/hash; corruption/missing snapshot/legacy/restart/batch-boundary тесты. Авторитетный полный snapshot отделён от personal network views. Измерения времени/размера и политика fallback с диагностикой."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Дополнительные критерии рецензии",
+          "state": "pending",
+          "note": "Полнота replay: pending saves/reactions/movement PluginRuntime и roll_requests восстанавливаются вместе с sheet state; saved runtime version не теряется. Legacy journal/chat/index network snapshot не подменяет full replay base."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.054Z",
+      "updatedAt": "2026-12-01T13:12:40.511Z"
+    },
+    {
+      "id": "t-4a750a98",
+      "title": "[EV-2.2] Расширить существующий Event Store и атомарную проекцию",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nРасширять текущий CampaignEngine/event_log, не создавать второй commit path. Сохранить одну транзакцию event_log+projection+receipt, актуальные actor/intent_hash, contiguous seq, batch boundary и запись до UI/WS. Backup/forward migrations и legacy data определены заранее.\n\nПриёмка:\nСбой в append/projection/commit оставляет DB/memory/seq без частичных изменений; restart/idempotency возвращает прежний outcome. Patch precondition проверяется атомарно. Старые кампании открываются/экспортируются по выбранной совместимости.\n\nЗависимости: EV-2.1, EV-2.6. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-2.1=t-a2313e6a; EV-2.6=t-4c0293d1; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "crates/dnd-db/src/engine.rs",
+        "crates/dnd-db/src/campaign/event_log.rs",
+        "crates/dnd-db/src/campaign/projection.rs"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Сбой в append/projection/commit оставляет DB/memory/seq без частичных изменений; restart/idempotency возвращает прежний outcome. Patch precondition проверяется атомарно. Старые кампании открываются/экспортируются по выбранной совместимости."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.040Z",
+      "updatedAt": "2026-12-01T13:10:40.607Z"
+    },
+    {
+      "id": "t-a2313e6a",
+      "title": "[EV-2.1] Специфицировать Event envelope и touched patches",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nADR/schema для seq/actor/time/plugin provenance и touched before/after/schemaVersion. Сопоставить с Event enum/full DTOs/EventBatch, определить namespaces и privacy. Canonical encoding/hash, сравнение одной и той же partial projection, missing/null/delete/array semantics и safe integers. Задать STATE_DIVERGED и совместимость legacy.\n\nПриёмка:\nТаблица полей/версий и fixtures old→new; нельзя сравнивать hash частичного before с полным GameState. Нет утечки before/after скрытых полей игроку. Новые event names dice.roll/trap.save.rolled/damage.applied отделены от UI journal и typed core facts.\n\nЗависимости: EV-0.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "crates/dnd-protocol/src/event.rs",
+        "docs/protocol.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Таблица полей/версий и fixtures old→new; нельзя сравнивать hash частичного before с полным GameState. Нет утечки before/after скрытых полей игроку. Новые event names dice.roll/trap.save.rolled/damage.applied отделены от UI journal и typed core facts."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.025Z",
+      "updatedAt": "2026-12-01T13:10:40.589Z"
+    },
+    {
+      "id": "t-4a17f802",
+      "title": "[EV-1.5] Версионировать и валидировать исполняемый пакет",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nОпределить новый format/feature negotiation поверх существующих format1/2, manifest.json и строгих schemas. Описать pluginVersion/apiVersion/objects.schemaVersion, permissions, JS bundles/forms/source metadata и provenance. Расширить pack/load whitelist/limits/signature compatibility после согласования, не разрешать любые .js/.ts файлы автоматически.\n\nПриёмка:\nv1/v2 regression fixtures, неизвестные API/permissions/versions отказ, ZIP/path/size limits, signature/hash mismatch, plugin dependency resolution, legacy coexistence, Safe Mode. manifest из new.md не принимается вторым несогласованным форматом.\n\nЗависимости: EV-0.1, EV-0.3. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; EV-0.3=t-f2d38670; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "crates/dnd-plugin/src/model.rs",
+        "crates/dnd-plugin/src/package.rs",
+        "docs/plugin-format.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "v1/v2 regression fixtures, неизвестные API/permissions/versions отказ, ZIP/path/size limits, signature/hash mismatch, plugin dependency resolution, legacy coexistence, Safe Mode. manifest из new.md не принимается вторым несогласованным форматом."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:40.008Z",
+      "updatedAt": "2026-12-01T13:10:40.574Z"
+    },
+    {
+      "id": "t-ca6444f9",
+      "title": "[EV-1.4] Обеспечить RNG и dice audit без повторных бросков",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСохранить ADR0050: рабочий CSPRNG вне чистого ядра, фиксированные значения в tests. ctx.dice.roll возвращает согласованный typed результат и пишет audit ровно один раз в атомарном batch; запрет обходных random/time источников. Replay не запускает новые броски или скрипты текущей версии.\n\nПриёмка:\nПовтор intent после restart/retry возвращает сохранённый результат; отказ записи/timeout не оставляет частичный audit. Golden fixtures содержат rolls/modifier/total и позволяют воспроизвести результат без источника случайности.\n\nЗависимости: EV-1.2, EV-2.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.2=t-08087527; EV-2.2=t-4a750a98; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "docs/adr/0050-randomness.md",
+        "crates/dnd-db/src/rng.rs"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Повтор intent после restart/retry возвращает сохранённый результат; отказ записи/timeout не оставляет частичный audit. Golden fixtures содержат rolls/modifier/total и позволяют воспроизвести результат без источника случайности."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:39.993Z",
+      "updatedAt": "2026-12-01T13:10:40.557Z"
+    },
+    {
+      "id": "t-98dc2b56",
+      "title": "[EV-1.3] Подключить запуск плагина к авторитетному pipeline",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСпецифицировать typed trigger intent и Tauri invoke/сетевой аналог. Не делать plugin_run_trigger прямым источником Event[]. Поля actor/plugin/version/idempotency/expectedVersion и permission проверяются host. Client передаёт намерение, локальный и remote сервер решают и фиксируют результат.\n\nПриёмка:\nIPC/WS public сценарии ролей, malformed input, повтор ID/изменённый payload, stale version, concurrent submit, retry после reconnect. Одинаковый local/remote итог, одно списание и commit-before-broadcast.\n\nЗависимости: EV-1.2, EV-2.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.2=t-08087527; EV-2.2=t-4a750a98; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "apps/desktop/src/shared/ipc/client.ts",
+        "crates/dnd-db/src/engine.rs"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "IPC/WS public сценарии ролей, malformed input, повтор ID/изменённый payload, stale version, concurrent submit, retry после reconnect. Одинаковый local/remote итог, одно списание и commit-before-broadcast."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:39.978Z",
+      "updatedAt": "2026-12-01T13:10:40.536Z"
+    },
+    {
+      "id": "t-08087527",
+      "title": "[EV-1.2] Определить и реализовать Prelude SDK v0",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСинхронный детерминированный host API + d.ts: dice/rng, разрешённое readonly состояние, staged store effects и namespaced journal records. Сериализация/размеры/права валидируются в Rust. HP/AC/isAlive/applyDamage реализовать системным facade в плагине, не в универсальном game core. Ошибка SDK откатывает весь batch.\n\nПриёмка:\nПоложительные/отрицательные SDK contract fixtures, типы и runtime согласованы; нельзя прочесть чужое/скрытое, подделать системное событие, записать за namespace, превысить квоту или обойти commit. Клиент/сервер исполняют одинаковый bundle.\n\nЗависимости: EV-1.1, EV-2.1, EV-3.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.1=t-de953dca; EV-2.1=t-a2313e6a; EV-3.1=t-4328765b; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Положительные/отрицательные SDK contract fixtures, типы и runtime согласованы; нельзя прочесть чужое/скрытое, подделать системное событие, записать за namespace, превысить квоту или обойти commit. Клиент/сервер исполняют одинаковый bundle."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:39.965Z",
+      "updatedAt": "2026-12-01T13:10:40.519Z"
+    },
+    {
+      "id": "t-de953dca",
+      "title": "[EV-1.1] Реализовать изолированный PluginHost",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nПо выбранной границе построить host executor, bounded queue/mpsc, command/result correlation, лимиты и структурированный PluginError. Загрузка только разрешённого собранного JS. Прерванное выполнение не пишет CampaignDb, не выдаёт частичные effects; restart не повторяет уже принятый intent.\n\nПриёмка:\nPublic host scenarios: бесконечный цикл, рекурсия, память, invalid bundle, panic/error, cancel, queue saturation, shutdown/restart. Родительский процесс и последующие корректные команды ведут себя по гарантированной политике. Проверка на поддерживаемых платформах.\n\nЗависимости: EV-0.2, EV-0.3. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.2=t-aceda9ca; EV-0.3=t-f2d38670; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Public host scenarios: бесконечный цикл, рекурсия, память, invalid bundle, panic/error, cancel, queue saturation, shutdown/restart. Родительский процесс и последующие корректные команды ведут себя по гарантированной политике. Проверка на поддерживаемых платформах."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:39.952Z",
+      "updatedAt": "2026-12-01T13:10:40.503Z"
+    },
+    {
+      "id": "t-f2d38670",
+      "title": "[EV-0.3] Специфицировать sandbox, capabilities и доверие",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nОпределить allowlist globals/imports, запрет Date/random/network/FS/timers, quotas CPU/memory/stack/result/queue и permissions network/storage/rpc. Проверить границы catch_unwind, OOM/native faults и shutdown. Подпись пакета не выдаёт неограниченный host access; client module не может исполнять авторитетные правила.\n\nПриёмка:\nThreat/permission matrix и corpus злоупотреблений; sandbox не объявлен безопасным только за счёт freeze Object.prototype/удаления globalThis/отдельного потока. Есть fail-closed и recovery policy.\n\nЗависимости: EV-0.1, EV-0.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; EV-0.2=t-aceda9ca; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "docs/adr/0063-hybrid-executable-plugins.md",
+        "docs/adr/0057-safe-mode.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Threat/permission matrix и corpus злоупотреблений; sandbox не объявлен безопасным только за счёт freeze Object.prototype/удаления globalThis/отдельного потока. Есть fail-closed и recovery policy."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:39.938Z",
+      "updatedAt": "2026-12-01T13:10:40.485Z"
+    },
+    {
+      "id": "t-aceda9ca",
+      "title": "[EV-0.2] Исследовать runtime и границу чистого ядра",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСравнить rquickjs host вне чистого apply, thread/process и локальный/серверный execution model. Развести TS authoring/JS runtime, server.ts/client.ts/triggers и authoritative staged effects. Исследовательский прототип не подключать к production до отдельного плана. Определить переносимость, mpsc backpressure/cancel/restart и доступность runtime без Tauri.\n\nПриёмка:\nОтчёт/ADR со схемой local+session-server, проверяемыми guarantees, измеренными затратами и решением go/no-go. 100ms/50MB — измеряемые кандидаты, не взятые на веру константы.\n\nЗависимости: EV-0.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "crates/dnd-game-core/src/lib.rs",
+        "crates/dnd-db/src/engine.rs"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Отчёт/ADR со схемой local+session-server, проверяемыми guarantees, измеренными затратами и решением go/no-go. 100ms/50MB — измеряемые кандидаты, не взятые на веру константы."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:39.921Z",
+      "updatedAt": "2026-12-01T13:10:40.464Z"
+    },
+    {
+      "id": "t-9e04a71a",
+      "title": "[EV-0.1] Согласовать ADR, совместимость и этапы Evolution",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nПревратить проект ADR-0063 и матрицу docs/plugin-evolution-plan.md в согласованные решения. Явно сравнить с CLAUDE §9, ADR0001/0023/0049/0050/0051/0052/0054/0062. Определить приоритет относительно MVP/аудита, package/API versions, сохранение свободного инвентаря, план миграции и границы следующих ADR. 0062 не переиспользовать; существующий format2 не переопределять.\n\nПриёмка:\nВсе открытые вопросы имеют ответ/явный deferred scope; действующие нормы и предлагаемые замены различимы. Обновлены ссылки plugin-format/protocol/roadmap, UI/Studio specs; baseline старых пакетов/кампаний определён. ADR не имеет статуса «Принято» до решения.\n\nЗависимости: нет; исследование/согласование без нового production кода. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: входная задача; родитель=t-1dcfc70d.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "CLAUDE.md",
+        "docs/adr/0063-hybrid-executable-plugins.md",
+        "docs/plugin-format.md",
+        "docs/protocol.md",
+        "docs/roadmap.md"
+      ],
+      "checks": [
+        {
+          "label": "План, решение и baseline",
+          "state": "pending",
+          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pending",
+          "note": "Все открытые вопросы имеют ответ/явный deferred scope; действующие нормы и предлагаемые замены различимы. Обновлены ссылки plugin-format/protocol/roadmap, UI/Studio specs; baseline старых пакетов/кампаний определён. ADR не имеет статуса «Принято» до решения."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pending",
+          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Открытое решение владельца",
+          "state": "pending",
+          "note": "n-44d09e50d7d3: Evolution: с чего продолжить после разбора нового документа? Ответ через уведомления; агент не выбирает новую продуктовую политику вместо владельца."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:39.904Z",
+      "updatedAt": "2026-12-01T13:12:40.704Z"
+    },
+    {
+      "id": "t-1dcfc70d",
+      "title": "DndStudio Evolution: гибридные плагины, журнал и Studio",
+      "description": "Новая программа по docs/new.md. Это backlog после разбора, не принятие всех противоречивых решений и не начало PluginHost/EventStore. Единый план docs/plugin-evolution-plan.md, проект ADR0063, UI/Studio specs и dependency table. Перед кодом согласовать EV-0.*, inventory compatibility, void rights и приоритет относительно MVP. Подзадачи EV-* сохраняют 17 финальных T-задач и требования предыдущих версий без дублей.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "docs/new.md",
+        "docs/plugin-evolution-plan.md",
+        "docs/adr/0063-hybrid-executable-plugins.md",
+        "docs/ui-schema.md",
+        "docs/studio-ui-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "Архитектурные решения и очередность",
+          "state": "pending",
+          "note": "Ответы через уведомления, затем завершить EV-0.*; текущие принятые ADR до этого сохраняют силу."
+        },
+        {
+          "label": "Вертикальные срезы EV-*",
+          "state": "pending",
+          "note": "Зависимости и проверки в подзадачах. До каждого кода конкретный план на доске."
+        },
+        {
+          "label": "Сквозная и native приёмка",
+          "state": "pending",
+          "note": "EV-7.3/7.4; человек проверяет native и переводит в done."
+        },
+        {
+          "label": "Декомпозиция нового документа",
+          "state": "pass",
+          "note": "Прочитан docs/new.md полностью, повторы объединены.34 EV задачи в backlog,реальные IDs/зависимости/проверки и покрытие17 T-задач+предыдущего списка в docs/plugin-evolution-plan.md. Все открытые продуктовые решения пока pending; это не реализация Evolution."
+        },
+        {
+          "label": "Документационный коммит и проверки",
+          "state": "pass",
+          "note": "65a5f0145738c4a314b24bf8df24621efc3fd02d;triage t-2ccf259e verify.34 EV задачи backlog,120 local links/graph/JSON/diff pass,full CI735/1270/16+build. Это подтверждает разбор/документацию,не готовность нового runtime/форм/void. Решения в3 pending уведомлениях."
+        }
+      ],
+      "createdAt": "2026-12-01T13:10:39.884Z",
+      "updatedAt": "2026-12-01T13:25:33.759Z"
+    },
+    {
       "id": "t-befd928c",
       "title": "MapList: controller, общие команды, меню и UI",
       "description": "План n-3f0e5480d9fa подтверждён агентом-рецензентом по прямому поручению владельца.\n\nПосле TemplateDialog предлагаю MapList.tsx (245 строк): hooks/import mutation/create map, background/row menus, VirtualList row/toolbar и повторяющиеся rename/visibility/delete команды вместе. Прочитаны весь MapList, mapUpdateRequest, MapList.test/listContextMenus, useRemote/useListCommands/InlineEdit/ConfirmDelete/VirtualList и Toast contract. Начало после CI/build и коммита t-f27921d2; до ответа только чтение/подготовка.\n\nПлан:\n1. MapList оставить координатором useTranslation и прежнего NavSection/VirtualList/empty/error/commands.ui. useMapListController(t) хранит прежние hooks в порядке assets/submit/useListCommands/selection/maps/campaign/remote/toast/import mutation, derived isGm, DEFAULT_GRID и addMap. Новых query/options/effects/reset/remote permission FSM не добавлять. Role gate GM/coGM сохраняется; remote===null ограничивает только import.\n2. Import mutation полностью прежняя: ipc.assetImportMap, onSuccess null→noop, openMap(imported.map_id), затем toast только downscaled с прежними source_width/source_height/t. Нет нового invalidation/retry/error toast. AddMap lazy UUID до submit, имя через t(maps.newName) и maps.length+1, background null, 4000×3000, square70 offset0 grid, visible false и openMap(id) только onSuccess. DEFAULT_GRID вынести рядом с controller без копирования/мутации на render.\n3. Общие controller callbacks rename(map,name), setVisibility(map,visible), delete(map) используются row/menu, mapUpdateRequest остаётся существующим shared helper без изменений. Сохранить captured DTO/version в menu/form и fresh row props: checkbox передаёт e.target.checked, menu — !captured visible. Права/trim/no-op/confirmation/busy остаются у callers, common callbacks без новых guards. Delete использует прежний delete_map/id/version; не объединять с другими entities.\n4. Pure mapListBackgroundItems/mapListRowMenuItems в отдельном mapListMenuItems.ts: background GM add/import только local; row open, GM rename/show-hide/delete, затем background tail. Порядок/labels/captured callbacks/useListCommands контекст/rename/confirm не менять. Общие локальные contracts из controller/MapDto/AssetDto, без нового DTO/store/универсального CRUD framework.\n5. Stateless MapListToolbar и MapListRow. Сохранить Fragment actions, VirtualList/NAV_ROW_HEIGHT/getKey/row key/DOM/aria-current/click openMap, background icon image vs grid по текущим assets, InlineEdit/ConfirmDelete lifetime при reorder/version update. Eye label stopPropagation и data-on/title/checkbox/a11y прежние. Новый DOM wrapper, scroll/focus reset или thumbnail request не вводить.\n6. Сохранить различия pending: import toolbar disabled только importMap.isPending; add toolbar только submit.isPending. Background/row menus и rename/visibility/delete controls сейчас не получают этих disabled guards — не добавлять. ErrorText прежний importMap.error??submit.error, two mutations независимы. Новый canManage из PluginsView/online guard сюда не переносить; map inspection/grid/renderer/asset backend/i18n/deps/design/protocol вне среза.\n7. До production — исходные MapList/MapInspector/listContextMenus/VirtualList/selection tests плюс общий IPC/QueryClient public стенд: roles/local/remote/initial remote pending, empty/count/open/icons, create packets/lazy ids/current count/success/rejection, import null/downscaled/error/pending и toast order, rename inline/context/trim/versions, visibility bool/false/null fields/stopPropagation, delete два confirmation пути/versions/error/armed lifetime, menus order/coordinates, pending differences, snapshot reorder/virtual scroll. Старые describe assertions сохранить; algorithms не копировать в тесты. Исходный дефект отдельно согласовать до исправления.\n8. AST/functions/hooks/query/mutation options/DOM/keys/packet/callback comparison, targeted tests/types/lint/format/README, один полный CI+production build, отдельный source commit/hash и verify/manual владельцем.\n\nВыполнен map-list-controller-menu-and-views по ответу агента-рецензента: MapList245→77,controller94/menus78/toolbar32/row87. Общие rename/visibility/delete используются в6 callers. Сохранены hooks/import options/create defaults/lazy UUID/onSuccess,remote===null только import, независимые pending/error priority, captured menu DTO/version vs fresh row, DOM/keys/VirtualList/InlineEdit/ConfirmDelete. 55 grouped AST checks; 93 связанных файлов byte-identical. До переноса38 исходных+25 новых public; после63 targeted,types/lint/format pass. Полный CI 735 Rust / 1270 frontend /16 workboard и build pass. Отдельный коммит 5b88c6f1a9554fc926d8c8fe2073c89e090865e5. Verify/manual native владельцем; агентская рецензия не подменяет native приёмку.",
@@ -2626,7 +4035,7 @@
         {
           "label": "Следующий план аудита frontend",
           "state": "pending",
-          "note": "По новому сообщению владельца сначала разобрать docs/new.md, сопоставить с текущими ADR и разнести по доске. Кандидат CompendiumCharacter изучен read-only; новый срез кода ещё не предложен/не начат. Следующий порядок зависит от нового архитектурного плана."
+          "note": "n-44d09e50d7d3: владелец выбирает архитектуру Evolution / Studio-формы / продолжение аудита. До решения новый код не начат; CompendiumCharacter изучен read-only."
         },
         {
           "label": "MediaFolderView: модули и rename",
@@ -2707,10 +4116,15 @@
           "label": "Список карт: controller, общие команды и UI",
           "state": "pass",
           "note": "t-befd928c/5b88c6f: MapList245→77,controller/common commands/pure menus/2views.25 public до/после,63 targeted,55 grouped preservation/93 unchanged. Full CI 735/1270/16 и build pass;verify/manual pending,аудит doing."
+        },
+        {
+          "label": "Новый документ владельца: Evolution",
+          "state": "pass",
+          "note": "t-2ccf259e/65a5f01: docs/new.md→34 EV backlog tasks+parent t-1dcfc70d;coverage/ADR0063/specs/graph/120links/JSON pass;fullCI735/1270/16+build. Открытые решения в n-44d09e50d7d3,n-e95f8e8249c4,n-e47229cfab58. Production Evolution не начат;audit doing."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-12-01T13:04:38.392Z"
+      "updatedAt": "2026-12-01T13:25:33.774Z"
     },
     {
       "id": "t-bbf940b9",
