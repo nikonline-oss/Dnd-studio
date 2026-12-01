@@ -2,6 +2,72 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-f27921d2",
+      "title": "TemplateDialog: controller, UI-модули и fillTemplate",
+      "description": "План n-48469cdefe31 подтверждён агентом-рецензентом по прямому поручению владельца.\n\nПосле CharacterEditor предлагаю TemplateDialog.tsx (249 строк): fillTemplate, controller создания, список шаблонов, parameter UI и footer в одном файле. Прочитаны весь TemplateDialog, TriggerTemplateDto/TemplateParamKind, существующие triggers/template/map-scope tests и AppShell caller; шаблон создаёт trigger, затем отдельную карточку доски. Начало после CI/build и коммита t-32776613; до ответа только чтение/подготовка.\n\nПлан:\n1. fillTemplate вынести в fillTemplate.ts с реэкспортом из TemplateDialog. Сохранить публичный unknown/Record<string,string>/params{id,kind:string}[]=[], whole-string numeric blank regex/Number/isFinite/trim gate, порядок Object.entries(values) substitutions, рекурсию arrays/object values и неизменные keys/primitives. Не вводить новый parsing/escaping/validation и не сужать legacy kind:string до DTO enum.\n2. useTriggerTemplateCreation владеет прежними submit/campaign/boardExists/openTrigger/templates selectors и двумя state chosen/values в прежнем порядке; root useTranslation/lang перед ним. Complete остаётся every(trim!=''), chosen сохраняет DTO identity, выбор tpl очищает values. Никаких effects/reset при board/role/plugins changes или lookup fresh chosen по id. GM/coGM/boardExists null guard остаётся после hooks у wrapper.\n3. Async create копируется целиком: guards только chosen/complete/pending, UUID trigger до fill, definition.map_ids??[], первый mutateAsync create_trigger, только после успеха новый UUID и create_board_node со captured boardId/position, content trigger id, width4160/height2400/visibility gm, без expectedVersion. OpenTrigger→onClose после обоих успехов; прежний catch/граница try, no rollback/retry/общий batch framework. Отказ карточки оставляет уже созданный trigger и заполненный диалог как раньше.\n4. Stateless TriggerTemplateList содержит прежний listbox/options/keys plugin:tpl.id, labelText/name/description??plugin, chosen===tpl и выбор. Stateless TriggerTemplateActions содержит status/footer/disabled и void create. TriggerTemplateParamField отдельный компонент с прежними собственными useTranslation/lang и rules snapshot selector; ELEMENT_KINDS рядом с ним. Hook order/field key=param.id и ElementField lifetime сохраняются, без wrappers внутри списка.\n5. ParamField сохраняет шесть element kinds и value truthy→{kind,id}/null, onChange id. Roll/resource/condition options выводятся из текущих rules; undefined options дают input, пустой массив даёт select с пустым option. Number input хранит исходную строку, text input прежний. Поля не получают нового disabled/pending/обязательности и labels остаются labelText.\n6. Dialog остаётся с прежним default dismissible и активным Cancel при pending. Existing async closure использует captured chosen/values/board/position/callbacks, не добавлять unmount cancellation, fresh state reads, compensation или permission recheck внутри create. Новый submit не объединять с иными mutations, ErrorText прежний. AppShell/board/protocol/plugin validation/i18n/deps/design вне среза.\n7. До production — исходные trigger/template/map-scope tests и public TemplateDialog стенд IPC/QueryClient: roles/board missing/empty plugins, RU/EN labels, list identity/reset values, все field kinds и rules missing/empty distinction, complete numeric/text cases, success packets/UUID order/captured board+position, first/second rejection/retained values, pending guards и прежний cancel/in-flight behavior, snapshot/prop changes. Чистые fillTemplate regression cases через публичный API; algorithms не копировать в assertions. Исходный дефект — отдельный вопрос до исправления.\n8. AST/functions/hooks/DOM/keys/async packet sequence comparison, targeted tests/types/lint/format/README, один полный CI+production build, отдельный source commit/hash, verify/manual владельцем.\n\nУточнение рецензента: description сохраняет исходный truthy fallback, пустая строка→plugin, не ?? fallback.\n\nВыполнен template-dialog-controller-views-and-fill по ответу агента-рецензента: TemplateDialog249→72, pure fill34/controller75/list31/actions36/ParamField80/types5. Сохранены truthy description (empty→plugin), выбранный DTO identity/reset, hooks/keys/options, весь async create/UUID order/captured board-position/callbacks, default dismissible и pending cancel/перевыбор/no rollback. 34 grouped AST checks; 47 связанных файлов byte-identical. До переноса 47 исходных и 33 новых public tests; после80/80 targeted,types/lint/format pass. Полный CI 735 Rust / 1245 frontend /16 workboard и build pass. Отдельный коммит fa9b5d3793e012595bf01d193a53bc93abadd7e1. Verify/manual native владельцем; агентская рецензия не подменяет native приёмку.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/triggers/TemplateDialog.tsx",
+        "apps/desktop/src/features/triggers/fillTemplate.ts",
+        "apps/desktop/src/features/triggers/triggerTemplateTypes.ts",
+        "apps/desktop/src/features/triggers/useTriggerTemplateCreation.ts",
+        "apps/desktop/src/features/triggers/TriggerTemplateList.tsx",
+        "apps/desktop/src/features/triggers/TriggerTemplateActions.tsx",
+        "apps/desktop/src/features/triggers/TriggerTemplateParamField.tsx",
+        "apps/desktop/src/features/triggers/templateTestSetup.tsx",
+        "apps/desktop/src/features/triggers/TemplateDialog.fields.test.tsx",
+        "apps/desktop/src/features/triggers/TemplateDialog.create.test.tsx",
+        "apps/desktop/src/features/triggers/fillTemplate.regression.test.ts",
+        "apps/desktop/src/features/triggers/README.md"
+      ],
+      "checks": [
+        {
+          "label": "Рецензия и согласование границ",
+          "state": "pass",
+          "note": "n-48469cdefe31: агент-рецензент по поручению владельца подтвердил template-dialog-controller-views-and-fill. Сохранить truthy description, chosen identity/values reset, async sequence/UUID/captured data/pending-cancel. Ответ агентский, не ручная/native приёмка."
+        },
+        {
+          "label": "Ручная приёмка TemplateDialog",
+          "state": "pending",
+          "note": "Владелец: выбор шаблона/параметров и элементов, числовые поля, карта/card creation, ошибки двух стадий, pending/focus/Cancel в native приложении."
+        },
+        {
+          "label": "Исходные и public regression tests",
+          "state": "pass",
+          "note": "47 existing triggers/ElementPicker tests до production изменений; 33 новых public scenarios на исходнике passed. После переноса 80/80 targeted (9 файлов). Реальные Dialog/ElementPicker/QueryClient, проверены UUID lazy sequence/packets/captured props, оба rejection/pending cancel, 6 kinds/options/RU-EN/truthy description/fill compatibility. /tmp/dnd-template-dialog-baseline.log, /tmp/dnd-template-dialog-public-before.log, /tmp/dnd-template-dialog-targeted.log."
+        },
+        {
+          "label": "Сохранение functions/hooks/DOM/keys/packets",
+          "state": "pass",
+          "note": "TemplateDialog249→72; fill34/controller75/list31/actions36/ParamField80/types5. 34 grouped AST checks: entire fill/create/ParamField, selectors/state/order, list/actions/Dialog/field props/keys/null guard/ErrorText неизменны. 47 файлов byte-identical. /tmp/dnd-template-dialog-review.json. Уточнение рецензента о truthy description применено без новой логики."
+        },
+        {
+          "label": "Типы и ESLint изменённых файлов",
+          "state": "pass",
+          "note": "Typecheck exit0. Targeted ESLint нашёл только unnecessary as string в новом fill test; убран, повтор файла exit0. Остальные модули lint pass, Prettier pass. /tmp/dnd-template-dialog-typecheck.log, /tmp/dnd-template-dialog-lint-recheck.log."
+        },
+        {
+          "label": "Полный CI и production build",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh exit0: 735 Rust,1245 frontend(140 файлов),16 workboard; fmt/Clippy/boundaries/bindings/Prettier/ESLint/TS pass. Production build exit0. /tmp/dnd-template-dialog-full-ci.log и /tmp/dnd-template-dialog-build.log. Прежний chunks>500kB warning; local release check pass, updater pubkey для release ещё отсутствует. Native приложение не запускалось."
+        },
+        {
+          "label": "Отдельный коммит среза",
+          "state": "pass",
+          "note": "fa9b5d3793e012595bf01d193a53bc93abadd7e1 — Modularize trigger template dialog and creation. 12 source/test/README файлов; backend/protocol/deps/i18n/AppShell/ElementPicker/Dialog не менялись. Проверки до коммита; LEFTHOOK=0 разово по lefthook.yml, signing/автор не переопределялись. Push не выполнялся."
+        },
+        {
+          "label": "README и данные доски",
+          "state": "pass",
+          "note": "README описывает 7 production modules, async sequence/captured values/pending/description/options и pure fill API. Prettier,11 local links,JSON formatting/unique IDs/taskId/optionId/12 task files и git diff --check pass. /tmp/validate-template-dialog.mjs."
+        }
+      ],
+      "createdAt": "2026-12-01T08:26:05.976Z",
+      "updatedAt": "2026-12-01T08:44:37.955Z"
+    },
+    {
       "id": "t-32776613",
       "title": "CharacterEditor: модули редактора и общий update request",
       "description": "План n-653ec13cf239, вариант character-editor-modules-and-shared-update подтверждён по прямому указанию владельца в беседе.\n\nПосле CharacterList предлагаю CharacterEditor: wrapper + Editor + RawSheet + sheetProblem находятся вместе (исходно 228 строк, после lifecycle type/import немного больше). Прочитаны весь редактор, SystemSheet, Conditions/CharacterActions interface uses, character/system tests, shared InlineEdit/CodeEditor и уже проверенные lifecycle/selection contracts. Начало после CI/build и отдельного коммита t-fbe717ad; до ответа только чтение/подготовка.\n\nПлан:\n1. CharacterEditor оставить wrapper: useTranslation/selectedId/character lookup, prop characterId override и прежний empty hint. В CharacterEntryEditor перенести текущий Editor целиком: useTranslation/openCharacter/campaign/submit/users/rules hooks в прежнем порядке, isGm/isOwner/canEdit, generic send, transitions descriptors и прежнюю сборку UI. Root key=character.id и inTab сохраняются; версия не сбрасывает весь editor. Новых effects/state/query/options/remote guards не добавлять.\n2. sheetProblem вынести в sheetProblem.ts с реэкспортом из CharacterEditor для существующего API/tests. Алгоритм JSON.parse/объект/safe integer recursion по массивам и object values скопировать без новых правил/ограничений. Не объединять с SystemSheet.parseSheet: тот возвращает fallback {} и имеет другую семантику. RawCharacterSheet отдельный компонент с прежними useTranslation/useSubmitIntent/useState и ключом character.version на обоих render paths; props CodeEditor, validation/error/Save disable и draft reset по версии сохраняются.\n3. Stateless CharacterMetadata (<dl> name/kind/status/owner), CharacterSheetContent (Conditions/SystemSheet/GiveItem/raw branches) и CharacterLifecycleButtons. Общие локальные contracts только по фактическим props/DTO; не создавать копию CharacterDto/SystemRulesDto/новый state store. Сохранить DOM/keys/InlineEdit lifetime, inTab/open button, owner fallback/пустая строка→null, GM/owner/draft-active gates, raw details только GM при наличии rules, raw branch всем без rules. CodeEditor readonly/pending props не менять.\n4. Общий characterUpdateRequest(character,patch) для 3 одинаковых update_character envelopes: metadata rename, raw JSON save и SystemSheet onChange. Тип patch из Intent update_character, id/version из Pick<CharacterDto>; name/sheet_json через ??null, пустые строки сохранить, без trim/валидации/JSON.parse/stringify/UUID/callbacks. Имя trim/no-op остаётся InlineEdit; raw sheet валидирует существующим sheetProblem, SystemSheet делает прежний JSON.stringify(next) до helper. Все три передают ту же текущую DTO.version. Другие generic send/assign_owner/lifecycle/conditions/items/roll/create requests не менять.\n5. В SystemSheet заменить только onChange packet builder; весь parseSheet/useMemo/queryKey/queryFn/keepPreviousData/effects/resources/computed/adjusted/layout/action/roll код сохранить. RawSheet и Editor используют разные mutations/errors; не объединять их pending или ErrorText и не переносить draft state выше version key. CharacterLifecycleButtons переиспользует существующий characterLifecycleRequest без изменения descriptor order/predicates/versions. Guards редактора не объединять с canCreate списка или CharacterActions permissions.\n6. До production переноса — существующие character/system/lifecycle/selection/sheet tests и public editor scenarios с общим IPC/QueryClient/CodeEditor adapter: selected vs explicit id, inspector vs center/key/empty, GM/coGM/player/owner/status permission matrix, metadata rename/owner packets/versions, raw validation/unchanged/Save/dirty-version reset/error, raw-vs-system branches/layout/conditions/items/rolls, lifecycle current version, pending/error separation и shared update packets на реальных rename/raw/SystemSheet actions. Старые describe assertions сохранить; helper не проверять зеркальными тестами реализации. Исходный дефект — отдельный вопрос до исправления.\n7. AST/callback/packet/DOM/hooks/keys сравнение до/после, targeted tests/types/lint/format/README, один полный CI+production build, отдельный source commit/hash в карточке, verify/manual владельцем. Backend/protocol/ACL/i18n/deps/design, JSON validation policy, system rules и sheet algorithms вне среза.\n\nВыполнен character-editor-modules-and-shared-update: wrapper 232→27, CharacterEntryEditor99, RawCharacterSheet42, sheetProblem17, 3 stateless views/types и characterUpdateRequest на rename/raw/SystemSheet путях. Сохранены root key=id/raw key=version, hooks/permissions/validator, разные mutations/errors/pending и lifecycle descriptors. SystemSheet меняет только import/onChange envelope. 29 grouped AST checks; 25 связанных файлов byte-identical. До переноса 100 исходных и 29 новых public tests; после 129/129 targeted, tsc/lint/format pass. Полный CI 735 Rust / 1212 frontend / 16 workboard и production build pass. Отдельный коммит e306c3757d6030fbf20935b422050f9751b9abbb. Verify/manual native владельцем. По отдельному поручению владельца создан агент board_reviewer для чтения/проверки новых уведомлений и выбора вариантов; ответы помечает как агентские.",
@@ -2485,7 +2551,7 @@
         {
           "label": "Коммиты после каждого среза",
           "state": "pass",
-          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-32776613: e306c3757d6030fbf20935b422050f9751b9abbb; предыдущие CharacterList4d935db, ZoneList ceacafe, PluginsView d7ba849, TableGrid0cc9156. Хеши в карточках."
+          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-f27921d2:fa9b5d3793e012595bf01d193a53bc93abadd7e1;предыдущие CharacterEditor e306c37,CharacterList4d935db,ZoneList ceacafe,PluginsView d7ba849. Хеши в карточках."
         },
         {
           "label": "MapView: drop и создание токенов",
@@ -2495,7 +2561,7 @@
         {
           "label": "Следующий план аудита frontend",
           "state": "pending",
-          "note": "n-48469cdefe31: TemplateDialog — pure fill/controller/list/actions/ParamField, сохранить два последовательных запроса/UUID order/captured board-position и existing cancel/pending/field rules. План передан агенту-рецензенту по поручению владельца. До ответа код не меняется."
+          "note": "n-3f0e5480d9fa: MapList — controller/common rename/visibility/delete commands,pure menus,toolbar/row. Сохранить hooks/import/create callbacks,remote===null only import,разные pending/captured vs fresh версии/VirtualList. План передан агенту-рецензенту; до ответа код не меняется."
         },
         {
           "label": "MediaFolderView: модули и rename",
@@ -2566,10 +2632,15 @@
           "label": "Агент-рецензент уведомлений",
           "state": "pass",
           "note": "По прямому поручению владельца создан /root/board_reviewer: читает новые pending планы и код, выбирает вариант либо возвращает revise-plan, явно отмечает агентскую рецензию. Source/CI/commit не меняет, старые answered/resolved не повторяет, done/native не подтверждает. Через штатный HTTP answer обеспечивает доставку; каждое решение сообщает root."
+        },
+        {
+          "label": "Шаблоны триггеров: controller, UI и fill",
+          "state": "pass",
+          "note": "t-f27921d2/fa9b5d3: TemplateDialog249→72,pure fill/controller/3 UI/types.33 public до/после,80 targeted,34 grouped preservation checks/47 unchanged files. Full CI 735/1245/16 и build pass;verify/manual pending,аудит doing."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-12-01T08:22:09.919Z"
+      "updatedAt": "2026-12-01T08:44:38.456Z"
     },
     {
       "id": "t-bbf940b9",

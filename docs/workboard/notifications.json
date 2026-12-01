@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-3f0e5480d9fa",
+      "kind": "question",
+      "title": "Следующий срез: controller, команды и UI списка карт MapList",
+      "description": "После TemplateDialog предлагаю MapList.tsx (245 строк): hooks/import mutation/create map, background/row menus, VirtualList row/toolbar и повторяющиеся rename/visibility/delete команды вместе. Прочитаны весь MapList, mapUpdateRequest, MapList.test/listContextMenus, useRemote/useListCommands/InlineEdit/ConfirmDelete/VirtualList и Toast contract. Начало после CI/build и коммита t-f27921d2; до ответа только чтение/подготовка.\n\nПлан:\n1. MapList оставить координатором useTranslation и прежнего NavSection/VirtualList/empty/error/commands.ui. useMapListController(t) хранит прежние hooks в порядке assets/submit/useListCommands/selection/maps/campaign/remote/toast/import mutation, derived isGm, DEFAULT_GRID и addMap. Новых query/options/effects/reset/remote permission FSM не добавлять. Role gate GM/coGM сохраняется; remote===null ограничивает только import.\n2. Import mutation полностью прежняя: ipc.assetImportMap, onSuccess null→noop, openMap(imported.map_id), затем toast только downscaled с прежними source_width/source_height/t. Нет нового invalidation/retry/error toast. AddMap lazy UUID до submit, имя через t(maps.newName) и maps.length+1, background null, 4000×3000, square70 offset0 grid, visible false и openMap(id) только onSuccess. DEFAULT_GRID вынести рядом с controller без копирования/мутации на render.\n3. Общие controller callbacks rename(map,name), setVisibility(map,visible), delete(map) используются row/menu, mapUpdateRequest остаётся существующим shared helper без изменений. Сохранить captured DTO/version в menu/form и fresh row props: checkbox передаёт e.target.checked, menu — !captured visible. Права/trim/no-op/confirmation/busy остаются у callers, common callbacks без новых guards. Delete использует прежний delete_map/id/version; не объединять с другими entities.\n4. Pure mapListBackgroundItems/mapListRowMenuItems в отдельном mapListMenuItems.ts: background GM add/import только local; row open, GM rename/show-hide/delete, затем background tail. Порядок/labels/captured callbacks/useListCommands контекст/rename/confirm не менять. Общие локальные contracts из controller/MapDto/AssetDto, без нового DTO/store/универсального CRUD framework.\n5. Stateless MapListToolbar и MapListRow. Сохранить Fragment actions, VirtualList/NAV_ROW_HEIGHT/getKey/row key/DOM/aria-current/click openMap, background icon image vs grid по текущим assets, InlineEdit/ConfirmDelete lifetime при reorder/version update. Eye label stopPropagation и data-on/title/checkbox/a11y прежние. Новый DOM wrapper, scroll/focus reset или thumbnail request не вводить.\n6. Сохранить различия pending: import toolbar disabled только importMap.isPending; add toolbar только submit.isPending. Background/row menus и rename/visibility/delete controls сейчас не получают этих disabled guards — не добавлять. ErrorText прежний importMap.error??submit.error, two mutations независимы. Новый canManage из PluginsView/online guard сюда не переносить; map inspection/grid/renderer/asset backend/i18n/deps/design/protocol вне среза.\n7. До production — исходные MapList/MapInspector/listContextMenus/VirtualList/selection tests плюс общий IPC/QueryClient public стенд: roles/local/remote/initial remote pending, empty/count/open/icons, create packets/lazy ids/current count/success/rejection, import null/downscaled/error/pending и toast order, rename inline/context/trim/versions, visibility bool/false/null fields/stopPropagation, delete два confirmation пути/versions/error/armed lifetime, menus order/coordinates, pending differences, snapshot reorder/virtual scroll. Старые describe assertions сохранить; algorithms не копировать в тесты. Исходный дефект отдельно согласовать до исправления.\n8. AST/functions/hooks/query/mutation options/DOM/keys/packet/callback comparison, targeted tests/types/lint/format/README, один полный CI+production build, отдельный source commit/hash и verify/manual владельцем.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "map-list-controller-menu-and-views",
+          "label": "Контроллер, команды, меню и UI",
+          "description": "Рекомендую: controller/common commands, pure menus, toolbar/row; сохранить captured/fresh versions и разные import/add/menu pending правила.",
+          "recommended": true
+        },
+        {
+          "id": "map-list-menu-and-views-only",
+          "label": "Пока меню и UI",
+          "description": "Вынести pure menu/toolbar/row, оставив hooks/import/create/common handlers у MapList до отдельного решения.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Уточнить план",
+          "description": "Вернуть конкретные замечания по границам/поведению до кода.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-12-01T08:44:38.414Z",
+      "updatedAt": "2026-12-01T08:44:38.414Z"
+    },
+    {
       "id": "n-48469cdefe31",
       "kind": "question",
       "title": "Следующий срез: модули TemplateDialog и подстановки параметров",
@@ -27,16 +64,24 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "template-dialog-controller-views-and-fill",
+        "text": "Рецензент-агент по прямому поручению владельца проверил опубликованный план, весь TemplateDialog, template-тесты, DTO/ElementField и AppShell caller. Подтверждаю рекомендованный вариант: разделение fill/controller/list/actions/ParamField сохраняет одну ответственность на модуль без изменения протокола или правил. Сохранить DTO identity chosen===tpl, reset values при любом выборе, hooks/keys, undefined vs [] options, последовательность двух mutateAsync и ленивый второй UUID, captured board/position/callbacks, прежний catch/no rollback и разрешённые pending cancel/перевыбор. Уточнение формулировки пункта 4: оригинал использует truthy tpl.description ? labelText(...) : plugin, а не nullish ??; пустая строка description должна по-прежнему давать plugin. Это уточнение требования сохранить исходное поведение, не новый функционал. До/после — публичные тесты, comparison и один полный CI/build; native/done остаются владельцу. Ответ дан агентом-рецензентом, ручную приёмку владельца не подменяет.",
+        "answeredAt": "2026-12-01T08:23:35.514Z"
+      },
+      "resolution": {
+        "note": "Принят ответ агента-рецензента по поручению владельца: template-dialog-controller-views-and-fill; выполняется t-f27921d2. Уточнение truthy description обязательно: пустая строка показывает plugin. До переноса public tests, затем pure fill/controller/list/actions/ParamField. Сохранить hooks/keys/identity/complete/options, два sequential запросa/UUID/captured board-position и прежние pending/cancel/catch/no rollback. Один полный CI/build, отдельный commit/hash, verify/manual владельцем. Повторная доставка сверяет карточку/хеш и не повторяет завершённое.\n\nВыполнен template-dialog-controller-views-and-fill по ответу агента-рецензента: TemplateDialog249→72, pure fill34/controller75/list31/actions36/ParamField80/types5. Сохранены truthy description (empty→plugin), выбранный DTO identity/reset, hooks/keys/options, весь async create/UUID order/captured board-position/callbacks, default dismissible и pending cancel/перевыбор/no rollback. 34 grouped AST checks; 47 связанных файлов byte-identical. До переноса 47 исходных и 33 новых public tests; после80/80 targeted,types/lint/format pass. Полный CI 735 Rust / 1245 frontend /16 workboard и build pass. Отдельный коммит fa9b5d3793e012595bf01d193a53bc93abadd7e1. Verify/manual native владельцем; агентская рецензия не подменяет native приёмку. Повторная доставка не повторяет завершённые действия.",
+        "at": "2026-12-01T08:44:38.202Z"
+      },
       "delivery": {
-        "state": "not_required",
-        "attempts": 0,
-        "error": ""
+        "state": "queued",
+        "attempts": 2,
+        "error": "",
+        "queuedAt": "2026-12-01T08:25:17.154Z"
       },
       "createdAt": "2026-12-01T08:22:09.880Z",
-      "updatedAt": "2026-12-01T08:22:09.880Z"
+      "updatedAt": "2026-12-01T08:44:38.202Z"
     },
     {
       "id": "n-653ec13cf239",
