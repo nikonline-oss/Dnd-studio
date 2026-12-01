@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-48469cdefe31",
+      "kind": "question",
+      "title": "Следующий срез: модули TemplateDialog и подстановки параметров",
+      "description": "После CharacterEditor предлагаю TemplateDialog.tsx (249 строк): fillTemplate, controller создания, список шаблонов, parameter UI и footer в одном файле. Прочитаны весь TemplateDialog, TriggerTemplateDto/TemplateParamKind, существующие triggers/template/map-scope tests и AppShell caller; шаблон создаёт trigger, затем отдельную карточку доски. Начало после CI/build и коммита t-32776613; до ответа только чтение/подготовка.\n\nПлан:\n1. fillTemplate вынести в fillTemplate.ts с реэкспортом из TemplateDialog. Сохранить публичный unknown/Record<string,string>/params{id,kind:string}[]=[], whole-string numeric blank regex/Number/isFinite/trim gate, порядок Object.entries(values) substitutions, рекурсию arrays/object values и неизменные keys/primitives. Не вводить новый parsing/escaping/validation и не сужать legacy kind:string до DTO enum.\n2. useTriggerTemplateCreation владеет прежними submit/campaign/boardExists/openTrigger/templates selectors и двумя state chosen/values в прежнем порядке; root useTranslation/lang перед ним. Complete остаётся every(trim!=''), chosen сохраняет DTO identity, выбор tpl очищает values. Никаких effects/reset при board/role/plugins changes или lookup fresh chosen по id. GM/coGM/boardExists null guard остаётся после hooks у wrapper.\n3. Async create копируется целиком: guards только chosen/complete/pending, UUID trigger до fill, definition.map_ids??[], первый mutateAsync create_trigger, только после успеха новый UUID и create_board_node со captured boardId/position, content trigger id, width4160/height2400/visibility gm, без expectedVersion. OpenTrigger→onClose после обоих успехов; прежний catch/граница try, no rollback/retry/общий batch framework. Отказ карточки оставляет уже созданный trigger и заполненный диалог как раньше.\n4. Stateless TriggerTemplateList содержит прежний listbox/options/keys plugin:tpl.id, labelText/name/description??plugin, chosen===tpl и выбор. Stateless TriggerTemplateActions содержит status/footer/disabled и void create. TriggerTemplateParamField отдельный компонент с прежними собственными useTranslation/lang и rules snapshot selector; ELEMENT_KINDS рядом с ним. Hook order/field key=param.id и ElementField lifetime сохраняются, без wrappers внутри списка.\n5. ParamField сохраняет шесть element kinds и value truthy→{kind,id}/null, onChange id. Roll/resource/condition options выводятся из текущих rules; undefined options дают input, пустой массив даёт select с пустым option. Number input хранит исходную строку, text input прежний. Поля не получают нового disabled/pending/обязательности и labels остаются labelText.\n6. Dialog остаётся с прежним default dismissible и активным Cancel при pending. Existing async closure использует captured chosen/values/board/position/callbacks, не добавлять unmount cancellation, fresh state reads, compensation или permission recheck внутри create. Новый submit не объединять с иными mutations, ErrorText прежний. AppShell/board/protocol/plugin validation/i18n/deps/design вне среза.\n7. До production — исходные trigger/template/map-scope tests и public TemplateDialog стенд IPC/QueryClient: roles/board missing/empty plugins, RU/EN labels, list identity/reset values, все field kinds и rules missing/empty distinction, complete numeric/text cases, success packets/UUID order/captured board+position, first/second rejection/retained values, pending guards и прежний cancel/in-flight behavior, snapshot/prop changes. Чистые fillTemplate regression cases через публичный API; algorithms не копировать в assertions. Исходный дефект — отдельный вопрос до исправления.\n8. AST/functions/hooks/DOM/keys/async packet sequence comparison, targeted tests/types/lint/format/README, один полный CI+production build, отдельный source commit/hash, verify/manual владельцем.",
+      "taskId": "t-ce641010",
+      "options": [
+        {
+          "id": "template-dialog-controller-views-and-fill",
+          "label": "Контроллер, UI и fillTemplate",
+          "description": "Рекомендую: разнести pure fill/controller/list/actions/ParamField, сохранить последовательность двух запросов, captured данные и прежние правила полей.",
+          "recommended": true
+        },
+        {
+          "id": "template-dialog-ui-and-fill-only",
+          "label": "Пока UI и fillTemplate",
+          "description": "Вынести pure fill/list/actions/ParamField, оставив state/selectors/async create у TemplateDialog до отдельного согласования.",
+          "recommended": false
+        },
+        {
+          "id": "revise-plan",
+          "label": "Уточнить план",
+          "description": "Вернуть конкретные замечания по границам/поведению до изменения кода.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-12-01T08:22:09.880Z",
+      "updatedAt": "2026-12-01T08:22:09.880Z"
+    },
+    {
       "id": "n-653ec13cf239",
       "kind": "question",
       "title": "Следующий срез: модули CharacterEditor и общий update request",
@@ -27,16 +64,23 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "character-editor-modules-and-shared-update",
+        "text": "По прямому указанию владельца в текущей беседе: подтвердить рекомендованный вариант и продолжить.",
+        "answeredAt": "2026-12-01T08:01:23.056Z"
+      },
+      "resolution": {
+        "note": "По прямому указанию владельца в беседе подтверждён рекомендованный character-editor-modules-and-shared-update. Выполняется t-32776613: сначала исходные/public tests, затем wrapper/entry/raw/validator/3 UI и общий update request на rename/raw/SystemSheet. Сохранить hooks/keys/permissions/validation/independent mutations, SystemSheet query/layout/roll callbacks. Новые дефекты отдельно до исправления. Один полный CI/build, отдельный commit/hash, verify/manual владельцем. Повторная доставка сверяет карточку/хеш и не повторяет завершённое.\n\nВыполнен character-editor-modules-and-shared-update: wrapper 232→27, CharacterEntryEditor99, RawCharacterSheet42, sheetProblem17, 3 stateless views/types и characterUpdateRequest на rename/raw/SystemSheet путях. Сохранены root key=id/raw key=version, hooks/permissions/validator, разные mutations/errors/pending и lifecycle descriptors. SystemSheet меняет только import/onChange envelope. 29 grouped AST checks; 25 связанных файлов byte-identical. До переноса 100 исходных и 29 новых public tests; после 129/129 targeted, tsc/lint/format pass. Полный CI 735 Rust / 1212 frontend / 16 workboard и production build pass. Отдельный коммит e306c3757d6030fbf20935b422050f9751b9abbb. Verify/manual native владельцем. По отдельному поручению владельца создан агент board_reviewer для чтения/проверки новых уведомлений и выбора вариантов; ответы помечает как агентские. Повторная доставка не повторяет завершённые действия.",
+        "at": "2026-12-01T08:22:09.660Z"
+      },
       "delivery": {
-        "state": "not_required",
+        "state": "pending",
         "attempts": 0,
         "error": ""
       },
       "createdAt": "2026-11-30T15:18:17.470Z",
-      "updatedAt": "2026-11-30T15:18:17.470Z"
+      "updatedAt": "2026-12-01T08:22:09.660Z"
     },
     {
       "id": "n-bca36c8349ac",
