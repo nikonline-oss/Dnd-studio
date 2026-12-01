@@ -1,124 +1,12 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { mockConvertFileSrc, mockIPC } from '@tauri-apps/api/mocks';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { mockConvertFileSrc } from '@tauri-apps/api/mocks';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { MapInspector } from './MapInspector';
 import { MapList } from './MapList';
-import type {
-  AssetDto,
-  CampaignInfo,
-  IntentEnvelope,
-  IntentOutcome,
-  IpcError,
-  MapImported,
-  Role,
-  Snapshot,
-} from '@/shared/ipc/client';
+import { MAP_ID, THUMB, renderWithIpc } from './mapListTestSetup';
 import { useSelection } from '@/shared/state/selection';
 import { useToast } from '@/shared/ui/Toast';
-
-const MAP_ID = '0190a000-0000-7000-8000-000000000001';
-const ASSET_ID = '0190a000-0000-7000-8000-000000000002';
-const THUMB = 'ee'.repeat(32);
-
-const asset: AssetDto = {
-  id: ASSET_ID,
-  usage: 'map',
-  sha256: 'aa'.repeat(32),
-  mime: 'image/png',
-  size_bytes: 1234,
-  original_name: 'crypt.png',
-  width: 4000,
-  height: 3000,
-  display_sha256: null,
-  thumbnail_sha256: THUMB,
-  tiles: [],
-  version: 1,
-};
-
-const snapshot: Snapshot = {
-  seq: 1,
-  campaign: { name: 'C', description: '', version: 1 },
-  maps: [
-    {
-      id: MAP_ID,
-      name: 'Crypt',
-      background_asset_id: ASSET_ID,
-      width: 4000,
-      height: 3000,
-      grid: { kind: 'square', cell_size: 70, offset_x: 0, offset_y: 0 },
-      visible_to_players: false,
-      version: 3,
-    },
-  ],
-  tokens: [],
-  characters: [],
-  users: [],
-  journal: [],
-  journal_folders: [],
-  plugins: [],
-  system_plugin: null,
-  boards: [],
-  board_nodes: [],
-  board_edges: [],
-  zones: [],
-  triggers: [],
-  assets: [asset],
-  fog: [],
-  combats: [],
-  combatants: [],
-  chat: [],
-};
-
-interface Options {
-  outcome?: IntentOutcome;
-  role?: Role;
-  imported?: MapImported | null | { error: IpcError };
-}
-
-function renderWithIpc(node: ReactNode, options: Options = {}) {
-  const { outcome = { status: 'accepted', seq: 2 }, role = 'gm', imported = null } = options;
-  const info: CampaignInfo = {
-    name: 'C',
-    path: '/c',
-    user_id: '0190a000-0000-7000-8000-0000000000aa',
-    role,
-  };
-  const sent: IntentEnvelope[] = [];
-  let current = structuredClone(snapshot);
-  const commands: string[] = [];
-  mockIPC((cmd, args) => {
-    commands.push(cmd);
-    if (cmd === 'get_snapshot') return current;
-    if (cmd === 'campaign_current') return info;
-    if (cmd === 'submit_intent') {
-      sent.push((args as { envelope: IntentEnvelope }).envelope);
-      return outcome;
-    }
-    if (cmd === 'asset_import_map') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- Tauri rejects with the plain error object
-      if (imported && 'error' in imported) throw imported.error;
-      return imported;
-    }
-    throw new Error(`unexpected command ${cmd}`);
-  });
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const view = render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
-  return {
-    ...view,
-    sent,
-    commands,
-    get snapshot() {
-      return current;
-    },
-    replaceSnapshot: (next: Snapshot) => {
-      current = next;
-      client.setQueryData(['snapshot'], next);
-    },
-  };
-}
 
 afterEach(() => {
   useSelection.setState({ mapId: null });

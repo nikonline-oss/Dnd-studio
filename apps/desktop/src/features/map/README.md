@@ -333,3 +333,43 @@ Color/occlusion inputs disabled при pending, tick/inline/row actions — ка
 menu/row confirmation, refs после unmount/remount, merge success/rejection и
 pending различия. Геометрия, Zustand store, MapView, shared UI, протокол и i18n
 этим срезом не меняются; native приёмку выполняет владелец.
+
+## Список карт
+
+[MapList.tsx](MapList.tsx) координирует локализацию, NavSection/VirtualList,
+empty/error и UI `useListCommands`. Команды и представления разделены по роли:
+
+| Модуль                                             | Ответственность                                                                   |
+| -------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [useMapListController.ts](useMapListController.ts) | Прежние hooks, import mutation, create и общие rename/visibility/delete callbacks |
+| [mapListMenuItems.ts](mapListMenuItems.ts)         | Чистые background/row menus с прежним порядком, guards и захваченными DTO         |
+| [MapListToolbar.tsx](MapListToolbar.tsx)           | Import/add buttons с разными pending-ограничениями                                |
+| [MapListRow.tsx](MapListRow.tsx)                   | Строка, InlineEdit, visibility и ConfirmDelete без нового DOM wrapper             |
+
+Порядок hooks и options мутаций сохранён. GM/CoGM могут менять карты; `remote ===
+null` ограничивает только импорт. Import и submit независимы: import button
+зависит только от import pending, add — только от submit pending. Menu и действия
+строки дополнительных busy guards не получают. Ошибка импорта имеет прежний
+приоритет над submit error.
+
+Import открывает возвращённую карту и затем показывает toast только при downscale;
+отмена (`null`) ничего не делает. Create генерирует UUID при вызове, использует
+текущий count для имени, прежние 4000×3000/square70 defaults и открывает карту
+только после успешного submit. Оба пути обновляют данные через прежние IPC/events.
+
+Общие callbacks получают MapDto от callers. Открытые context menu/form сохраняют
+исходную версию, inline/checkbox используют актуальную строку. Checkbox передаёт
+`e.target.checked`, menu инвертирует захваченное значение; оба используют прежний
+[mapUpdateRequest.ts](../../shared/game/mapUpdateRequest.ts). Различия trim/no-op
+у shared InlineEdit и rename form сохранены. Key=map.id удерживает состояние
+InlineEdit/ConfirmDelete при reorder/version update; VirtualList и eye label
+stopPropagation остаются прежними.
+
+[mapListTestSetup.tsx](mapListTestSetup.tsx) переиспользует исходный IPC/QueryClient
+стенд из [MapList.test.tsx](MapList.test.tsx). Новые
+[навигационные](MapList.navigation.test.tsx), [командные](MapList.commands.test.tsx)
+и [import](MapList.import.test.tsx) сценарии проверяют роли/local/remote, pending,
+create/import success/error/null, packets/versions, captured/current DTO, reorder,
+реальную прокрутку VirtualList, icons и независимость мутаций. 25 новых сценариев
+прошли на исходном коде и после переноса; вместе с существующими проверками — 63.
+Визуальную и native-приёмку выполняет владелец.
