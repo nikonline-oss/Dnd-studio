@@ -27,16 +27,24 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "map-list-controller-menu-and-views",
+        "text": "Рецензент-агент по прямому поручению владельца проверил опубликованный план, весь MapList, shared mapUpdateRequest, MapList tests, useListCommands/VirtualList/Toast и import adapter. Подтверждаю рекомендованный вариант: controller/common commands и menu/toolbar/row разделяют ответственность без нового CRUD framework или политики прав. Обязательно сохранить remote===null только для import; разные pending guards import/add toolbar и отсутствие новых menu/row guards; captured DTO/version в menu/form против свежих row props; checkbox checked против captured !visible. Import null noop, openMap→toast только downscaled, прежний error precedence и независимые mutations; create lazy UUID/count/DEFAULT_GRID/4000×3000/hidden и onSuccess openMap. DOM/keys, eye stopPropagation, InlineEdit/ConfirmDelete и virtual scroll должны пройти public before/after и AST comparison, затем один CI/build. Ответ дан агентом-рецензентом; ручную/native приёмку и done владельца не подменяет.",
+        "answeredAt": "2026-12-01T08:45:22.503Z"
+      },
+      "resolution": {
+        "note": "Принят ответ агента-рецензента по поручению владельца: map-list-controller-menu-and-views; выполняется t-befd928c. До переноса public tests, затем controller/общие commands/pure menus/toolbar/row. Сохранить hooks, import/create callbacks/defaults, remote/pending distinctions, captured DTO/version и DOM/keys/VirtualList. Один полный CI/build, отдельный commit/hash, verify/manual владельцем. Повторная доставка сверяет карточку/хеш и не повторяет завершённое.\n\nВыполнен map-list-controller-menu-and-views по ответу агента-рецензента: MapList245→77,controller94/menus78/toolbar32/row87. Общие rename/visibility/delete используются в6 callers. Сохранены hooks/import options/create defaults/lazy UUID/onSuccess,remote===null только import, независимые pending/error priority, captured menu DTO/version vs fresh row, DOM/keys/VirtualList/InlineEdit/ConfirmDelete. 55 grouped AST checks; 93 связанных файлов byte-identical. До переноса38 исходных+25 новых public; после63 targeted,types/lint/format pass. Полный CI 735 Rust / 1270 frontend /16 workboard и build pass. Отдельный коммит 5b88c6f1a9554fc926d8c8fe2073c89e090865e5. Verify/manual native владельцем; агентская рецензия не подменяет native приёмку. Повторная доставка не повторяет завершённые действия.",
+        "at": "2026-12-01T13:04:38.365Z"
+      },
       "delivery": {
-        "state": "not_required",
-        "attempts": 0,
-        "error": ""
+        "state": "queued",
+        "attempts": 2,
+        "error": "",
+        "queuedAt": "2026-12-01T08:45:32.573Z"
       },
       "createdAt": "2026-12-01T08:44:38.414Z",
-      "updatedAt": "2026-12-01T08:44:38.414Z"
+      "updatedAt": "2026-12-01T13:04:38.365Z"
     },
     {
       "id": "n-48469cdefe31",

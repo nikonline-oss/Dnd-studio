@@ -2,6 +2,71 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-befd928c",
+      "title": "MapList: controller, общие команды, меню и UI",
+      "description": "План n-3f0e5480d9fa подтверждён агентом-рецензентом по прямому поручению владельца.\n\nПосле TemplateDialog предлагаю MapList.tsx (245 строк): hooks/import mutation/create map, background/row menus, VirtualList row/toolbar и повторяющиеся rename/visibility/delete команды вместе. Прочитаны весь MapList, mapUpdateRequest, MapList.test/listContextMenus, useRemote/useListCommands/InlineEdit/ConfirmDelete/VirtualList и Toast contract. Начало после CI/build и коммита t-f27921d2; до ответа только чтение/подготовка.\n\nПлан:\n1. MapList оставить координатором useTranslation и прежнего NavSection/VirtualList/empty/error/commands.ui. useMapListController(t) хранит прежние hooks в порядке assets/submit/useListCommands/selection/maps/campaign/remote/toast/import mutation, derived isGm, DEFAULT_GRID и addMap. Новых query/options/effects/reset/remote permission FSM не добавлять. Role gate GM/coGM сохраняется; remote===null ограничивает только import.\n2. Import mutation полностью прежняя: ipc.assetImportMap, onSuccess null→noop, openMap(imported.map_id), затем toast только downscaled с прежними source_width/source_height/t. Нет нового invalidation/retry/error toast. AddMap lazy UUID до submit, имя через t(maps.newName) и maps.length+1, background null, 4000×3000, square70 offset0 grid, visible false и openMap(id) только onSuccess. DEFAULT_GRID вынести рядом с controller без копирования/мутации на render.\n3. Общие controller callbacks rename(map,name), setVisibility(map,visible), delete(map) используются row/menu, mapUpdateRequest остаётся существующим shared helper без изменений. Сохранить captured DTO/version в menu/form и fresh row props: checkbox передаёт e.target.checked, menu — !captured visible. Права/trim/no-op/confirmation/busy остаются у callers, common callbacks без новых guards. Delete использует прежний delete_map/id/version; не объединять с другими entities.\n4. Pure mapListBackgroundItems/mapListRowMenuItems в отдельном mapListMenuItems.ts: background GM add/import только local; row open, GM rename/show-hide/delete, затем background tail. Порядок/labels/captured callbacks/useListCommands контекст/rename/confirm не менять. Общие локальные contracts из controller/MapDto/AssetDto, без нового DTO/store/универсального CRUD framework.\n5. Stateless MapListToolbar и MapListRow. Сохранить Fragment actions, VirtualList/NAV_ROW_HEIGHT/getKey/row key/DOM/aria-current/click openMap, background icon image vs grid по текущим assets, InlineEdit/ConfirmDelete lifetime при reorder/version update. Eye label stopPropagation и data-on/title/checkbox/a11y прежние. Новый DOM wrapper, scroll/focus reset или thumbnail request не вводить.\n6. Сохранить различия pending: import toolbar disabled только importMap.isPending; add toolbar только submit.isPending. Background/row menus и rename/visibility/delete controls сейчас не получают этих disabled guards — не добавлять. ErrorText прежний importMap.error??submit.error, two mutations независимы. Новый canManage из PluginsView/online guard сюда не переносить; map inspection/grid/renderer/asset backend/i18n/deps/design/protocol вне среза.\n7. До production — исходные MapList/MapInspector/listContextMenus/VirtualList/selection tests плюс общий IPC/QueryClient public стенд: roles/local/remote/initial remote pending, empty/count/open/icons, create packets/lazy ids/current count/success/rejection, import null/downscaled/error/pending и toast order, rename inline/context/trim/versions, visibility bool/false/null fields/stopPropagation, delete два confirmation пути/versions/error/armed lifetime, menus order/coordinates, pending differences, snapshot reorder/virtual scroll. Старые describe assertions сохранить; algorithms не копировать в тесты. Исходный дефект отдельно согласовать до исправления.\n8. AST/functions/hooks/query/mutation options/DOM/keys/packet/callback comparison, targeted tests/types/lint/format/README, один полный CI+production build, отдельный source commit/hash и verify/manual владельцем.\n\nВыполнен map-list-controller-menu-and-views по ответу агента-рецензента: MapList245→77,controller94/menus78/toolbar32/row87. Общие rename/visibility/delete используются в6 callers. Сохранены hooks/import options/create defaults/lazy UUID/onSuccess,remote===null только import, независимые pending/error priority, captured menu DTO/version vs fresh row, DOM/keys/VirtualList/InlineEdit/ConfirmDelete. 55 grouped AST checks; 93 связанных файлов byte-identical. До переноса38 исходных+25 новых public; после63 targeted,types/lint/format pass. Полный CI 735 Rust / 1270 frontend /16 workboard и build pass. Отдельный коммит 5b88c6f1a9554fc926d8c8fe2073c89e090865e5. Verify/manual native владельцем; агентская рецензия не подменяет native приёмку.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "apps/desktop/src/features/map/MapList.tsx",
+        "apps/desktop/src/features/map/useMapListController.ts",
+        "apps/desktop/src/features/map/mapListMenuItems.ts",
+        "apps/desktop/src/features/map/MapListToolbar.tsx",
+        "apps/desktop/src/features/map/MapListRow.tsx",
+        "apps/desktop/src/features/map/mapListTestSetup.tsx",
+        "apps/desktop/src/features/map/MapList.test.tsx",
+        "apps/desktop/src/features/map/MapList.navigation.test.tsx",
+        "apps/desktop/src/features/map/MapList.commands.test.tsx",
+        "apps/desktop/src/features/map/MapList.import.test.tsx",
+        "apps/desktop/src/features/map/README.md"
+      ],
+      "checks": [
+        {
+          "label": "Рецензия и согласование границ",
+          "state": "pass",
+          "note": "n-3f0e5480d9fa: агент-рецензент по поручению владельца подтвердил map-list-controller-menu-and-views. Сохранить remote===null только import, независимые pending, captured DTO/version vs fresh row, callbacks/DOM/keys/VirtualList. Ответ агентский, не ручная/native приёмка."
+        },
+        {
+          "label": "Ручная приёмка MapList",
+          "state": "pending",
+          "note": "Владелец: список/virtual scroll, import native dialog, create/rename/visibility/delete, remote/права, pending/errors/toast/focus."
+        },
+        {
+          "label": "Public tests до и после переноса",
+          "state": "pass",
+          "note": "38 исходных тестов и 25 новых public сценариев прошли на исходном MapList; после переноса 63/63 в 7 файлах. Роли/local/remote/pending remote, create/import/null/downscale/errors/toast order, menu/inline версии и trim, visibility/stopPropagation, два delete confirmation пути, pending differences, reorder/armed lifetime, icons/virtual scroll. Исходные describe/assertions не изменены. Логи /tmp/dnd-map-list-{baseline,public-before,targeted}.log."
+        },
+        {
+          "label": "Сохранение hooks, запросов и UI",
+          "state": "pass",
+          "note": "55 grouped AST checks: hook order/initializers/DEFAULT_GRID/import options/add callback,6 common-command callers, background/row menus, полный toolbar/row DOM,keys/VirtualList/ErrorText/commands.ui. 93 связанных файлов byte-identical; shared helper/UI/MapInspector/renderer/protocol не менялись. /tmp/review-map-list.mjs и /tmp/dnd-map-list-review.json."
+        },
+        {
+          "label": "Целевые types, lint и форматирование",
+          "state": "pass",
+          "note": "63 targeted tests, tsc --noEmit и ESLint изменённых source/test файлов exit0. Prettier и git diff --check pass. Убран только лишний ASSET_ID import теста после переноса общего стенда."
+        },
+        {
+          "label": "Полный CI и production build",
+          "state": "pass",
+          "note": "tools/ci/local-ci.sh exit0: 735 Rust,1270 frontend(143 файлов),16 workboard; fmt/Clippy/boundaries/bindings/Prettier/ESLint/TS pass. Production build exit0. /tmp/dnd-map-list-full-ci.log и /tmp/dnd-map-list-build.log. Прежний chunks>500kB warning; local release check pass. Native приложение не запускалось."
+        },
+        {
+          "label": "Отдельный коммит среза",
+          "state": "pass",
+          "note": "5b88c6f1a9554fc926d8c8fe2073c89e090865e5 — Modularize map list and reuse commands.11 source/test/README файлов. Проверки до коммита; LEFTHOOK=0 разово по lefthook.yml, signing/автор не переопределялись. Push не выполнялся."
+        },
+        {
+          "label": "README и данные доски",
+          "state": "pass",
+          "note": "README: controller/pure menus/toolbar/row, captured/current DTO и pending/import/create semantics. Prettier,23 local links,JSON formatting/unique IDs/taskId/optionId/11 task files и git diff --check pass. /tmp/validate-map-list.mjs."
+        }
+      ],
+      "createdAt": "2026-12-01T08:46:16.000Z",
+      "updatedAt": "2026-12-01T13:04:38.134Z"
+    },
+    {
       "id": "t-f27921d2",
       "title": "TemplateDialog: controller, UI-модули и fillTemplate",
       "description": "План n-48469cdefe31 подтверждён агентом-рецензентом по прямому поручению владельца.\n\nПосле CharacterEditor предлагаю TemplateDialog.tsx (249 строк): fillTemplate, controller создания, список шаблонов, parameter UI и footer в одном файле. Прочитаны весь TemplateDialog, TriggerTemplateDto/TemplateParamKind, существующие triggers/template/map-scope tests и AppShell caller; шаблон создаёт trigger, затем отдельную карточку доски. Начало после CI/build и коммита t-32776613; до ответа только чтение/подготовка.\n\nПлан:\n1. fillTemplate вынести в fillTemplate.ts с реэкспортом из TemplateDialog. Сохранить публичный unknown/Record<string,string>/params{id,kind:string}[]=[], whole-string numeric blank regex/Number/isFinite/trim gate, порядок Object.entries(values) substitutions, рекурсию arrays/object values и неизменные keys/primitives. Не вводить новый parsing/escaping/validation и не сужать legacy kind:string до DTO enum.\n2. useTriggerTemplateCreation владеет прежними submit/campaign/boardExists/openTrigger/templates selectors и двумя state chosen/values в прежнем порядке; root useTranslation/lang перед ним. Complete остаётся every(trim!=''), chosen сохраняет DTO identity, выбор tpl очищает values. Никаких effects/reset при board/role/plugins changes или lookup fresh chosen по id. GM/coGM/boardExists null guard остаётся после hooks у wrapper.\n3. Async create копируется целиком: guards только chosen/complete/pending, UUID trigger до fill, definition.map_ids??[], первый mutateAsync create_trigger, только после успеха новый UUID и create_board_node со captured boardId/position, content trigger id, width4160/height2400/visibility gm, без expectedVersion. OpenTrigger→onClose после обоих успехов; прежний catch/граница try, no rollback/retry/общий batch framework. Отказ карточки оставляет уже созданный trigger и заполненный диалог как раньше.\n4. Stateless TriggerTemplateList содержит прежний listbox/options/keys plugin:tpl.id, labelText/name/description??plugin, chosen===tpl и выбор. Stateless TriggerTemplateActions содержит status/footer/disabled и void create. TriggerTemplateParamField отдельный компонент с прежними собственными useTranslation/lang и rules snapshot selector; ELEMENT_KINDS рядом с ним. Hook order/field key=param.id и ElementField lifetime сохраняются, без wrappers внутри списка.\n5. ParamField сохраняет шесть element kinds и value truthy→{kind,id}/null, onChange id. Roll/resource/condition options выводятся из текущих rules; undefined options дают input, пустой массив даёт select с пустым option. Number input хранит исходную строку, text input прежний. Поля не получают нового disabled/pending/обязательности и labels остаются labelText.\n6. Dialog остаётся с прежним default dismissible и активным Cancel при pending. Existing async closure использует captured chosen/values/board/position/callbacks, не добавлять unmount cancellation, fresh state reads, compensation или permission recheck внутри create. Новый submit не объединять с иными mutations, ErrorText прежний. AppShell/board/protocol/plugin validation/i18n/deps/design вне среза.\n7. До production — исходные trigger/template/map-scope tests и public TemplateDialog стенд IPC/QueryClient: roles/board missing/empty plugins, RU/EN labels, list identity/reset values, все field kinds и rules missing/empty distinction, complete numeric/text cases, success packets/UUID order/captured board+position, first/second rejection/retained values, pending guards и прежний cancel/in-flight behavior, snapshot/prop changes. Чистые fillTemplate regression cases через публичный API; algorithms не копировать в assertions. Исходный дефект — отдельный вопрос до исправления.\n8. AST/functions/hooks/DOM/keys/async packet sequence comparison, targeted tests/types/lint/format/README, один полный CI+production build, отдельный source commit/hash, verify/manual владельцем.\n\nУточнение рецензента: description сохраняет исходный truthy fallback, пустая строка→plugin, не ?? fallback.\n\nВыполнен template-dialog-controller-views-and-fill по ответу агента-рецензента: TemplateDialog249→72, pure fill34/controller75/list31/actions36/ParamField80/types5. Сохранены truthy description (empty→plugin), выбранный DTO identity/reset, hooks/keys/options, весь async create/UUID order/captured board-position/callbacks, default dismissible и pending cancel/перевыбор/no rollback. 34 grouped AST checks; 47 связанных файлов byte-identical. До переноса 47 исходных и 33 новых public tests; после80/80 targeted,types/lint/format pass. Полный CI 735 Rust / 1245 frontend /16 workboard и build pass. Отдельный коммит fa9b5d3793e012595bf01d193a53bc93abadd7e1. Verify/manual native владельцем; агентская рецензия не подменяет native приёмку.",
@@ -2551,7 +2616,7 @@
         {
           "label": "Коммиты после каждого среза",
           "state": "pass",
-          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-f27921d2:fa9b5d3793e012595bf01d193a53bc93abadd7e1;предыдущие CharacterEditor e306c37,CharacterList4d935db,ZoneList ceacafe,PluginsView d7ba849. Хеши в карточках."
+          "note": "Правило n-98e5acbe486f в AGENTS.md. Текущий t-befd928c:5b88c6f1a9554fc926d8c8fe2073c89e090865e5;предыдущий TemplateDialog fa9b5d3. Хеши в карточках."
         },
         {
           "label": "MapView: drop и создание токенов",
@@ -2561,7 +2626,7 @@
         {
           "label": "Следующий план аудита frontend",
           "state": "pending",
-          "note": "n-3f0e5480d9fa: MapList — controller/common rename/visibility/delete commands,pure menus,toolbar/row. Сохранить hooks/import/create callbacks,remote===null only import,разные pending/captured vs fresh версии/VirtualList. План передан агенту-рецензенту; до ответа код не меняется."
+          "note": "По новому сообщению владельца сначала разобрать docs/new.md, сопоставить с текущими ADR и разнести по доске. Кандидат CompendiumCharacter изучен read-only; новый срез кода ещё не предложен/не начат. Следующий порядок зависит от нового архитектурного плана."
         },
         {
           "label": "MediaFolderView: модули и rename",
@@ -2637,10 +2702,15 @@
           "label": "Шаблоны триггеров: controller, UI и fill",
           "state": "pass",
           "note": "t-f27921d2/fa9b5d3: TemplateDialog249→72,pure fill/controller/3 UI/types.33 public до/после,80 targeted,34 grouped preservation checks/47 unchanged files. Full CI 735/1245/16 и build pass;verify/manual pending,аудит doing."
+        },
+        {
+          "label": "Список карт: controller, общие команды и UI",
+          "state": "pass",
+          "note": "t-befd928c/5b88c6f: MapList245→77,controller/common commands/pure menus/2views.25 public до/после,63 targeted,55 grouped preservation/93 unchanged. Full CI 735/1270/16 и build pass;verify/manual pending,аудит doing."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-12-01T08:44:38.456Z"
+      "updatedAt": "2026-12-01T13:04:38.392Z"
     },
     {
       "id": "t-bbf940b9",
