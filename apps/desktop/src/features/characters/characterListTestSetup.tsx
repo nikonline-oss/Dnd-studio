@@ -36,6 +36,8 @@ interface Options {
   role?: Role;
   characters?: CharacterDto[];
   node?: ReactNode;
+  snapshot?: Partial<Snapshot>;
+  ipcReply?: (cmd: string, args: unknown) => unknown;
   queryConfig?: QueryClientConfig;
   respond?: (envelope: IntentEnvelope) => unknown;
 }
@@ -67,6 +69,7 @@ export function setupCharacters(options: Options = {}) {
     combats: [],
     combatants: [],
     chat: [],
+    ...options.snapshot,
   };
   let info: CampaignInfo = { name: 'C', path: '/c', user_id: ME, role };
   let respond = options.respond ?? (() => accepted);
@@ -79,19 +82,29 @@ export function setupCharacters(options: Options = {}) {
       sent.push(envelope);
       return respond(envelope);
     }
+    const reply = options.ipcReply?.(cmd, args);
+    if (reply !== undefined) return reply;
     throw Error('unexpected command ' + cmd);
   });
   const client = new QueryClient(options.queryConfig);
-  const view = render(
-    <QueryClientProvider client={client}>
-      {options.node === undefined ? <CharacterList /> : options.node}
-    </QueryClientProvider>,
+  const element = (node: ReactNode) => (
+    <QueryClientProvider client={client}>{node}</QueryClientProvider>
   );
+  const view = render(element(options.node === undefined ? <CharacterList /> : options.node));
   return {
     ...view,
     client,
     sent,
     snapshot: () => snapshot,
+    rerenderNode: (node: ReactNode) => {
+      view.rerender(element(node));
+    },
+    replaceSnapshot: (patch: Partial<Snapshot>) => {
+      snapshot = { ...snapshot, ...patch };
+      act(() => {
+        client.setQueryData(['snapshot'], snapshot);
+      });
+    },
     respondWith: (next: (envelope: IntentEnvelope) => unknown) => {
       respond = next;
     },

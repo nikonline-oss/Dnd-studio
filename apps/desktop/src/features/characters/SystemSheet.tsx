@@ -1,3 +1,4 @@
+import { characterUpdateRequest } from './characterUpdateRequest';
 import { ItemsView } from '@/shared/items/ItemsView';
 import { CharacterActions, CharacterSheetAction } from './CharacterActions';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -129,15 +130,9 @@ export function SystemSheet({
         )}
         canEdit={canEdit}
         onChange={(next) => {
-          submit.mutate({
-            intent: {
-              kind: 'update_character',
-              id: character.id,
-              name: null,
-              sheet_json: JSON.stringify(next),
-            },
-            expectedVersion: character.version,
-          });
+          submit.mutate(
+            characterUpdateRequest(character, { name: null, sheet_json: JSON.stringify(next) }),
+          );
         }}
         onRoll={(rollId) => {
           const roll = rules.rolls.find((r) => r.id === rollId);

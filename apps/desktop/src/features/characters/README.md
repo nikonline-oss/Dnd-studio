@@ -53,3 +53,41 @@ characters.test.tsx и тремя новыми public test files. Adapter CodeMi
 Create/Compendium template semantics, shared Dialog/VirtualList/selection, sheet
 validation/actions, ядро/ACL/протокол/i18n этим срезом не меняются. Реальный drag,
 scroll и focus в native приложении проверяет владелец.
+
+## Редактор персонажа
+
+[CharacterEditor.tsx](CharacterEditor.tsx) выбирает explicit/selected id, показывает
+прежний empty hint и монтирует CharacterEntryEditor с key=character.id и inTab.
+SheetProblem сохраняет реэкспорт из wrapper для существующих callers/tests.
+
+| Модуль                                                         | Ответственность                                                                  |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| [CharacterEntryEditor.tsx](CharacterEntryEditor.tsx)           | Прежний Editor: hooks, права, users/rules, generic send, transitions и сборка UI |
+| [RawCharacterSheet.tsx](RawCharacterSheet.tsx)                 | Собственные mutation/draft/validation/save/error, key=character.version          |
+| [sheetProblem.ts](sheetProblem.ts)                             | Прежняя JSON/object/safe-integer проверка без новых правил                       |
+| [CharacterMetadata.tsx](CharacterMetadata.tsx)                 | Name/kind/status/owner DOM и прежние права/callbacks                             |
+| [CharacterSheetContent.tsx](CharacterSheetContent.tsx)         | Conditions/SystemSheet/GiveItem/raw branches и прежние keys                      |
+| [CharacterLifecycleButtons.tsx](CharacterLifecycleButtons.tsx) | Прежние filtered transitions/order/pending/callbacks                             |
+| [characterEditorTypes.ts](characterEditorTypes.ts)             | Общие sheet props и transition contract без копии DTO                            |
+| [characterUpdateRequest.ts](characterUpdateRequest.ts)         | Общий envelope rename/raw/SystemSheet: nullable name/sheet_json и version        |
+
+Три UI-модуля stateless. Editor сохраняет порядок hooks/derived permissions и свой
+submit; RawCharacterSheet сохраняет независимый submit и state. Версия сбрасывает
+raw draft/error, но не весь editor/InlineEdit; смена character.id сбрасывает весь
+editor. Raw component остаётся keyed по версии на обеих branches.
+
+Update helper берёт id/version из переданного DTO и name/sheet_json через ??null,
+сохраняя пустые строки. Trim/no-op остаётся InlineEdit, JSON validation — raw sheet,
+JSON.stringify(next) — SystemSheet. В SystemSheet изменён только onChange packet:
+parseSheet/useMemo/query key/options/resources/layout/actions/roll остаются прежними.
+SystemSheet.parseSheet не объединён с sheetProblem, поскольку у него другая policy.
+
+[CharacterEditor.state.test.tsx](CharacterEditor.state.test.tsx),
+[CharacterEditor.raw.test.tsx](CharacterEditor.raw.test.tsx) и
+[CharacterEditor.system.test.tsx](CharacterEditor.system.test.tsx) проверяют 29
+публичных сценариев до/после переноса. Вместе с прежними character/selection/sheet/
+CodeEditor тестами — 129. Общий characterListTestSetup дополнен snapshot/IPC reply
+и rerender controls, прежние defaults/describe assertions сохраняются. Проверены
+wrapper identity, роли, metadata/owner/update packets, raw validation/version
+reset, независимые pending/errors, system layouts, conditions/items/roll paths.
+Ручную/native приёмку focus и system sheet выполняет владелец.
