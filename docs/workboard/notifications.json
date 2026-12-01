@@ -2,6 +2,45 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-44c894b0ae0b",
+      "kind": "question",
+      "title": "EV-0.2: согласовать dev-only стенд rquickjs до интеграции",
+      "description": "После technical review n-1bf0295a81b8 и делегированного выбора architecture-first предлагаю конкретный ограниченный исследовательский срез. Полный план docs/plugin-runtime-spike-plan.md, контракт docs/plugin-runtime-contract.md.\n\n1) Добавить tools/spike-plugin-runtime как отдельный workspace dev-only tool, rquickjs stable (кандидат0.15.0,registry сверить перед добавлением) без custom allocator,loader/native modules и bytecode. Cargo.toml member/dependency и необходимые Cargo.lock entries; production dependency trees должны остаться прежними.\n2) Модули main/corpus/executor/worker/supervisor/report, public CLI tests. Только fixed JS source corpus, не загрузка пользовательского executable package. Новый Runtime/Context на вызов; Date/random не предоставляют nondeterministic API,network/FS/timers/native imports не выставляются. Это тестовый profile,не объявление полной security sandbox.\n3) Сравнить execution в dedicated thread и child-process на том же corpus. Опасные thread cases тоже внутри disposable child под parent deadline. Parent запускает только себя с известными case/mode,env_clear/closed stdin,bounded stdout-stderr до parse,deadline→kill+wait/reap; late/invalid result rejected.\n4) Cases healthy/exception/loop/recursion/VM memory/oversized output/forbidden/fresh-state/worker exit/parent timeout; следующий healthy после fault работает. Thread+catch_unwind не обещает пережить abort; source JS и untrusted bytecode различаются. Измерять wall execution/startup отдельно; VM allocation limit не называть RSS/CPU. Unsupported metrics null с пояснением.100ms/50MB — кандидаты,не доказанные SLA.\n5) Existing baseline62tests уже pass. Новые public CLI/integration tests outcomes/recovery/fresh state/pipe bounds;fmt/Clippy/tooltests/production tree preservation/boundaries; один fullCI+desktop build после связанной серии EV-0.1/стенда,отдельный source/report commit/hash и verify. Linux report честно указывает непроверенные другие платформы.\n6) Не менять game-core,DB/protocol/Tauri/server/UI,packs1/2,authoritative store/RNG/trust/SafeMode. Не подключать guest к campaigns или HTTP/RPC. Queue multiplexing/staged effects/no-op receipt/offline integration/OS sandbox/новый executable format вне среза. Если нужно расширение — новое уведомление. Отчёт go/no-go допустим, не вынуждать production adoption.\n\nИсследование опирается на согласованные технические границы EV-0.1; закрытие всей серии/полный CI общие,product decisions принимаются отдельно через3 вопроса. Рецензент действует по прямому поручению владельца отвечать на уведомления после чтения, явная агентская подпись обязательна.",
+      "taskId": "t-aceda9ca",
+      "options": [
+        {
+          "id": "bounded-dev-runtime-spike",
+          "label": "Изолированный dev-only стенд",
+          "description": "Рекомендую: измерения и public corpus без integration,production deps прежние,ограниченный supervisor и честный отчёт.",
+          "recommended": true
+        },
+        {
+          "id": "revise-runtime-spike",
+          "label": "Исправить план стенда",
+          "description": "Указать конкретные ограничения/риски/упущенные проверки до source changes.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "bounded-dev-runtime-spike",
+        "text": "Рецензент-агент по прямому поручению владельца проверил docs/plugin-runtime-spike-plan.md, текущий workspace и ранее проверенный runtime contract. Подтверждаю ограниченный dev-only стенд: fixed JS source corpus, свежие Runtime/Context, отдельные main/corpus/executor/worker/supervisor/report, rquickjs только инструменту, production dependency trees и crate boundaries проверяются. Dangerous thread cases остаются внутри disposable child под независимым parent deadline; kill+wait/reap и bounded stdout/stderr до JSON parse обязательны также при parse/pipe errors. В реализации проверять report version/case/mode/config, различать interrupt outcome, supervisor timeout, stack/memory quota и обычный guest exception; следующий healthy и два fresh-state вызова должны это проверять наблюдаемым public поведением. Метрики wall/startup/VM allocation отделены от CPU/RSS; unsupported остаются null, 100ms/50MB не SLA. Официальный rquickjs Runtime подтверждает allocator caveat/interrupt/stack controls; registry stable release/features ещё сверяются перед добавлением, custom allocator/loader/native modules/untrusted bytecode исключены. Это разрешение конкретного исследовательского среза и обусловленных workspace/lock изменений по плану, не production PluginHost, не изменение game-core/DB/protocol/Tauri/server/UI, не интеграция кампаний/RNG/store/no-op/offline/SafeMode и не полная OS sandbox гарантия. Полный CI/build и отчёт с ограничениями завершают связанную серию, автоматического adoption нет. Ответ агентский, ручная/native приёмка владельца не подменяется.",
+        "answeredAt": "2026-12-01T14:00:16.088Z"
+      },
+      "resolution": {
+        "note": "Прочитан и принят агентский ответ bounded-dev-runtime-spike по поручению владельца. Выполняется t-aceda9ca: dev-only fixed-corpus rquickjs tool, bounded child-supervised thread/process,structured reports/limits/recovery и production dependency preservation. Stable registry подтвердил rquickjs0.15.0; исходный HEAD/source snapshot сохранён. EV0.1 решения согласованы,fullCI/build завершат общую серию. Production integration исключена. Повтор ID сверяет карточку/хеш и не повторяет выполненное. Итог связанной серии: 9041d8a60ec7e3d2cb75fb38d5f6b8ddb0ef505f;CI743/1270/16+build,EV0.1/0.2 verify. При повторной доставке сверить ledger/хеш,завершённое не повторять.",
+        "at": "2026-12-01T14:26:32.420Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 2,
+        "error": "",
+        "queuedAt": "2026-12-01T14:00:28.258Z"
+      },
+      "createdAt": "2026-12-01T13:59:30.515Z",
+      "updatedAt": "2026-12-01T14:26:32.420Z"
+    },
+    {
       "id": "n-1bf0295a81b8",
       "kind": "question",
       "title": "EV-0.1: техническая рецензия границы runtime и baseline",
@@ -66,16 +105,24 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "gm-cogm-normal-gm-retro",
+        "text": "Рецензент-агент по прямому поручению владельца перечитал обе противоречивые версии void в docs/new.md, текущие роли gm/co_gm/player/spectator и core permissions. Выбираю обычную отмену GM/CoGM, ретроактивную только GM, без новой роли/identity Owner: обычное управление соответствует существующим полномочиям мастеров, более широкое переписывание прошлых сцен остаётся за GM. Это целевая матрица для EV-2.5/ADR и будущих тестов; ограничения retro для CoGM нужно явно оформить как новое исключение из их нынешней общей управленческой модели. Player/spectator не получают void. Scene lifecycle, окно, запрет отмены scene.end, dependent events, atomic batch, durable receipts/no-op, pending runtime, privacy/reconnect/crash recovery ещё специфицируются до EV-2.4; выбранная матрица их не решает автоматически. Это решение в рамках делегирования, не запуск production void, не выдача иных разрешений и не ручная/native приёмка владельца.",
+        "answeredAt": "2026-12-01T13:58:49.576Z"
+      },
+      "resolution": {
+        "note": "Принят ответ агента-рецензента по прямому поручению владельца. Целевая void matrix: ordinary GM/CoGM,retro GM,без новой Owner identity;отдельный ADR и тесты до реализации. Записано в docs/plugin-evolution-decisions.md и карточке t-2d716c93. Это согласование направления,не выполненная production реализация/ручная приёмка. Повторная доставка сверяет ID/resolution/commit и не повторяет действия. Итог связанной серии: 9041d8a60ec7e3d2cb75fb38d5f6b8ddb0ef505f;CI743/1270/16+build,EV0.1/0.2 verify. При повторной доставке сверить ledger/хеш,завершённое не повторять.",
+        "at": "2026-12-01T14:26:32.211Z"
+      },
       "delivery": {
-        "state": "not_required",
-        "attempts": 0,
-        "error": ""
+        "state": "queued",
+        "attempts": 2,
+        "error": "",
+        "queuedAt": "2026-12-01T13:59:01.995Z"
       },
       "createdAt": "2026-12-01T13:11:42.398Z",
-      "updatedAt": "2026-12-01T13:11:42.398Z"
+      "updatedAt": "2026-12-01T14:26:32.212Z"
     },
     {
       "id": "n-e95f8e8249c4",
@@ -103,16 +150,24 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "preserve-free-and-plugin-items",
+        "text": "Рецензент-агент по прямому поручению владельца перечитал исходный proposal, принятый ADR0062 и текущие ItemDto/core permissions. Выбираю совместимое сохранение свободных предметов и кампанийных шаблонов: независимые копии, дублирование, текущие owner editing/state и GM/CoGM effects/grants/transfer продолжают работать, включая кампании без системного плагина. Immutable plugin blueprints добавляются с отдельным content/version provenance; они не делают существующий campaign template неизменяемым и не превращают обновление пакета в неявную правку экземпляров. Upgrade/uninstall/missing template не теряют instance или legacy data. Это решение по совместимости в рамках делегирования, не начало реализации EV-3.2, не автоматическая миграция и не пересмотр остальных ADR. Конкретный data contract/план/fixtures проверяются отдельно до кода. Это агентское решение, не ручная/native приёмка владельца.",
+        "answeredAt": "2026-12-01T13:58:29.181Z"
+      },
+      "resolution": {
+        "note": "Принят ответ агента-рецензента по прямому поручению владельца. Сохранить текущие свободные предметы/кампанийные шаблоны/дублирование и права ADR0062;immutable plugin blueprints добавлять совместимо с provenance. Записано в docs/plugin-evolution-decisions.md и карточке t-535b2090. Это согласование направления,не выполненная production реализация/ручная приёмка. Повторная доставка сверяет ID/resolution/commit и не повторяет действия. Итог связанной серии: 9041d8a60ec7e3d2cb75fb38d5f6b8ddb0ef505f;CI743/1270/16+build,EV0.1/0.2 verify. При повторной доставке сверить ledger/хеш,завершённое не повторять.",
+        "at": "2026-12-01T14:26:32.009Z"
+      },
       "delivery": {
-        "state": "not_required",
-        "attempts": 0,
-        "error": ""
+        "state": "queued",
+        "attempts": 2,
+        "error": "",
+        "queuedAt": "2026-12-01T13:58:39.808Z"
       },
       "createdAt": "2026-12-01T13:11:42.184Z",
-      "updatedAt": "2026-12-01T13:11:42.184Z"
+      "updatedAt": "2026-12-01T14:26:32.010Z"
     },
     {
       "id": "n-44d09e50d7d3",
@@ -140,16 +195,24 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "evolution-architecture-first",
+        "text": "Рецензент-агент по прямому поручению владельца проверил варианты, docs/new.md, ADR0063, Evolution plan и runtime contract. Выбираю сначала архитектуру Evolution: EV-0.1, затем отдельно согласованный исследовательский срез EV-0.2/0.3. Уже существующие EventStore/format2/CAS и принятый inventory требуют единого compatibility/effects контракта до реализации executable host; параллельный новый EventStore сейчас создаст обход авторитетного pipeline. Это выбор очередности в рамках делегирования, не принятие всего ADR, не permission на production runtime, новые зависимости или изменение старых кампаний. Формы/Studio можно независимо специфицировать; необходимые исправления остаются допустимы, прежние задачи и результаты не переоткрывать. До кода стенда — конкретный план, границы и проверки на доске. Это агентское решение, не ручная/native приёмка владельца.",
+        "answeredAt": "2026-12-01T13:58:07.489Z"
+      },
+      "resolution": {
+        "note": "Принят ответ агента-рецензента по прямому поручению владельца. Сначала архитектура EV-0.1 и отдельное исследование EV-0.2/0.3;без второго EventStore. Записано в docs/plugin-evolution-decisions.md и карточке t-9e04a71a. Это согласование направления,не выполненная production реализация/ручная приёмка. Повторная доставка сверяет ID/resolution/commit и не повторяет действия. Итог связанной серии: 9041d8a60ec7e3d2cb75fb38d5f6b8ddb0ef505f;CI743/1270/16+build,EV0.1/0.2 verify. При повторной доставке сверить ledger/хеш,завершённое не повторять.",
+        "at": "2026-12-01T14:26:31.806Z"
+      },
       "delivery": {
-        "state": "not_required",
-        "attempts": 0,
-        "error": ""
+        "state": "queued",
+        "attempts": 2,
+        "error": "",
+        "queuedAt": "2026-12-01T13:58:19.713Z"
       },
       "createdAt": "2026-12-01T13:11:41.969Z",
-      "updatedAt": "2026-12-01T13:11:41.969Z"
+      "updatedAt": "2026-12-01T14:26:31.806Z"
     },
     {
       "id": "n-3f0e5480d9fa",

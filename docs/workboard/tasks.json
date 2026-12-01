@@ -744,7 +744,8 @@
         "docs/new.md",
         "docs/plugin-evolution-plan.md",
         "docs/adr/0062-items-inventory.md",
-        "crates/dnd-protocol/src/item.rs"
+        "crates/dnd-protocol/src/item.rs",
+        "docs/plugin-evolution-decisions.md"
       ],
       "checks": [
         {
@@ -769,12 +770,12 @@
         },
         {
           "label": "Открытое решение владельца",
-          "state": "pending",
-          "note": "n-e95f8e8249c4: Evolution: сохранить свободные предметы и шаблоны кампании? Ответ через уведомления; агент не выбирает новую продуктовую политику вместо владельца."
+          "state": "pass",
+          "note": "n-e95f8e8249c4: применён делегированный ответ агента preserve-free-and-plugin-items. Сохранить текущие свободные предметы/кампанийные шаблоны/дублирование и права ADR0062;immutable plugin blueprints добавлять совместимо с provenance. Снято самостоятельное root-ограничение «только ручной ответ» после напоминания владельца. Source implementation остаётся отдельным согласованным срезом."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.123Z",
-      "updatedAt": "2026-12-01T13:12:40.728Z"
+      "updatedAt": "2026-12-01T14:00:41.529Z"
     },
     {
       "id": "t-4328765b",
@@ -864,7 +865,8 @@
       "kind": "task",
       "files": [
         "docs/new.md",
-        "docs/plugin-evolution-plan.md"
+        "docs/plugin-evolution-plan.md",
+        "docs/plugin-evolution-decisions.md"
       ],
       "checks": [
         {
@@ -889,12 +891,12 @@
         },
         {
           "label": "Открытое решение владельца",
-          "state": "pending",
-          "note": "n-e47229cfab58: Evolution: кто вправе отменять события и делать retroactive void? Ответ через уведомления; агент не выбирает новую продуктовую политику вместо владельца."
+          "state": "pass",
+          "note": "n-e47229cfab58: применён делегированный ответ агента gm-cogm-normal-gm-retro. Целевая void matrix: ordinary GM/CoGM,retro GM,без новой Owner identity;отдельный ADR и тесты до реализации. Снято самостоятельное root-ограничение «только ручной ответ» после напоминания владельца. Source implementation остаётся отдельным согласованным срезом."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.084Z",
-      "updatedAt": "2026-12-01T13:12:40.750Z"
+      "updatedAt": "2026-12-01T14:00:41.773Z"
     },
     {
       "id": "t-9ed0db9b",
@@ -1305,46 +1307,91 @@
     {
       "id": "t-aceda9ca",
       "title": "[EV-0.2] Исследовать runtime и границу чистого ядра",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСравнить rquickjs host вне чистого apply, thread/process и локальный/серверный execution model. Развести TS authoring/JS runtime, server.ts/client.ts/triggers и authoritative staged effects. Исследовательский прототип не подключать к production до отдельного плана. Определить переносимость, mpsc backpressure/cancel/restart и доступность runtime без Tauri.\n\nПриёмка:\nОтчёт/ADR со схемой local+session-server, проверяемыми guarantees, измеренными затратами и решением go/no-go. 100ms/50MB — измеряемые кандидаты, не взятые на веру константы.\n\nЗависимости: EV-0.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; родитель=t-1dcfc70d.",
-      "column": "backlog",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСравнить rquickjs host вне чистого apply, thread/process и локальный/серверный execution model. Развести TS authoring/JS runtime, server.ts/client.ts/triggers и authoritative staged effects. Исследовательский прототип не подключать к production до отдельного плана. Определить переносимость, mpsc backpressure/cancel/restart и доступность runtime без Tauri.\n\nПриёмка:\nОтчёт/ADR со схемой local+session-server, проверяемыми guarantees, измеренными затратами и решением go/no-go. 100ms/50MB — измеряемые кандидаты, не взятые на веру константы.\n\nЗависимости: EV-0.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; родитель=t-1dcfc70d.\n\nСогласованный dev-only стенд n-44c894b0ae0b выполнен:9041d8a60ec7e3d2cb75fb38d5f6b8ddb0ef505f. rquickjs0.15/std толькоtool;6 source modules/CLI/8 integration tests,16 fixedcases вprocess/thread под disposable child. Fresh VM,wall interrupt/VM alloc-stack/output caps,kill+wait/reaping и report identity/config. Same-parent recovery после15 предыдущих сценариев доказан для обоих режимов.52 observations/честные wall+sampled VM metrics,CPU/RSS null,report docs/plugin-runtime-spike-report.md.967 production source/CI files иdesktop/server normal tree identical,697 старых lock entries сохранены. FullCI 743Rust/1270frontend/16workboard+build pass.3 делегированных решения применены иledger сохранён. Verify/manual владельцем;это не production PluginHost/OS sandbox/Windows/macOS acceptance.",
+      "column": "verify",
       "priority": "normal",
       "kind": "task",
       "files": [
-        "docs/new.md",
-        "docs/plugin-evolution-plan.md",
-        "crates/dnd-game-core/src/lib.rs",
-        "crates/dnd-db/src/engine.rs"
+        "Cargo.toml",
+        "Cargo.lock",
+        "tools/spike-plugin-runtime/Cargo.toml",
+        "tools/spike-plugin-runtime/README.md",
+        "tools/spike-plugin-runtime/src/main.rs",
+        "tools/spike-plugin-runtime/src/corpus.rs",
+        "tools/spike-plugin-runtime/src/executor.rs",
+        "tools/spike-plugin-runtime/src/worker.rs",
+        "tools/spike-plugin-runtime/src/supervisor.rs",
+        "tools/spike-plugin-runtime/src/report.rs",
+        "tools/spike-plugin-runtime/tests/cli.rs",
+        "docs/plugin-runtime-spike-plan.md",
+        "docs/plugin-runtime-spike-report.md",
+        "docs/plugin-evolution-decisions.md"
       ],
       "checks": [
         {
           "label": "План, решение и baseline",
-          "state": "pending",
-          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+          "state": "pass",
+          "note": "Техническая база n-1bf0295a81b8,3 делегированных выбора иstand plan n-44c894b0ae0b прочитаны/resolved.62 legacy tests доstand;production source/trees/old lock checked. Владелец поручил отвечать агенту,самостоятельный root-only барьер снят."
         },
         {
           "label": "Результат и public сценарии",
-          "state": "pending",
-          "note": "Отчёт/ADR со схемой local+session-server, проверяемыми guarantees, измеренными затратами и решением go/no-go. 100ms/50MB — измеряемые кандидаты, не взятые на веру константы."
+          "state": "pass",
+          "note": "Report/corpus/failure/recovery готовы;8 CLI tests,32 mode/corpus outcomes,20healthy measurements. Linux debug,CPU/RSS unsupported=null;production integration no-go до следующих контрактов."
         },
         {
           "label": "Проверки среза",
-          "state": "pending",
-          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+          "state": "pass",
+          "note": "Один fullCI+build общей серии exit0:743Rust/1270frontend/16workboard;fmt/Clippy/boundaries/bindings/format/lint/types pass. Targeted8CLI tests+62legacy baseline,161 local links/JSON/graph/diff checks. Logs /tmp/dnd-runtime-spike-full-ci.log и /tmp/dnd-runtime-spike-build.log."
         },
         {
           "label": "Коммит и ручная приёмка",
           "state": "pending",
           "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Конкретный план стенда",
+          "state": "pass",
+          "note": "n-44c894b0ae0b: агент по поручению владельца подтвердил bounded-dev-runtime-spike. Read report identity/config,distinct error categories,healthy recovery;dev-only workspace/lock,production untouched. EV0.1 технические/compatibility choices согласованы,fullCI общий в конце серии."
+        },
+        {
+          "label": "Public corpus и целевые проверки",
+          "state": "pass",
+          "note": "8 CLI integration tests pass:32 mode/corpus outcomes,distinct failure categories,healthy recovery в том же parent после faults,2fresh realms,wire identity/config validation,unknown input. cargo fmt и Clippy all-targets -D warnings pass. Первые performance/stack-message/serde/recovery замечания исправлены до полного CI."
+        },
+        {
+          "label": "Сохранение production и lockfile",
+          "state": "pass",
+          "note": "967 apps/crates/CI tracked files git-object identical к baseline;desktop/server normal tree byte-identical. Все697 прежних lock packages без изменений;добавлены только tool+rquickjs/core/sys/relative-path. Root Cargo толькоmember/dependency. /tmp/validate-runtime-spike.py."
+        },
+        {
+          "label": "Измерения и честные ограничения",
+          "state": "pass",
+          "note": "Linux debug52 observations:32 fixed corpus+20healthy;report docs/plugin-runtime-spike-report.md. wall setup/eval/drop/launch/thread setup раздельно,post-eval VM sample;CPU/RSS null. Both modes child-supervised. Performance intrinsic не подключён,custom Eval/JSON. Go для проектирования,production no-go;OS sandbox/другие платформы не проверены."
+        },
+        {
+          "label": "Финальная рецензия исходников",
+          "state": "pass",
+          "note": "Агент read-only проверил cleanup/pipe caps/overflow race/identity/config/freshstate/recovery/metrics.2 реальных замечания исправлены,новых блокеров по fixed-corpus scope нет. Тесты root,не агент;это не native приёмка."
+        },
+        {
+          "label": "Полный CI и production build",
+          "state": "pass",
+          "note": "743Rust/1270frontend(143files)/16workboard+production build pass. /tmp/dnd-runtime-spike-full-ci.log и /tmp/dnd-runtime-spike-build.log;предыдущий chunks warning. 8 новых Rust integration tests прошли вместе сworkspace. Native не запускался."
+        },
+        {
+          "label": "Отдельный коммит среза",
+          "state": "pass",
+          "note": "9041d8a60ec7e3d2cb75fb38d5f6b8ddb0ef505f — Add isolated runtime spike and apply Evolution decisions;19 source/manifest/lock/docs/rules files. LEFTHOOK=0 послеchecks по lefthook.yml,автор/signing не переопределены,push не выполнялся. Доска отдельнымmetadata commit."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.921Z",
-      "updatedAt": "2026-12-01T13:10:40.464Z"
+      "updatedAt": "2026-12-01T14:26:31.505Z"
     },
     {
       "id": "t-9e04a71a",
       "title": "[EV-0.1] Согласовать ADR, совместимость и этапы Evolution",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nПревратить проект ADR-0063 и матрицу docs/plugin-evolution-plan.md в согласованные решения. Явно сравнить с CLAUDE §9, ADR0001/0023/0049/0050/0051/0052/0054/0062. Определить приоритет относительно MVP/аудита, package/API versions, сохранение свободного инвентаря, план миграции и границы следующих ADR. 0062 не переиспользовать; существующий format2 не переопределять.\n\nПриёмка:\nВсе открытые вопросы имеют ответ/явный deferred scope; действующие нормы и предлагаемые замены различимы. Обновлены ссылки plugin-format/protocol/roadmap, UI/Studio specs; baseline старых пакетов/кампаний определён. ADR не имеет статуса «Принято» до решения.\n\nЗависимости: нет; исследование/согласование без нового production кода. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: входная задача; родитель=t-1dcfc70d.",
-      "column": "doing",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nПревратить проект ADR-0063 и матрицу docs/plugin-evolution-plan.md в согласованные решения. Явно сравнить с CLAUDE §9, ADR0001/0023/0049/0050/0051/0052/0054/0062. Определить приоритет относительно MVP/аудита, package/API versions, сохранение свободного инвентаря, план миграции и границы следующих ADR. 0062 не переиспользовать; существующий format2 не переопределять.\n\nПриёмка:\nВсе открытые вопросы имеют ответ/явный deferred scope; действующие нормы и предлагаемые замены различимы. Обновлены ссылки plugin-format/protocol/roadmap, UI/Studio specs; baseline старых пакетов/кампаний определён. ADR не имеет статуса «Принято» до решения.\n\nЗависимости: нет; исследование/согласование без нового production кода. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: входная задача; родитель=t-1dcfc70d.\n\nТехническая и совместимостная база согласована делегированными ответами;ledger docs/plugin-evolution-decisions.md. Конкретный отдельный стенд завершён иобщий CI серии прошёл. 9041d8a60ec7e3d2cb75fb38d5f6b8ddb0ef505f. Новые executable format/API,transactional SDK/no-op/RNG/offline/SafeMode иproduction activation явно отложены в EV-*;ADR0063 целиком proposed,исследовательский report не подменяет native приёмку.",
+      "column": "verify",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1355,23 +1402,24 @@
         "docs/plugin-format.md",
         "docs/protocol.md",
         "docs/roadmap.md",
-        "docs/plugin-runtime-contract.md"
+        "docs/plugin-runtime-contract.md",
+        "docs/plugin-evolution-decisions.md"
       ],
       "checks": [
         {
           "label": "План, решение и baseline",
-          "state": "pending",
-          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+          "state": "pass",
+          "note": "Техническая база n-1bf0295a81b8,3 делегированных выбора иstand plan n-44c894b0ae0b прочитаны/resolved.62 legacy tests доstand;production source/trees/old lock checked. Владелец поручил отвечать агенту,самостоятельный root-only барьер снят."
         },
         {
           "label": "Результат и public сценарии",
-          "state": "pending",
-          "note": "Все открытые вопросы имеют ответ/явный deferred scope; действующие нормы и предлагаемые замены различимы. Обновлены ссылки plugin-format/protocol/roadmap, UI/Studio specs; baseline старых пакетов/кампаний определён. ADR не имеет статуса «Принято» до решения."
+          "state": "pass",
+          "note": "Current/proposed контракты различены;legacy format/hash preserved,inventory/void/priority решения применены,точные будущие API/version/activation explicitly deferred вследующие EV задачи. Technical contract иstand report reviewed."
         },
         {
           "label": "Проверки среза",
-          "state": "pending",
-          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+          "state": "pass",
+          "note": "Один fullCI+build общей серии exit0:743Rust/1270frontend/16workboard;fmt/Clippy/boundaries/bindings/format/lint/types pass. Targeted8CLI tests+62legacy baseline,161 local links/JSON/graph/diff checks. Logs /tmp/dnd-runtime-spike-full-ci.log и /tmp/dnd-runtime-spike-build.log."
         },
         {
           "label": "Коммит и ручная приёмка",
@@ -1380,8 +1428,8 @@
         },
         {
           "label": "Открытое решение владельца",
-          "state": "pending",
-          "note": "n-44d09e50d7d3: Evolution: с чего продолжить после разбора нового документа? Ответ через уведомления; агент не выбирает новую продуктовую политику вместо владельца."
+          "state": "pass",
+          "note": "n-44d09e50d7d3: применён делегированный ответ агента evolution-architecture-first. Сначала архитектура EV-0.1 и отдельное исследование EV-0.2/0.3;без второго EventStore. Снято самостоятельное root-ограничение «только ручной ответ» после напоминания владельца. Source implementation остаётся отдельным согласованным срезом."
         },
         {
           "label": "Продолжение по запросу владельца",
@@ -1405,23 +1453,38 @@
         },
         {
           "label": "Полный CI связанной серии",
-          "state": "pending",
-          "note": "EV-0.1 продолжается: открытые owner choices и будущий отдельный план исследования. Эта правка — промежуточные docs/board без production code. По AGENTS.md один full CI+build после завершения связанной серии;этот результат не назван полным CI нового runtime. Последняя база831ba5c:735Rust/1270frontend/16workboard+build pass."
+          "state": "pass",
+          "note": "Серия EV0.1+stand завершена однимfullCI+build:743/1270/16,exit0. 9041d8a60ec7e3d2cb75fb38d5f6b8ddb0ef505f. ПолныйADR0063 всё ещё proposed доfollowup contract/security decisions;metadata commit не требует повторногоCI."
         },
         {
           "label": "Промежуточный коммит технической подготовки",
           "state": "pass",
           "note": "defff89a86b176d821df9657b3a971861e6a65d7 — Define executable plugin runtime boundaries and baseline;3 docs files. 62 targeted baseline tests/docs checks pass. Task остаётся doing,полный CI после завершения серии. LEFTHOOK=0 по lefthook.yml,автор/signing не переопределены,push не выполнялся."
+        },
+        {
+          "label": "Направления, совместимость и отложенные контракты",
+          "state": "pass",
+          "note": "3 делегированных ответа приняты/resolved,ledger docs/plugin-evolution-decisions.md. База runtime reviewed n-1bf0295a81b8. Legacy format1/2/hash неизменны;новый executable format/API явно deferred EV1.5 после исследования. No-op receipts/RNG/Safe Mode/offline/effects — будущие implementation slices. ADR0063 целиком ещё proposed."
+        },
+        {
+          "label": "Отдельный коммит среза",
+          "state": "pass",
+          "note": "9041d8a60ec7e3d2cb75fb38d5f6b8ddb0ef505f — Add isolated runtime spike and apply Evolution decisions;19 source/manifest/lock/docs/rules files. LEFTHOOK=0 послеchecks по lefthook.yml,автор/signing не переопределены,push не выполнялся. Доска отдельнымmetadata commit."
+        },
+        {
+          "label": "Ручная проверка архитектурной базы",
+          "state": "pending",
+          "note": "Владелец:прочитать решения/contract/report,проверить границы/deferred scope. Агентские решения не являются native приёмкой;done ставит проверивший."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.904Z",
-      "updatedAt": "2026-12-01T13:44:41.374Z"
+      "updatedAt": "2026-12-01T14:26:31.546Z"
     },
     {
       "id": "t-1dcfc70d",
       "title": "DndStudio Evolution: гибридные плагины, журнал и Studio",
       "description": "Новая программа по docs/new.md. Это backlog после разбора, не принятие всех противоречивых решений и не начало PluginHost/EventStore. Единый план docs/plugin-evolution-plan.md, проект ADR0063, UI/Studio specs и dependency table. Перед кодом согласовать EV-0.*, inventory compatibility, void rights и приоритет относительно MVP. Подзадачи EV-* сохраняют 17 финальных T-задач и требования предыдущих версий без дублей.",
-      "column": "backlog",
+      "column": "doing",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1434,8 +1497,8 @@
       "checks": [
         {
           "label": "Архитектурные решения и очередность",
-          "state": "pending",
-          "note": "Ответы через уведомления, затем завершить EV-0.*; текущие принятые ADR до этого сохраняют силу."
+          "state": "pass",
+          "note": "3 ответа агента по поручению владельца применены:architecture-first/preserve-free-and-plugin-items/gm-cogm-normal-gm-retro. Ledger docs/plugin-evolution-decisions.md. Перед новым кодом отдельный конкретный план;исследование не подменяет production integration/native acceptance."
         },
         {
           "label": "Вертикальные срезы EV-*",
@@ -1460,11 +1523,11 @@
         {
           "label": "Техническая подготовка EV-0.1",
           "state": "pass",
-          "note": "defff89a86b176d821df9657b3a971861e6a65d7;technical contract и reviewed baseline готовы для отдельного плана исследования.62 existing tests pass. EV-0.1 doing;implementation tasks backlog,inventory/void/priority pending. Это не готовность runtime."
+          "note": "9041d8a60ec7e3d2cb75fb38d5f6b8ddb0ef505f: EV0.1 verify,конкретный standEV0.2 verify,общий CI743/1270/16+build. Направления/compatibility иreport согласованы;production activation иsecurity model остаются отдельными задачами."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.884Z",
-      "updatedAt": "2026-12-01T13:44:41.415Z"
+      "updatedAt": "2026-12-01T14:26:31.597Z"
     },
     {
       "id": "t-befd928c",
@@ -4182,10 +4245,15 @@
           "label": "Evolution: техническая подготовка runtime",
           "state": "pass",
           "note": "t-9e04a71a/defff89: конкретный runtime contract/review n-1bf0295a81b8 resolved,62 legacy tests,138 links/graph/docs checks. Найдены constraints RNG/no-op receipt/SafeMode/offline/VM state;зафиксированы в EV cards. Промежуточный результат,EV-0.1 doing;3 owner questions pending,production код не меняется."
+        },
+        {
+          "label": "Evolution: runtime research и применение решений",
+          "state": "pass",
+          "note": "EV0.1/EV0.2 verify,9041d8a;3 выбора делегированному агенту применены,stand16cases/8tests+report.967 unchanged/697 old lock preserved,fullCI743/1270/16+build. Audit doing;EV0.3 security model следующий отдельный срез."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-12-01T13:44:41.399Z"
+      "updatedAt": "2026-12-01T14:26:31.561Z"
     },
     {
       "id": "t-bbf940b9",
