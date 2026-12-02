@@ -2,6 +2,45 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-2fc26f7308a8",
+      "kind": "question",
+      "title": "EV: ограничить чтение каталога/пакетов и переиспользовать bounded body",
+      "description": "После EV0.3/3730bbb предлагаю первый code slice по IO02 security gate. Прочитаны dnd-net catalog/http/error/lib,tests catalog/client,PackageLimits/CatalogEntry::verify_package иcrate deps. Сейчас CatalogClient::get использует response.bytes() иcache tokio::fs::read до проверки;HttpClient::plugin_package уже содержит отдельный bounded chunk loop. Общий error parser checked иasset/export пути имеют свои правила ивэтотсрезне входят.\n\nКонкретный план:\n1) crate-private bounded_body.rs: read_response(response,max_bytes,oversized_error) проверяет content_length как ранний отказ,затем накапливаетchunk() только пока фактический cumulative размер не превышаетcap. Нетpreallocation по недоверенномуheader. Transport errors сохраняются. Общая операция reused CatalogClient иHttpClient.plugin_package;HTTP status/error parsing иhash/signature остаются caller policy.\n2) CatalogLimits (u64 index/signature/package) иявный with_limits builder;CatalogClient::new по-прежнемуработает сdefault. Default index16MiB (какPackageLimits.max_json_bytes),signature4KiB (128hex+trim),package256MiB (PackageLimits.DEFAULT). КонфигурируемыйRust caller можетосознанно изменитьcap;loaderпо-прежнему независимо ограничивает package. Oversizecatalog→существующийPluginError::TooLarge/too_large,без новыхNetError/IPC/i18n contracts. Index verify-before-parse/порядокfetch index→sig остаются.\n3) Cache читать черезодинopened File,metadata advisory иtake(limit+1) bounded read,неполный/oversized/readerror→cache miss→network fallback. Нет доверия толькоmetadata,путь/hash имени/порядокverify/cache-hit/no-network/последующий replace сохр. Invalid/oversizeddownload не пишетfinal/partial;старый файлнеудаляетсядопроверки. Concurrency policy .partial иатомарность rename безперепроектирования.\n4) HttpClient.plugin_package переносит лишьсуществующийуспешныйbodylimitloop вобщийhelper с прежним256MiB/message/Protocol error;hashvalidationдоrequest ипослебоди,checkedstatus,timeout/token/URL неизменны. General checkederror body,asset/export/WS,packageformat/grant/activation/deps не менять. Это bounded retained body bytes,не полныйRSS/transport-buffer/общийnetwork-security proof.\n5) Сначала baseline существующих dnd-netcatalog/client tests,затем publicHTTP tests среальнымTCP endpoint:declaredoversizeбезbody→раннийотказ;chunked/безlength/empty/exactcap/cap+1 дляindex/sig/package;correctsignedsmallpasses,tamper/wrongkey прежние;oversizedcachemiss+verifiedreplacement/invaliddownloadkeepsoldcache;404/bodytransportbreakerrorsemantics;HttpClientpluginhash/success/headercap. Применить small customcaps дляпроверок без256MiB allocations. Fixture/helpers изстарогосerver+signer вынести tests/common/catalog.rs,старыеassertionsсохранить. Никакихtests алгоритма самогоhelper.\n6) README / IO02 evidence update,catalog/headercaps/error/config docs;targeted tests/fmt/Clippy/boundaries,одинfullCI+buildсреза,отдельныйcommit/hashвподкарточкеverify,EV1.5 целикомнеобъявлятьвыполненным. Еслиагентподтвердит,создатьоднуточнуюподкарточку сетевогоисправления сparent EV1.5 (беззамены34EV задач).\n\nРазмер/совместимость/errorcap policy здесьвыбираютсяявно,исходныйsecuritygapнеисправляетсяподвидомчистогопереноса. Агент по поручениювладельца читает ивыбираетвариант;nativeприёмка отдельно.",
+      "taskId": "t-4a17f802",
+      "options": [
+        {
+          "id": "bounded-catalog-and-shared-body",
+          "label": "Лимиты и общий bounded reader",
+          "description": "Рекомендую:защититьcatalog network/cache иreuseсуществующийуспешныйpackagebodyloop,сохранивcallererrors/hash/status. ЦелевыеTCP publictests,малые customcaps,остальнойHTTPвнесреза.",
+          "recommended": true
+        },
+        {
+          "id": "revise-catalog-bounds-plan",
+          "label": "Уточнить границы/лимиты",
+          "description": "Указатьконкретныериски API/caps/errorsemantics/reuse/testsдоcode;исходникпоканеменяется.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "bounded-catalog-and-shared-body",
+        "text": "Рецензент-агент по прямому поручению владельца проверил уведомление и текущие dnd-net catalog/http/error/lib/Cargo/tests client+catalog, PackageLimits и PluginError/CatalogEntry verification. Подтверждаю конкретный сетевой срез: общий crate-private reader только successful response body, caller сохраняет status/error/timeout/token/URL/hash/signature policy. Default index16MiB и package256MiB согласованы с PackageLimits, signature4KiB достаточно для128hex+trim; CatalogLimits/with_limits явно делает новую cap policy конфигурируемой в Rust без IPC/i18n/NetError изменений. Фактический cumulative размер проверяется до extend, content_length только ранний отказ, без header preallocation; Transport остаётся Transport. Cache один opened handle и bounded limit+1 read, oversized/corrupt/read-error→network fallback, successful verification до final/partial write; прежняя .partial/rename concurrency policy не перепроектируется. В реализации не допустить overflow limit+1/u64↔usize/cumulative arithmetic, явно определить нулевой cap как0байт, использовать малые customcaps и реальные TCP exact/cap+1/chunked/no-length/truncated/header-only/404 scenarios. HttpClient.plugin_package сохраняет256MiB, прежний Protocol message и hash checking до request/после body; общие checked error bodies/assets/export/WS вне среза. Existing public assertions при выносе helpers сохраняются; invalid/oversized network не портит предыдущий cache. Это bounded retained bytes, не RSS/transport-buffer/общий network-security proof. Разрешаю одну точную подкарточку и реализацию/документацию/проверки по этому плану, не закрытие всего EV1.5, executable activation/grants/форматы/deps и не ручную/native приёмку владельца.",
+        "answeredAt": "2026-12-02T07:13:03.943Z"
+      },
+      "resolution": {
+        "note": "Прочитан и принят агентский ответ bounded-catalog-and-shared-body. Выполняется t-1e0b42c8 как отдельный подсрез EV1.5:bounded successful HTTP body reader,network/cache caps,caller status/errors/hash/signatures иoldassertions preserved;безостальногоHTTP/форматов/deps/activation. Baseline9tests pass,snapshotHEAD сохранён. ПолныйCI/build/commit/hash/verify после завершения. Повтор ID сверяет карточку/хеш,завершённое не повторяет. Итог ee9d27048e9dc1071dd6c66d62ac9c65006077b2:t-1e0b42c8 verify,31targeted,CI765/1270/16+build. Повтор ID сверяет карточку/хеш и не повторяет выполненное;EV1.5 целиком не закрыта.",
+        "at": "2026-12-02T07:39:32.655Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 2,
+        "error": "",
+        "queuedAt": "2026-12-02T07:13:19.402Z"
+      },
+      "createdAt": "2026-12-02T07:11:35.236Z",
+      "updatedAt": "2026-12-02T07:39:32.656Z"
+    },
+    {
       "id": "n-c24c7304fa55",
       "kind": "question",
       "title": "EV-0.3: модель изоляции, capabilities и fail-closed",

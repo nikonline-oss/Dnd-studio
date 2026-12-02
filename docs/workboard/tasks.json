@@ -2,6 +2,76 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-1e0b42c8",
+      "title": "[EV-1.5a] Лимиты каталога и общий bounded HTTP body",
+      "description": "Подсрез EV-1.5 t-4a17f802 поn-2fc26f7308a8. Агент по поручению владельца подтвердил конкретное исправление memory/IO02 gap,не весь executable format.\n\nПосле EV0.3/3730bbb предлагаю первый code slice по IO02 security gate. Прочитаны dnd-net catalog/http/error/lib,tests catalog/client,PackageLimits/CatalogEntry::verify_package иcrate deps. Сейчас CatalogClient::get использует response.bytes() иcache tokio::fs::read до проверки;HttpClient::plugin_package уже содержит отдельный bounded chunk loop. Общий error parser checked иasset/export пути имеют свои правила ивэтотсрезне входят.\n\nКонкретный план:\n1) crate-private bounded_body.rs: read_response(response,max_bytes,oversized_error) проверяет content_length как ранний отказ,затем накапливаетchunk() только пока фактический cumulative размер не превышаетcap. Нетpreallocation по недоверенномуheader. Transport errors сохраняются. Общая операция reused CatalogClient иHttpClient.plugin_package;HTTP status/error parsing иhash/signature остаются caller policy.\n2) CatalogLimits (u64 index/signature/package) иявный with_limits builder;CatalogClient::new по-прежнемуработает сdefault. Default index16MiB (какPackageLimits.max_json_bytes),signature4KiB (128hex+trim),package256MiB (PackageLimits.DEFAULT). КонфигурируемыйRust caller можетосознанно изменитьcap;loaderпо-прежнему независимо ограничивает package. Oversizecatalog→существующийPluginError::TooLarge/too_large,без новыхNetError/IPC/i18n contracts. Index verify-before-parse/порядокfetch index→sig остаются.\n3) Cache читать черезодинopened File,metadata advisory иtake(limit+1) bounded read,неполный/oversized/readerror→cache miss→network fallback. Нет доверия толькоmetadata,путь/hash имени/порядокverify/cache-hit/no-network/последующий replace сохр. Invalid/oversizeddownload не пишетfinal/partial;старый файлнеудаляетсядопроверки. Concurrency policy .partial иатомарность rename безперепроектирования.\n4) HttpClient.plugin_package переносит лишьсуществующийуспешныйbodylimitloop вобщийhelper с прежним256MiB/message/Protocol error;hashvalidationдоrequest ипослебоди,checkedstatus,timeout/token/URL неизменны. General checkederror body,asset/export/WS,packageformat/grant/activation/deps не менять. Это bounded retained body bytes,не полныйRSS/transport-buffer/общийnetwork-security proof.\n5) Сначала baseline существующих dnd-netcatalog/client tests,затем publicHTTP tests среальнымTCP endpoint:declaredoversizeбезbody→раннийотказ;chunked/безlength/empty/exactcap/cap+1 дляindex/sig/package;correctsignedsmallpasses,tamper/wrongkey прежние;oversizedcachemiss+verifiedreplacement/invaliddownloadkeepsoldcache;404/bodytransportbreakerrorsemantics;HttpClientpluginhash/success/headercap. Применить small customcaps дляпроверок без256MiB allocations. Fixture/helpers изстарогосerver+signer вынести tests/common/catalog.rs,старыеassertionsсохранить. Никакихtests алгоритма самогоhelper.\n6) README / IO02 evidence update,catalog/headercaps/error/config docs;targeted tests/fmt/Clippy/boundaries,одинfullCI+buildсреза,отдельныйcommit/hashвподкарточкеverify,EV1.5 целикомнеобъявлятьвыполненным. Еслиагентподтвердит,создатьоднуточнуюподкарточку сетевогоисправления сparent EV1.5 (беззамены34EV задач).\n\nРазмер/совместимость/errorcap policy здесьвыбираютсяявно,исходныйsecuritygapнеисправляетсяподвидомчистогопереноса. Агент по поручениювладельца читает ивыбираетвариант;nativeприёмка отдельно.\n\nСогласованный bounded IO02 подсрез выполнен:ee9d27048e9dc1071dd6c66d62ac9c65006077b2. Общий successful-response reader используется catalog/session package;retained bytes проверяются доextend,header толькоранний отказ. CatalogLimits defaults16MiB/4KiB/256MiB иwith_limits,zero/u64MAX safe. Cache одинopenedhandle/metadata+boundedread,miss/fallback иverify доwrites,старыйcache приошибкецел. Callererrors/hash/status/token/URL/timeout сохранены.9existing+22new=31targeted TCP/cache tests;oldassertionsidentical,9relatedfiles unchanged,HTTPpolicy tokenreview,agent finalreview. FullCI765Rust/1270frontend/16workboard+build.16source/test/docs files,182links/graph/JSON/diffchecks. Generalcheckederror bodies/assets/export/WS,общийRSS/transport не входят. EV1.5 целикомостаётсявработе,childverify/nativereview владельцем.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "bug",
+      "files": [
+        "crates/dnd-net/src/bounded_body.rs",
+        "crates/dnd-net/src/catalog.rs",
+        "crates/dnd-net/src/http.rs",
+        "crates/dnd-net/src/lib.rs",
+        "crates/dnd-net/README.md",
+        "crates/dnd-net/tests/catalog.rs",
+        "crates/dnd-net/tests/catalog_limits.rs",
+        "crates/dnd-net/tests/catalog_cache_limits.rs",
+        "crates/dnd-net/tests/plugin_download.rs",
+        "crates/dnd-net/tests/common/mod.rs",
+        "crates/dnd-net/tests/common/catalog.rs",
+        "crates/dnd-net/tests/common/http.rs",
+        "crates/dnd-net/tests/common/catalog_fixture.rs",
+        "docs/plugin-runtime-security.md",
+        "docs/plugin-runtime-security-cases.md",
+        "docs/plugin-evolution-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "План и baseline",
+          "state": "pass",
+          "note": "n-2fc26f7308a8:bounded-catalog-and-shared-body,агентская рецензия принята. 9 existing catalog/client tests pass;новое oversize поведение явно согласовано."
+        },
+        {
+          "label": "Ручная проверка каталога",
+          "state": "pending",
+          "note": "Владелец:обычная загрузка index/package/cache,понятный отказ превышения. Native приёмка отдельно;EV1.5 целиком не закрывается."
+        },
+        {
+          "label": "Public HTTP/cache scenarios",
+          "state": "pass",
+          "note": "31 targeted tests:9 existing +22 new (12 catalog transfer/4 cache/6 session package). Реальный TCP:header-only early refusal,exact/cap+1/chunked/no-length,zero/u64MAX,raw signature beforetrim,truncation/status/hash,cache fallback/preservation/verified replace. Tiny caps/fixtures,без256MiB allocations. /tmp/dnd-catalog-bounds-targeted.log."
+        },
+        {
+          "label": "Модульность и сохранение caller policies",
+          "state": "pass",
+          "note": "Общий bounded_body reused2 successful transfer paths. Старые catalog assertion bodies byte-identical;HttpClient.package token comparison послетолькопереносаbodyloop совпал,остальнойhttp.rs byte-identical.9 related baseline files preserved,Cargo/lock/IPC/otherfeatures не менялись. /tmp/review-catalog-bounds.py. Read-only agent review безблокеров."
+        },
+        {
+          "label": "Целевые format/Clippy/docs checks",
+          "state": "pass",
+          "note": "cargo fmt иClippy dnd-net --all-targets -D warnings pass. README/error/config/scope иIO02 evidence уточнены;фикстуры HTTP/catalog разделены,assertions прежние. JSON/IDs/files/EVgraph/docslinks/diffcheck pass;полныйCI идёт."
+        },
+        {
+          "label": "Полный CI и production build",
+          "state": "pass",
+          "note": "ОдинfullCI+build exit0:765Rust/1270frontend(143files)/16workboard;fmt/Clippy/boundaries/bindings/format/lint/types pass. Targeted31. /tmp/dnd-catalog-bounds-full-ci.log и /tmp/dnd-catalog-bounds-build.log. Native UI не запускался;oldchunks warning сохраняется."
+        },
+        {
+          "label": "Отдельный коммит среза",
+          "state": "pass",
+          "note": "ee9d27048e9dc1071dd6c66d62ac9c65006077b2 — Bound catalog transfers and reuse successful response reader;16 source/test/docs files. Проверки завершены доcommit,LEFTHOOK=0 поlefthook.yml,автор/signing не переопределены,push не выполнялся. Доска отдельнымmetadata commit."
+        },
+        {
+          "label": "README и данные доски",
+          "state": "pass",
+          "note": "README:current dependencies,limits/config/zero/overflow,caching/verification/errors иscope exclusions. IO02 evidence явноpartial,остальныегранты/OS не реализованы. Prettier,182links/IDs/files/EVgraph/25caseIDs иdiffcheck pass. /tmp/validate-catalog-bounds.mjs."
+        }
+      ],
+      "createdAt": "2026-12-02T07:15:50.224Z",
+      "updatedAt": "2026-12-02T07:39:32.351Z"
+    },
+    {
       "id": "t-2ccf259e",
       "title": "[EV-PLAN] Разбор нового документа и задачи Evolution",
       "description": "По прямому запросу владельца прочитать docs/new.md, сопоставить с проектом и распределить требования по задачам/доске. Полный текст прочитан; повторные версии сведены. Созданы parent t-1dcfc70d и34 EV backlog tasks с зависимостями/критериями. Предложенные ADR/UI/Studio/Import-future не являются принятыми решениями. Три продуктовых вопроса — владельцу; новая production реализация не начата. Эта карточка относится только к разбору/документации/доске.\n\nРазобран docs/new.md;34 задачи EV-*+parent t-1dcfc70d,coverage всех17 T-задач и ранних требований,без циклов/дублей. Проекты ADR0063/UI schema/Studio/Import-future,корректировка header format2,ссылки protocol/roadmap.10 docs/source файлов,новый production код/зависимости не добавлялись. Коммит 65a5f0145738c4a314b24bf8df24621efc3fd02d. Полный CI 735 Rust /1270 frontend/16 workboard и build pass;Prettier,120 links,JSON/ID/files/graph/diff checks pass.3 новых вопроса владельцу,реализация Evolution остаётся backlog.",
@@ -1078,7 +1148,7 @@
       "id": "t-4a17f802",
       "title": "[EV-1.5] Версионировать и валидировать исполняемый пакет",
       "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nОпределить новый format/feature negotiation поверх существующих format1/2, manifest.json и строгих schemas. Описать pluginVersion/apiVersion/objects.schemaVersion, permissions, JS bundles/forms/source metadata и provenance. Расширить pack/load whitelist/limits/signature compatibility после согласования, не разрешать любые .js/.ts файлы автоматически.\n\nПриёмка:\nv1/v2 regression fixtures, неизвестные API/permissions/versions отказ, ZIP/path/size limits, signature/hash mismatch, plugin dependency resolution, legacy coexistence, Safe Mode. manifest из new.md не принимается вторым несогласованным форматом.\n\nЗависимости: EV-0.1, EV-0.3. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; EV-0.3=t-f2d38670; родитель=t-1dcfc70d.",
-      "column": "backlog",
+      "column": "doing",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1113,10 +1183,15 @@
           "label": "Security contract EV-0.3",
           "state": "pending",
           "note": "EV0.3:catalog signature verification существует,нообщие install/PluginDto/session pathsне несутsigner/execution grant. Grant pinned кcontent/API/policy/principal;key_id неготовыйtrusted registry;stream response cap доallocation не равенZIP cap. ADR0060 revocation неauto-disables installed."
+        },
+        {
+          "label": "Первый сетевой security срез",
+          "state": "pass",
+          "note": "t-1e0b42c8/ee9d27048e9dc1071dd6c66d62ac9c65006077b2:boundedcatalog transfer/cache +sharedreader,31targeted,fullCI765/1270/16+build,childverify. Это частьIO02;новыйpackageformat/API/provenance/grants/activation ивсяEV1.5 ещёне выполнены."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.008Z",
-      "updatedAt": "2026-12-01T14:33:21.491Z"
+      "updatedAt": "2026-12-02T07:39:32.382Z"
     },
     {
       "id": "t-ca6444f9",
@@ -1590,10 +1665,15 @@
           "label": "Security contract EV-0.3",
           "state": "pass",
           "note": "3730bbbef585d9086ba0e339d5ed0bebc0124ace,t-f2d38670 verify:2 security docs+links/historical consistency,25 adversarial IDs,181links/JSON/graph pass,общий CI743/1270/16+build. Следующие implementation gates вEV1.1/1.2/1.3/1.5/6.3/7.3;activation no-go покаrequiredproof не выполнен."
+        },
+        {
+          "label": "Catalog network/cache gate EV-1.5a",
+          "state": "pass",
+          "note": "t-1e0b42c8/ee9d270 verify:default16MiB/4KiB/256MiB,shared successful reader/cachelimit,31targeted/fullCI765/1270/16+build. Parent EV1.5 doing;остальныеruntime/securitygates сохраняются."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.884Z",
-      "updatedAt": "2026-12-02T07:07:44.289Z"
+      "updatedAt": "2026-12-02T07:39:32.407Z"
     },
     {
       "id": "t-befd928c",
@@ -4321,10 +4401,15 @@
           "label": "Evolution: security contract EV-0.3",
           "state": "pass",
           "note": "3730bbb/t-f2d38670 verify:process/capabilities/grant/evidence/privacy/quota/recovery,25 futurecaseIDs.181links+fullCI743/1270/16+build pass. Source unchanged,audit doing,ADR0063 proposed. Следующие изменения отдельно проходятагентскуюрецензию."
+        },
+        {
+          "label": "Evolution: bounded catalog IO",
+          "state": "pass",
+          "note": "t-1e0b42c8/ee9d270 verify:общийboundedbody2paths,cachecap,31publictargeted/22new;oldassertions иHTTPcallerpolicies сохранены. FullCI765/1270/16+build;EV1.5 broad ещёdoing,auditdoing."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-12-02T07:07:44.309Z"
+      "updatedAt": "2026-12-02T07:39:32.429Z"
     },
     {
       "id": "t-bbf940b9",
