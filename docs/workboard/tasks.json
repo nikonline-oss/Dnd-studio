@@ -201,10 +201,15 @@
           "label": "Коммит и ручная приёмка",
           "state": "pending",
           "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Security contract EV-0.3",
+          "state": "pending",
+          "note": "EV0.3 catalogue docs/plugin-runtime-security-cases.md:CAP/PRIV/IO/VM/CB/LIFE/QUOTA/WIRE/REC,case→fixture/command/outcome накаждойOS. Fixed researchcorpustests невыдаютсязаproduction sandbox/native/otherplatform proof."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.369Z",
-      "updatedAt": "2026-12-01T13:10:40.936Z"
+      "updatedAt": "2026-12-01T14:33:21.529Z"
     },
     {
       "id": "t-f7b9dfd4",
@@ -314,10 +319,15 @@
           "label": "Коммит и ручная приёмка",
           "state": "pending",
           "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Security contract EV-0.3",
+          "state": "pending",
+          "note": "EV0.3:verified catalog evidence нельзя потерять доactivation;server independently checks grants/hash/authority. Пакеты доступныучастникам:source/server.ts неsecret vault. Currentdeclaredtrust semantics сохраняются,новые gates реализуютсяотдельно."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.317Z",
-      "updatedAt": "2026-12-01T13:10:40.894Z"
+      "updatedAt": "2026-12-01T14:33:21.510Z"
     },
     {
       "id": "t-158a41b3",
@@ -1098,10 +1108,15 @@
           "label": "Коммит и ручная приёмка",
           "state": "pending",
           "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Security contract EV-0.3",
+          "state": "pending",
+          "note": "EV0.3:catalog signature verification существует,нообщие install/PluginDto/session pathsне несутsigner/execution grant. Grant pinned кcontent/API/policy/principal;key_id неготовыйtrusted registry;stream response cap доallocation не равенZIP cap. ADR0060 revocation неauto-disables installed."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.008Z",
-      "updatedAt": "2026-12-01T13:10:40.574Z"
+      "updatedAt": "2026-12-01T14:33:21.491Z"
     },
     {
       "id": "t-ca6444f9",
@@ -1184,10 +1199,15 @@
           "label": "Технические ограничения текущего baseline",
           "state": "pending",
           "note": "Recall до package/guest I/O; сохранить legacy PayloadHash bytes. Pin executable payload к package content hash,entrypoint,input/read-version contract. Validate generation/read-set/actor capability после async; late cancelled result не коммитить."
+        },
+        {
+          "label": "Security contract EV-0.3",
+          "state": "pending",
+          "note": "EV0.3:forged actor/invocation/grant scope,late reply afterrole/package/readset change,uncertain commit reconciliation;SafeMode before all hooks. Client signed:true иready:true неhost evidence. Cases CAP/LIFE/REC."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.978Z",
-      "updatedAt": "2026-12-01T13:41:36.593Z"
+      "updatedAt": "2026-12-01T14:33:21.474Z"
     },
     {
       "id": "t-08087527",
@@ -1220,10 +1240,15 @@
           "label": "Коммит и ручная приёмка",
           "state": "pending",
           "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Security contract EV-0.3",
+          "state": "pending",
+          "note": "EV0.3 security:read authority иoutput audience парные. GM caller не означает fullGM snapshot вuntrusted guest. Private input нельзя смешивать сarbitrary public output;generic sanitization/typed payload не доказательство noninterference. Getters/proxies/serialization/callback budgets иnamespace Rust validation."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.965Z",
-      "updatedAt": "2026-12-01T13:10:40.519Z"
+      "updatedAt": "2026-12-01T14:33:21.459Z"
     },
     {
       "id": "t-de953dca",
@@ -1261,48 +1286,84 @@
           "label": "Технические ограничения текущего baseline",
           "state": "pending",
           "note": "Guest module heap не authoritative state: fresh realm per invocation либо отдельно доказанный reset/persist contract. Safe Mode должен исключить guest ещё до materialize_pending. Process isolation не равна OS sandbox; allocator/interrupt limits проверять измерениями."
+        },
+        {
+          "label": "Security contract EV-0.3",
+          "state": "pending",
+          "note": "EV0.3 security:LIFE/QUOTA/VM/CB — process boundary +platform proof before any guest parse/compile/init/eval,no unsandboxed fallback;host callbacks,descendants,global queue/crash budget иCPU/RSS отдельно отVM controls. Contract docs/plugin-runtime-security.md."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.952Z",
-      "updatedAt": "2026-12-01T13:41:36.610Z"
+      "updatedAt": "2026-12-01T14:33:21.439Z"
     },
     {
       "id": "t-f2d38670",
       "title": "[EV-0.3] Специфицировать sandbox, capabilities и доверие",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nОпределить allowlist globals/imports, запрет Date/random/network/FS/timers, quotas CPU/memory/stack/result/queue и permissions network/storage/rpc. Проверить границы catch_unwind, OOM/native faults и shutdown. Подпись пакета не выдаёт неограниченный host access; client module не может исполнять авторитетные правила.\n\nПриёмка:\nThreat/permission matrix и corpus злоупотреблений; sandbox не объявлен безопасным только за счёт freeze Object.prototype/удаления globalThis/отдельного потока. Есть fail-closed и recovery policy.\n\nЗависимости: EV-0.1, EV-0.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; EV-0.2=t-aceda9ca; родитель=t-1dcfc70d.",
-      "column": "backlog",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nОпределить allowlist globals/imports, запрет Date/random/network/FS/timers, quotas CPU/memory/stack/result/queue и permissions network/storage/rpc. Проверить границы catch_unwind, OOM/native faults и shutdown. Подпись пакета не выдаёт неограниченный host access; client module не может исполнять авторитетные правила.\n\nПриёмка:\nThreat/permission matrix и corpus злоупотреблений; sandbox не объявлен безопасным только за счёт freeze Object.prototype/удаления globalThis/отдельного потока. Есть fail-closed и recovery policy.\n\nЗависимости: EV-0.1, EV-0.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; EV-0.2=t-aceda9ca; родитель=t-1dcfc70d.\n\nEV-0.3 doc-only security contract выполнен поn-c24c7304fa55:3730bbbef585d9086ba0e339d5ed0bebc0124ace. Process boundary/OS gate before guest,four authority axes,verified evidence/grant gap иold trust/revocation preserved,paired read/output/privacy/TCB,quota/recovery/SafeMode.25 adversarial IDs сEV mapping иmeasured/partial/required labels;extra-fields fixture не объявлен выполненным.5 docs,181 links/JSON/graph/diff checks,read-only final agent review. Source/deps/OS unchanged. FullCI743Rust/1270frontend/16workboard+build pass. Это регрессия current app/stand,не выполненный future security corpus/OS proof. Verify/manual владельцем;ADR0063 целиком proposed,production activation не добавлена.",
+      "column": "verify",
       "priority": "normal",
       "kind": "task",
       "files": [
-        "docs/new.md",
+        "docs/plugin-runtime-security.md",
+        "docs/plugin-runtime-security-cases.md",
+        "docs/plugin-runtime-contract.md",
         "docs/plugin-evolution-plan.md",
-        "docs/adr/0063-hybrid-executable-plugins.md",
-        "docs/adr/0057-safe-mode.md"
+        "docs/adr/0063-hybrid-executable-plugins.md"
       ],
       "checks": [
         {
           "label": "План, решение и baseline",
-          "state": "pending",
-          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+          "state": "pass",
+          "note": "n-c24c7304fa55:delegated agent process-capability-security-contract accepted/resolved. EV0.1/0.2 baseline9041d8a/CI743/1270/16+build. Current source paths иprimary sources прочитаны,основания явно отделены отfuture guarantees."
         },
         {
           "label": "Результат и public сценарии",
-          "state": "pending",
-          "note": "Threat/permission matrix и corpus злоупотреблений; sandbox не объявлен безопасным только за счёт freeze Object.prototype/удаления globalThis/отдельного потока. Есть fail-closed и recovery policy."
+          "state": "pass",
+          "note": "Security model+25-case adversarial catalogue готовы. Public/native scenarios обозначены required/partial/measured;они не выдаются за реализованные tests. Future grants/capabilities/OS/broker без нового accepted code plan не активируются. Cases распределены существующим EV cards."
         },
         {
           "label": "Проверки среза",
-          "state": "pending",
-          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+          "state": "pass",
+          "note": "ОдинfullCI+build exit0:743Rust/1270frontend(143files)/16workboard;fmt/Clippy/boundaries/bindings/format/lint/types pass.181local links,JSON/uniqueIDs/task-option/files,acyclicEVgraph/25uniquecaseIDs,diffcheck pass. Logs /tmp/dnd-runtime-security-full-ci.log и /tmp/dnd-runtime-security-build.log."
         },
         {
           "label": "Коммит и ручная приёмка",
           "state": "pending",
           "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Конкретный план security contract",
+          "state": "pass",
+          "note": "n-c24c7304fa55: агент по поручению владельца подтвердил doc-only process/capability/fail-closed contract. Catalog evidence/grant gap,key_id/network caps,read/output privacy иadversarial recovery учтены. OS/source/deps/activation не разрешены."
+        },
+        {
+          "label": "Security model и adversarial catalogue",
+          "state": "pass",
+          "note": "2 связных документа:process/OS gate before guest,4 authority axes,evidence/grant gap,pairedread/output/privacy/TCB,quota/recovery/SafeMode.25 уникальныхcaseIDs сfutureEV mapping иmeasured/partial/required labels. Старые trust/ADR0060/legacy contracts сохранены;OS/runtime/deps код не меняется."
+        },
+        {
+          "label": "Финальная рецензия",
+          "state": "pass",
+          "note": "Агент read-only проверил оба документа,source paths иофициальныеисточники;существенных противоречий нет. WIRE01:partial measured дляmalformed/version/case/mode/config/pipe,extra-fieldcase future. Native/OS proof не заявлен."
+        },
+        {
+          "label": "Документационные проверки",
+          "state": "pass",
+          "note": "Prettier,180local links,JSONformat/unique IDs/task-option refs/files,acyclic34EVgraph,25uniqueadversarialIDs иgitdiffcheck pass. Всеtracked apps/crates/tools/manifests/AGENTS byte-identical к8377cfc. /tmp/validate-runtime-security.mjs."
+        },
+        {
+          "label": "Отдельный коммит среза",
+          "state": "pass",
+          "note": "3730bbbef585d9086ba0e339d5ed0bebc0124ace — Specify runtime isolation capabilities and security acceptance;5 docs files. Проверки завершены до коммита,LEFTHOOK=0 поlefthook.yml,автор/signing не переопределены,push не выполнялся. Доска отдельнымmetadata commit."
+        },
+        {
+          "label": "Ручная проверка security требований",
+          "state": "pending",
+          "note": "Владелец:прочитать границы/TCB/read-output policy/required case catalogue;done после review. Это документационный результат;нативныйsandbox отсутствует ине заявлен проверенным."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.938Z",
-      "updatedAt": "2026-12-01T13:10:40.485Z"
+      "updatedAt": "2026-12-02T07:07:44.268Z"
     },
     {
       "id": "t-aceda9ca",
@@ -1524,10 +1585,15 @@
           "label": "Техническая подготовка EV-0.1",
           "state": "pass",
           "note": "9041d8a60ec7e3d2cb75fb38d5f6b8ddb0ef505f: EV0.1 verify,конкретный standEV0.2 verify,общий CI743/1270/16+build. Направления/compatibility иreport согласованы;production activation иsecurity model остаются отдельными задачами."
+        },
+        {
+          "label": "Security contract EV-0.3",
+          "state": "pass",
+          "note": "3730bbbef585d9086ba0e339d5ed0bebc0124ace,t-f2d38670 verify:2 security docs+links/historical consistency,25 adversarial IDs,181links/JSON/graph pass,общий CI743/1270/16+build. Следующие implementation gates вEV1.1/1.2/1.3/1.5/6.3/7.3;activation no-go покаrequiredproof не выполнен."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.884Z",
-      "updatedAt": "2026-12-01T14:26:31.597Z"
+      "updatedAt": "2026-12-02T07:07:44.289Z"
     },
     {
       "id": "t-befd928c",
@@ -4250,10 +4316,15 @@
           "label": "Evolution: runtime research и применение решений",
           "state": "pass",
           "note": "EV0.1/EV0.2 verify,9041d8a;3 выбора делегированному агенту применены,stand16cases/8tests+report.967 unchanged/697 old lock preserved,fullCI743/1270/16+build. Audit doing;EV0.3 security model следующий отдельный срез."
+        },
+        {
+          "label": "Evolution: security contract EV-0.3",
+          "state": "pass",
+          "note": "3730bbb/t-f2d38670 verify:process/capabilities/grant/evidence/privacy/quota/recovery,25 futurecaseIDs.181links+fullCI743/1270/16+build pass. Source unchanged,audit doing,ADR0063 proposed. Следующие изменения отдельно проходятагентскуюрецензию."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-12-01T14:26:31.561Z"
+      "updatedAt": "2026-12-02T07:07:44.309Z"
     },
     {
       "id": "t-bbf940b9",

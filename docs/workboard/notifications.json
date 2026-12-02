@@ -2,6 +2,45 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-c24c7304fa55",
+      "kind": "question",
+      "title": "EV-0.3: модель изоляции, capabilities и fail-closed",
+      "description": "После EV0.1/0.2 (9041d8a,CI743/1270/16+build,verify) предлагаю следующий документационный security срез. Стенд доказал bounded fixed-corpus child lifecycle/VM controls, но не OS sandbox/production activation. Прочитаны CLAUDE§9,ADR0057,contract/report,package hash/signature иlocal/server entrypoints;официальные Runtime/Rust/OS документы проверяются для точных границ.\n\nПлан:\n1) docs/plugin-runtime-security.md: threat/assets/trust-boundary matrix (package/JS/VM/native helper/SDK/engine/DB/personal view/build tool); разделить auth actor, доверие к publisher, request capabilities, host policy. Подпись пакета не выдаёт право на network/FS/RPC и не заменяет actor ACL. Client module никогда не authoritative runtime.\n2) Выбрать process boundary как целевое требование для недоверенного native VM; thread допускается как внутренний worker/исследовательский mode,не isolation substitute. Process сам по себе неOS sandbox. Platform adapter обязан подтвердить capability restrictions/resource controls before guest;если policy не поддерживается/неустановлена — fail-closed,не fallback в unsandboxed thread. Linux/Windows/macOS реализации/измерения пока отложены в EV1.1/7.3,не обещать их наличие.\n3) Capability table/default profile: pure bounded data/immutable inputs/staged namespace store/dice/journal только через будущий host broker; network/external FS/raw RPC/native modules/bytecode/host process APIs/ambient secrets denied. Dynamic code insideVM не превращать в новый privilege; удаление global eval/Date илиfreeze не считается доказательством sandbox. Future permissions —explicit versioned contract/host approval,до него deny. Роли/viewer/privacy проверять в Rust,не доверять guest claims or client.ts.\n4) Quota matrix wall vsCPU/VM heap vsRSS/stack/message bytes/output/result/queue/callback time;reference values stand config неSLA. Cancellation/generation/read-set fencing,unknown schema/capability/result rejection,one transaction/no partial effects,no-op receipt/RNG policy pending explicit. Fresh VM/deep-copy inputs,raw Event[] nottrusted. Hostcallbacks тожеbounded,не hanya JS loop interrupt.\n5) Recovery/SafeMode/kill+reap/process-tree/launch-before-sandbox race,pipe overflow/descendant handles,unexpected native crash/abort/OOM;historical replay no guest,offline provisional path explicit,no silent retry after uncertain commit. Separate proof labels measured9041d8a vsrequired vsunimplemented.\n6) Adversarial acceptance catalogue сtraceable IDs,включая upgrade/TOCTOU/cache manipulation/secret leaks/repeated failures/queue saturation/cross-campaign collisions/forged invocation and outputs. Не писать tests,повторяющие текст документа. Уточнить существующие EV1.1/1.2/1.3/1.5/7.3 cards;не создавать второйsecurity framework.\n7) Agent plan+final review,doc format/links/JSON/graph/diff checks,один полный CI+desktop build серии поAGENTS,отдельный docs commit/hash иverify. Production code/deps/OS settings/old ADR contracts/trust behaviour вэтой задаче не меняются;ADR0063 целиком proposed,новые migration/SDK activation не разрешены.\n\nРекомендую зафиксировать требуемые security boundaries иexplicit production no-go gates сейчас,не выдавая research стенд заготовую защиту. Агент по поручению владельца выбирает после чтения,явное авторство обязательно;native acceptance отдельно.",
+      "taskId": "t-f2d38670",
+      "options": [
+        {
+          "id": "process-capability-security-contract",
+          "label": "Контракт изоляции и полномочий",
+          "description": "Рекомендую: process boundary+per-platform fail-closed gates,deny ambient I/O,трассируемаяматрица угроз/квот/recovery;документы/карточки без реализацииOS sandbox.",
+          "recommended": true
+        },
+        {
+          "id": "revise-security-contract-plan",
+          "label": "Уточнить план безопасности",
+          "description": "Конкретно указать недостающие threats/полномочия/альтернативы до фиксацииконтракта;production изменения всё ещё вне среза.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "process-capability-security-contract",
+        "text": "Рецензент-агент по прямому поручению владельца проверил опубликованный doc-only план, runtime contract/report, CLAUDE §9, ADR0057/0060 и реальные catalog/local/remote/server paths. Подтверждаю следующий документационный срез: process boundary как требование для недоверенного native VM, отдельные OS capability/resource gates до parse/compile/module initialization/guest, fail-closed без fallback в unsandboxed thread; это не уже реализованный OS sandbox. Actor ACL, publisher provenance, requested capabilities и host-approved grant различаются; подпись не выдаёт полномочия. В security spec обязательно честно записать текущий gap: catalog проверяет подписи, общий install/PluginDto/session path пока не несёт cryptographic evidence/grant. Не утверждать существующий trusted-key registry по key_id или bounded network fetch: active catalog settings/key и response.bytes() ещё требуют таких gates. ADR0060 revocation semantics сохраняются, без неявного автоотключения установленной копии. В adversarial matrix включить cross-namespace/grant escalation/TOCTOU; скрытое state через return/error/journal/public output (generic sanitization недостаточна, нужны scoped reads и validated output channels); getters/proxies/cycles/deep/NaN/BigInt и bounded serialization; blocking/reentrant callbacks/microtasks; launch race/inherited handles/descendant pipes, crash/restart storms/global quotas; stale authority/package/read-set results, uncertain commit и Safe Mode до любого guest hook. Official Rust Child, Linux Landlock и Microsoft Job Objects подтверждают различие lifecycle/resource и ambient rights; конкретные platform adapters остаются отдельной реализацией/приёмкой. Этот ответ разрешает документы/уточнение существующих EV cards по плану, не source/deps/OS changes, executable activation, изменение старых ADR/trust поведения или принятие всего ADR0063. Ручная/native приёмка владельца не подменяется.",
+        "answeredAt": "2026-12-01T14:29:57.293Z"
+      },
+      "resolution": {
+        "note": "Прочитан и принят агентский ответ process-capability-security-contract по поручению владельца. Выполняется t-f2d38670: security contract +adversarial catalogue,ссылки/существующие EV acceptance,agent final review/checks/fullCI/build/docs commit/verify. Сохранены текущие trust/revocation semantics,новый OS sandbox/activation не реализуются. Повторная доставка сверяет ID/task/hash и не повторяет выполненное. Итог 3730bbbef585d9086ba0e339d5ed0bebc0124ace:doc-only EV0.3 verify,25caseIDs,CI743/1270/16+build,OS/runtime не реализованы. Повтор ID не повторяет выполненное.",
+        "at": "2026-12-02T07:07:44.516Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 2,
+        "error": "",
+        "queuedAt": "2026-12-01T14:30:09.354Z"
+      },
+      "createdAt": "2026-12-01T14:28:47.629Z",
+      "updatedAt": "2026-12-02T07:07:44.517Z"
+    },
+    {
       "id": "n-44c894b0ae0b",
       "kind": "question",
       "title": "EV-0.2: согласовать dev-only стенд rquickjs до интеграции",
