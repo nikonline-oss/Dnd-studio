@@ -53,3 +53,8 @@ Safe Mode до pending materialization, late results и несохранённы
 Направления очередности, совместимости инвентаря и матрицы void согласованы
 делегированными ответами: [журнал решений](../plugin-evolution-decisions.md).
 Первый dev-only стенд и его ограничения: [отчёт](../plugin-runtime-spike-report.md).
+
+Модель и границы будущей защиты: [security contract](../plugin-runtime-security.md),
+[adversarial catalogue](../plugin-runtime-security-cases.md). Это согласование
+требований EV-0.3 без реализации OS sandbox/новых grant API. ADR целиком остаётся
+предложением до реализации/приёмки отдельных последующих контрактов.

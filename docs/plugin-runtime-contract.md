@@ -192,7 +192,8 @@ Wall deadline, VM allocation limit, process RSS и CPU time — разные м�
   перехватывает unwind, но не process abort. Вывод: thread+catch_unwind нельзя
   объявить гарантией выживания процесса при любом native сбое.
 
-Источники проверены 2026-12-01; версия зависимости пока не добавлена в Cargo.toml.
+Источники проверены 2026-12-01. На этапе исходной подготовки зависимость
+ещё не была добавлена; позднее `9041d8a` добавил rquickjs только dev-only tool.
 Дальнейшие выборы оформляются техническим уведомлением и отчётом EV-0.2/0.3;
 исследование сохраняет отдельно согласованные решения по инвентарю/void.
 
@@ -206,14 +207,23 @@ Wall deadline, VM allocation limit, process RSS и CPU time — разные м�
   bundled/character templates/themes).
 
 Логи: `/tmp/dnd-evolution-contract-baseline.log` и
-`/tmp/dnd-evolution-contract-plugin-baseline.log`. Это baseline текущих контрактов;
-стенд, новые no-op/RNG failure guarantees и native runtime ещё не реализованы.
+`/tmp/dnd-evolution-contract-plugin-baseline.log`. Это исторический baseline исходной подготовки:
+стенд позднее завершён в `9041d8a`, а новые no-op/RNG failure guarantees и native
+runtime по-прежнему не реализованы.
 Дополнительно проверены форматирование, локальные ссылки и данные/зависимости доски.
 
 Техническую базу подтвердил агент-рецензент по поручению владельца в
 `n-1bf0295a81b8`; замечание о недоверенном bytecode учтено. Ответ не принимает
 ADR целиком и не разрешает
 автоматически подключить executor к кампании. Три продуктовых варианта позднее
-согласованы отдельными делегированными ответами в журнале решений. EV-0.1 остаётся в работе.
-Это промежуточный результат серии: полный CI выполняется после её завершения
-по AGENTS.md; текущий baseline не назван полным CI нового runtime.
+согласованы отдельными делегированными ответами в журнале решений. Этот
+промежуточный этап завершился в `9041d8a`: EV-0.1/0.2 verify, общий CI 743/1270/16 + build
+pass. [Отчёт стенда](plugin-runtime-spike-report.md) ограничивает измеренные
+гарантии; он не является полным CI будущего production runtime.
+
+## Модель безопасности EV-0.3
+
+[Изоляция и capabilities](plugin-runtime-security.md) определяют process/OS
+gates, grant/evidence, парные read/output scopes, quotas и fail-closed recovery.
+[Adversarial catalogue](plugin-runtime-security-cases.md) связывает требования
+со следующими EV задачами; он не объявляется выполненным security test suite.

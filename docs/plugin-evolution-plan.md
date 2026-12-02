@@ -235,3 +235,11 @@ EV-0.2/0.3. Совместимость инвентаря и матрица void
 и применены как делегированные решения агента по поручению владельца;
 [журнал решений](plugin-evolution-decisions.md) сохраняет границы и provenance.
 Ручную/native приёмку эти ответы не подменяют.
+
+## Security contract EV-0.3
+
+[Модель изоляции и полномочий](plugin-runtime-security.md),
+[каталог adversarial проверок](plugin-runtime-security-cases.md).
+Существующее catalog verification отделено от будущего execution grant;
+process boundary не объявляется OS sandbox. Требования CAP/PRIV/IO/VM/CB/LIFE/
+QUOTA/WIRE/REC распределены в существующие EV карточки без новых дубликатов.
