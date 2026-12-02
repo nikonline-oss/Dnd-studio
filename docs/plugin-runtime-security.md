@@ -18,7 +18,7 @@ sandbox и не разрешение исполнять пакеты в камп
 | Общие local/file/remote install          | Loader/schema/hash/app/deps, затем обычный intent pipeline                              | Не считать все установленные пакеты криптографически аттестованными                      |
 | PluginDto и session precondition         | DTO/hash/ACL/dependencies, без signer/grant provenance                                  | Сервер не доверяет client-флажку signed; нужен отдельный evidence/grant contract         |
 | Configured catalog key                   | Проверяет данными настроек; key_id читается из подписанного index                       | Готовый key_id→trusted-key registry не реализован                                        |
-| Catalog HTTP get                         | response.bytes(), затем проверки содержимого                                            | ZIP/package limit не доказывает bounded network allocation до hash/verify                |
+| Catalog HTTP get                         | До EV-1.5a: response.bytes(); t-1e0b42c8 добавляет streaming/cache cap                  | Catalog body/cache cap не заменяет общий RSS/HTTP error-body/transport proof             |
 | Выдача установленного archive участникам | Пакет доступен для клиента                                                              | server.ts и assets не vault; secrets не кладутся в package/source                        |
 | Dev-only rquickjs tool9041d8a            | Fresh VM, fixed corpus, bounded pipes, wall deadline и child lifecycle на Linux         | Не доказаны OS rights isolation, CPU/RSS caps, native crash corpus и остальные платформы |
 
@@ -208,3 +208,12 @@ Safe Mode запрещает все guest hooks уже до load/pending materia
 установлены и их гарантии здесь не измерялись. Текущий доказанный набор ограничен
 [стендом9041d8a](plugin-runtime-spike-report.md). [Каталог adversarial cases](plugin-runtime-security-cases.md)
 помечает, какие проверки предстоят до executable activation.
+
+## Первый implementation gate: EV-1.5a
+
+Подкарточка `t-1e0b42c8`, план `n-2fc26f7308a8`: ограничены успешные HTTP тела
+каталога (index/signature/package) и чтение package cache. Общий bounded reader
+переиспользует прежнюю policy session package download; статус, ошибки и
+hash/signature остаются у callers. Default caps16MiB/4KiB/256MiB, явно настраиваемые
+через Rust CatalogLimits. Это частичное закрытие IO-02, не execution trust grant,
+OS sandbox и не общий лимит всех HTTP/asset/export/error responses.

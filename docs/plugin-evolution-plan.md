@@ -243,3 +243,13 @@ EV-0.2/0.3. Совместимость инвентаря и матрица void
 Существующее catalog verification отделено от будущего execution grant;
 process boundary не объявляется OS sandbox. Требования CAP/PRIV/IO/VM/CB/LIFE/
 QUOTA/WIRE/REC распределены в существующие EV карточки без новых дубликатов.
+
+## Сетевой подсрез EV-1.5a
+
+`t-1e0b42c8` по `n-2fc26f7308a8` закрывает первую часть IO-02: bounded streaming
+успешных catalog/package HTTP bodies и bounded cache read с сохранением caller
+status/hash/signature policy. Общий reader переиспользуется session package path;
+[README dnd-net](../crates/dnd-net/README.md) описывает caps и исключения.
+EV-1.5 остаётся в работе: новый формат, execution evidence/grants и activation
+ещё требуют отдельных контрактов и реализации. Остальные HTTP error/asset/export
+пути и общий RSS/transport budget этим исправлением не объявляются защищёнными.

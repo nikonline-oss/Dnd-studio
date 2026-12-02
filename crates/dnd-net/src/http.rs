@@ -267,7 +267,7 @@ impl HttpClient {
         token: &str,
         sha256: &str,
     ) -> Result<Vec<u8>, NetError> {
-        const MAX_BYTES: usize = 256 * 1024 * 1024; // PackageLimits::DEFAULT; dnd-net stays protocol-only.
+        let max_bytes = dnd_plugin::PackageLimits::DEFAULT.max_package_bytes;
         if sha256.len() != 64
             || !sha256
                 .bytes()
@@ -275,7 +275,7 @@ impl HttpClient {
         {
             return Err(NetError::Protocol("invalid plugin hash".into()));
         }
-        let mut response = checked(
+        let response = checked(
             self.http
                 .get(self.url(&format!("/api/sessions/{id}/plugins/{sha256}")))
                 .bearer_auth(token)
@@ -284,23 +284,12 @@ impl HttpClient {
                 .await,
         )
         .await?;
-        if response
-            .content_length()
-            .is_some_and(|size| size > MAX_BYTES as u64)
-        {
-            return Err(NetError::Protocol("plugin package is too large".into()));
-        }
-        let mut bytes = Vec::new();
-        while let Some(chunk) = response
-            .chunk()
-            .await
-            .map_err(|e| NetError::Transport(e.to_string()))?
-        {
-            if chunk.len() > MAX_BYTES.saturating_sub(bytes.len()) {
-                return Err(NetError::Protocol("plugin package is too large".into()));
-            }
-            bytes.extend_from_slice(&chunk);
-        }
+        let bytes = crate::bounded_body::read_response(
+            response,
+            max_bytes,
+            NetError::Protocol("plugin package is too large".into()),
+        )
+        .await?;
         let actual: String = Sha256::digest(&bytes)
             .iter()
             .map(|b| format!("{b:02x}"))

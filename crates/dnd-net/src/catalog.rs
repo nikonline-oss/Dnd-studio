@@ -8,8 +8,31 @@
 use std::path::{Path, PathBuf};
 
 use dnd_plugin::catalog::{Catalog, CatalogEntry};
+use dnd_plugin::{PackageLimits, PluginError};
+use tokio::io::AsyncReadExt;
+
+use crate::bounded_body::read_response;
 
 use crate::error::NetError;
+
+/// Transfer budgets, counted on received/read bytes before catalog/package validation.
+/// Zero permits only an empty body. Loader limits still apply independently.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CatalogLimits {
+    pub max_index_bytes: u64,
+    pub max_signature_bytes: u64,
+    pub max_package_bytes: u64,
+}
+
+impl Default for CatalogLimits {
+    fn default() -> Self {
+        Self {
+            max_index_bytes: PackageLimits::DEFAULT.max_json_bytes,
+            max_signature_bytes: 4096,
+            max_package_bytes: PackageLimits::DEFAULT.max_package_bytes,
+        }
+    }
+}
 
 /// Reads the catalog over HTTP from a base URL (the directory holding `index.json`).
 #[derive(Clone, Debug)]
@@ -17,11 +40,12 @@ pub struct CatalogClient {
     http: reqwest::Client,
     base: String,
     public_key: Vec<u8>,
+    limits: CatalogLimits,
 }
 
 impl CatalogClient {
     /// `base` is the directory URL, e.g. `https://example.org/plugins`; `public_key` is the
-    /// catalog's 32-byte Ed25519 key baked into the application.
+    /// catalog's configured 32-byte Ed25519 key.
     pub fn new(base: &str, public_key: Vec<u8>) -> Result<Self, NetError> {
         crate::http::tls_ready();
         let base = base.trim().trim_end_matches('/').to_owned();
@@ -38,14 +62,34 @@ impl CatalogClient {
             http,
             base,
             public_key,
+            limits: CatalogLimits::default(),
         })
+    }
+
+    /// Configure explicit transfer budgets without changing verification or HTTP policy.
+    #[must_use]
+    pub fn with_limits(mut self, limits: CatalogLimits) -> Self {
+        self.limits = limits;
+        self
     }
 
     /// Downloads and verifies the index. A wrong key, a tampered file or a newer format is an
     /// error, never a partially trusted index.
     pub async fn fetch(&self) -> Result<Catalog, NetError> {
-        let index = self.get(&format!("{}/index.json", self.base)).await?;
-        let signature = self.get(&format!("{}/index.sig", self.base)).await?;
+        let index = self
+            .get(
+                &format!("{}/index.json", self.base),
+                self.limits.max_index_bytes,
+                "catalog index",
+            )
+            .await?;
+        let signature = self
+            .get(
+                &format!("{}/index.sig", self.base),
+                self.limits.max_signature_bytes,
+                "catalog signature",
+            )
+            .await?;
         let signature = String::from_utf8(signature)
             .map_err(|_| NetError::Protocol("index.sig is not text".to_owned()))?;
         Ok(dnd_plugin::catalog::read_index(
@@ -66,13 +110,19 @@ impl CatalogClient {
         cache_dir: &Path,
     ) -> Result<Vec<u8>, NetError> {
         let path = cached_path(entry, cache_dir);
-        if let Ok(bytes) = tokio::fs::read(&path).await
+        if let Ok(bytes) = read_cached(&path, self.limits.max_package_bytes).await
             && entry.verify_package(&bytes, &self.public_key).is_ok()
         {
             tracing::debug!(id = %entry.id, version = %entry.version, "catalog package from cache");
             return Ok(bytes);
         }
-        let bytes = self.get(&entry.archive_url).await?;
+        let bytes = self
+            .get(
+                &entry.archive_url,
+                self.limits.max_package_bytes,
+                "plugin package",
+            )
+            .await?;
         entry.verify_package(&bytes, &self.public_key)?;
         if let Some(parent) = path.parent() {
             tokio::fs::create_dir_all(parent)
@@ -92,7 +142,7 @@ impl CatalogClient {
         Ok(bytes)
     }
 
-    async fn get(&self, url: &str) -> Result<Vec<u8>, NetError> {
+    async fn get(&self, url: &str, max_bytes: u64, what: &str) -> Result<Vec<u8>, NetError> {
         let response = self
             .http
             .get(url)
@@ -106,11 +156,16 @@ impl CatalogClient {
                 message: url.to_owned(),
             });
         }
-        response
-            .bytes()
-            .await
-            .map(|bytes| bytes.to_vec())
-            .map_err(|error| NetError::Transport(error.to_string()))
+        read_response(
+            response,
+            max_bytes,
+            PluginError::TooLarge {
+                what: what.to_owned(),
+                limit: max_bytes,
+            }
+            .into(),
+        )
+        .await
     }
 }
 
@@ -119,4 +174,24 @@ impl CatalogClient {
 pub fn cached_path(entry: &CatalogEntry, cache_dir: &Path) -> PathBuf {
     let prefix: String = entry.sha256.chars().take(16).collect();
     cache_dir.join(format!("{}-{}-{prefix}.dndplugin", entry.id, entry.version))
+}
+
+// Metadata is only an early rejection. The same opened handle is also read with a byte cap.
+async fn read_cached(path: &Path, max_bytes: u64) -> Result<Vec<u8>, std::io::Error> {
+    let file = tokio::fs::File::open(path).await?;
+    if file.metadata().await?.len() > max_bytes {
+        return Err(std::io::Error::other(
+            "cached package exceeds transfer limit",
+        ));
+    }
+    let mut bytes = Vec::new();
+    file.take(max_bytes.saturating_add(1))
+        .read_to_end(&mut bytes)
+        .await?;
+    if u64::try_from(bytes.len()).unwrap_or(u64::MAX) > max_bytes {
+        return Err(std::io::Error::other(
+            "cached package exceeds transfer limit",
+        ));
+    }
+    Ok(bytes)
 }
