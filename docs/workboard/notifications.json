@@ -2,6 +2,45 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-e4886662409c",
+      "kind": "question",
+      "title": "EV‑1.5: разделить существующий загрузчик перед inspection формата 3",
+      "description": "Цель — подготовить один безопасный ZIP-reader для будущего отдельного inspection API, сохранив действующий install loader форматов 1/2. Сейчас package.rs — 660 строк: публичные типы и входы, whitelist, bounded ZIP extraction, JSON/schema parsing и сборка пакета. Прочитаны весь файл, model/meta/schemas/dto/pack, malicious/package/bundled/compat tests и install paths.\n\nКонкретный срез без изменения поведения:\n1. package.rs оставить фасадом: публичные package/system/asset types, read_package/read_package_file/hex_sha256; сохранить re-exports и доступные пути для lib.rs, pack.rs и dto.rs. PackageLimits переместить в limits и переэкспортировать тем же публичным путём. AssetFormat/matches остаются в фасаде, доступны дочернему archive без лишней публичности.\n2. package/names.rs: существующие имена/директории/MAX_DOC_NAME/Entry/classify/is_doc_name/is_sha256_hex/is_package_name. Те же whole-name rules, регистр, расширения и folder entries. is_package_name переэкспортировать pub(crate) через package для pack_directory; не расширять whitelist и не добавлять profile enum.\n3. package/limits.rs: PackageLimits/default и прежние read_limited/too_large/io_or_too_large. Одно определение каждого helper, saturating limit+1 и error mapping неизменны.\n4. package/archive.rs: Files и extract, unsafe_entry/zip_error. Полностью прежний порядок ZIP header consistency/entry count/directory/encryption/symlink/classification/per-file+total limit/read/CRC/asset hash+format. Fields/functions только pub(super), где нужны siblings. Не создавать второй ZIP-parser.\n5. package/documents.rs: parse_manifest/system/compendium/document/json, check_rules, shared unique/take_file/invalid_document. Тела и порядок schema/format/self-dependency/layout/creature-sheet/item-schema проверок прежние; helpers не копировать.\n6. package/assemble.rs: прежний assemble, format1 mechanics/features guard, theme/system presence, sheet leftovers, compendium/character template/trigger limits/unique checks и sorting. Сохранить error precedence и exact error codes/messages.\n7. До кода baseline всех dnd-plugin public tests, затем тот же набор + net/catalog integration после переноса. Function/body/signature/type comparison со snapshot; нормализовать только согласованные visibility/import/re-export изменения. Проверить pack reproducibility/public output существующими tests, отсутствие изменений в schemas/models/DTO/pack/backend/protocol/Cargo. Новые tests частной проводки модулей не писать.\n8. README: карта модулей и точное различие structural validation, explicit signatures/catalog verification и execution grants; исправить только относящиеся к этому stale stage/DTO claims. Targeted tests/fmt/Clippy/boundaries, один полный CI+desktop build, отдельный source commit/hash и verify. После подтверждения создать одну точную подкарточку под EV1.5.\n\nВ этом срезе нет format3/schema/API/permissions/source bundles/inspection функции/JS compile/eval/activation и новых зависимостей. Следующий inspection API/type и version fields потребуют отдельного плана. Это preservation preparation, а не переименование format2 или молчаливый downgrade через to_dto. Агент по поручению владельца проверяет и выбирает вариант; native приёмка отдельно.",
+      "taskId": "t-4a17f802",
+      "options": [
+        {
+          "id": "package-loader-responsibility-modules",
+          "label": "Сначала модули текущего загрузчика",
+          "description": "Рекомендую: перенести существующие тела без изменения проверок и API, затем отдельно согласовать инспекцию нового формата.",
+          "recommended": true
+        },
+        {
+          "id": "revise-package-module-plan",
+          "label": "Уточнить разбиение",
+          "description": "Указать конкретные проблемы границ, видимости или preservation-проверок до изменения кода.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "package-loader-responsibility-modules",
+        "text": "Рецензент-агент по прямому поручению владельца проверил опубликованный план и ранее прочитанный полный package.rs/model/meta/schemas/dto/pack/install paths/tests; сейчас исходники ещё не изменены. Подтверждаю preservation slice: facade с текущими public types/read/read_file/hex и re-export PackageLimits; names/limits/archive/documents/assemble разделяют реальные ответственности без premature profile/framework. Существующие тела функций, порядок ZIP/schema/assembly checks, whitelist1/2, stable error codes/messages и precedence, sorting, limits и публичные пути сохраняются. Shared unique/take_file/too_large не дублировать; минимальная pub(super) видимость siblings, pub(crate) re-export is_package_name только для существующего pack path. Текущий read_limited уже использует saturating_add1, это перенос без нового hardening. Baseline51 и прежние public suites, function/body/signature/type comparison со snapshot, net/catalog integration, существующие pack/DTO regressions и проверки unchanged paths соответствуют риску; tests частной module wiring не нужны. Разрешаю одну точную подкарточку и этот перенос/относящийся README/checks по плану. Format3/Manifest/API/permissions/source bundles/inspection/downgrade/JS compile/eval/activation и deps не входят; следующий inspector contract согласуется отдельно. Это агентское решение по делегированию, не ручная/native приёмка владельца.",
+        "answeredAt": "2026-12-03T14:01:40.253Z"
+      },
+      "resolution": {
+        "note": "Агентский ответ package-loader-responsibility-modules по поручению владельца применён: t-82e22a8d verify; source ea0597e1e612c2a221bfc8b69ef8e5759a0a3f23. package.rs 660→123; names/limits/archive/documents/assemble. Exact lexical tokens 41 declarations/signatures/bodies/attrs — только согласованная pub(super) нормализована; imports/reexports/границы дополнительно проверены агентом. 51plugin+26net targeted, Clippy/fmt/boundaries/README links; полный CI765 Rust/1270frontend/16workboard+desktop production build OK. Тесты/pack/DTO/model/schema/Cargo/backend не менялись. Format3/inspection/JS/grants не входят, EV1.5 doing. Нативная приёмка отдельно. ID уже применён: повторная доставка не запускает работу заново.",
+        "at": "2026-12-03T14:24:23.526Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 2,
+        "error": "",
+        "queuedAt": "2026-12-03T14:01:53.330Z"
+      },
+      "createdAt": "2026-12-03T14:01:03.151Z",
+      "updatedAt": "2026-12-03T14:24:23.526Z"
+    },
+    {
       "id": "n-2fc26f7308a8",
       "kind": "question",
       "title": "EV: ограничить чтение каталога/пакетов и переиспользовать bounded body",
