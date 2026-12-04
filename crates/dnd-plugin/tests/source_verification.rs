@@ -130,6 +130,34 @@ fn matching_hash_with_bad_signature_or_key_never_reaches_zip_parsing() {
 }
 
 #[test]
+fn signature_precedes_identity_and_kind_mismatches() {
+    let pair = key(7);
+    let bytes = fixture::package().build();
+    let signed = source_entry(&bytes, &pair);
+
+    // id and version are bound by the signature, so changing either breaks crypto.
+    let mut other_id = signed.clone();
+    other_id.id = "another-plugin".to_owned();
+    let mut other_version = signed.clone();
+    other_version.version = semver::Version::parse("2.0.0").unwrap();
+    // kind is not signed: only a bad signature can make crypto reject it first.
+    let mut other_kind = signed.clone();
+    other_kind.kind = PluginKind::Theme;
+    other_kind.signature = "0".repeat(128);
+
+    for entry in [other_id, other_version, other_kind] {
+        let err = entry
+            .verify_source_package(
+                &bytes,
+                pair.public_key().as_ref(),
+                InspectionLimits::DEFAULT,
+            )
+            .unwrap_err();
+        assert_eq!(err.code(), "signature_invalid");
+    }
+}
+
+#[test]
 fn a_correct_signature_does_not_make_garbage_a_valid_archive() {
     let pair = key(7);
     let bytes = b"not a ZIP";
