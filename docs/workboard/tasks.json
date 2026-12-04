@@ -2,6 +2,69 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-56c96130",
+      "title": "EV‑1.5c: отдельная инспекция content source-пакетов format3",
+      "description": "Подзадача t-4a17f802 EV1.5; n-2a5f1f4c33c7 inspect-content-source3 согласован делегированным агентом. Separate bytes-only inspector/ExecutableInspection, content-only exact manifest/modules/server.js/modules/client.js, required empty network/storage/rpc requests, API structural1, strict duplicate-aware JSON, exact UTF8/hash, общий bounded ZIP traversal. Без to_dto/install/pack dispatch/runtime/SDK/grants/signature evidence/OS/backend/protocol/Cargo. Legacy1/2 API/whitelist/errors preserved; tiny shared self-dependency guard в прежнем месте. Baseline51plugin+26net; meaningful public manifest/source/ZIP/limit tests, compile_fail no-to_dto; targeted fmt/Clippy/boundaries/docs; один fullCI+build. Source/test/docs commit с хешем, metadata отдельно, verify; native owner acceptance отдельно.",
+      "column": "verify",
+      "priority": "high",
+      "kind": "task",
+      "files": [
+        "crates/dnd-plugin/README.md",
+        "crates/dnd-plugin/src/lib.rs",
+        "crates/dnd-plugin/src/meta.rs",
+        "crates/dnd-plugin/src/package.rs",
+        "crates/dnd-plugin/src/package/archive.rs",
+        "crates/dnd-plugin/src/package/documents.rs",
+        "crates/dnd-plugin/src/package/inspection.rs",
+        "crates/dnd-plugin/src/package/inspection/manifest.rs",
+        "crates/dnd-plugin/src/package/inspection/model.rs",
+        "crates/dnd-plugin/src/package/inspection/strict_json.rs",
+        "crates/dnd-plugin/src/package/names.rs",
+        "crates/dnd-plugin/tests/common/inspection.rs",
+        "crates/dnd-plugin/tests/common/mod.rs",
+        "crates/dnd-plugin/tests/inspection.rs",
+        "crates/dnd-plugin/tests/inspection_archive.rs",
+        "docs/adr/0063-hybrid-executable-plugins.md",
+        "docs/plugin-evolution-plan.md",
+        "docs/plugin-executable-source.md",
+        "docs/plugin-format.md"
+      ],
+      "checks": [
+        {
+          "label": "Baseline",
+          "state": "pass",
+          "note": "51 dnd-plugin +26 net catalog/limits/cache/download integration до изменений. Logs /tmp/dnd-source-inspection-baseline.log и -net-baseline.log."
+        },
+        {
+          "label": "Контракт и реализация",
+          "state": "pass",
+          "note": "Separate source3 content-only bytes API, fixed server/client paths, strict manifest/API1/deny-all empty requests. Shared ZIP traversal/identity schema/selfdep; exact UTF8/hash, без JS parse/compile/eval/imports, to_dto/conversions/install/runtime/grants. Docs и source/tests прочитаны агентом, blockers нет."
+        },
+        {
+          "label": "Public тесты и preservation",
+          "state": "pass",
+          "note": "78 dnd-plugin: прежние51 +26 новых public manifest/source/ZIP/limits/pack-separation +1 compile-fail no-to_dto. 38 old declarations exacttokens incl attrs; 7 planned transforms отдельно сопоставлены, legacy errororder/whitelist preserved. Старые assertions/schema/model/DTO/pack/backend/Cargo неизменны. Clippy/net/docs/boundaries checks pass; source/test/docs review без блокеров."
+        },
+        {
+          "label": "Полный CI и desktop build",
+          "state": "pass",
+          "note": "d40f77c82c58206378135d44aff69b66ad92fb97: local-ci.sh OK — 792 Rust, 1270 frontend (143 files),16workboard; fmt/Clippy/boundaries/bindings/release local/frozen install/Prettier/ESLint/TS OK. Desktop tsc+Vite build OK. Logs /tmp/dnd-source-inspection-full-ci.log и -build.log. Native/manual приёмка отдельно; release/platform runtime gates этим не закрыты."
+        },
+        {
+          "label": "Целевые проверки",
+          "state": "pass",
+          "note": "78 dnd-plugin (old51+new26+doc1), 26 net catalog/limits/cache/download integration; Clippy dnd-plugin+dnd-net --all-targets -D warnings, cargo fmt, crate boundaries, Prettier, 58 local docs links +1 JSON example, board ID/task/answer refs и diff-check OK. FullCI792/1270/16 и desktop build также завершены, см. отдельную проверку."
+        },
+        {
+          "label": "Коммит среза",
+          "state": "pass",
+          "note": "d40f77c82c58206378135d44aff69b66ad92fb97. 19 source/test/docs files. Отдельный source3 inspector, без install/execution; metadata.format3 preserved. 78plugin+26net targeted;38 old declarations exact+7 planned transforms;full792/1270/16+build. Model/legacy schema/DTO/pack/backend/protocol/Cargo/old assertions unchanged. n-2a5f1f4c33c7 уже применён: повтор не запускает срез заново."
+        }
+      ],
+      "createdAt": "2026-12-04T07:47:30.811Z",
+      "updatedAt": "2026-12-04T08:20:19.493Z"
+    },
+    {
       "id": "t-82e22a8d",
       "title": "EV‑1.5b: разделить загрузчик пакетов по ответственностям",
       "description": "Подзадача EV1.5 t-4a17f802. Согласовано n-e4886662409c агентом по поручению владельца. Сохранить read_package/read_package_file, публичные типы и пути; перенести прежние тела в names/limits/archive/documents/assemble. Без format3, inspection API, JS, новых зависимостей или изменения whitelist/check order/errors/DTO/pack. Baseline51 public tests; сравнение всех перемещённых функций/типов, прежние plugin+net integration tests, targeted fmt/Clippy/boundaries, один full CI+desktop build. Отдельный source commit и хеш в verify; ручная приёмка владельца отдельно.",
@@ -1239,10 +1302,15 @@
           "label": "Подготовка ZIP-reader к inspection",
           "state": "pass",
           "note": "t-82e22a8d verify, ea0597e1e612: facade+names/limits/archive/documents/assemble, API/1/2/error precedence сохранены. 51plugin+26net targeted, exact41 declaration comparison, full765/1270/16+build OK. EV1.5 doing: отдельный inspection format3 ещё не реализован и требует нового плана."
+        },
+        {
+          "label": "Инспекция content-source3",
+          "state": "pass",
+          "note": "t-56c96130 verify, d40f77c82c58: отдельный V3-only content source inspector/API1/deny-all empty requests, strict duplicate-awareJSON, exactUTF8/hash и shared bounded ZIP. 26newpublic+doc1,old51 preserved,net26;full792/1270/16+build. EV1.5 doing: final hybrid3/SDK/evidence/grants/activation/SafeMode ещё отдельно."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.008Z",
-      "updatedAt": "2026-12-03T14:24:23.457Z"
+      "updatedAt": "2026-12-04T08:20:19.173Z"
     },
     {
       "id": "t-ca6444f9",
@@ -1726,10 +1794,15 @@
           "label": "EV1.5b — модули загрузчика",
           "state": "pass",
           "note": "t-82e22a8d verify; ea0597e1e612; прежний loader1/2 разделён без изменения поведения. Full765/1270/16+desktop build OK. EV1.5/программа doing; format3 inspection/runtime не выполнены."
+        },
+        {
+          "label": "EV1.5c — source inspector",
+          "state": "pass",
+          "note": "t-56c96130 verify; d40f77c82c58; separate content-source3 inspection без установки/выполнения/доверия. Legacy1/2 сохранены, canonical identity/ZIP reused. Full792/1270/16+desktop build OK. EV1.5 и программа doing; остальные runtime/SDK/grants/hybrid задачи не выполнены."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.884Z",
-      "updatedAt": "2026-12-03T14:24:23.482Z"
+      "updatedAt": "2026-12-04T08:20:19.197Z"
     },
     {
       "id": "t-befd928c",
@@ -4467,10 +4540,15 @@
           "label": "Модули package loader EV1.5b",
           "state": "pass",
           "note": "t-82e22a8d verify, ea0597e1e612: package.rs 660→123 и5 modules, helpers не дублируются, publicAPI/errororder сохранены. 51plugin+26net,exact41decl,full765/1270/16+build OK. Ручная приёмка отдельно."
+        },
+        {
+          "label": "EV1.5c — модульная инспекция source",
+          "state": "pass",
+          "note": "t-56c96130 verify, d40f77c82c58: API/model/manifest/strictJSON в отдельных cohesive modules, общие ZIP/identity/selfdep без второго загрузчика. 38 old declarations exacttokens+7plannedtransforms,oldassertions/DTO/pack/Cargo/backend unchanged. 78plugin+26net,full792/1270/16+build OK; native acceptance отдельно."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-12-03T14:24:23.506Z"
+      "updatedAt": "2026-12-04T08:20:19.221Z"
     },
     {
       "id": "t-bbf940b9",
@@ -4683,7 +4761,7 @@
       "id": "t-7ee9dc81",
       "title": "компедиумы",
       "description": "Компендиум: из записи создаются предмет и навык (модалка с именем и текстом) и персонаж — только когда у записи есть character_template. Случайная модалка создания персонажа на каждой записи убрана.",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -4707,7 +4785,7 @@
         }
       ],
       "createdAt": "2026-11-10T00:05:45.357Z",
-      "updatedAt": "2026-11-10T00:07:10.661Z"
+      "updatedAt": "2026-12-04T07:40:44.932Z"
     },
     {
       "id": "t-6abf7f37",
