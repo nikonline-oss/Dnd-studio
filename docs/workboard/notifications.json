@@ -33,16 +33,23 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "overlay-in-host",
+        "text": "Владелец выбрал рекомендованный вариант A (overlay в dnd-plugin-host, namespace по content hash).",
+        "answeredAt": "2026-12-04T14:08:33.533Z"
+      },
+      "resolution": {
+        "note": "Вариант A: ADR-0066, Overlay/CacheHints в dnd-plugin-host, fixtures; без рантайма, миграций и wire-типов.",
+        "at": "2026-12-04T14:08:33.553Z"
+      },
       "delivery": {
-        "state": "not_required",
+        "state": "pending",
         "attempts": 0,
         "error": ""
       },
       "createdAt": "2026-12-04T13:57:24.267Z",
-      "updatedAt": "2026-12-04T13:57:24.267Z"
+      "updatedAt": "2026-12-04T14:08:33.553Z"
     },
     {
       "id": "n-d5a5948f1247",
