@@ -1565,7 +1565,7 @@
       "id": "t-de953dca",
       "title": "[EV-1.1] Реализовать изолированный PluginHost",
       "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nПо выбранной границе построить host executor, bounded queue/mpsc, command/result correlation, лимиты и структурированный PluginError. Загрузка только разрешённого собранного JS. Прерванное выполнение не пишет CampaignDb, не выдаёт частичные effects; restart не повторяет уже принятый intent.\n\nПриёмка:\nPublic host scenarios: бесконечный цикл, рекурсия, память, invalid bundle, panic/error, cancel, queue saturation, shutdown/restart. Родительский процесс и последующие корректные команды ведут себя по гарантированной политике. Проверка на поддерживаемых платформах.\n\nЗависимости: EV-0.2, EV-0.3. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.2=t-aceda9ca; EV-0.3=t-f2d38670; родитель=t-1dcfc70d.\n\nПлан среза EV-1.1 опубликован в уведомлениях: n-3a8e50012c7f (варианты host-infra-first / os-rights-first / rework-plan). До ответа — только чтение и подготовка.\n\nПодготовка к n-3a8e50012c7f: rquickjs=0.15.0 уже в Cargo.lock и резолвится offline; CARGO_BIN_EXE_<name> используется в тестах plugin-tool и стенда, значит helper-бинарник тестируется без доп. обвязки. Если выбран вариант A/B, потребуется строка о production-зависимости rquickjs в CLAUDE.md §3 и правка комментария в Cargo.toml («Dev-only runtime spike»); новых пакетов в lock-файл не добавляется.",
-      "column": "backlog",
+      "column": "verify",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1575,37 +1575,37 @@
       "checks": [
         {
           "label": "План, решение и baseline",
-          "state": "pending",
-          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+          "state": "pass",
+          "note": "n-3a8e50012c7f: владелец выбрал вариант A (host-infra-first). Baseline до среза: 820 Rust / 1270 frontend / 16 workboard."
         },
         {
           "label": "Результат и public сценарии",
-          "state": "pending",
-          "note": "Public host scenarios: бесконечный цикл, рекурсия, память, invalid bundle, panic/error, cancel, queue saturation, shutdown/restart. Родительский процесс и последующие корректные команды ведут себя по гарантированной политике. Проверка на поддерживаемых платформах."
+          "state": "pass",
+          "note": "Крейт dnd-plugin-host + helper: 20 сценариев (loop, recursion, memory, output, Date/Math.random, fresh realm, чужой кадр, helper без отчёта, missing helper, cancel, deadline, потомок с pipe, backpressure, cooldown, invalid policy, input cap, fencing)."
         },
         {
           "label": "Проверки среза",
-          "state": "pending",
-          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+          "state": "pass",
+          "note": "fmt/clippy -D warnings/boundaries/docs OK; local-ci.sh OK 841 Rust, 143 файла/1270, bindings/release; desktop build OK."
         },
         {
           "label": "Коммит и ручная приёмка",
           "state": "pending",
-          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+          "note": "ffb484c4e5c21d9ef9201ad53a1d2f4fb6320e51 (23 файла). Native/ручная приёмка владельца — отдельно."
         },
         {
           "label": "Технические ограничения текущего baseline",
-          "state": "pending",
-          "note": "Guest module heap не authoritative state: fresh realm per invocation либо отдельно доказанный reset/persist contract. Safe Mode должен исключить guest ещё до materialize_pending. Process isolation не равна OS sandbox; allocator/interrupt limits проверять измерениями."
+          "state": "pass",
+          "note": "Нет OS-прав и kill дерева (unsafe запрещён, libc не добавлен) → только InternalFixtures; Linux-only, остальные ОС fail-closed; rquickjs стал production-зависимостью helper; новые внешние пакеты в lock не добавлены."
         },
         {
           "label": "Security contract EV-0.3",
-          "state": "pending",
-          "note": "EV0.3 security:LIFE/QUOTA/VM/CB — process boundary +platform proof before any guest parse/compile/init/eval,no unsandboxed fallback;host callbacks,descendants,global queue/crash budget иCPU/RSS отдельно отVM controls. Contract docs/plugin-runtime-security.md."
+          "state": "pass",
+          "note": "Статусы VM-01/02/03, CB-01, LIFE-01/02/03, QUOTA-01/02, WIRE-01 обновлены на partial с конкретными тестами; CAP/PRIV/REC остаются required до SDK/grant."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.952Z",
-      "updatedAt": "2026-12-04T10:29:51.929Z"
+      "updatedAt": "2026-12-04T11:12:15.513Z"
     },
     {
       "id": "t-f2d38670",

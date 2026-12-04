@@ -27,16 +27,23 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "host-infra-first",
+        "text": "Владелец в консоли выбрал рекомендованный вариант (A) host-infra-first.",
+        "answeredAt": "2026-12-04T10:31:24.138Z"
+      },
+      "resolution": {
+        "note": "Вариант A принят: крейт dnd-plugin-host + helper, лимиты/очередь/cancel/fencing, только внутренние фикстуры; OS-права отдельным EV-1.1b.",
+        "at": "2026-12-04T10:31:24.161Z"
+      },
       "delivery": {
-        "state": "not_required",
+        "state": "pending",
         "attempts": 0,
         "error": ""
       },
       "createdAt": "2026-12-04T10:26:27.053Z",
-      "updatedAt": "2026-12-04T10:26:27.053Z"
+      "updatedAt": "2026-12-04T10:31:24.161Z"
     },
     {
       "id": "n-87473b85b757",
