@@ -33,16 +33,23 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "policy-with-fail-closed-legacy",
+        "text": "Владелец выбрал рекомендованный вариант A (fail-closed для кампаний без маркеров сцены).",
+        "answeredAt": "2026-12-04T13:03:58.707Z"
+      },
+      "resolution": {
+        "note": "Вариант A: ADR-0065, void_policy в dnd-game-core, fixtures; без маркеров сцены обычный void запрещён, retroactive только GM.",
+        "at": "2026-12-04T13:03:58.725Z"
+      },
       "delivery": {
-        "state": "not_required",
+        "state": "pending",
         "attempts": 0,
         "error": ""
       },
       "createdAt": "2026-12-04T13:01:25.950Z",
-      "updatedAt": "2026-12-04T13:01:25.950Z"
+      "updatedAt": "2026-12-04T13:03:58.725Z"
     },
     {
       "id": "n-8616263a7272",

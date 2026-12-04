@@ -1156,7 +1156,7 @@
       "id": "t-2d716c93",
       "title": "[EV-2.5] Согласовать сцены и права отмены",
       "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nРазобрать scene.end из источника: кто начинает/завершает, batch/seq граница, отличие от combat end. Owner не существующая роль: определить campaign/session owner identity или явную матрицу gm/co_gm. Обычный/retroactive void и edit log visibility — продуктовые решения, не вывод из названия кнопки.\n\nПриёмка:\nУтверждена permission matrix с owner сменой/отключением/remote; old campaigns without scene markers имеют понятное поведение. Boundary fixtures определяют окно >last_scene_end_seq и запрет отмены самой границы.\n\nЗависимости: EV-0.1, EV-2.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; EV-2.1=t-a2313e6a; родитель=t-1dcfc70d.\n\nПлан среза: n-d5a5948f1247 (A fail-closed / A′ открытые старые кампании / B docs-only / C rework). Ключевая развилка: поведение без маркеров сцены.",
-      "column": "doing",
+      "column": "verify",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1167,23 +1167,23 @@
       "checks": [
         {
           "label": "План, решение и baseline",
-          "state": "pending",
-          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+          "state": "pass",
+          "note": "n-d5a5948f1247: вариант A (fail-closed для кампаний без маркеров). Подтверждено чтением: сцен в коде нет, Role{Gm,CoGm,Player,Spectator}, Owner не существует."
         },
         {
           "label": "Результат и public сценарии",
-          "state": "pending",
-          "note": "Утверждена permission matrix с owner сменой/отключением/remote; old campaigns without scene markers имеют понятное поведение. Boundary fixtures определяют окно >last_scene_end_seq и запрет отмены самой границы."
+          "state": "pass",
+          "note": "ADR-0065 + dnd_game_core::void_policy: 10 unit-тестов + матрица из 17 строк в fixtures, каждая проверяется evaluate; покрытие всех ролей и кампании без маркеров отдельным тестом."
         },
         {
           "label": "Проверки среза",
-          "state": "pending",
-          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+          "state": "pass",
+          "note": "targeted: dnd-game-core 880 всего по CI, void_policy 10 unit + 2 integration; clippy -D warnings, fmt, boundaries, docs links, git diff --check. Полный local-ci.sh OK: 880 Rust / 143 файла / 1270 frontend; desktop build OK."
         },
         {
           "label": "Коммит и ручная приёмка",
           "state": "pending",
-          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+          "note": "07bee9835888e7fc64af9568f3008ce512578960 (10 файлов). Ручная приёмка владельца — отдельно."
         },
         {
           "label": "Открытое решение владельца",
@@ -1192,7 +1192,7 @@
         }
       ],
       "createdAt": "2026-12-01T13:10:40.084Z",
-      "updatedAt": "2026-12-04T13:01:29.525Z"
+      "updatedAt": "2026-12-04T13:42:47.619Z"
     },
     {
       "id": "t-9ed0db9b",
