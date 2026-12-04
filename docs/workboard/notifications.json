@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-3a8e50012c7f",
+      "kind": "question",
+      "title": "EV-1.1: границы первого среза PluginHost — инфраструктура сейчас или сразу с OS-правами",
+      "description": "Карточка t-de953dca (EV-1.1) требует конкретного плана до кода; EV-0.2/0.3 в verify, зависимости выполнены. Ниже прочитано: docs/plugin-runtime-contract.md, plugin-runtime-security.md, plugin-runtime-security-cases.md, отчёт стенда tools/spike-plugin-runtime, CLAUDE.md §3/§4/§9, Cargo/лок-файл, check-crate-boundaries.sh.\n\nВАРИАНТ A (рекомендуемый), host-infra-first:\n1. Новый крейт crates/dnd-plugin-host без зависимостей dnd-* (в boundary-скрипт добавляется пустой allow-list) и helper-бинарник dnd-plugin-helper как [[bin]] этого крейта. Parent находит helper рядом с current_exe; отсутствие helper — отказ, без fallback.\n2. Модули: budget (обязательные ненулевые бюджеты, отсутствие = отказ; HostPolicy::v0 помечена как не SLA); profile (фиксированный deny-all JS-профиль из стенда: только Eval/JSON intrinsics, Date/Math.random/performance/timers/WeakRef/shared memory/import не регистрируются); supervisor (env_clear, cwd=временная папка, явные stdio, отдельная process group, kill(-pgid), reaped-child guard, независимый deadline, bounded readers); worker (свежий Runtime/Context на invocation, один bounded length-prefixed input frame, один bounded JSON result frame, bounded stderr); admission (очередь per-campaign и global, saturation = backpressure-ошибка без безлимитного spawn, cooldown/crash budget); fencing (invocation id + generation + package content hash + input hash; late/cancelled result отбрасывается).\n3. Границы: CampaignDb, Tauri/WS, SDK (EV-1.2), effect validation/commit (EV-1.3), RNG/dice (EV-1.4), format3→runtime wiring (EV-1.5), интеграция в приложение/сессию и Safe Mode не входят. Windows/macOS = fail-closed Unsupported.\n4. Ключевое ограничение, называю прямо: в этом варианте НЕТ OS-ограничений прав (файлы/сеть/rlimits), потому что workspace запрещает unsafe (CLAUDE.md §3/линты) и libc не добавляется. Поэтому исполнение допускается только для внутренних фикстур (ExecutionTrust::InternalFixtures); произвольные пользовательские пакеты до OS-rights среза не запускаются. Это сохраняет CLAUDE.md §9 «плагины не исполняют код» для продукта.\n5. Зависимости: rquickjs повышается из dev-only в production-зависимость нового крейта (=0.15.0, features std, без custom allocator/loader/parallel/futures), serde/serde_json; libc не добавляется; unsafe не появляется.\n6. Бюджеты v0 (кандидаты, меняются по ревью): guest wall 500 ms, parent deadline 2 s, VM heap 32 MiB, stack 512 KiB, input 1 MiB, result 256 KiB, stdout/stderr по 64 KiB, очередь 8 на кампанию/32 глобально, 3 рестарта за 60 s при cooldown 1 s.\n7. Проверки: unit+integration нового крейта; адаптированный corpus стенда (exception, loop, recursion, memory, output, forbidden, fresh state, helper exit, deadline, invalid report) плюс новые: saturation, cancel с late result, kill дерева процессов, restart cooldown, битый/oversized frame, missing budget, отсутствующий helper, симуляция Unsupported. Один полный CI + desktop build; обновление boundary-скрипта, README крейта, runtime-contract и статусов security-cases; отдельный коммит и хеш на карточке.\n\nВАРИАНТ B, os-rights-first: то же плюс Linux-enforcement в этом же срезе: rlimits (CPU/AS/NOFILE/FSIZE), setsid + kill(-pgid), PR_SET_NO_NEW_PRIVS, PR_SET_PDEATHSIG и проверяемый probe (helper возвращает фактические getrlimit, parent отказывает при расхождении), ExecutionTrust::UntrustedLinuxOnly. Цена: узкое исключение из workspace unsafe_code=forbid в helper-крейте, прямой dep libc, больший review surface, приёмка только Linux. Сеть/ФС всё равно остаются ambient без seccomp/landlock — то есть и этот вариант ещё не даёт запускать произвольные пользовательские пакеты, а только приближает к этому.\n\nВАРИАНТ C, rework-plan: план возвращается на доработку; укажите, что изменить (место крейта, состав бюджетов, порядок подсрезов, deps).\n\nЧто НЕ делает ни один вариант: не меняет CLAUDE.md §9, не активирует executable-плагины в кампании, не принимает ADR-0063 целиком, не трогает формат пакетов 1/2/3 и существующий pipeline.",
+      "taskId": "t-de953dca",
+      "options": [
+        {
+          "id": "host-infra-first",
+          "label": "Инфраструктура сейчас (A)",
+          "description": "Новый крейт + helper, лимиты/очередь/cancel/fail-closed, только внутренние фикстуры. OS-права — отдельный EV-1.1b. Без unsafe и без новых production-зависимостей, кроме уже залоченного rquickjs.",
+          "recommended": true
+        },
+        {
+          "id": "os-rights-first",
+          "label": "Сразу с Linux OS-правами (B)",
+          "description": "Тот же срез плюс rlimits/PDEATHSIG/process group и проверяемый probe; требует исключения из unsafe_code=forbid и прямого libc. Дольше ревью, приёмка Linux-only, пользовательские пакеты всё равно не открываются без seccomp/landlock.",
+          "recommended": false
+        },
+        {
+          "id": "rework-plan",
+          "label": "Вернуть план на доработку (C)",
+          "description": "Укажите конкретные изменения: размещение крейта/helper, состав бюджетов v0, порядок подсрезов, набор зависимостей.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-12-04T10:26:27.053Z",
+      "updatedAt": "2026-12-04T10:26:27.053Z"
+    },
+    {
       "id": "n-87473b85b757",
       "kind": "question",
       "title": "EV‑1.5e: проверить подпись source3 без grant или активации",

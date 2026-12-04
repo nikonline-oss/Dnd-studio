@@ -1564,7 +1564,7 @@
     {
       "id": "t-de953dca",
       "title": "[EV-1.1] Реализовать изолированный PluginHost",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nПо выбранной границе построить host executor, bounded queue/mpsc, command/result correlation, лимиты и структурированный PluginError. Загрузка только разрешённого собранного JS. Прерванное выполнение не пишет CampaignDb, не выдаёт частичные effects; restart не повторяет уже принятый intent.\n\nПриёмка:\nPublic host scenarios: бесконечный цикл, рекурсия, память, invalid bundle, panic/error, cancel, queue saturation, shutdown/restart. Родительский процесс и последующие корректные команды ведут себя по гарантированной политике. Проверка на поддерживаемых платформах.\n\nЗависимости: EV-0.2, EV-0.3. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.2=t-aceda9ca; EV-0.3=t-f2d38670; родитель=t-1dcfc70d.",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nПо выбранной границе построить host executor, bounded queue/mpsc, command/result correlation, лимиты и структурированный PluginError. Загрузка только разрешённого собранного JS. Прерванное выполнение не пишет CampaignDb, не выдаёт частичные effects; restart не повторяет уже принятый intent.\n\nПриёмка:\nPublic host scenarios: бесконечный цикл, рекурсия, память, invalid bundle, panic/error, cancel, queue saturation, shutdown/restart. Родительский процесс и последующие корректные команды ведут себя по гарантированной политике. Проверка на поддерживаемых платформах.\n\nЗависимости: EV-0.2, EV-0.3. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.2=t-aceda9ca; EV-0.3=t-f2d38670; родитель=t-1dcfc70d.\n\nПлан среза EV-1.1 опубликован в уведомлениях: n-3a8e50012c7f (варианты host-infra-first / os-rights-first / rework-plan). До ответа — только чтение и подготовка.\n\nПодготовка к n-3a8e50012c7f: rquickjs=0.15.0 уже в Cargo.lock и резолвится offline; CARGO_BIN_EXE_<name> используется в тестах plugin-tool и стенда, значит helper-бинарник тестируется без доп. обвязки. Если выбран вариант A/B, потребуется строка о production-зависимости rquickjs в CLAUDE.md §3 и правка комментария в Cargo.toml («Dev-only runtime spike»); новых пакетов в lock-файл не добавляется.",
       "column": "backlog",
       "priority": "normal",
       "kind": "task",
@@ -1605,7 +1605,7 @@
         }
       ],
       "createdAt": "2026-12-01T13:10:39.952Z",
-      "updatedAt": "2026-12-01T14:33:21.439Z"
+      "updatedAt": "2026-12-04T10:29:51.929Z"
     },
     {
       "id": "t-f2d38670",
