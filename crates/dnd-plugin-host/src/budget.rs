@@ -33,6 +33,10 @@ pub struct HostPolicy {
     pub result_bytes: Option<usize>,
     /// Largest retained stderr.
     pub stderr_bytes: Option<usize>,
+    /// `ctx.cache` hint entries one invocation may keep in memory.
+    pub cache_entries: Option<usize>,
+    /// `ctx.cache` hint lifetime in milliseconds. Derived data: losing it never changes an outcome.
+    pub cache_ttl_ms: Option<u64>,
     /// Concurrent invocations for one campaign.
     pub per_campaign_slots: Option<usize>,
     /// Concurrent invocations for the whole host.
@@ -56,6 +60,8 @@ impl HostPolicy {
             input_bytes: Some(1024 * 1024),
             result_bytes: Some(256 * 1024),
             stderr_bytes: Some(64 * 1024),
+            cache_entries: Some(64),
+            cache_ttl_ms: Some(30_000),
             per_campaign_slots: Some(8),
             global_slots: Some(32),
             restarts_per_window: Some(3),
@@ -92,6 +98,8 @@ impl HostPolicy {
             input_bytes: required_usize(self.input_bytes, "input bytes")?,
             result_bytes: required_usize(self.result_bytes, "result bytes")?,
             stderr_bytes: required_usize(self.stderr_bytes, "stderr bytes")?,
+            cache_entries: required_usize(self.cache_entries, "cache entries")?,
+            cache_ttl_ms: required(self.cache_ttl_ms, "cache ttl")?,
             per_campaign_slots,
             global_slots,
             restarts_per_window: match self.restarts_per_window {
@@ -131,6 +139,10 @@ pub struct ResolvedPolicy {
     pub result_bytes: usize,
     /// Largest retained stderr.
     pub stderr_bytes: usize,
+    /// `ctx.cache` hint entries one invocation may keep in memory.
+    pub cache_entries: usize,
+    /// `ctx.cache` hint lifetime in milliseconds.
+    pub cache_ttl_ms: u64,
     /// Concurrent invocations for one campaign.
     pub per_campaign_slots: usize,
     /// Concurrent invocations for the whole host.

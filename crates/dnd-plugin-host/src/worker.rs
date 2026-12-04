@@ -1,20 +1,30 @@
 //! The helper side: one fresh realm, one bounded result.
 //!
 //! The worker never touches the filesystem, the network, the campaign database or the IPC layer.
-//! It receives a source bundle and an input, evaluates them under the fixed profile and reports
-//! what happened. Realm state does not survive an invocation, so no top-level counter or closure
-//! becomes untracked game state.
+//! It receives a source bundle and an immutable snapshot, evaluates them under the fixed profile
+//! and reports what happened. Realm state does not survive an invocation, so no top-level counter
+//! or closure becomes untracked game state.
+//!
+//! The Prelude SDK v0 (ADR-0067) is installed here, between the bootstrap and the guest source:
+//! the bridge function and the bootstrap JSON go in, the prelude builds `ctx`, both globals are
+//! removed, and only then does guest source run. Effects stay in [`SdkState`] until the guest
+//! finishes; a refusal anywhere discards the whole batch.
 
+use std::cell::RefCell;
+use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use rquickjs::{Context, Runtime, context::intrinsic};
+use rquickjs::{Context, Function, Runtime, context::intrinsic};
+use serde_json::json;
 
 use crate::fencing::GuestReport;
-use crate::frame::{GuestBudget, RequestFrame};
+use crate::frame::RequestFrame;
 use crate::outcome::GuestOutcome;
-use crate::profile::{BOOTSTRAP, PROFILE_ID};
+use crate::profile::{BOOTSTRAP, PRELUDE, PROFILE_ID};
+use crate::sdk::{SDK_VERSION, SdkState};
+use crate::store::PluginNamespace;
 
 /// Longest diagnostic echoed back, in characters.
 const MAX_DETAIL_CHARS: usize = 256;
@@ -28,23 +38,84 @@ pub fn run(request: &RequestFrame) -> GuestReport {
             request.profile
         ));
     }
-    match evaluate(&request.source, &request.budget) {
+    let namespace = match PluginNamespace::new(
+        &request.invocation.package_sha256,
+        request.invocation.generation,
+    ) {
+        Ok(namespace) => namespace,
+        Err(_) => {
+            return GuestReport::new(invocation, GuestOutcome::InvalidRequest)
+                .with_detail("the invocation identity is not a usable store namespace".to_owned());
+        }
+    };
+    let state = Rc::new(RefCell::new(SdkState::new(
+        namespace,
+        request.snapshot.store.clone(),
+        request.budget.cache_entries,
+        Duration::from_millis(request.budget.cache_ttl_ms),
+    )));
+    let evaluated = evaluate(request, &state);
+    // A budget refusal outranks the SDK: the guest did not finish, and reporting a quiet SDK
+    // refusal would hide an interrupted or runaway invocation from the caller's statistics.
+    if let Err((outcome, detail)) = &evaluated
+        && matches!(
+            outcome,
+            GuestOutcome::Interrupt | GuestOutcome::MemoryLimit | GuestOutcome::StackLimit
+        )
+    {
+        return GuestReport::new(invocation, *outcome).with_detail(detail.clone());
+    }
+    // A refused SDK operation otherwise outranks the guest's own return value: the batch is gone,
+    // and the report must say why instead of looking like a successful call with no effects.
+    if let Some(code) = state.borrow().poisoned() {
+        return GuestReport::new(invocation, GuestOutcome::SdkError).with_detail(code.to_owned());
+    }
+    match evaluated {
         Ok(value) if value.len() > request.budget.result_bytes => {
             GuestReport::new(invocation, GuestOutcome::OutputLimit)
                 .with_detail("the value exceeds the output budget".to_owned())
         }
-        Ok(value) => GuestReport::new(invocation, GuestOutcome::Ok).with_value(value),
+        Ok(value) => GuestReport::new(invocation, GuestOutcome::Ok)
+            .with_value(value)
+            .with_effects(state.borrow().effects()),
+        // A failed invocation reports no effects at all; nothing is committed from an error path.
         Err((outcome, detail)) => GuestReport::new(invocation, outcome).with_detail(detail),
     }
 }
 
-fn evaluate(source: &str, budget: &GuestBudget) -> Result<String, (GuestOutcome, String)> {
-    let runtime = Runtime::new().map_err(|error| (GuestOutcome::HostError, error.to_string()))?;
-    runtime.set_memory_limit(to_usize(budget.vm_bytes));
-    runtime.set_max_stack_size(to_usize(budget.stack_bytes));
+/// Installs the profile and the prelude, then evaluates the guest source.
+fn evaluate(
+    request: &RequestFrame,
+    state: &Rc<RefCell<SdkState>>,
+) -> Result<String, (GuestOutcome, String)> {
+    let view = serde_json::from_str::<serde_json::Value>(&request.snapshot.view)
+        .map_err(|_| invalid(&request.snapshot.view, "the view is not JSON"))?;
+    if !view.is_object() {
+        return Err(invalid(
+            &request.snapshot.view,
+            "the view must be a JSON object",
+        ));
+    }
+    let namespace = state.borrow().namespace().clone();
+    // Identity the guest may see: its own content hash and generation, which is exactly the
+    // namespace its store reads and writes. There is no id/version claim here: those belong to the
+    // package slice (EV-1.5) and a guest cannot assert them.
+    let bootstrap = json!({
+        "plugin": {
+            "contentSha256": namespace.content_sha256,
+            "generation": namespace.generation,
+            "sdkVersion": SDK_VERSION,
+        },
+        "view": view,
+    })
+    .to_string();
+
+    let runtime = Runtime::new().map_err(host_error)?;
+    runtime.set_memory_limit(to_usize(request.budget.vm_bytes));
+    runtime.set_max_stack_size(to_usize(request.budget.stack_bytes));
     let interrupted = Arc::new(AtomicBool::new(false));
     let flag = Arc::clone(&interrupted);
-    let deadline = Instant::now() + Duration::from_millis(budget.guest_wall_ms);
+    let deadline = Instant::now() + Duration::from_millis(request.budget.guest_wall_ms);
     runtime.set_interrupt_handler(Some(Box::new(move || {
         let stop = Instant::now() >= deadline;
         if stop {
@@ -52,12 +123,31 @@ fn evaluate(source: &str, budget: &GuestBudget) -> Result<String, (GuestOutcome,
         }
         stop
     })));
-    let context = Context::custom::<(intrinsic::Eval, intrinsic::Json)>(&runtime)
-        .map_err(|error| (GuestOutcome::HostError, error.to_string()))?;
+    let context =
+        Context::custom::<(intrinsic::Eval, intrinsic::Json)>(&runtime).map_err(host_error)?;
     let result: Result<String, (rquickjs::Error, Option<String>)> = context.with(|ctx| {
         ctx.eval::<(), _>(BOOTSTRAP)
             .map_err(|error| (error, None))?;
-        match ctx.eval::<String, _>(source) {
+        let shared = Rc::clone(state);
+        let bridge = Function::new(
+            ctx.clone(),
+            move |operation: String, first: String, second: String| -> String {
+                match shared.try_borrow_mut() {
+                    Ok(mut state) => state.dispatch(&operation, &first, &second),
+                    // Unreachable without re-entrancy; refuse instead of panicking in the helper.
+                    Err(_) => r#"{"ok":false,"code":"sdk_unavailable"}"#.to_owned(),
+                }
+            },
+        )
+        .map_err(|error| (error, None))?;
+        ctx.globals()
+            .set("__sdk", bridge)
+            .map_err(|error| (error, None))?;
+        ctx.globals()
+            .set("__sdk_bootstrap", bootstrap)
+            .map_err(|error| (error, None))?;
+        ctx.eval::<(), _>(PRELUDE).map_err(|error| (error, None))?;
+        match ctx.eval::<String, _>(request.source.as_str()) {
             Ok(value) => Ok(value),
             Err(error) => {
                 let exception = ctx.catch();
@@ -69,6 +159,16 @@ fn evaluate(source: &str, budget: &GuestBudget) -> Result<String, (GuestOutcome,
         }
     });
     result.map_err(|(error, message)| classify(error, message, &interrupted))
+}
+
+fn invalid(source: &str, detail: &str) -> (GuestOutcome, String) {
+    let context: String = source.chars().take(MAX_DETAIL_CHARS).collect();
+    (GuestOutcome::InvalidRequest, format!("{detail}: {context}"))
+}
+
+fn host_error(error: rquickjs::Error) -> (GuestOutcome, String) {
+    let detail: String = error.to_string().chars().take(MAX_DETAIL_CHARS).collect();
+    (GuestOutcome::HostError, detail)
 }
 
 /// Maps an engine error to the contract's outcome instead of flattening every failure into one.

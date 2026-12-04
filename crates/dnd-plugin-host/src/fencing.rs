@@ -10,10 +10,10 @@ use serde::{Deserialize, Serialize};
 use crate::outcome::GuestOutcome;
 
 /// Report format version understood by the host.
-pub const REPORT_VERSION: u8 = 1;
+pub const REPORT_VERSION: u8 = 2;
 
 /// Request format version understood by the helper.
-pub const REQUEST_VERSION: u8 = 1;
+pub const REQUEST_VERSION: u8 = 2;
 
 /// Identity of one invocation attempt.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -43,6 +43,9 @@ pub struct GuestReport {
     pub value: Option<String>,
     /// Short diagnostic detail, bounded by the helper.
     pub detail: Option<String>,
+    /// Staged effects the guest asked for; empty on every refusal.
+    #[serde(default)]
+    pub effects: crate::sdk::SdkEffects,
 }
 
 impl GuestReport {
@@ -54,7 +57,14 @@ impl GuestReport {
             outcome,
             value: None,
             detail: None,
+            effects: crate::sdk::SdkEffects::default(),
         }
+    }
+
+    /// Attaches a staged batch.
+    pub fn with_effects(mut self, effects: crate::sdk::SdkEffects) -> Self {
+        self.effects = effects;
+        self
     }
 
     /// Attaches a value.

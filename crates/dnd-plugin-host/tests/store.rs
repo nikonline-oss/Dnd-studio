@@ -42,7 +42,7 @@ fn scenarios() -> Vec<Scenario> {
     serde_json::from_slice(&bytes).unwrap()
 }
 
-fn namespace() -> PluginNamespace<'static> {
+fn namespace() -> PluginNamespace {
     PluginNamespace::new(SHA, 1).unwrap()
 }
 

@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 
 use dnd_plugin_host::admission::Admission;
 use dnd_plugin_host::fencing::{GuestReport, InvocationId};
+use dnd_plugin_host::host::SdkInput;
 use dnd_plugin_host::{
     AllowedSource, CancelHandle, ExecutionTrust, GuestOutcome, HelperLocation, Host, HostError,
     HostPolicy, InvokeRequest,
@@ -30,6 +31,8 @@ fn policy() -> HostPolicy {
         input_bytes: Some(1024 * 1024),
         result_bytes: Some(4 * 1024),
         stderr_bytes: Some(4 * 1024),
+        cache_entries: Some(8),
+        cache_ttl_ms: Some(1_000),
         per_campaign_slots: Some(2),
         global_slots: Some(4),
         restarts_per_window: Some(10),
@@ -56,6 +59,7 @@ fn run(host: &Host, source: &str) -> Result<dnd_plugin_host::HostOutcome, HostEr
         attempt: 1,
         source: &fixture(source),
         input: "{}",
+        sdk: SdkInput::default(),
         cancel: CancelHandle::new(),
     })
 }
@@ -181,6 +185,7 @@ fn cancellation_stops_the_guest_long_before_its_wall() {
             attempt: 1,
             source: &fixture("while (true) {}"),
             input: "{}",
+            sdk: SdkInput::default(),
             cancel,
         })
         .unwrap_err();
@@ -443,6 +448,7 @@ fn a_cooldown_in_one_campaign_does_not_stop_another() {
             attempt: 1,
             source: &fixture("'ok'"),
             input: "{}",
+            sdk: SdkInput::default(),
             cancel: CancelHandle::new(),
         })
         .unwrap_err();
@@ -453,6 +459,7 @@ fn a_cooldown_in_one_campaign_does_not_stop_another() {
             attempt: 2,
             source: &fixture("'ok'"),
             input: "{}",
+            sdk: SdkInput::default(),
             cancel: CancelHandle::new(),
         })
         .unwrap_err()
@@ -466,6 +473,7 @@ fn a_cooldown_in_one_campaign_does_not_stop_another() {
             attempt: 3,
             source: &fixture("'ok'"),
             input: "{}",
+            sdk: SdkInput::default(),
             cancel: CancelHandle::new(),
         })
         .unwrap_err()
@@ -478,6 +486,7 @@ fn a_cooldown_in_one_campaign_does_not_stop_another() {
             attempt: 1,
             source: &fixture("'ok'"),
             input: "{}",
+            sdk: SdkInput::default(),
             cancel: CancelHandle::new(),
         })
         .unwrap_err()

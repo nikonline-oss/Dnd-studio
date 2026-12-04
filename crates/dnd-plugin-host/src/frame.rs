@@ -4,7 +4,10 @@
 //! Both are a `u64` big-endian length followed by JSON, so a reader can refuse an oversized
 //! frame before allocating anything and a writer can never emit more than its budget.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use thiserror::Error;
 
 use crate::fencing::InvocationId;
@@ -45,6 +48,22 @@ pub struct RequestFrame {
     pub source: String,
     /// Immutable input for this invocation.
     pub input: String,
+    /// Read-only snapshot the prelude exposes as `ctx.view` and `ctx.store`.
+    pub snapshot: SdkSnapshot,
+}
+
+/// What of the world the guest may read: one immutable frame, nothing live.
+///
+/// `view` is expected to be produced by the caller's audience filter (ADR-0049). This crate does
+/// not filter it and cannot prove noninterference; it only guarantees the guest gets exactly this
+/// snapshot and cannot reach anything else.
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct SdkSnapshot {
+    /// JSON object text, exposed as a frozen `ctx.view`.
+    pub view: String,
+    /// Committed rows of the guest's own store namespace.
+    pub store: BTreeMap<String, Value>,
 }
 
 /// The subset of the policy the helper enforces itself.
@@ -59,6 +78,10 @@ pub struct GuestBudget {
     pub stack_bytes: u64,
     /// Largest value the helper may report.
     pub result_bytes: usize,
+    /// Cache hint entries this invocation may keep in memory.
+    pub cache_entries: usize,
+    /// Cache hint lifetime, in milliseconds, counted from one instant per invocation.
+    pub cache_ttl_ms: u64,
 }
 
 /// Writes one bounded length-prefixed frame.

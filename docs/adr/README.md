@@ -98,3 +98,4 @@
 - [0064 — Event envelope v1 и touched-патчи (предложено)](0064-event-envelope.md)
 - [0065 — Сцена, окно отмены и права event.void (предложено)](0065-scene-void-policy.md)
 - [0066 — Campaign DB, производный кэш и staged plugin store (предложено)](0066-store-and-cache.md)
+- [0067 — Prelude SDK v0: однокадровый контракт и staged-эффекты (предложено)](0067-prelude-sdk.md)

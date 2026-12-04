@@ -257,7 +257,9 @@ gates, grant/evidence, парные read/output scopes, quotas и fail-closed re
 `unsafe`, `libc` не добавлен), поэтому запускается только `ExecutionTrust::InternalFixtures`
 — конструктора для недоверенного пакета не существует. Убийства дерева процессов нет:
 если посторонний helper оставит потомка с открытым stdout, хост вернёт
-`invalid_report` через `READER_GRACE`, а не зависнет. SDK (EV-1.2), эффекты и commit
+`invalid_report` через `READER_GRACE`, а не зависнет. Prelude SDK v0 уже исполняется
+в helper'е (EV-1.2, ADR-0067): guest получает замороженный `view`, читает свой
+store-namespace и stage'ит записи, а хост возвращает проверенный batch. Commit эффектов
 (EV-1.3), RNG/dice (EV-1.4), wiring пакета format3 и Safe Mode (EV-1.5) не входят.
 Windows/macOS отвечают `unsupported_platform` без fallback. ADR-0063 не принят,
 CLAUDE.md §9 не изменён по существу: продукт по-прежнему не исполняет код плагинов.

@@ -41,6 +41,8 @@ crates/dnd-plugin-host/
   src/host.rs        spawn, env_clear, отдельная process group, deadline, cancel, bounded readers
   src/worker.rs      helper-сторона: свежий Runtime/Context на вызов
   src/store.rs       staged ctx.store overlay (read-your-writes, tombstone, квоты) и ctx.cache hints
+  src/sdk.rs         контракт Prelude SDK v0: операции, staged-эффекты, повторная валидация батча
+  sdk/prelude.d.ts   типы SDK для автора плагина (источник истины, ADR-0067)
   src/bin/          бинарник dnd-plugin-helper
 ```
 
@@ -55,14 +57,18 @@ crates/dnd-plugin-host/
   но `kill(-pgid)` требует `libc`. Если посторонний helper оставит потомка с открытым stdout,
   хост вернёт `invalid_report` через ограниченное время (`READER_GRACE`), а не зависнет.
   Завершение дерева и проверяемый probe прав — EV-1.1b.
-- **SDK, эффектов, RNG, commit, replay, Safe Mode, интеграции в приложение/сессию** — это
-  EV-1.2/1.3/1.4/1.5 и последующие срезы. `store.rs` задаёт семантику `ctx.store`/
-  `ctx.cache` (ADR-0066), но не подключает их к исполнению.
+- **Коммита эффектов, RNG, replay, Safe Mode, интеграции в приложение/сессию** — это
+  EV-1.3/1.4/1.5 и последующие срезы. SDK v0 (ADR-0067) уже исполняется: guest видит
+  замороженный `ctx.view`, читает committed-строки своего namespace, stage'ит
+  `store`/`journal`/`cache`, а `HostOutcome.effects` несёт проверенный батч. Ничего из этого
+  не коммитится и не активирует плагин в кампании; `ctx.dice`/`ctx.rng` отказывают
+  `rng_unavailable`.
 - **Windows/macOS** — fail-closed `unsupported_platform`, без fallback в поток.
 
 ## Пример
 
 ```rust
+use dnd_plugin_host::host::SdkInput;
 use dnd_plugin_host::{
     AllowedSource, CancelHandle, HelperLocation, Host, HostPolicy, InvokeRequest,
 };
@@ -74,6 +80,7 @@ let outcome = host.invoke(InvokeRequest {
     attempt: 1,
     source: &source,
     input: "{}",
+    sdk: SdkInput::default(),
     cancel: CancelHandle::new(),
 })?;
 assert_eq!(outcome.value.as_deref(), Some("ok"));
@@ -85,7 +92,7 @@ assert_eq!(outcome.value.as_deref(), Some("ok"));
 ## Проверки
 
 ```bash
-cargo test -p dnd-plugin-host        # 20 сценариев на реальном helper-процессе
+cargo test -p dnd-plugin-host        # 56 проверок, включая сценарии на реальном helper-процессе
 cargo clippy -p dnd-plugin-host --all-targets -- -D warnings
 ```
 
@@ -93,4 +100,8 @@ cargo clippy -p dnd-plugin-host --all-targets -- -D warnings
 `Date`/`Math.random`, свежий realm, битый/чужой кадр, helper без отчёта, отсутствующий helper,
 cancel, supervision deadline, потомок с открытым pipe, большой запрос к helper, который не
 читает stdin, flood в stderr, backpressure, cooldown с изоляцией кампаний, невалидная
-политика, ограничение входа, fencing generation/attempt/hash.
+политика, ограничение входа, fencing generation/attempt/hash. Для SDK: staged-запись без
+коммита, чтение своего namespace, откат всего батча после отказа (в том числе пойманного),
+лимиты значения и журнала, `rng_unavailable`, замороженный `view`, недоступный мост `__sdk`,
+детерминизм батча, отказ при батче больше бюджета отчёта, повторная валидация хостом
+(чужой namespace, квота по результирующему состоянию).

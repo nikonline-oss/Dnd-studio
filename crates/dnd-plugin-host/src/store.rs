@@ -17,17 +17,21 @@ use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
 /// One package generation, as the store sees it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub struct PluginNamespace<'a> {
+///
+/// The hash is owned, not borrowed: the same namespace is used by the SDK state that the helper
+/// keeps alive across guest callbacks, and a borrowed slice would tie that state to the request
+/// borrow for no gain.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct PluginNamespace {
     /// SHA-256 of the package bytes, lowercase hex.
-    pub content_sha256: &'a str,
+    pub content_sha256: String,
     /// Generation of the loaded content, bumped when the package is replaced.
     pub generation: u64,
 }
 
-impl<'a> PluginNamespace<'a> {
+impl PluginNamespace {
     /// Validates and builds a namespace.
-    pub fn new(content_sha256: &'a str, generation: u64) -> Result<Self, StoreError> {
+    pub fn new(content_sha256: &str, generation: u64) -> Result<Self, StoreError> {
         if !is_sha256_hex(content_sha256) {
             return Err(StoreError::NamespaceInvalid);
         }
@@ -35,7 +39,7 @@ impl<'a> PluginNamespace<'a> {
             return Err(StoreError::NamespaceInvalid);
         }
         Ok(Self {
-            content_sha256,
+            content_sha256: content_sha256.to_owned(),
             generation,
         })
     }
@@ -106,19 +110,16 @@ enum Staged {
 /// Read-your-writes holds: `get` sees what `set` put there earlier in the same overlay, and a
 /// deleted key reads as [`None`] even though the committed row still exists.
 #[derive(Clone, Debug)]
-pub struct Overlay<'a> {
-    namespace: PluginNamespace<'a>,
+pub struct Overlay {
+    namespace: PluginNamespace,
     base: BTreeMap<String, serde_json::Value>,
     staged: BTreeMap<String, Staged>,
 }
 
-impl<'a> Overlay<'a> {
+impl Overlay {
     /// A fresh overlay over the committed rows of `namespace`.
     #[must_use]
-    pub fn new(
-        namespace: PluginNamespace<'a>,
-        committed: BTreeMap<String, serde_json::Value>,
-    ) -> Self {
+    pub fn new(namespace: PluginNamespace, committed: BTreeMap<String, serde_json::Value>) -> Self {
         Self {
             namespace,
             base: committed,
@@ -128,8 +129,8 @@ impl<'a> Overlay<'a> {
 
     /// The namespace this overlay writes to.
     #[must_use]
-    pub fn namespace(&self) -> PluginNamespace<'a> {
-        self.namespace
+    pub fn namespace(&self) -> &PluginNamespace {
+        &self.namespace
     }
 
     /// Reads one key, with read-your-writes and tombstones applied.
@@ -310,7 +311,7 @@ fn is_sha256_hex(value: &str) -> bool {
             .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
 
-fn validate_key(key: &str) -> Result<(), StoreError> {
+pub(crate) fn validate_key(key: &str) -> Result<(), StoreError> {
     if key.is_empty() || key.len() > MAX_KEY_BYTES {
         return Err(StoreError::KeyInvalid);
     }
@@ -331,7 +332,7 @@ fn validate_key(key: &str) -> Result<(), StoreError> {
 }
 
 /// Size of the canonical JSON encoding, with the same depth rule as the envelope patches.
-fn canonical_size(value: &serde_json::Value) -> Result<usize, StoreError> {
+pub(crate) fn canonical_size(value: &serde_json::Value) -> Result<usize, StoreError> {
     let mut max_depth = 0_u32;
     measure(value, 0, &mut max_depth)?;
     if max_depth > MAX_VALUE_DEPTH {

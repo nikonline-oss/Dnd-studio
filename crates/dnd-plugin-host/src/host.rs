@@ -10,6 +10,7 @@
 //! be executed and the helper is never allowed to spawn descendants. Process-tree termination and
 //! a verified rights probe belong to EV-1.1b.
 
+use std::collections::BTreeMap;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
@@ -19,14 +20,18 @@ use std::sync::mpsc::{self, Receiver};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use serde_json::Value;
+
 use crate::admission::{Admission, RestartBudgets};
 use crate::budget::{HostPolicy, ResolvedPolicy};
 use crate::error::HostError;
 use crate::fencing::{GuestReport, InvocationId, REQUEST_VERSION};
-use crate::frame::{self, FrameError, GuestBudget, RequestFrame};
+use crate::frame::{self, FrameError, GuestBudget, RequestFrame, SdkSnapshot};
 use crate::outcome::GuestOutcome;
 use crate::profile::PROFILE_ID;
+use crate::sdk::{SdkEffects, validate_effects};
 use crate::source::{AllowedSource, hash_hex};
+use crate::store::{self, PluginNamespace};
 
 /// How often the host checks cancellation, the deadline and child exit.
 const POLL_INTERVAL: Duration = Duration::from_millis(2);
@@ -99,6 +104,20 @@ impl CancelHandle {
     }
 }
 
+/// What the caller lets the guest read through the Prelude SDK (ADR-0067).
+///
+/// `view` is expected to be already filtered for this caller's audience (ADR-0049): the host
+/// frames it, freezes it and hands it over, but does not decide what belongs in it. `store` holds
+/// the committed rows of the source's own namespace; a caller that passes another namespace's
+/// rows hands them to the guest, so this is the caller's boundary as well.
+#[derive(Clone, Debug, Default)]
+pub struct SdkInput<'a> {
+    /// JSON object text exposed as a frozen `ctx.view`. Absent means an empty object.
+    pub view: Option<&'a str>,
+    /// Committed store rows of the source's namespace. Absent means an empty namespace.
+    pub store: Option<&'a BTreeMap<String, Value>>,
+}
+
 /// One invocation to run.
 #[derive(Debug)]
 pub struct InvokeRequest<'a> {
@@ -110,6 +129,8 @@ pub struct InvokeRequest<'a> {
     pub source: &'a AllowedSource,
     /// Immutable input handed to the guest.
     pub input: &'a str,
+    /// Snapshot and committed rows the Prelude SDK exposes.
+    pub sdk: SdkInput<'a>,
     /// Cancellation flag.
     pub cancel: CancelHandle,
 }
@@ -123,6 +144,12 @@ pub struct HostOutcome {
     pub value: Option<String>,
     /// Short diagnostic detail from the helper, if any.
     pub detail: Option<String>,
+    /// Staged effects, validated against the namespace and the committed rows.
+    ///
+    /// Nothing has been committed: applying this batch to the campaign is EV-1.3, and it must
+    /// re-check the same rows under the authoritative transaction. An empty batch means the guest
+    /// staged nothing or the invocation was refused.
+    pub effects: SdkEffects,
     /// Retained stderr, bounded by the policy.
     pub stderr: String,
     /// Supervision wall time in milliseconds.
@@ -204,6 +231,11 @@ impl Host {
             package_sha256: request.source.sha256().to_owned(),
             input_sha256: hash_hex(request.input.as_bytes()),
         };
+        let namespace = PluginNamespace::new(&invocation.package_sha256, invocation.generation)
+            .map_err(|_| {
+                HostError::InvalidInput("the source identity is not a usable store namespace")
+            })?;
+        let snapshot = snapshot_of(request)?;
         let frame = RequestFrame {
             version: REQUEST_VERSION,
             profile: PROFILE_ID.to_owned(),
@@ -213,9 +245,14 @@ impl Host {
                 vm_bytes: self.policy.vm_bytes,
                 stack_bytes: self.policy.stack_bytes,
                 result_bytes: self.policy.result_bytes,
+                cache_entries: self.policy.cache_entries,
+                cache_ttl_ms: self.policy.cache_ttl_ms,
             },
             source: request.source.source().to_owned(),
             input: request.input.to_owned(),
+            // The frame owns the snapshot it sends; the same rows are validated against the
+            // reported batch below, so both sides are compared with what the guest actually got.
+            snapshot: snapshot.clone(),
         };
         let encoded = serde_json::to_vec(&frame)
             .map_err(|error| HostError::Io(format!("request encoding failed: {error}")))?;
@@ -336,14 +373,46 @@ impl Host {
                 _ => "the helper refused a request the host considers valid",
             }));
         }
+        // A refused invocation has no effects: accepting a batch from an error path would turn a
+        // partial result into a commit later.
+        if report.outcome != GuestOutcome::Ok && !report.effects.is_empty() {
+            return Err(HostError::InvalidEffects(
+                "a refused invocation reported staged effects",
+            ));
+        }
+        // The helper already validated the batch; the host validates it again with the same
+        // functions against the rows it actually sent, so neither side alone is trusted.
+        if let Err(problem) = validate_effects(&report.effects, &namespace, &snapshot.store) {
+            return Err(HostError::InvalidEffects(problem.code()));
+        }
         Ok(HostOutcome {
             outcome: report.outcome,
             value: report.value,
             detail: report.detail,
+            effects: report.effects,
             stderr,
             wall_ms,
         })
     }
+}
+
+/// Builds the immutable snapshot, refusing anything the helper would have to guess at.
+fn snapshot_of(request: &InvokeRequest<'_>) -> Result<SdkSnapshot, HostError> {
+    let view = request.sdk.view.unwrap_or("{}");
+    let parsed: Value =
+        serde_json::from_str(view).map_err(|_| HostError::InvalidInput("the view is not JSON"))?;
+    if !parsed.is_object() {
+        return Err(HostError::InvalidInput("the view must be a JSON object"));
+    }
+    let store = request.sdk.store.cloned().unwrap_or_default();
+    for key in store.keys() {
+        store::validate_key(key)
+            .map_err(|_| HostError::InvalidInput("a committed store key is not valid"))?;
+    }
+    Ok(SdkSnapshot {
+        view: view.to_owned(),
+        store,
+    })
 }
 
 fn spawn(path: &Path) -> Result<Child, HostError> {

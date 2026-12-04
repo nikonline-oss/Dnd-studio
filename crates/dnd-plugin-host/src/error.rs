@@ -33,6 +33,12 @@ pub enum HostError {
     /// The request frame is larger than the input budget.
     #[error("the invocation input exceeds its budget ({0} bytes)")]
     InputTooLarge(usize),
+    /// The caller's snapshot cannot be framed: not JSON, not an object or an invalid store key.
+    #[error("the invocation snapshot is not acceptable: {0}")]
+    InvalidInput(&'static str),
+    /// The helper reported a staged batch the SDK contract refuses.
+    #[error("the helper reported staged effects the SDK contract refuses ({0})")]
+    InvalidEffects(&'static str),
     /// The helper produced no parseable report.
     #[error("the helper returned no usable report: {0}")]
     InvalidReport(&'static str),
@@ -62,6 +68,8 @@ impl HostError {
             Self::Cancelled => "cancelled",
             Self::Deadline => "deadline",
             Self::InputTooLarge(_) => "input_too_large",
+            Self::InvalidInput(_) => "invalid_input",
+            Self::InvalidEffects(_) => "invalid_effects",
             Self::InvalidReport(_) => "invalid_report",
             Self::StaleResult => "stale_result",
             Self::WorkerExit(_) => "worker_exit",
@@ -76,7 +84,11 @@ impl HostError {
     pub(crate) fn counts_as_helper_failure(&self) -> bool {
         matches!(
             self,
-            Self::WorkerExit(_) | Self::InvalidReport(_) | Self::FrameTooLarge(_) | Self::Io(_)
+            Self::WorkerExit(_)
+                | Self::InvalidReport(_)
+                | Self::InvalidEffects(_)
+                | Self::FrameTooLarge(_)
+                | Self::Io(_)
         )
     }
 }

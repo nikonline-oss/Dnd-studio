@@ -7,8 +7,9 @@
 //! stale results and turns every failure into a structured [`HostError`].
 //!
 //! Scope of this slice: no OS rights isolation, so only internal fixtures may be executed
-//! ([`ExecutionTrust`]). Untrusted packages stay declarative until the OS adapter, grants and
-//! SDK land in later EV tasks. Nothing here activates plugins in a campaign, and ADR-0063
+//! ([`ExecutionTrust`]). Untrusted packages stay declarative until the OS adapter and grants
+//! land. The Prelude SDK v0 ([`sdk`], ADR-0067) exists and is exercised, but nothing here
+//! activates plugins in a campaign, commits its effects or produces randomness, and ADR-0063
 //! remains a proposal.
 //!
 //! Layout:
@@ -20,6 +21,8 @@
 //! - [`admission`] — per-campaign and global slots, saturation is backpressure, crash cooldown.
 //! - [`host`] — spawn, deadline, cancellation, bounded readers and result classification.
 //! - [`worker`] — the helper side: a fresh realm per invocation, no shared state.
+//! - [`store`] — staged store overlay and derived cache hints.
+//! - [`sdk`] — the Prelude SDK v0 contract: what a guest may call, what it may report back.
 
 pub mod admission;
 pub mod budget;
@@ -29,6 +32,7 @@ pub mod frame;
 pub mod host;
 pub mod outcome;
 pub mod profile;
+pub mod sdk;
 pub mod source;
 pub mod store;
 pub mod worker;
@@ -36,8 +40,9 @@ pub mod worker;
 pub use budget::{HostPolicy, ResolvedPolicy};
 pub use error::HostError;
 pub use fencing::{GuestReport, InvocationId, REPORT_VERSION};
-pub use host::{CancelHandle, HelperLocation, Host, HostOutcome, InvokeRequest};
+pub use host::{CancelHandle, HelperLocation, Host, HostOutcome, InvokeRequest, SdkInput};
 pub use outcome::GuestOutcome;
+pub use sdk::{CacheWrite, JournalRecord, SdkEffects, SdkReject, StoreChange};
 pub use source::{AllowedSource, ExecutionTrust};
 pub use store::{CacheHints, Overlay, PluginNamespace, StoreError};
 

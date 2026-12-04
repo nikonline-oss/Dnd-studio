@@ -23,6 +23,8 @@ pub enum GuestOutcome {
     StackLimit,
     /// The result exceeded the output budget.
     OutputLimit,
+    /// An SDK operation was refused, so the whole staged batch was discarded.
+    SdkError,
     /// The request itself was not acceptable to the helper.
     InvalidRequest,
     /// The guest engine failed for a reason it cannot classify further.
@@ -34,6 +36,9 @@ impl GuestOutcome {
     ///
     /// Such a result is reported as a [`HostError`](crate::HostError) so that it feeds the
     /// restart budget instead of reaching the caller as a successful supervision.
+    ///
+    /// [`SdkError`](Self::SdkError) is a guest mistake, not a helper failure: the SDK refused an
+    /// operation and the helper did exactly what the contract requires.
     pub fn is_helper_failure(self) -> bool {
         matches!(self, Self::HostError | Self::InvalidRequest)
     }
@@ -47,6 +52,7 @@ impl GuestOutcome {
             Self::MemoryLimit => "memory_limit",
             Self::StackLimit => "stack_limit",
             Self::OutputLimit => "output_limit",
+            Self::SdkError => "sdk_error",
             Self::InvalidRequest => "invalid_request",
             Self::HostError => "host_error",
         }
