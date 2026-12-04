@@ -1325,7 +1325,7 @@
     {
       "id": "t-a2313e6a",
       "title": "[EV-2.1] Специфицировать Event envelope и touched patches",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nADR/schema для seq/actor/time/plugin provenance и touched before/after/schemaVersion. Сопоставить с Event enum/full DTOs/EventBatch, определить namespaces и privacy. Canonical encoding/hash, сравнение одной и той же partial projection, missing/null/delete/array semantics и safe integers. Задать STATE_DIVERGED и совместимость legacy.\n\nПриёмка:\nТаблица полей/версий и fixtures old→new; нельзя сравнивать hash частичного before с полным GameState. Нет утечки before/after скрытых полей игроку. Новые event names dice.roll/trap.save.rolled/damage.applied отделены от UI journal и typed core facts.\n\nЗависимости: EV-0.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; родитель=t-1dcfc70d.\n\nПлан среза опубликован: n-8616263a7272 (spec-with-canonical-patch / docs-only / rework). До ответа — чтение и подготовка.",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nADR/schema для seq/actor/time/plugin provenance и touched before/after/schemaVersion. Сопоставить с Event enum/full DTOs/EventBatch, определить namespaces и privacy. Canonical encoding/hash, сравнение одной и той же partial projection, missing/null/delete/array semantics и safe integers. Задать STATE_DIVERGED и совместимость legacy.\n\nПриёмка:\nТаблица полей/версий и fixtures old→new; нельзя сравнивать hash частичного before с полным GameState. Нет утечки before/after скрытых полей игроку. Новые event names dice.roll/trap.save.rolled/damage.applied отделены от UI journal и typed core facts.\n\nЗависимости: EV-0.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; родитель=t-1dcfc70d.\n\nПлан среза опубликован: n-8616263a7272 (spec-with-canonical-patch / docs-only / rework). До ответа — чтение и подготовка.\n\nReview 7bc67bd: BLOCKER (retain_visible фильтровал по корню пути → leak вложенного sheet_json.secret_notes) + should-fix (перекрывающиеся пути, неизвестные поля, envelope-правила при парсинге, sheet_json — строка, docs/new.md с неверным инвариантом). Исправлено в 99a17b9: полный путь, повторная валидация, AmbiguousPaths, deny_unknown_fields + parse_envelope, ограничение листа закреплено тестом.",
       "column": "verify",
       "priority": "normal",
       "kind": "task",
@@ -1344,21 +1344,21 @@
         {
           "label": "Результат и public сценарии",
           "state": "pass",
-          "note": "ADR-0064 + dnd_protocol::patch: 17 сценариев (каноника, проекция, missing/null/delete, массивы, safe integers, пути, moved/scalar, видимость, дубли в конверте, non-canonical байты, fixtures old→new). Мутация «сравнивать before с самим собой» валит 4 теста — правило проекции действительно закреплено."
+          "note": "23 сценария: добавлены nested-visibility (падает на старом root-only фильтре — проверено мутацией), перекрывающиеся пути, отбрасывание частичного moved, parse_envelope (версия/пустой/дубли), ограничение sheet_json-строки."
         },
         {
           "label": "Проверки среза",
           "state": "pass",
-          "note": "local-ci.sh OK: 862 Rust, 143 файла/1270, fmt/clippy/boundaries/bindings; desktop build OK; bindings.ts не изменён (проверено git status)."
+          "note": "local-ci.sh OK: 868 Rust, 143 файла/1270, fmt/clippy/boundaries/bindings; desktop build OK; bindings.ts не изменён."
         },
         {
           "label": "Коммит и ручная приёмка",
           "state": "pending",
-          "note": "7bc67bdec2a591db142c528617ceb6ec53553426 (15 файлов). Ручная приёмка владельца — отдельно."
+          "note": "7bc67bd (срез) + 99a17b9 (исправления рецензии). Ручная приёмка владельца — отдельно."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.025Z",
-      "updatedAt": "2026-12-04T12:08:41.799Z"
+      "updatedAt": "2026-12-04T12:47:27.049Z"
     },
     {
       "id": "t-4a17f802",
