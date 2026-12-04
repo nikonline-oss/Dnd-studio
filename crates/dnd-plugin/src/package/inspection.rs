@@ -10,12 +10,13 @@
 //! ```
 
 use std::collections::BTreeMap;
+use std::path::Path;
 
 use crate::error::{PluginError, PluginResult};
 
 use super::archive::{ExtractionProfile, extract_with_profile};
 use super::hex_sha256;
-use super::limits::too_large;
+use super::limits::{read_file_bytes, too_large};
 use super::names::MANIFEST_FILE;
 
 mod manifest;
@@ -28,6 +29,16 @@ pub use model::{
     EXECUTABLE_SOURCE_FORMAT, Entrypoints, ExecutableInspection, ExecutableManifest,
     INSPECTION_API_VERSION, InspectionLimits, PermissionRequests, SourceModule,
 };
+
+/// Reads one source-profile archive through the same bounded file ingress as the legacy loader.
+/// The returned data is structural inspection, not install admission or signature evidence.
+pub fn inspect_executable_package_file(
+    path: &Path,
+    limits: InspectionLimits,
+) -> PluginResult<ExecutableInspection> {
+    let bytes = read_file_bytes(path, limits.package.max_package_bytes)?;
+    inspect_executable_package(&bytes, limits)
+}
 
 pub fn inspect_executable_package(
     bytes: &[u8],

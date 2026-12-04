@@ -268,3 +268,13 @@ server/client UTF-8 sources. Один bounded ZIP traversal и общие identi
 Это часть EV-1.5, а не установка или runtime: результат не имеет `to_dto`, source
 не компилируется/исполняется. Полный hybrid3, SDK, execution evidence/grants,
 Safe Mode и activation остаются отдельными незавершёнными контрактами.
+
+## Файловый подсрез EV-1.5d
+
+`t-74871dbc` по `n-1386d123efb9` добавляет file API и явную команду
+[`plugin-tool inspect-source`](../tools/plugin-tool/README.md). Общий bounded
+file reader переиспользует прежний ingress; новый CLI выводит только JSON-сводку
+source3, без исполнения/установки/подписей. Старые команды CLI разделены по
+ответственностям с сохранением их аргументов, ошибок и криптографической семантики.
+EV-1.5 остаётся в работе: это authoring inspection bridge, не pack3/SDK/runtime
+или grant/activation contract.

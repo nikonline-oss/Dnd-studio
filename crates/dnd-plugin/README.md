@@ -20,6 +20,8 @@
 - `inspection::inspect_executable_package(bytes, InspectionLimits)` → `ExecutableInspection`:
   content source3, строгий manifest/API1/deny-all requests, точный UTF-8 и хеши server/client.
   Результат не имеет `to_dto`; проверка не выдаёт доверие к издателю или execution grant.
+- `inspection::inspect_executable_package_file(path, InspectionLimits)` → тот же inspection:
+  общий bounded file reader с `read_package_file`, без возврата archive bytes или записи файлов.
 - `signature::verify_plugin(...)` / `signature::verify_index(...)` — явная проверка подписей
   с переданным публичным ключом. `catalog::read_index(...)` проверяет подпись до разбора индекса;
   `CatalogEntry::verify_package(...)` — хеш, подпись, содержимое и соответствие записи каталога.

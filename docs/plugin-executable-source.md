@@ -24,7 +24,8 @@
 инспекции не содержит `PluginPackage`, не имеет `to_dto`, `Deref` или преобразования
 в install DTO. Формат не переписывается 3→2, исполняемые поля не отбрасываются для
 передачи пакета старому установщику. Запрет `to_dto` проверяет public compile-fail
-doctest. Нет нового file wrapper, CLI, pack/installer dispatch или backend hook.
+doctest. File API и `plugin-tool inspect-source` добавлены отдельным EV-1.5d ниже;
+pack/installer dispatch или backend hook для source3 не добавлены.
 
 Модуль возвращает данные, а не authority token: изменённый вручную результат или
 его копия не становятся publisher evidence, execution grant или разрешением SDK.
@@ -125,7 +126,7 @@ JS синтаксис не проверяется. Ошибочный JS, infini
 
 Используются прежние stable codes: `invalid_archive`, `too_large`, `unexpected_file`,
 `unsafe_entry`, `missing_file`, `unsupported_format`, `invalid_manifest`,
-`invalid_document`. ZIP может отклонить unsupported encryption раньше собственного
+`invalid_document`, а для файлового API также `io`. ZIP может отклонить unsupported encryption раньше собственного
 attribute check и вернуть `invalid_archive`. Невалидный UTF-8 source возвращает
 `invalid_document` с именем файла.
 
@@ -139,3 +140,35 @@ packer не начинает включать JS и выдаёт прежние 
 Отдельно остаются SDK/OS launch gate, подписи/evidence/grants, активация и Safe Mode,
 расширения hybrid3, схемы объектов, pack/build pipeline и native приёмка. Успех
 инспекции не объявляет эти пункты выполненными и не принимает ADR-0063 целиком.
+
+## Файловый API и CLI: EV-1.5d
+
+`t-74871dbc`, `n-1386d123efb9`:
+`inspection::inspect_executable_package_file(path, InspectionLimits)` возвращает
+`ExecutableInspection`, используя прежний byte inspector. Общий private reader
+с декларативным `read_package_file` сохраняет порядок File::open → metadata cap →
+actual bounded read. Дополнительный byte уже учитывается внутри `read_limited`;
+вызывающий передаёт исходный cap. Старый API возвращает прежний tuple с archive
+bytes, новый — только результат инспекции. Входной файл не записывается.
+
+Лимиты ограничивают объём, не длительность filesystem I/O; новый filesystem
+sandbox или гарантия отсутствия гонок с внешним writer не заявляются.
+
+```bash
+cargo run -p dnd-plugin-tool -- inspect-source artifact.dndplugin
+```
+
+Команда принимает один file path и выдаёт один JSON summary format1 с identity,
+package/API versions, archive hash и путями/UTF-8 byte lengths/hash модулей в
+server/client порядке. Source не выводится и не исполняется; фиксированные
+`structural_only:true`, `install_supported:false`, `executed:false`,
+`trust_verified:false` описывают результат команды, не policy или authority.
+`summary_format`, package format и API marker — разные версии.
+
+Directory/stdin/URL fetch/packing/dialect dispatch не подключены. Ошибки дают
+ненулевой exit code и пустой stdout. Детали полей и команды —
+[README plugin-tool](../tools/plugin-tool/README.md),
+[file API tests](../crates/dnd-plugin/tests/inspection_file.rs),
+[CLI tests](../tools/plugin-tool/tests/inspect_source.rs).
+Старые validate/sign/index продолжают отказывать source3; SDK/grants/activation
+остаются отдельными задачами.

@@ -1,8 +1,10 @@
 //! Package budgets and bounded reads shared by file and ZIP loading.
 
+use std::fs::File;
 use std::io::{self, Read};
+use std::path::Path;
 
-use crate::error::PluginError;
+use crate::error::{PluginError, PluginResult};
 
 /// Size limits for reading a package. All counted on bytes actually read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -32,6 +34,16 @@ impl Default for PackageLimits {
     fn default() -> Self {
         Self::DEFAULT
     }
+}
+
+/// Shared file ingress: metadata is advisory; the actual read enforces the same byte cap.
+pub(super) fn read_file_bytes(path: &Path, max_package_bytes: u64) -> PluginResult<Vec<u8>> {
+    let file = File::open(path)?;
+    if file.metadata()?.len() > max_package_bytes {
+        return Err(too_large("the package", max_package_bytes));
+    }
+    read_limited(file, max_package_bytes)
+        .map_err(|e| io_or_too_large(e, "the package", max_package_bytes))
 }
 
 /// Reads at most `limit` bytes; more is an error (`FileTooLarge`), whatever the header claimed.

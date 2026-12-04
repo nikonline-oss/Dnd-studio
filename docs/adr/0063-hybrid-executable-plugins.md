@@ -66,3 +66,7 @@ Safe Mode до pending materialization, late results и несохранённы
 JS sources. Это не новый install/runtime путь: legacy formats 1/2 сохраняются,
 source остаётся данными, результат не имеет install conversion. Полный hybrid3,
 SDK/grants/OS isolation/activation и итоговая приёмка ADR этим подсрезом не закрыты.
+
+`t-74871dbc` / `n-1386d123efb9` добавляет к инспекции файловый API и отдельную
+CLI-команду. Source остаётся данными; legacy signing/install и статус всего ADR
+не меняются. [Команды и границы](../../tools/plugin-tool/README.md).

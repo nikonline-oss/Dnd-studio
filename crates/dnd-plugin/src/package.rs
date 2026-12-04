@@ -6,7 +6,6 @@
 //! than trusted from headers (zip bombs), assets must match the SHA-256 in their names, encrypted
 //! entries and symbolic links are refused. Nothing is written to disk here.
 
-use std::fs::File;
 use std::path::Path;
 
 use dnd_protocol::TriggerTemplateDto;
@@ -25,7 +24,7 @@ mod names;
 
 use archive::extract;
 use assemble::assemble;
-use limits::{io_or_too_large, read_limited, too_large};
+use limits::{read_file_bytes, too_large};
 
 pub use limits::PackageLimits;
 pub(crate) use names::is_package_name;
@@ -95,12 +94,7 @@ pub fn read_package_file(
     path: &Path,
     limits: PackageLimits,
 ) -> PluginResult<(PluginPackage, Vec<u8>)> {
-    let file = File::open(path)?;
-    if file.metadata()?.len() > limits.max_package_bytes {
-        return Err(too_large("the package", limits.max_package_bytes));
-    }
-    let bytes = read_limited(file, limits.max_package_bytes)
-        .map_err(|e| io_or_too_large(e, "the package", limits.max_package_bytes))?;
+    let bytes = read_file_bytes(path, limits.max_package_bytes)?;
     let package = read_package(&bytes, limits)?;
     Ok((package, bytes))
 }
