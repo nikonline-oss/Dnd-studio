@@ -676,5 +676,7 @@ Wasm-плагины и монетизация. Этот пересмотр не 
 Выбрана архитектура Evolution сначала, сохранение возможностей ADR0062 и матрица
 void ordinary GM/CoGM / retro GM без новой Owner identity: [журнал решений](plugin-evolution-decisions.md).
 По отдельному плану подготовлен [dev-only runtime стенд](plugin-runtime-spike-report.md);
-production integration остаётся отдельной задачей. Каждый новый кодовый срез
-начинается с конкретного плана по AGENTS.md.
+production integration остаётся отдельной задачей. Первый production-крейт хоста
+([`dnd-plugin-host`](../crates/dnd-plugin-host/README.md), EV-1.1) исполняет только
+внутренние фикстуры: OS-права, SDK, эффекты и wiring пакетов — следующие задачи.
+Каждый новый кодовый срез начинается с конкретного плана по AGENTS.md.

@@ -19,7 +19,7 @@ use std::sync::mpsc::{self, Receiver};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use crate::admission::{Admission, RestartWindow};
+use crate::admission::{Admission, RestartBudgets};
 use crate::budget::{HostPolicy, ResolvedPolicy};
 use crate::error::HostError;
 use crate::fencing::{GuestReport, InvocationId, REQUEST_VERSION};
@@ -37,6 +37,9 @@ const POLL_INTERVAL: Duration = Duration::from_millis(2);
 /// This slice does not kill process trees (that needs the OS-rights adapter), so a leaked reader
 /// is bounded in time here and reported instead of hanging.
 const READER_GRACE: Duration = Duration::from_millis(500);
+
+/// Upper bound on campaigns whose restart budget is tracked at once.
+const MAX_TRACKED_CAMPAIGNS: usize = 256;
 
 /// File name of the helper binary next to the application executable.
 pub fn helper_file_name() -> &'static str {
@@ -131,7 +134,7 @@ pub struct HostOutcome {
 pub struct Host {
     policy: ResolvedPolicy,
     admission: Admission,
-    restarts: RestartWindow,
+    restarts: RestartBudgets,
     helper: HelperLocation,
 }
 
@@ -141,10 +144,11 @@ impl Host {
         let policy = policy.resolve()?;
         Ok(Self {
             admission: Admission::new(policy.global_slots, policy.per_campaign_slots),
-            restarts: RestartWindow::new(
+            restarts: RestartBudgets::new(
                 policy.restarts_per_window,
                 policy.window_ms,
                 policy.cooldown_ms,
+                MAX_TRACKED_CAMPAIGNS,
             ),
             policy,
             helper,
@@ -181,12 +185,13 @@ impl Host {
         let path = path.as_path();
         // Capacity is released when the permit drops, including on every error path below.
         let _permit = self.admission.try_enter(request.campaign)?;
-        self.restarts.check(Instant::now())?;
+        self.restarts.check(request.campaign, Instant::now())?;
         let result = self.run(path, &request);
         if let Err(error) = &result
             && error.counts_as_helper_failure()
         {
-            self.restarts.record_failure(Instant::now());
+            self.restarts
+                .record_failure(request.campaign, Instant::now());
         }
         result
     }
@@ -219,15 +224,14 @@ impl Host {
         }
 
         let mut child = ReapedChild(spawn(path)?);
-        {
-            let mut stdin = child
-                .0
-                .stdin
-                .take()
-                .ok_or_else(|| HostError::Io("helper stdin is unavailable".to_owned()))?;
-            frame::write_frame(&mut stdin, &encoded, self.policy.input_bytes)
-                .map_err(write_error)?;
-        }
+        let stdin = child
+            .0
+            .stdin
+            .take()
+            .ok_or_else(|| HostError::Io("helper stdin is unavailable".to_owned()))?;
+        // The request is written on its own thread: a helper that never reads would otherwise
+        // block the caller inside `write_all`, before the deadline or cancellation could apply.
+        let writer = frame_writer(stdin, encoded, self.policy.input_bytes);
         let stdout = child
             .0
             .stdout
@@ -238,7 +242,10 @@ impl Host {
             .stderr
             .take()
             .ok_or_else(|| HostError::Io("helper stderr is unavailable".to_owned()))?;
-        let overflow = Arc::new(AtomicBool::new(false));
+        // Separate flags: stdout overflow means the helper broke its frame contract, while stderr
+        // overflow only truncates the diagnostic and must not change the guest classification.
+        let stdout_overflow = Arc::new(AtomicBool::new(false));
+        let stderr_overflow = Arc::new(AtomicBool::new(false));
         // The reader also has to see the length prefix, so its cap is the frame budget plus the
         // prefix. The frame parser below enforces the payload budget itself.
         let stdout_reader = bounded_reader(
@@ -246,9 +253,13 @@ impl Host {
             self.policy
                 .result_bytes
                 .saturating_add(frame::LENGTH_PREFIX_BYTES),
-            Arc::clone(&overflow),
+            Arc::clone(&stdout_overflow),
         );
-        let stderr_reader = bounded_reader(stderr, self.policy.stderr_bytes, Arc::clone(&overflow));
+        let stderr_reader = bounded_reader(
+            stderr,
+            self.policy.stderr_bytes,
+            Arc::clone(&stderr_overflow),
+        );
 
         let deadline = started + Duration::from_millis(self.policy.parent_deadline_ms);
         let forced = loop {
@@ -259,6 +270,18 @@ impl Host {
             if Instant::now() >= deadline {
                 child.kill();
                 break Some(HostError::Deadline);
+            }
+            // A helper that stops reading before taking a well-formed request is a helper failure;
+            // reporting it here keeps the caller from waiting for a report that cannot come.
+            // The writer sends exactly once, so a disconnect after that message means success.
+            match writer.try_recv() {
+                Ok(Ok(())) | Err(mpsc::TryRecvError::Empty) => {}
+                Ok(Err(error)) => {
+                    child.kill();
+                    break Some(write_error(error));
+                }
+                // The sender is dropped only after its single `send`, which succeeded.
+                Err(mpsc::TryRecvError::Disconnected) => {}
             }
             match child.0.try_wait() {
                 Ok(Some(_)) => break None,
@@ -283,14 +306,9 @@ impl Host {
         let stderr = await_reader(stderr_reader, "stderr")?;
         let wall_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
         let stderr = String::from_utf8_lossy(&stderr).into_owned();
-        if overflow.load(Ordering::Relaxed) {
-            return Ok(HostOutcome {
-                outcome: GuestOutcome::OutputLimit,
-                value: None,
-                detail: Some("the helper exceeded its output budget".to_owned()),
-                stderr,
-                wall_ms,
-            });
+        if stdout_overflow.load(Ordering::Relaxed) {
+            // The helper wrote past its own frame budget: a helper failure, not a guest refusal.
+            return Err(HostError::FrameTooLarge(stdout.len()));
         }
         if stdout.is_empty() {
             return Err(HostError::WorkerExit(status.to_string()));
@@ -309,6 +327,14 @@ impl Host {
         })?;
         if !report.matches(&invocation) {
             return Err(HostError::StaleResult);
+        }
+        // The helper's own engine failing is a helper failure, so it feeds the restart budget
+        // instead of being returned to the caller as a successful guest result.
+        if report.outcome.is_helper_failure() {
+            return Err(HostError::InvalidReport(match report.outcome {
+                GuestOutcome::HostError => "the guest engine failed inside the helper",
+                _ => "the helper refused a request the host considers valid",
+            }));
         }
         Ok(HostOutcome {
             outcome: report.outcome,
@@ -349,6 +375,20 @@ fn write_error(error: FrameError) -> HostError {
             HostError::WorkerExit(format!("the helper stopped reading its input: {message}"))
         }
     }
+}
+
+/// Writes the request frame on a detached thread and reports the outcome over a channel.
+fn frame_writer(
+    mut stdin: std::process::ChildStdin,
+    encoded: Vec<u8>,
+    max_bytes: usize,
+) -> Receiver<Result<(), FrameError>> {
+    let (sender, receiver) = mpsc::channel();
+    thread::spawn(move || {
+        let result = frame::write_frame(&mut stdin, &encoded, max_bytes);
+        let _ = sender.send(result);
+    });
+    receiver
 }
 
 /// Waits for one reader with the bounded grace period instead of joining unconditionally.

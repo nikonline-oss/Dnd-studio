@@ -12,6 +12,9 @@ use crate::error::HostError;
 /// Candidate profile id reported by the host and echoed in diagnostics.
 pub const HOST_POLICY_VERSION: &str = "host-v0";
 
+/// Smallest gap between the guest wall and the supervision deadline, in milliseconds.
+pub const MIN_DEADLINE_MARGIN_MS: u64 = 100;
+
 /// Budgets as configured by the caller. Any `None` field is a refusal, not a default.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -65,10 +68,14 @@ impl HostPolicy {
     pub fn resolve(self) -> Result<ResolvedPolicy, HostError> {
         let guest_wall_ms = required(self.guest_wall_ms, "guest wall")?;
         let parent_deadline_ms = required(self.parent_deadline_ms, "supervision deadline")?;
-        if parent_deadline_ms <= guest_wall_ms {
-            return Err(HostError::InvalidPolicy(
-                "the supervision deadline must exceed the guest wall".to_owned(),
-            ));
+        // Not merely greater: the supervision deadline starts when the process is spawned, while
+        // the guest wall starts after the VM exists. A narrow gap would report `deadline` for an
+        // ordinary interrupted loop instead of the guest's own `interrupt`.
+        let margin = parent_deadline_ms.saturating_sub(guest_wall_ms);
+        if margin < MIN_DEADLINE_MARGIN_MS {
+            return Err(HostError::InvalidPolicy(format!(
+                "the supervision deadline must exceed the guest wall by at least                  {MIN_DEADLINE_MARGIN_MS} ms"
+            )));
         }
         let per_campaign_slots = required_usize(self.per_campaign_slots, "per-campaign slots")?;
         let global_slots = required_usize(self.global_slots, "global slots")?;

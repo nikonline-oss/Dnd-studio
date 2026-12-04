@@ -361,3 +361,127 @@ fn unsupported_platforms_fail_closed() {
     let error = dnd_plugin_host::platform_support().unwrap_err();
     assert_eq!(error.code(), "unsupported_platform");
 }
+
+#[test]
+fn a_helper_that_never_reads_a_large_request_cannot_block_the_host() {
+    // Larger than a Linux pipe buffer: a synchronous write would block before any deadline.
+    let dir = tempfile::tempdir().unwrap();
+    let host = host_with(
+        HostPolicy {
+            guest_wall_ms: Some(100),
+            parent_deadline_ms: Some(300),
+            input_bytes: Some(1024 * 1024),
+            ..policy()
+        },
+        script_helper(dir.path(), "#!/bin/sh\nexec sleep 30\n"),
+    );
+    let big = format!("'{}'", "x".repeat(256 * 1024));
+    let started = Instant::now();
+    let error = run(&host, &big).unwrap_err();
+    assert!(
+        started.elapsed() < Duration::from_secs(3),
+        "the host blocked for {:?}",
+        started.elapsed()
+    );
+    assert!(
+        matches!(error.code(), "deadline" | "worker_exit" | "input_too_large"),
+        "unexpected {}",
+        error.code()
+    );
+}
+
+#[test]
+fn a_stderr_flood_is_not_reported_as_a_guest_output_limit() {
+    // The helper writes far past the stderr budget and never produces a report. That is a helper
+    // failure, not a successful guest refusal, so it must not be disguised as `output_limit`.
+    let dir = tempfile::tempdir().unwrap();
+    let host = host_with(
+        HostPolicy {
+            stderr_bytes: Some(1024),
+            ..policy()
+        },
+        script_helper(
+            dir.path(),
+            "#!/bin/sh\ncat > /dev/null\ni=0\nwhile [ $i -lt 200 ]; do echo 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy' 1>&2; i=$((i+1)); done\nexit 0\n",
+        ),
+    );
+    let error = run(&host, "'ok'").unwrap_err();
+    assert_eq!(error.code(), "worker_exit");
+}
+
+#[test]
+fn a_helper_engine_failure_is_a_host_error_not_a_guest_result() {
+    assert!(GuestOutcome::HostError.is_helper_failure());
+    assert!(GuestOutcome::InvalidRequest.is_helper_failure());
+    for guest in [
+        GuestOutcome::Ok,
+        GuestOutcome::GuestException,
+        GuestOutcome::Interrupt,
+        GuestOutcome::MemoryLimit,
+        GuestOutcome::StackLimit,
+        GuestOutcome::OutputLimit,
+    ] {
+        assert!(!guest.is_helper_failure(), "{guest:?}");
+    }
+}
+
+#[test]
+fn a_cooldown_in_one_campaign_does_not_stop_another() {
+    let dir = tempfile::tempdir().unwrap();
+    let host = host_with(
+        HostPolicy {
+            restarts_per_window: Some(2),
+            cooldown_ms: Some(5_000),
+            ..policy()
+        },
+        // Exits without reading: every invocation is a helper failure.
+        script_helper(dir.path(), "#!/bin/sh\nexit 0\n"),
+    );
+    let broken = host
+        .invoke(InvokeRequest {
+            campaign: "campaign-a",
+            attempt: 1,
+            source: &fixture("'ok'"),
+            input: "{}",
+            cancel: CancelHandle::new(),
+        })
+        .unwrap_err();
+    assert_eq!(broken.code(), "worker_exit");
+    assert_eq!(
+        host.invoke(InvokeRequest {
+            campaign: "campaign-a",
+            attempt: 2,
+            source: &fixture("'ok'"),
+            input: "{}",
+            cancel: CancelHandle::new(),
+        })
+        .unwrap_err()
+        .code(),
+        "worker_exit"
+    );
+    // campaign-a is now cooling down; campaign-b is untouched.
+    assert_eq!(
+        host.invoke(InvokeRequest {
+            campaign: "campaign-a",
+            attempt: 3,
+            source: &fixture("'ok'"),
+            input: "{}",
+            cancel: CancelHandle::new(),
+        })
+        .unwrap_err()
+        .code(),
+        "cooldown"
+    );
+    assert_eq!(
+        host.invoke(InvokeRequest {
+            campaign: "campaign-b",
+            attempt: 1,
+            source: &fixture("'ok'"),
+            input: "{}",
+            cancel: CancelHandle::new(),
+        })
+        .unwrap_err()
+        .code(),
+        "worker_exit"
+    );
+}

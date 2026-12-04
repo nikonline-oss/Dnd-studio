@@ -30,6 +30,14 @@ pub enum GuestOutcome {
 }
 
 impl GuestOutcome {
+    /// Whether this outcome means the helper or the engine failed, rather than the guest.
+    ///
+    /// Such a result is reported as a [`HostError`](crate::HostError) so that it feeds the
+    /// restart budget instead of reaching the caller as a successful supervision.
+    pub fn is_helper_failure(self) -> bool {
+        matches!(self, Self::HostError | Self::InvalidRequest)
+    }
+
     /// Stable machine-readable code.
     pub fn code(self) -> &'static str {
         match self {

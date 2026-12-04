@@ -15,14 +15,19 @@ IPC или пути коммита.
 ## Что делает
 
 - `Host::invoke` запускает helper, пишет один ограниченный кадр запроса и читает один
-  ограниченный кадр отчёта.
+  ограниченный кадр отчёта. Запись идёт отдельным потоком под тем же deadline: helper,
+  который не читает stdin, не блокирует вызывающего.
 - Guest-отказы (`interrupt`, `memory_limit`, `stack_limit`, `output_limit`,
   `guest_exception`) — успешная супервизия: хост остаётся рабочим, следующий вызов идёт в
   свежем realm.
 - `backpressure`, `cooldown`, `cancelled`, `deadline`, `helper_unavailable`,
   `invalid_report`, `stale_result` — `HostError` со стабильным `code()`.
 - Очередь допуска ограничена на кампанию и глобально; переполнение — отказ, не
-  безлимитный spawn. Повторные падения helper исчерпывают restart-бюджет и дают cooldown.
+  безлимитный spawn. Повторные падения helper исчерпывают restart-бюджет **этой кампании**
+  и дают ей cooldown, не останавливая другие кампании.
+- Переполнение stderr только усекает диагностику; классификацию результата оно не меняет.
+  Переполнение stdout или отказ самого движка helper (`host_error`) — сбой helper, а не
+  guest-отказ, и учитывается в restart-бюджете.
 
 ## Границы этого среза
 
@@ -84,5 +89,6 @@ cargo clippy -p dnd-plugin-host --all-targets -- -D warnings
 
 Покрыто: бесконечный цикл, рекурсия, исчерпание памяти, превышение результата, отклонение
 `Date`/`Math.random`, свежий realm, битый/чужой кадр, helper без отчёта, отсутствующий helper,
-cancel, supervision deadline, потомок с открытым pipe, backpressure, cooldown, невалидная
+cancel, supervision deadline, потомок с открытым pipe, большой запрос к helper, который не
+читает stdin, flood в stderr, backpressure, cooldown с изоляцией кампаний, невалидная
 политика, ограничение входа, fencing generation/attempt/hash.

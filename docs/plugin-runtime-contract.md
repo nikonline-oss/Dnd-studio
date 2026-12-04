@@ -244,9 +244,14 @@ gates, grant/evidence, парные read/output scopes, quotas и fail-closed re
   helper (`worker_exit`, `invalid_report`) и от отказа хоста (`backpressure`,
   `cooldown`, `cancelled`, `deadline`, `unsupported_platform`);
 - admission ограничен на кампанию и глобально; переполнение — отказ, а не
-  безлимитный spawn; повторные падения helper дают cooldown;
+  безлимитный spawn; повторные падения helper дают cooldown **этой кампании**, не
+  останавливая остальные;
 - бюджеты обязательны: отсутствующий или нулевой лимит отклоняет политику, а не
-  подставляет default.
+  подставляет default; supervision deadline обязан превышать guest wall не меньше
+  чем на 100 мс;
+- кадр запроса пишется отдельным потоком под тем же deadline, поэтому helper, не
+  читающий stdin, не блокирует вызывающего; переполнение stderr только усекает
+  диагностику, а `host_error` самого helper учитывается в restart-бюджете.
 
 Границы и честно названные пробелы: OS-ограничений прав нет (workspace запрещает
 `unsafe`, `libc` не добавлен), поэтому запускается только `ExecutionTrust::InternalFixtures`
