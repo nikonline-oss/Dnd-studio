@@ -28,8 +28,12 @@ source не должны удалять instance либо незаметно м�
 
 ## Отмена
 
-Это выбранная целевая матрица для будущих EV-2.5/2.4. Исключение для retroactive
-прав CoGM нужно явно закрепить новым ADR и permission tests. Scene lifecycle,
+EV-2.5 (`t-2d716c93`, `n-d5a5948f1247`) закрепил исполняемую политику этой матрицы:
+[ADR-0065](adr/0065-scene-void-policy.md), `dnd_game_core::void_policy`. Кампания без
+маркеров сцены fail-closed; ретроактивная отмена — только `gm`, Co-GM её не получает.
+
+Политика зафиксирована в ADR-0065 и исполняется `void_policy`; персонализированная
+матрица проверяется fixtures. Scene lifecycle,
 batch boundaries, dependencies, durable receipts, pending runtime, privacy и
 crash/reconnect semantics остаются работой этих задач. Наличие ответа не означает,
 что текущий протокол уже поддерживает void.

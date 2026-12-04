@@ -1,0 +1,172 @@
+[
+  {
+    "name": "window_gm",
+    "target": 12,
+    "last_scene_end": 10,
+    "retroactive": false,
+    "role": "gm",
+    "target_exists": true,
+    "has_dependents": false,
+    "expected": "allowed"
+  },
+  {
+    "name": "window_co_gm",
+    "target": 12,
+    "last_scene_end": 10,
+    "retroactive": false,
+    "role": "co_gm",
+    "target_exists": true,
+    "has_dependents": false,
+    "expected": "allowed"
+  },
+  {
+    "name": "retro_inside_window",
+    "target": 12,
+    "last_scene_end": 10,
+    "retroactive": true,
+    "role": "gm",
+    "target_exists": true,
+    "has_dependents": false,
+    "expected": "allowed"
+  },
+  {
+    "name": "retro_co_gm_refused",
+    "target": 8,
+    "last_scene_end": 10,
+    "retroactive": true,
+    "role": "co_gm",
+    "target_exists": true,
+    "has_dependents": false,
+    "expected": "retroactive_requires_gm"
+  },
+  {
+    "name": "boundary_plain",
+    "target": 10,
+    "last_scene_end": 10,
+    "retroactive": false,
+    "role": "gm",
+    "target_exists": true,
+    "has_dependents": false,
+    "expected": "boundary_itself"
+  },
+  {
+    "name": "boundary_retro",
+    "target": 10,
+    "last_scene_end": 10,
+    "retroactive": true,
+    "role": "gm",
+    "target_exists": true,
+    "has_dependents": false,
+    "expected": "boundary_itself"
+  },
+  {
+    "name": "before_boundary_plain",
+    "target": 8,
+    "last_scene_end": 10,
+    "retroactive": false,
+    "role": "gm",
+    "target_exists": true,
+    "has_dependents": false,
+    "expected": "outside_window"
+  },
+  {
+    "name": "before_boundary_retro_gm",
+    "target": 8,
+    "last_scene_end": 10,
+    "retroactive": true,
+    "role": "gm",
+    "target_exists": true,
+    "has_dependents": false,
+    "expected": "allowed"
+  },
+  {
+    "name": "no_marker_plain_gm",
+    "target": 12,
+    "last_scene_end": null,
+    "retroactive": false,
+    "role": "gm",
+    "target_exists": true,
+    "has_dependents": false,
+    "expected": "no_scene_marker"
+  },
+  {
+    "name": "no_marker_retro_gm",
+    "target": 12,
+    "last_scene_end": null,
+    "retroactive": true,
+    "role": "gm",
+    "target_exists": true,
+    "has_dependents": false,
+    "expected": "allowed"
+  },
+  {
+    "name": "no_marker_plain_co_gm",
+    "target": 12,
+    "last_scene_end": null,
+    "retroactive": false,
+    "role": "co_gm",
+    "target_exists": true,
+    "has_dependents": false,
+    "expected": "no_scene_marker"
+  },
+  {
+    "name": "no_marker_retro_co_gm",
+    "target": 12,
+    "last_scene_end": null,
+    "retroactive": true,
+    "role": "co_gm",
+    "target_exists": true,
+    "has_dependents": false,
+    "expected": "no_scene_marker"
+  },
+  {
+    "name": "player_window",
+    "target": 12,
+    "last_scene_end": 10,
+    "retroactive": false,
+    "role": "player",
+    "target_exists": true,
+    "has_dependents": false,
+    "expected": "forbidden_role"
+  },
+  {
+    "name": "player_retro",
+    "target": 12,
+    "last_scene_end": 10,
+    "retroactive": true,
+    "role": "player",
+    "target_exists": true,
+    "has_dependents": false,
+    "expected": "forbidden_role"
+  },
+  {
+    "name": "spectator_no_marker",
+    "target": 12,
+    "last_scene_end": null,
+    "retroactive": true,
+    "role": "spectator",
+    "target_exists": true,
+    "has_dependents": false,
+    "expected": "forbidden_role"
+  },
+  {
+    "name": "dependents",
+    "target": 12,
+    "last_scene_end": 10,
+    "retroactive": false,
+    "role": "gm",
+    "target_exists": true,
+    "has_dependents": true,
+    "expected": "dependent_events"
+  },
+  {
+    "name": "unknown_target",
+    "target": 99,
+    "last_scene_end": 10,
+    "retroactive": false,
+    "role": "gm",
+    "target_exists": false,
+    "has_dependents": false,
+    "expected": "unknown_target"
+  }
+]

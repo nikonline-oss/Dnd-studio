@@ -46,6 +46,7 @@ mod state;
 mod triggers;
 mod users;
 mod visibility;
+pub mod void_policy;
 mod zone_union;
 mod zones;
 

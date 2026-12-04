@@ -1336,6 +1336,7 @@ dependencies = [
  "dnd-plugin",
  "dnd-protocol",
  "proptest",
+ "serde",
  "serde_json",
  "uuid",
 ]

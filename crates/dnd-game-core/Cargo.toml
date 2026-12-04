@@ -21,6 +21,8 @@ dnd-plugin.workspace = true
 dnd-protocol = { workspace = true, features = ["arbitrary"] }
 proptest.workspace = true
 uuid.workspace = true
+# Deserializing the permission-matrix fixture; tests only.
+serde.workspace = true
 
 [lints]
 workspace = true
