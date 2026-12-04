@@ -42,18 +42,22 @@ pub const PRELUDE: &str = r#"
 (function () {
     'use strict';
     const bridge = __sdk;
-    const boot = JSON.parse(__sdk_bootstrap);
+    const parse = JSON.parse;
+    const stringify = JSON.stringify;
+    const isFinite = Number.isFinite;
+    const SdkError = Error;
+    const boot = parse(__sdk_bootstrap);
     delete globalThis.__sdk;
     delete globalThis.__sdk_bootstrap;
 
     function fail(code) {
-        const error = new Error('sdk_error: ' + code);
+        const error = new SdkError('sdk_error: ' + code);
         error.code = code;
         return error;
     }
 
     function call(operation, first, second) {
-        const answer = JSON.parse(bridge(
+        const answer = parse(bridge(
             operation,
             first === undefined ? '' : first,
             second === undefined ? '' : second,
@@ -62,22 +66,27 @@ pub const PRELUDE: &str = r#"
         return answer;
     }
 
+    function reject(code) {
+        // call throws the Rust-recorded first refusal, even if an earlier error was caught.
+        call('sdk.reject', code, '');
+    }
+
     function key(value) {
-        if (typeof value !== 'string') throw fail('key_invalid');
+        if (typeof value !== 'string') reject('key_invalid');
         return value;
     }
 
     function toJson(value) {
         const kind = typeof value;
-        if (kind === 'function' || kind === 'symbol' || kind === 'bigint') throw fail('not_json');
-        if (kind === 'number' && !Number.isFinite(value)) throw fail('not_json');
+        if (kind === 'function' || kind === 'symbol' || kind === 'bigint') reject('not_json');
+        if (kind === 'number' && !isFinite(value)) reject('not_json');
         let text;
         try {
-            text = JSON.stringify(value);
+            text = stringify(value);
         } catch (error) {
-            throw fail('not_json');
+            reject('not_json');
         }
-        if (text === undefined) throw fail('not_json');
+        if (text === undefined) reject('not_json');
         return text;
     }
 
@@ -106,7 +115,7 @@ pub const PRELUDE: &str = r#"
 
     const journal = {
         record(type, payload) {
-            if (typeof type !== 'string') throw fail('journal_type_invalid');
+            if (typeof type !== 'string') reject('journal_type_invalid');
             call('journal.record', type, toJson(payload));
         },
     };
@@ -115,7 +124,7 @@ pub const PRELUDE: &str = r#"
     // bridge as every other operation, so it is recorded and the batch is discarded like any other
     // refused call instead of looking like a plain guest exception.
     const dice = {
-        roll(expression) { call('dice.roll', String(expression), ''); },
+        roll(expression) { call('dice.roll', '', ''); },
     };
     const rng = { next() { call('rng.next', '', ''); } };
 

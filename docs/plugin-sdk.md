@@ -5,6 +5,8 @@
 [`crates/dnd-plugin-host/sdk/prelude.d.ts`](../crates/dnd-plugin-host/sdk/prelude.d.ts).
 Runtime — [`profile.rs`](../crates/dnd-plugin-host/src/profile.rs) (устанавливает `ctx`) и
 [`sdk.rs`](../crates/dnd-plugin-host/src/sdk.rs) (операции и их проверка).
+Фасад SDK переэкспортирует типы из `sdk/effects.rs`, состояние из `sdk/state.rs` и общие
+валидаторы из `sdk/validation.rs`.
 
 Статус: v0 в срезе EV-1.2. Эффекты не коммитятся: хост возвращает проверенный batch,
 применение к кампании — EV-1.3. RNG и dice отсутствуют до EV-1.4.
@@ -20,7 +22,7 @@ Runtime — [`profile.rs`](../crates/dnd-plugin-host/src/profile.rs) (устан
 | `ctx.view`            | `JSON`-снимок, который передал вызывающий, глубоко заморожен. Хост его **не** фильтрует: состав ограничивает вызывающий по ADR-0049 |
 | `ctx.plugin`          | `contentSha256`, `generation`, `sdkVersion` — выставляет хост, guest их не задаёт                                                   |
 | `ctx.store`           | committed-строки namespace'а своего контент-хэша + staged-запись в памяти вызова                                                    |
-| `ctx.cache`           | производные подсказки с TTL/LRU в памяти вызова                                                                                     |
+| `ctx.cache`           | производные подсказки с TTL в памяти вызова; исправление LRU учтено в `t-c01fce52`                                                  |
 | `ctx.journal`         | staged-записи с namespace хоста, локальной меткой и payload                                                                         |
 | `ctx.dice`, `ctx.rng` | всегда `rng_unavailable`                                                                                                            |
 
@@ -36,7 +38,7 @@ Runtime — [`profile.rs`](../crates/dnd-plugin-host/src/profile.rs) (устан
 | `store.delete(key)`             | —              | свой namespace, staged tombstone | guest                                 | `key_invalid`                                                                               |
 | `cache.get(key)`                | свои hints     | —                                | guest                                 | `key_invalid`                                                                               |
 | `cache.set(key, value)`         | —              | свои hints, производное          | guest                                 | `key_invalid`, `value_too_large`, `value_too_deep`, `not_json`                              |
-| `journal.record(type, payload)` | —              | свой namespace, staged           | guest, при коммите — по checks EV-1.3 | `journal_type_invalid`, `journal_payload_invalid`                                           |
+| `journal.record(type, payload)` | —              | свой namespace, staged           | guest, при коммите — по checks EV-1.3 | `journal_type_invalid`, `journal_payload_invalid`, `not_json`                               |
 | `dice.roll(expr)`               | —              | —                                | guest                                 | `rng_unavailable`                                                                           |
 | `rng.next()`                    | —              | —                                | guest                                 | `rng_unavailable`                                                                           |
 
@@ -53,10 +55,23 @@ Runtime — [`profile.rs`](../crates/dnd-plugin-host/src/profile.rs) (устан
 3. **Весь батч или ничего.** Первый отказ попадает в `SdkState` и обнуляет батч. Последующие
    операции тоже отказывают, а `try/catch` в guest этого не отменяет: отчёт приходит с
    `outcome = sdk_error`, `detail = <код первого отказа>` и пустыми эффектами.
+   Это включает локальные ошибки типа ключа/метки и сериализации (undefined, функции,
+   symbol, BigInt, NaN/Infinity, цикл, бросающий getter/toJSON). Успешные
+   преобразования `JSON.stringify` остаются прежними. Бюджетный отказ interrupt/memory/stack
+   имеет приоритет над SDKError.
 4. **Детерминизм.** `store_changes` идут в порядке ключей, записи журнала и кэша — в порядке
    вызовов; два запуска одинакового bundle дают одинаковый batch.
 5. **Отчёт — не событие.** У записи журнала нет полей `seq`, `actorId`, `pluginId`; namespace
    ставит хост из invocation. Guest может положить эти имена только внутрь `payload`.
+6. **Null — значение.** `set(key, null)` читается как null и передаётся как запись;
+   `delete(key)` создаёт tombstone. В отчёте helper версии 3 это соответственно
+   `{op:"set",key,value:null}` и `{op:"delete",key}`. Версия запроса остаётся 2;
+   отчёты версии 2 отклоняются без попытки угадать значение прежнего null.
+7. **Квоты batch.** Хост проверяет строго отсортированные уникальные ключи и каждое значение,
+   затем квоты полного конечного namespace. Порядок отчёта не воспроизводит порядок guest:
+   delete перед set или уменьшение перед ростом могут освободить место. Guest всё равно
+   обязан соблюдать квоты после каждого своего set. Несортированный/повторный ключ в
+   отчёте — `invalid_effects` с причиной `noncanonical_changes`.
 
 ## Чего здесь нет
 
@@ -68,6 +83,10 @@ Runtime — [`profile.rs`](../crates/dnd-plugin-host/src/profile.rs) (устан
 - `ctx.creatures.*`, HP/AC/`applyDamage`: это facade системного плагина поверх SDK
   (ADR-0005), а не операция ядра.
 - Доступа к сети, файлам, таймерам, `import` и любым другим host-функциям кроме списка выше.
+- Гарантии общего RSS: лимит VM и лимит готового кадра не ограничивают накопленные
+  Rust-списки journal/cache до сериализации. Отдельная задача — `t-92b63c64`; вместе с LRU
+  она остаётся в backlog. Исполняются только внутренние фикстуры, подключение недоверенных
+  пакетов этим срезом не разрешено.
 
 ## Как проверить
 
@@ -81,3 +100,6 @@ cargo clippy -p dnd-plugin-host --all-targets -- -D warnings
 журнала, `rng_unavailable`, замороженный `view`, недоступность моста `__sdk`, детерминизм
 батча, приоритет бюджетного отказа над `sdk_error` и отказ, когда батч не помещается в
 бюджет отчёта.
+`tests/sdk/regressions.rs` добавляет пойманные локальные отказы, подмену глобальных
+intrinsics, приоритет бюджетов, null/delete после кадра, строгий codec и старую версию
+отчёта, законные перестановки на границе key/byte квот и незаконные batch.

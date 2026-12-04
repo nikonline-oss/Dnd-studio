@@ -80,6 +80,8 @@ pub enum StoreError {
     QuotaKeys,
     /// The package would exceed [`MAX_BYTES_PER_PACKAGE`].
     QuotaBytes,
+    /// Reported changes are not in strictly increasing, unique key order.
+    NonCanonicalChanges,
 }
 
 impl StoreError {
@@ -94,6 +96,7 @@ impl StoreError {
             Self::NotJson => "not_json",
             Self::QuotaKeys => "quota_keys",
             Self::QuotaBytes => "quota_bytes",
+            Self::NonCanonicalChanges => "noncanonical_changes",
         }
     }
 }
@@ -146,10 +149,7 @@ impl Overlay {
     /// Stages a write. Does not commit anything.
     pub fn set(&mut self, key: &str, value: serde_json::Value) -> Result<(), StoreError> {
         validate_key(key)?;
-        let encoded = canonical_size(&value)?;
-        if encoded > MAX_VALUE_BYTES {
-            return Err(StoreError::ValueTooLarge);
-        }
+        check_value(&value)?;
         self.check_quotas(key, &value)?;
         self.staged.insert(key.to_owned(), Staged::Value(value));
         Ok(())
@@ -210,18 +210,57 @@ impl Overlay {
     fn check_quotas(&self, key: &str, value: &serde_json::Value) -> Result<(), StoreError> {
         let mut state = self.resulting_state();
         state.insert(key.to_owned(), value.clone());
-        if state.len() > MAX_KEYS_PER_PACKAGE {
-            return Err(StoreError::QuotaKeys);
-        }
-        let mut bytes = 0_usize;
-        for value in state.values() {
-            bytes = bytes.saturating_add(canonical_size(value)?);
-        }
-        if bytes > MAX_BYTES_PER_PACKAGE {
-            return Err(StoreError::QuotaBytes);
-        }
-        Ok(())
+        check_state_quotas(&state)
     }
+}
+
+/// A report is a final overlay, not a replay of the guest's operation order. Validate each change,
+/// then enforce quotas only on the complete resulting namespace; never mutate committed rows.
+pub(crate) fn validate_changes<'a>(
+    committed: &BTreeMap<String, serde_json::Value>,
+    changes: impl IntoIterator<Item = (&'a str, Option<&'a serde_json::Value>)>,
+) -> Result<(), StoreError> {
+    let mut state = committed.clone();
+    let mut previous = None;
+    for (key, value) in changes {
+        validate_key(key)?;
+        if previous.is_some_and(|previous| previous >= key) {
+            return Err(StoreError::NonCanonicalChanges);
+        }
+        previous = Some(key);
+        match value {
+            Some(value) => {
+                check_value(value)?;
+                state.insert(key.to_owned(), value.clone());
+            }
+            None => {
+                state.remove(key);
+            }
+        }
+    }
+    check_state_quotas(&state)
+}
+
+pub(crate) fn check_value(value: &serde_json::Value) -> Result<(), StoreError> {
+    let encoded = canonical_size(value)?;
+    if encoded > MAX_VALUE_BYTES {
+        return Err(StoreError::ValueTooLarge);
+    }
+    Ok(())
+}
+
+fn check_state_quotas(state: &BTreeMap<String, serde_json::Value>) -> Result<(), StoreError> {
+    if state.len() > MAX_KEYS_PER_PACKAGE {
+        return Err(StoreError::QuotaKeys);
+    }
+    let mut bytes = 0_usize;
+    for value in state.values() {
+        bytes = bytes.saturating_add(canonical_size(value)?);
+    }
+    if bytes > MAX_BYTES_PER_PACKAGE {
+        return Err(StoreError::QuotaBytes);
+    }
+    Ok(())
 }
 
 /// A derived cache entry with an expiry.

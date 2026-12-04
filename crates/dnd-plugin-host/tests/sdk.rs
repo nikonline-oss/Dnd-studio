@@ -18,6 +18,9 @@ use dnd_plugin_host::{
 };
 use serde_json::{Value, json};
 
+#[path = "sdk/regressions.rs"]
+mod regressions;
+
 fn helper() -> HelperLocation {
     HelperLocation::Explicit(env!("CARGO_BIN_EXE_dnd-plugin-helper").into())
 }

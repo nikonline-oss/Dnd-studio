@@ -41,7 +41,10 @@ crates/dnd-plugin-host/
   src/host.rs        spawn, env_clear, отдельная process group, deadline, cancel, bounded readers
   src/worker.rs      helper-сторона: свежий Runtime/Context на вызов
   src/store.rs       staged ctx.store overlay (read-your-writes, tombstone, квоты) и ctx.cache hints
-  src/sdk.rs         контракт Prelude SDK v0: операции, staged-эффекты, повторная валидация батча
+  src/sdk.rs         стабильный фасад Prelude SDK v0
+  src/sdk/effects.rs типы эффектов и tagged wire codec (set/null отдельно от delete)
+  src/sdk/state.rs   Rust-состояние вызова и закрытый bridge dispatch
+  src/sdk/validation.rs общие валидаторы journal/cache и полного batch
   sdk/prelude.d.ts   типы SDK для автора плагина (источник истины, ADR-0067)
   src/bin/          бинарник dnd-plugin-helper
 ```
@@ -64,6 +67,16 @@ crates/dnd-plugin-host/
   не коммитится и не активирует плагин в кампании; `ctx.dice`/`ctx.rng` отказывают
   `rng_unavailable`.
 - **Windows/macOS** — fail-closed `unsupported_platform`, без fallback в поток.
+- **Общего ограничения RSS и корректного LRU в SDK** — накопление Rust-списков эффектов до
+  сериализации требует отдельного бюджета (`t-92b63c64`), LRU при фиксированном времени —
+  счётчика обращений (`t-c01fce52`). Эти задачи остаются в backlog; финальный cap кадра и
+  VM heap не заменяют бюджет Rust-буферов.
+
+Отчёт helper имеет версию 3, запрос — 2. Wire изменения store различают
+`{op:"set",key,value:null}` и `{op:"delete",key}`; Rust API `Option<Value>` сохранён.
+Отчёты версии 2 отклоняются: их null двусмыслен. Хост проверяет квоты полного конечного
+namespace, а не промежуточных шагов сортированного отчёта. Guest соблюдает квоты после
+каждой операции; локальный отказ Prelude записывается в Rust до throw и уничтожает batch.
 
 ## Пример
 
@@ -92,7 +105,7 @@ assert_eq!(outcome.value.as_deref(), Some("ok"));
 ## Проверки
 
 ```bash
-cargo test -p dnd-plugin-host        # 56 проверок, включая сценарии на реальном helper-процессе
+cargo test -p dnd-plugin-host        # 70 проверок, включая сценарии на реальном helper-процессе
 cargo clippy -p dnd-plugin-host --all-targets -- -D warnings
 ```
 
@@ -105,3 +118,6 @@ cancel, supervision deadline, потомок с открытым pipe, боль�
 лимиты значения и журнала, `rng_unavailable`, замороженный `view`, недоступный мост `__sdk`,
 детерминизм батча, отказ при батче больше бюджета отчёта, повторная валидация хостом
 (чужой namespace, квота по результирующему состоянию).
+Регрессии review дополнительно проверяют локальные отказы и подмену intrinsics,
+null/delete через кадр, tagged codec и fencing версии 2, перестановки на key/byte квоте,
+несортированные/повторные ключи и незаконные значения.

@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 use crate::outcome::GuestOutcome;
 
 /// Report format version understood by the host.
-pub const REPORT_VERSION: u8 = 2;
+pub const REPORT_VERSION: u8 = 3;
 
 /// Request format version understood by the helper.
 pub const REQUEST_VERSION: u8 = 2;
