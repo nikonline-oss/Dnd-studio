@@ -1523,8 +1523,8 @@
     {
       "id": "t-08087527",
       "title": "[EV-1.2] Определить и реализовать Prelude SDK v0",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСинхронный детерминированный host API + d.ts: dice/rng, разрешённое readonly состояние, staged store effects и namespaced journal records. Сериализация/размеры/права валидируются в Rust. HP/AC/isAlive/applyDamage реализовать системным facade в плагине, не в универсальном game core. Ошибка SDK откатывает весь batch.\n\nПриёмка:\nПоложительные/отрицательные SDK contract fixtures, типы и runtime согласованы; нельзя прочесть чужое/скрытое, подделать системное событие, записать за namespace, превысить квоту или обойти commit. Клиент/сервер исполняют одинаковый bundle.\n\nЗависимости: EV-1.1, EV-2.1, EV-3.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.1=t-de953dca; EV-2.1=t-a2313e6a; EV-3.1=t-4328765b; родитель=t-1dcfc70d.\n\nПодготовка к n-15dfbd9ee1f2: d.ts-набросок и таблица «операция → read/effect/audience» в /tmp/ev12/; точка внедрения prelude в worker.rs — между BOOTSTRAP и eval(source); RequestFrame/кадра отчёта расширяются полями view/store/journal.",
-      "column": "doing",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСинхронный детерминированный host API + d.ts: dice/rng, разрешённое readonly состояние, staged store effects и namespaced journal records. Сериализация/размеры/права валидируются в Rust. HP/AC/isAlive/applyDamage реализовать системным facade в плагине, не в универсальном game core. Ошибка SDK откатывает весь batch.\n\nПриёмка:\nПоложительные/отрицательные SDK contract fixtures, типы и runtime согласованы; нельзя прочесть чужое/скрытое, подделать системное событие, записать за namespace, превысить квоту или обойти commit. Клиент/сервер исполняют одинаковый bundle.\n\nЗависимости: EV-1.1, EV-2.1, EV-3.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.1=t-de953dca; EV-2.1=t-a2313e6a; EV-3.1=t-4328765b; родитель=t-1dcfc70d.\n\nПодготовка к n-15dfbd9ee1f2: d.ts-набросок и таблица «операция → read/effect/audience» в /tmp/ev12/; точка внедрения prelude в worker.rs — между BOOTSTRAP и eval(source); RequestFrame/кадра отчёта расширяются полями view/store/journal.\n\nСрез EV-1.2 выполнен, коммит 84f51e7. Решение: вариант A (однокадровый SDK + d.ts), выбрано владельцем в консоли 2026-12-04; вопрос n-15dfbd9ee1f2 на доске остаётся pending, потому что ответ не записан через доску. Итог: sdk.rs (SdkState, validate_effects, journal без envelope), prelude в profile.rs (мост __sdk удаляется, ctx заморожен), snapshot в кадре запроса и effects в отчёте (версии 2), HostOutcome.effects, sdk_error/invalid_input/invalid_effects, обязательные бюджеты cache_entries/cache_ttl_ms, ADR-0067 + docs/plugin-sdk.md + sdk/prelude.d.ts. Не сделано осознанно: commit эффектов (EV-1.3), RNG/dice (EV-1.4), фильтрация view и grants/activation (EV-1.5).",
+      "column": "verify",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1534,32 +1534,37 @@
       "checks": [
         {
           "label": "План, решение и baseline",
-          "state": "pending",
-          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+          "state": "pass",
+          "note": "Вариант A согласован владельцем в консоли 2026-12-04 (на доске n-15dfbd9ee1f2 остаётся pending). ADR-0067, d.ts, таблица операций; зависимости EV-1.1/2.1/3.1 в verify учтены."
         },
         {
           "label": "Результат и public сценарии",
-          "state": "pending",
-          "note": "Положительные/отрицательные SDK contract fixtures, типы и runtime согласованы; нельзя прочесть чужое/скрытое, подделать системное событие, записать за namespace, превысить квоту или обойти commit. Клиент/сервер исполняют одинаковый bundle."
+          "state": "pass",
+          "note": "ctx.view заморожен, ctx.store читает свой namespace и stage'ит, journal/cache staged; первый отказ обнуляет весь batch (в т.ч. при try/catch), dice/rng=rng_unavailable, запись журнала без envelope-полей."
         },
         {
           "label": "Проверки среза",
-          "state": "pending",
-          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+          "state": "pass",
+          "note": "cargo test -p dnd-plugin-host 56 (sdk.rs 15, sdk unit 7, host 24, store 10); clippy -D warnings + fmt чисто; local-ci.sh OK: rust 912, workboard 16, vitest 143/1270, bindings/snapshots не менялись; pnpm --filter desktop build (tsc --noEmit + vite) OK."
         },
         {
           "label": "Коммит и ручная приёмка",
           "state": "pending",
-          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+          "note": "Коммиты 84f51e7 (срез) и e8f8137 (запись на доске). Ручная приёмка владельцем не выполнена; перенос в done — за владельцем."
         },
         {
           "label": "Security contract EV-0.3",
           "state": "pending",
           "note": "EV0.3 security:read authority иoutput audience парные. GM caller не означает fullGM snapshot вuntrusted guest. Private input нельзя смешивать сarbitrary public output;generic sanitization/typed payload не доказательство noninterference. Getters/proxies/serialization/callback budgets иnamespace Rust validation."
+        },
+        {
+          "label": "Security contract EV-0.3: границы SDK v0",
+          "state": "pass",
+          "note": "Read/effect/audience зафиксированы таблицей в docs/plugin-sdk.md; namespace ставит хост, не guest; host validates batch again (invalid_effects); view не фильтруется хостом — ответственность вызывающего, noninterference не доказана; commit/grants/activation остаются EV-1.3/1.5."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.965Z",
-      "updatedAt": "2026-12-04T14:40:54.054Z"
+      "updatedAt": "2026-12-04T19:50:12.985Z"
     },
     {
       "id": "t-de953dca",
