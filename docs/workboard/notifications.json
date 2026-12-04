@@ -2,6 +2,49 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-15dfbd9ee1f2",
+      "kind": "question",
+      "title": "EV-1.2: Prelude SDK v0 — контракт, d.ts и как SDK работает внутри однокадрового helper",
+      "description": "Карточка t-08087527; зависимости EV-1.1, EV-2.1, EV-3.1 в verify. Прочитано: docs/new.md §1.3 (ctx.dice.roll, ctx.creatures.get/applyDamage, ctx.journal.record, ctx.store, ctx.cache), docs/plugin-runtime-security.md (broker — единственная граница SDK-эффектов; typed decoding не заменяет ACL/read-set/limits), ADR-0064 (patch/envelope), ADR-0066 + store.rs (Overlay/CacheHints/квоты), plugin-host/src/{host,worker,frame,fencing}.rs, CLAUDE.md §2 ADR-0005 (системная независимость: HP/AC/applyDamage не в core).\n\nГЛАВНОЕ АРХИТЕКТУРНОЕ ОГРАНИЧЕНИЕ, которое нужно решить. Источник рисует синхронные host-вызовы: guest вызывает ctx.dice.roll() и получает результат немедленно. Сейчас протокол helper'а однокадровый: один кадр запроса, один кадр отчёта, никаких сообщений посреди исполнения. Синхронный вызов требует двунаправленного канала во время работы guest, то есть второго протокола поверх тех же pipe.\n\nВАРИАНТ A (рекомендуемый), однокадровый SDK: контракт + d.ts + in-helper prelude.\n1. Кадр запроса расширяется неизменяемым снимком разрешённого состояния: view (только то, что получатель вправе видеть, по ADR-0049) + committed store-словарь namespace. Размер ограничен бюджетом input_bytes.\n2. Prelude в helper: ctx.store.set/get/delete работают поверх Overlay из store.rs; ctx.cache.set/get поверх CacheHints; ctx.journal.record копит записи в staged-списке с namespace и лимитами. Всё это видно guest'у в том же вызове (read-your-writes), но никуда не коммитится.\n3. Кадр отчёта расширяется: store_changes[], journal_records[], cache_writes[] в детерминированном порядке. Родитель валидирует их через store.rs (ключи, квоты, namespace) и отклоняет весь batch при первой ошибке — «SDK error rolls back the whole batch» становится проверяемым свойством, а не обещанием.\n4. ctx.dice.roll и ctx.rng В ЭТОМ СРЕЗЕ ОТКАЗЫВАЮТ с стабильным кодом rng_unavailable: детерминированная случайность с audit — это EV-1.4, и подделывать её локальным Math.random нельзя. ctx.creatures.* не входят в universal SDK: HP/AC/isAlive/applyDamage — facade системного плагина поверх SDK (ADR-0005), не операция ядра.\n5. d.ts-файл как источник истины для автора: ctx.store/cache/journal + типы отказа; реестр разрешённых операций (allowlist) и таблица «операция → read scope / effect scope / output audience».\n6. Проверки: позитивные/негативные fixtures — нельзя записать за пределы namespace, превысить квоту, вернуть не-JSON, прочитать скрытое поле, подделать системное событие; ошибка в любой операции откатывает весь набор (store и journal), частичного применения нет; одинаковый bundle даёт одинаковый результат в двух вызовах.\n\nВАРИАНТ A′ (contract-only): только контракт + d.ts + валидатор, prelude не подключается; guest не может вызвать SDK. Быстрее, но «клиент/сервер исполняют одинаковый bundle» проверить нечем.\n\nВАРИАНТ B (duplex-протокол сейчас): добавить двунаправленные кадры во время исполнения и реализовать синхронные host-вызовы, включая dice. Даёт полный API источника, но это изменение транспортной модели host'а: новые состояния супервизора, взаимные блокировки, отмена посреди вызова. Риск для уже проверенных гарантий (бюджеты, fencing, deadline) — высокий.\n\nВАРИАНТ C, rework: указать, что изменить (состав SDK v0, момент введения dice, место d.ts).\n\nЧего не делает A: не подключает SDK к кампании и коммиту (EV-1.3), не реализует RNG/audit (EV-1.4), не добавляет grant/evidence, не меняет protocol v20 и bindings, не исполняет пользовательские пакеты (по-прежнему только InternalFixtures).",
+      "taskId": "t-08087527",
+      "options": [
+        {
+          "id": "single-frame-sdk",
+          "label": "Однокадровый SDK + d.ts (A)",
+          "description": "store/cache/journal через prelude и staged-дельты в отчёте, валидация в Rust, rollback всего batch, dice отказ до EV-1.4. Не меняет транспортную модель.",
+          "recommended": false
+        },
+        {
+          "id": "contract-only",
+          "label": "Только контракт и d.ts (A′)",
+          "description": "Без prelude: SDK описан и валидируется, но guest его не вызывает. Меньше риска, меньше доказательств.",
+          "recommended": false
+        },
+        {
+          "id": "duplex-sdk",
+          "label": "Двунаправленный протокол и синхронные вызовы (B)",
+          "description": "Полный API источника, включая ctx.dice.roll. Требует переделать транспорт host'а и заново доказать бюджеты, fencing и deadline.",
+          "recommended": false
+        },
+        {
+          "id": "rework-plan",
+          "label": "Вернуть план на доработку (C)",
+          "description": "Укажите изменения: состав SDK v0, момент dice, место d.ts.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-12-04T14:36:33.738Z",
+      "updatedAt": "2026-12-04T14:36:33.738Z"
+    },
+    {
       "id": "n-b859214c8b48",
       "kind": "question",
       "title": "EV-3.1: границы ctx.store и ctx.cache — где живёт staged overlay и что можно удалять",

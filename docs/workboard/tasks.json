@@ -1523,8 +1523,8 @@
     {
       "id": "t-08087527",
       "title": "[EV-1.2] Определить и реализовать Prelude SDK v0",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСинхронный детерминированный host API + d.ts: dice/rng, разрешённое readonly состояние, staged store effects и namespaced journal records. Сериализация/размеры/права валидируются в Rust. HP/AC/isAlive/applyDamage реализовать системным facade в плагине, не в универсальном game core. Ошибка SDK откатывает весь batch.\n\nПриёмка:\nПоложительные/отрицательные SDK contract fixtures, типы и runtime согласованы; нельзя прочесть чужое/скрытое, подделать системное событие, записать за namespace, превысить квоту или обойти commit. Клиент/сервер исполняют одинаковый bundle.\n\nЗависимости: EV-1.1, EV-2.1, EV-3.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.1=t-de953dca; EV-2.1=t-a2313e6a; EV-3.1=t-4328765b; родитель=t-1dcfc70d.",
-      "column": "backlog",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСинхронный детерминированный host API + d.ts: dice/rng, разрешённое readonly состояние, staged store effects и namespaced journal records. Сериализация/размеры/права валидируются в Rust. HP/AC/isAlive/applyDamage реализовать системным facade в плагине, не в универсальном game core. Ошибка SDK откатывает весь batch.\n\nПриёмка:\nПоложительные/отрицательные SDK contract fixtures, типы и runtime согласованы; нельзя прочесть чужое/скрытое, подделать системное событие, записать за namespace, превысить квоту или обойти commit. Клиент/сервер исполняют одинаковый bundle.\n\nЗависимости: EV-1.1, EV-2.1, EV-3.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.1=t-de953dca; EV-2.1=t-a2313e6a; EV-3.1=t-4328765b; родитель=t-1dcfc70d.\n\nПодготовка к n-15dfbd9ee1f2: d.ts-набросок и таблица «операция → read/effect/audience» в /tmp/ev12/; точка внедрения prelude в worker.rs — между BOOTSTRAP и eval(source); RequestFrame/кадра отчёта расширяются полями view/store/journal.",
+      "column": "doing",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1559,7 +1559,7 @@
         }
       ],
       "createdAt": "2026-12-01T13:10:39.965Z",
-      "updatedAt": "2026-12-01T14:33:21.459Z"
+      "updatedAt": "2026-12-04T14:40:54.054Z"
     },
     {
       "id": "t-de953dca",
