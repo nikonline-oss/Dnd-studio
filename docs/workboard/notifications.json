@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-8616263a7272",
+      "kind": "question",
+      "title": "EV-2.1: спецификация Event envelope — что сделать в срезе и как исправить инвариант before/hash",
+      "description": "Карточка t-a2313e6a требует ADR/schema до кода; зависимости (EV-0.1) выполнены. Прочитано: crates/dnd-protocol/src/event.rs (68 вариантов Event, полные DTO, EventBatch{seq,caused_by,events}), crates/dnd-protocol/src/intent.rs (PayloadHash: serde_json канонической пары (expected_version,intent) + snapshot-тест), crates/dnd-db/src/campaign/event_log.rs и projection.rs (event_log хранит intent_id/intent_hash/actor_user_id/created_at/batch_seq отдельными колонками, событие — один JSON-столбец), docs/protocol.md, docs/new.md §2.1-2.3, ADR-0049/0050/0053, docs/plugin-evolution-plan.md.\n\nГЛАВНОЕ РЕШЕНИЕ, которое нужно зафиксировать. В new.md записан инвариант «hash(before) == current_projection_state». Это неверно и прямо запрещено критерием карточки: before содержит только изменённые поля, а state — полный объект, их хэши несравнимы по построению. Предлагаю заменить на проверяемое правило: для патча {object,id,schemaVersion,fields[]} хэш считается по ТОЙ ЖЕ проекции (тот же набор полей, снятый с текущего состояния), и сравнение идёт projection_hash(fields, current) == hash(canonical(before)). Полный GameState в сравнение не попадает никогда. Это ядро среза.\n\nВАРИАНТ A (рекомендуемый), spec + исполняемая каноническая норма:\n1. Новый ADR-0064 «Event envelope v1 и touched patches» со статусом «Предложено»: поля seq/actor/time/plugin provenance (pluginId, pluginVersion, apiVersion, packageSha256)/touched[]. Никакого изменения существующего конверта и version 20.\n2. Таблица соответствия: 68 текущих вариантов Event → object/schemaVersion/тип (created/updated/moved/deleted/scalar)/namespace (core|rules|ui_journal|diagnostic). Отдельно: какие из них останутся full-DTO, какие станут patch-совместимыми, какие нельзя выразить патчем (Redacted, FogApplied, SoundPlayed).\n3. Чистый модуль crates/dnd-protocol/src/patch.rs (не подключён к Event/Batch, без specta, без изменения bindings): типы TouchedPatch, PatchFields, ObjectRef, SchemaVersion; canonical encode; projection_hash(fields, &serde_json::Value); check_before(...) -> Match | Diverged{expected,actual}. Правила: сортировка ключей, без пробелов, только целые в диапазоне ±(2^53−1), float отклоняется, null ≠ отсутствующее поле, массивы упорядочены, пустой список полей отклоняется.\n4. Semantics-таблица в ADR + тесты: missing vs null vs delete (delete = before есть, after = null + флаг deleted), массивы (полная замена против append), вложенные объекты (точечные пути только до листа), safe integers, дубликаты ключей.\n5. STATE_DIVERGED: стабильный код ошибки и правило реакции (не писать частичный batch, не эмитить событие) — как контракт, реализация в EV-2.2.\n6. Privacy: before/after проходят ту же политику получателя, что snapshot (ADR-0049); скрытое поле не попадает игроку ни в before, ни в after; redaction сохраняет seq. Тест на pure-модуле: фильтр полей по списку видимых.\n7. Legacy: 68 старых событий и их JSON не меняются; существующий журнал не переписывается; новые dice.roll/trap.save.rolled/damage.applied фиксируются как ЗАРЕЗЕРВИРОВАННЫЕ имена с namespace и таблицей «UI journal ≠ typed core fact»; эмитить их будут EV-1.3/1.4, не этот срез.\n8. Fixtures old→new: JSON-файлы в crates/dnd-protocol/tests/fixtures/envelope/ (legacy full-DTO событие, его эквивалентный patch, пример с delete, пример с diveregence, пример скрытого поля) + тест, что fixtures парсятся и канонический хэш стабилен.\n\nПроверки A: cargo test -p dnd-protocol (новые 12-16 тестов pure-модуля + старые snapshot/bindings byte-for-byte), clippy/fmt, границы крейтов, docs-ссылки, git diff --check; полный CI + desktop build после серии; отдельный коммит с хешем. Bindings.ts не меняется (specta не включаем для patch-типов) — это проверяется хешем файла.\n\nВАРИАНТ B, docs-only: только ADR-0064, таблица и fixtures без Rust-модуля. Быстрее, но критерий «нельзя сравнивать hash частичного before с полным GameState» остаётся заявлением без исполняемой проверки.\n\nВАРИАНТ C, rework-plan: укажите, что изменить (набор полей envelope, момент введения schemaVersion, отказ от patch.rs в пользу pure-функций в другом крейте).\n\nЧего не делает ни один вариант: не меняет протокол v20, не добавляет specta/bindings, не мигрирует БД, не реализует replay/snapshot/void (EV-2.2/2.3/2.4), не эмитит новые события, не трогает видимость в рантайме.",
+      "taskId": "t-a2313e6a",
+      "options": [
+        {
+          "id": "spec-with-canonical-patch",
+          "label": "ADR + исполняемая каноническая норма (A)",
+          "description": "ADR-0064, таблица 68 событий, чистый patch.rs с canonical/projection_hash/check_before и тестами, fixtures old→new. Протокол, bindings и БД не меняются.",
+          "recommended": true
+        },
+        {
+          "id": "docs-only",
+          "label": "Только ADR и таблица (B)",
+          "description": "Документация и fixtures без Rust-модуля. Инвариант hash остаётся текстом, без теста.",
+          "recommended": false
+        },
+        {
+          "id": "rework-plan",
+          "label": "Вернуть план на доработку (C)",
+          "description": "Укажите конкретные изменения: поля envelope, schemaVersion, размещение канонических функций.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-12-04T11:32:41.048Z",
+      "updatedAt": "2026-12-04T11:32:41.048Z"
+    },
+    {
       "id": "n-3a8e50012c7f",
       "kind": "question",
       "title": "EV-1.1: границы первого среза PluginHost — инфраструктура сейчас или сразу с OS-правами",

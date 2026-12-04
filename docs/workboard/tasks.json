@@ -1325,8 +1325,8 @@
     {
       "id": "t-a2313e6a",
       "title": "[EV-2.1] Специфицировать Event envelope и touched patches",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nADR/schema для seq/actor/time/plugin provenance и touched before/after/schemaVersion. Сопоставить с Event enum/full DTOs/EventBatch, определить namespaces и privacy. Canonical encoding/hash, сравнение одной и той же partial projection, missing/null/delete/array semantics и safe integers. Задать STATE_DIVERGED и совместимость legacy.\n\nПриёмка:\nТаблица полей/версий и fixtures old→new; нельзя сравнивать hash частичного before с полным GameState. Нет утечки before/after скрытых полей игроку. Новые event names dice.roll/trap.save.rolled/damage.applied отделены от UI journal и typed core facts.\n\nЗависимости: EV-0.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; родитель=t-1dcfc70d.",
-      "column": "backlog",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nADR/schema для seq/actor/time/plugin provenance и touched before/after/schemaVersion. Сопоставить с Event enum/full DTOs/EventBatch, определить namespaces и privacy. Canonical encoding/hash, сравнение одной и той же partial projection, missing/null/delete/array semantics и safe integers. Задать STATE_DIVERGED и совместимость legacy.\n\nПриёмка:\nТаблица полей/версий и fixtures old→new; нельзя сравнивать hash частичного before с полным GameState. Нет утечки before/after скрытых полей игроку. Новые event names dice.roll/trap.save.rolled/damage.applied отделены от UI journal и typed core facts.\n\nЗависимости: EV-0.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; родитель=t-1dcfc70d.\n\nПлан среза опубликован: n-8616263a7272 (spec-with-canonical-patch / docs-only / rework). До ответа — чтение и подготовка.",
+      "column": "doing",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1358,7 +1358,7 @@
         }
       ],
       "createdAt": "2026-12-01T13:10:40.025Z",
-      "updatedAt": "2026-12-01T13:10:40.589Z"
+      "updatedAt": "2026-12-04T11:32:43.852Z"
     },
     {
       "id": "t-4a17f802",
