@@ -4,7 +4,7 @@
     {
       "id": "t-9fe9f1f7",
       "title": "EV‑1.5e: подпись и идентичность source3 без grant",
-      "description": "Подзадача t-4a17f802; n-87473b85b757 source-crypto-inspection подтверждён агентом владельца. CatalogEntry::verify_source_package→обычный ExecutableInspection: earlysize→sharedhash/signature→inspector→id/version/kind. Один verification module, sharedexactprefix/identityguard и internal package-sizeguard, старые стадии/errors сохранены. Revoked diagnostic допустима, installable/newest прежние; другиеmetadata неequality. Безregistry/membership/authoritytoken/grant/install/runtime/CLI/network/Cargo изменений. Baseline98plugin+CLI+26net; meaningful public crypto-stage/identity/resignedmismatch/limits/revocation/indexchain tests; preservation comparison. Targetedfmt/Clippy/boundaries/docs+одинfullCI/build; source/tests/docs commit/hash, metadata отдельно, verify. Nativeowner acceptance отдельно.",
+      "description": "Подзадача t-4a17f802; n-87473b85b757 source-crypto-inspection подтверждён агентом владельца. CatalogEntry::verify_source_package→обычный ExecutableInspection: earlysize→sharedhash/signature→inspector→id/version/kind. Один verification module, sharedexactprefix/identityguard и internal package-sizeguard, старые стадии/errors сохранены. Revoked diagnostic допустима, installable/newest прежние; другиеmetadata неequality. Безregistry/membership/authoritytoken/grant/install/runtime/CLI/network/Cargo изменений. Baseline98plugin+CLI+26net; meaningful public crypto-stage/identity/resignedmismatch/limits/revocation/indexchain tests; preservation comparison. Targetedfmt/Clippy/boundaries/docs+одинfullCI/build; source/tests/docs commit/hash, metadata отдельно, verify. Nativeowner acceptance отдельно.\n\nReview: независимая read-only рецензия c0a33d4 — PASS, блокеров нет. Закрыт тестовый пробел 0ff8332 (подпись предшествует id/version/kind). Остаточные заметки: двойной compressed-cap (ранний + внутри inspector) — не обход; прямой тест «legacy cap после crypto» не добавлен из-за 256 MiB DEFAULT; verify_source_package наследует границы inspector.\n\nReview: независимая read-only рецензия c0a33d4 — PASS, блокеров нет. Закрыт тестовый пробел 0ff8332 (подпись раньше id/version/kind). Остаточные заметки: двойной compressed-cap (ранний + внутри inspector) — не обход; прямой тест «legacy cap после crypto» не добавлен из-за 256 MiB DEFAULT; verify_source_package наследует границы inspector.",
       "column": "verify",
       "priority": "high",
       "kind": "task",
@@ -28,7 +28,7 @@
         {
           "label": "Public тесты и preservation",
           "state": "pass",
-          "note": "16 новых сценариев в tests/source_verification.rs; старые 83 dnd-plugin, 15 CLI и 31 net без изменений ожиданий."
+          "note": "17 сценариев (+1: подпись раньше id/version/kind; проверено мутацией — при перестановке guard тест падает). 83 старых dnd-plugin, 15 CLI, 31 net без изменений."
         },
         {
           "label": "Полный CI и desktop build",
@@ -42,7 +42,7 @@
         }
       ],
       "createdAt": "2026-12-04T09:33:45.600Z",
-      "updatedAt": "2026-12-04T10:10:09.867Z"
+      "updatedAt": "2026-12-04T10:16:49.725Z"
     },
     {
       "id": "t-74871dbc",
@@ -1423,11 +1423,11 @@
         {
           "label": "Подпись source3 и идентичность",
           "state": "pass",
-          "note": "t-9fe9f1f7 в verify; c0a33d4b977444ed03d6dff9a47444b7205353fd. verify_source_package без grant/membership, old verify_package сохранён. Родитель остаётся в doing до остальных подсрезов EV-1.5."
+          "note": "t-9fe9f1f7 в verify; c0a33d4 + 0ff8332 (тест порядка стадий). Review PASS."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.008Z",
-      "updatedAt": "2026-12-04T10:10:10.243Z"
+      "updatedAt": "2026-12-04T10:16:46.262Z"
     },
     {
       "id": "t-ca6444f9",
