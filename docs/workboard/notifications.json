@@ -2,6 +2,45 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-fc11a9be413a",
+      "kind": "question",
+      "title": "EV‑1.2 review: rollback, null и атомарная проверка SDK batch",
+      "description": "Контекст актуализирован до19103ab/SDK84f51e7; дерево source чистое. Стараяsourceverification ужеc0a33d4+0ff8332/verify, её повторятьне нужно. Выбор A SDK владельцем вконсоли подтверждён ADR0067 икарточкой, n-15dfbd9ee1f2 синхронизированкакпереносзаписи безновойприёмки/доставки. Read-onlyreview иреальныйHost/helper(/tmp/dnd-sdk-review-repro.log) подтвердили3дефекта:\n- caught ctx.store.set(123,2) илиundefined послеset('kept',1) даётOk иeffects kept вместоSDKError/empty;\n- guest set('nullable',null) читаетnull, аHost получаетStoreChange.value=None(delete);\n- допустимыеkey/byte swaps даютInvalidEffects quota_keys/quota_bytes из-заотсортированного replay вместо проверкиfinalstate.\n\nРекомендуемый законченныйсрез — исправитьэти3доEV1.3, с regressiontests, modularSDK иpreservedpublicAPI. Не подключатьплагиныккампании.\n1. Prelude-local отказы должнырегистрироватьсявRust ДОthrow. Закрытаяbridge операция sdk.reject с allowlist стабильных кодов key_invalid/not_json/journal_type_invalid переводитSdkState впрежнийpoison, первыйкодсохраняется, последующиеоперацииотказывают, effects пустыдажеtry/catch. Не экспортировать reject/bridge черезctx/global. Все key/type/serialization отказы идутединымпутём; error изRust не вызываетrejectповторно. Captured JSON.parse/stringify, Number.isFinite иError берутсядоguest, чтобыguestmutation не подменялавалидацию. Throwing getter/toJSON/cycle/BigInt/undefined/function/NaN top-level должныpoison. ТекущиеJSON.stringify conversion semantics для успешно сериализуемыхзначенийнеужесточатьмолча. Недоступный dice.roll не coercе-итexpression до отказа (host всёравно rng_unavailable), чтобыthrowingtoString не обходилpoison. Budget outcome priority interrupt/memory/stack vsSDKError сохранён.\n2. Сохранить публичный Rust StoreChange {key:String,value:Option<Value>}, гдеSome(Null)≠None. Наwire использоватьявныйtagged operation: {op:'set',key,value:<JSON включаяnull>} vs {op:'delete',key}. Один private generic StoreChangeWire<K,V> переиспользуетсяcustomSerialize поborrowedrefs безclone иDeserialize вowneddata; unknown/missing/duplicatefields/operations отказ, старыйдвусмысленныйshapeнеподдерживается. SdkEffects/HostOutcome Rustfields и SDKauthor signatures не меняются. REPORT_VERSION2→3 обязателен; REQUEST_VERSION остаётся2 (requestshapeнеизменён), SDK_VERSION0 иprotocolкампании20/bindings/БД не меняются. Старыеhelper reports version2 fail-closed, неauto-upcast (историческийnullнеотличимотdelete); effectsещёнеpersisted, migrationне нужна.\n3. Проверкаstore_changes атомарна пофинальномуnamespace state: проверитьkeys/valueJSON/depth/per-valuecap, strictsorteduniquekeys (новый StoreError::NonCanonicalChanges/code noncanonical_changes), применитьклокальнойкопииbase всеset/delete, одинразпроверитьитоговыеkey/bytequotas. Никакихпромежуточных falseoverquota ичастичныхвнешнихизменений. Общие check_value/check_state_quotas переиспользуютпрежниеправила Overlay::set/check_quotas; guest call-order semantics прежние (нельзя временно нарушитьquota внутриguest), parent validation принимаетправильныйfinalbatch независимоотпорядкаguestcalls. None delete иSomeNull set остаютсяразными. Namespace/journal/cache validations сохраняются, незаконныйбатчцеликомInvalidEffects.\n4. sdk.rs537строкразделитьпореальнымответственностям: facade/reexports+SDK_VERSION; sdk/effects.rs типы/новыйwirecodec/отказы; sdk/validation.rs journal/hint/batch validators; sdk/state.rs SdkState/dispatch/answers; sdk/tests.rs прежние7unittests перемещеныбезпереписыванияassertions (толькоimports). Стабильныеpubpaths sdk::* иrootreexports сохранить. Вstore.rs толькообщиеvalue/quotahelpers+atomicbatchvalidator; cache/codec/LRU не переписывать. profile.rs — толькозакрытыйrejectpath/capturedintrinsics; fencing.rs —report3. Новыeregtests вtests/sdk/regressions.rs какchild текущегоtests/sdk.rs используютегоhost/policy/runhelpers, бездублированияharness. Старые56hosttests сохраняютassertions; допустимы толькоversionfixtureобновленияеслиявноиспользуютREPORT_VERSION.\n5. Baseline cargo test dnd-plugin-host56; новый real-helper regression сначалаred: caughtnonstringkey acrossstore/cache; localbadjournaltype; undefined/function/symbol/BigInt/nonfinite/cycle/throwinggetter/toJSON; повторныеотказы/первыйкод/поздниезаписи; globalJSONmutation; diceargumentthrow; budgetpriority ипустыеstore/journal/cacheeffects. setnull→guestreadnull→HostSomeNull, delete→None, separatecommittednull/read/delete; public serde roundtrip setnull/delete/invalidoldwire/unknown/missing/duplicatefields; reportversion2 fenced. Keys1024 deletez→seta иbytequota shrinkz→growa даютуспешныйbatchпослеframe, обратнаяguestoverquotaпо-прежнемуSDKError. Validator rejects genuinefinaloverflow/duplicatekeys/unsorted/invalidvalues wholebatch. Мутациейвернутькаждыйстарыйдефект иубедиться, чтоцелевойtestпадает.\n6. Обычныйread-only/review исправляемогокода идокументов, baseline912Rust/1270frontend/16workboard из19103ab; targetedhosttests/Clippy/fmt, d.tsфиксациябезновыхauthorAPI, links/boardrefs/diffcheck. Snapshot exactbody/token checks сохранённыхoperations/quotacode/reexports/oldtests, explicitintentionaldiffs перечислены. ОдинfullCI+desktopbuildпослесерии; source/test/docscommit+hash; exactbugchildverify иродительSDKverify/nativepending; metadata отдельно. Неотменятьизмененияновыхкоммитов.\n7. SDKdocs/ADR0067/README обновитьсreport3/set-vs-delete/poison/finalbatch semantics имодульнойкартой. Зафиксироватьоставшиесяresource иcache ограничениячестно: t-92b63c64 cumulativejournal/cache effectbudget ДОappend/serialize, t-c01fce52 deterministicLRUsequence. Онивbacklog и не исправляютсявэтомсрезе, покаInternalFixtures-only; не объявлятьобщийRSS/OS/untrustedactivation готовыми. Effectcap/memorypolicy иLRU требуютследующихпланов.\n\nВне: новыйSDK/duplex/RNG, gamepipeline/commit/eventstore/upcasters, untrustedsourceexecution/grants/OSisolation, profilepermissions, dependencies/Cargo, appprotocol/bindings/DB. Выбратьfix3рекомендую; еслиданныйcodec/atomicvalidation/moduleразбиениенуждаютсявконкретнойкоррекции, вернутьplan. Этоагентскаярецензияпопоручениювладельца, nativeприёмкаотдельно. Доответаsourceне меняется.",
+      "taskId": "t-08087527",
+      "options": [
+        {
+          "id": "fix-sdk-batch-correctness",
+          "label": "Исправить три ошибки batch",
+          "description": "Рекомендую: зарегистрировать все отказы в Rust, различить null/delete на wire3, проверять конечный namespace атомарно; SDK модульный.",
+          "recommended": true
+        },
+        {
+          "id": "revise-sdk-batch-plan",
+          "label": "Уточнить исправление",
+          "description": "Указать конкретные проблемы codec/versioning/validation/scope до изменения кода.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "fix-sdk-batch-correctness",
+        "text": "Рецензент-агент по прямому поручению владельца прочитал n-fc11a9be413a и сопоставил план с текущими profile.rs, sdk.rs, store.rs, fencing.rs и ADR0067. Выбираю fix-sdk-batch-correctness: три дефекта подтверждены предыдущим read-only review и реальным воспроизведением исполнителя; предложенные изменения исправляют их причины. Закрытый sdk.reject должен записывать первый отказ в Rust до JS throw, включая serialization/type/coercion failures; captured intrinsics не являются общей sandbox-гарантией. Tagged wire set/delete необходим для Some(Null) != None, report3 обязан fail-closed отвергать report2 без миграции/догадок; Rust public API и request2 сохраняются. Atomic batch validation должна проверять конечный namespace после всех изменений: одного порядка «delete до set» недостаточно для byte-swap; индивидуальные value/key checks и sorted unique keys остаются обязательными, guest call-order quota semantics не меняются. Разбиение sdk по effects/validation/state сохраняет стабильные reexports и переиспользует value/quota rules без отдельной реализации. Обязательные evidence: реальные helper regressions red→green на caught local errors, set-null/delete через frame, key/byte swaps; негативные codec/report-version cases, настоящие overflow/noncanonical batches и mutation-проверка трёх прежних дефектов. Согласен оставить resource/LRU вне этого ограниченного среза только с явными backlog t-92b63c64/t-c01fce52 и InternalFixtures-only; это не подтверждает RSS/OS/untrusted execution readiness. Новые SDK/grants/commit/RNG/DB/Cargo/protocol изменения не разрешаются этим ответом. Ответ — агентская рецензия плана, не ручная/native приёмка и не свидетельство прохождения будущих проверок. Resolve и реализация — основному исполнителю.",
+        "answeredAt": "2026-12-04T20:27:33.320Z"
+      },
+      "resolution": {
+        "note": "Агентское решение fix-sdk-batch-correctness применено в e1bdb90cc83b6a4fa25451a2a052ba20fe603e58, t-667728be verify. Prelude-local отказы записываются в Rust до throw; wire report3 различает set(null) и delete, запрос остаётся v2; квоты проверяются по полному конечному namespace, ключи unique/sorted. SDK разделён на effects/state/validation с сохранением публичного Rust API и прежних тестов. Red 12 fail/2 pass на прежнем коде → host70 green; три возврата прежних дефектов обнаружены регрессиями. Полный CI: 926 Rust/1270 frontend/16 workboard и desktop build PASS. Resource/LRU/request admission — отдельные backlog; InternalFixtures-only. Ручная приёмка не подменена. Повторная доставка ID не повторяет срез, commit или CI.",
+        "at": "2026-12-04T21:13:11.936Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 2,
+        "error": "",
+        "queuedAt": "2026-12-04T20:27:39.154Z"
+      },
+      "createdAt": "2026-12-04T20:23:56.741Z",
+      "updatedAt": "2026-12-04T21:13:11.936Z"
+    },
+    {
       "id": "n-15dfbd9ee1f2",
       "kind": "question",
       "title": "EV-1.2: Prelude SDK v0 — контракт, d.ts и как SDK работает внутри однокадрового helper",
@@ -33,16 +72,23 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "single-frame-sdk",
+        "text": "Исполнитель синхронизирует ранее полученный выбор владельца A из консоли 2026-12-04. Основание: ADR-0067 и карточка t-08087527 явно фиксируют этот выбор; реализованный результат — 84f51e7, запись проверок — 19103ab. Это перенос существующей записи, а не новый ответ/агентская или ручная приёмка. При актуальном read-only review найдены отдельные дефекты SDK batch; они идут новым согласуемым срезом.",
+        "answeredAt": "2026-12-04T20:19:45.083Z"
+      },
+      "resolution": {
+        "note": "Выбор A уже применён в 84f51e7, карточка t-08087527 verify, проверки записаны в 19103ab (56 host / 912 Rust /1270 frontend+build). Запись решения синхронизирована из ADR-0067 и карточки. Реализация и доставка повторно не запускаются. Новые review findings rollback/null/quota вынесены отдельно; native owner acceptance не подтверждена.",
+        "at": "2026-12-04T20:19:45.104Z"
+      },
       "delivery": {
         "state": "not_required",
         "attempts": 0,
         "error": ""
       },
       "createdAt": "2026-12-04T14:36:33.738Z",
-      "updatedAt": "2026-12-04T14:36:33.738Z"
+      "updatedAt": "2026-12-04T20:19:45.124Z"
     },
     {
       "id": "n-b859214c8b48",
@@ -259,8 +305,8 @@
         "answeredAt": "2026-12-04T09:32:18.564Z"
       },
       "resolution": {
-        "note": "Агентский ответ source-crypto-inspection прочитан и принят: t-9fe9f1f7 doing. Baseline98plugin+CLI+26net pass. Scoped verify_source_package и sharedexactprefix/identity/sizeguard, безsignedauthority/grants/registry/CLI/network/install/runtime. Revoked diagnostic policy/metadata equality/порядокотказов зафиксированы; legacyverifier unchanged. Послеchecks добавлюhash/results; повторнаядоставкапроверяеткарточку и не повторяетсрез.",
-        "at": "2026-12-04T09:33:45.655Z"
+        "note": "Ответ source-crypto-inspection уже применён: t-9fe9f1f7 verify; c0a33d4b977444ed03d6dff9a47444b7205353fd и дополнительная регрессия 0ff8332. Карточка фиксирует 17 сценариев, полный CI исходного среза820/1270/16+build; последующие полные прогоны включили дополнительный тест. Повторный запуск среза не требуется. Текущее продолжение — аудит SDK после 84f51e7; этот ID не разрешает другие изменения.",
+        "at": "2026-12-04T20:19:45.150Z"
       },
       "delivery": {
         "state": "queued",
@@ -269,7 +315,7 @@
         "queuedAt": "2026-12-04T09:32:32.398Z"
       },
       "createdAt": "2026-12-04T09:31:39.243Z",
-      "updatedAt": "2026-12-04T09:33:45.655Z"
+      "updatedAt": "2026-12-04T20:19:45.150Z"
     },
     {
       "id": "n-1386d123efb9",

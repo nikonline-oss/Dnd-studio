@@ -2,6 +2,117 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-a8407283",
+      "title": "Helper: проверять версию запроса до исполнения",
+      "description": "Read-only review SDK выявил существующий gap: host отправляет REQUEST_VERSION=2, но worker/helper не проверяют request.version перед исполнением. Отчёт проверяется exact REPORT_VERSION=3. Отдельно согласовать fail-closed admission неизвестной версии с публичным тестом helper frame; не расширять текущий срез t-667728be. Запуск остаётся InternalFixtures-only. В ADR0067 убрано обещание проверки обеих версий.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "bug",
+      "files": [
+        "crates/dnd-plugin-host/src/worker.rs",
+        "crates/dnd-plugin-host/src/frame.rs",
+        "crates/dnd-plugin-host/src/bin/dnd-plugin-helper.rs",
+        "docs/adr/0067-prelude-sdk.md"
+      ],
+      "checks": [
+        {
+          "label": "План и публичная регрессия",
+          "state": "pending",
+          "note": "Отдельный согласованный срез до изменения source."
+        }
+      ],
+      "createdAt": "2026-12-04T20:35:15.875Z",
+      "updatedAt": "2026-12-04T20:35:15.875Z"
+    },
+    {
+      "id": "t-667728be",
+      "title": "EV-1.2 review: rollback, null/delete и атомарные квоты SDK",
+      "description": "Дочерний срез t-08087527. План n-fc11a9be413a согласован агентом-рецензентом по делегированию владельца. База 19103ab; 56 тестов host проходят. Исправить локальные отказы Prelude, двусмысленность null/delete в wire и ложные квоты при sorted batch; разделить SDK на effects/validation/state с сохранением публичного Rust API. REPORT_VERSION=3, REQUEST_VERSION=2. Ничего не коммитится в кампанию; InternalFixtures-only. Resource и LRU — отдельные t-92b63c64 / t-c01fce52. Проверки: публичные регрессии red→green, три мутации, сохранение прежних тестов и общих правил, targeted host/Clippy/fmt/docs, полный CI и desktop build один раз после серии. После успешных проверок source/test/docs commit, карточка verify; done и native приёмка — владельцу.\n\nРезультат: три ошибки исправлены; REPORT_VERSION=3, REQUEST_VERSION=2, публичный Rust StoreChange API сохранён. SDK разделён на effects/state/validation; код кампании, Cargo, d.ts, bindings и БД не менялись. Коммит e1bdb90cc83b6a4fa25451a2a052ba20fe603e58. Полный CI и desktop build прошли. Native/ручная приёмка этим не подменяется. Отдельно в backlog: t-92b63c64, t-c01fce52, t-a8407283.",
+      "column": "verify",
+      "priority": "high",
+      "kind": "bug",
+      "files": [
+        "crates/dnd-plugin-host/src/sdk.rs",
+        "crates/dnd-plugin-host/src/sdk",
+        "crates/dnd-plugin-host/src/profile.rs",
+        "crates/dnd-plugin-host/src/store.rs",
+        "crates/dnd-plugin-host/src/fencing.rs",
+        "crates/dnd-plugin-host/tests/sdk.rs",
+        "crates/dnd-plugin-host/tests/sdk/regressions.rs",
+        "docs/plugin-sdk.md",
+        "docs/adr/0067-prelude-sdk.md",
+        "crates/dnd-plugin-host/README.md"
+      ],
+      "checks": [
+        {
+          "label": "Baseline host",
+          "state": "pass",
+          "note": "cargo test -p dnd-plugin-host --locked: 56; /tmp/dnd-sdk-batch-baseline.log"
+        },
+        {
+          "label": "Регрессии и мутации",
+          "state": "pass",
+          "note": "70 host tests (29 public SDK), Clippy -D warnings. Red на прежнем коде: 12 fail / 2 pass. Три мутации пойманы; /tmp/dnd-sdk-mutations.json. Сохранены 34 декларации, старые 7 unit/15 SDK tests и общие правила; /tmp/dnd-sdk-batch-preservation.json. Review: блокирующих замечаний по source нет."
+        },
+        {
+          "label": "Полный CI и desktop build",
+          "state": "pass",
+          "note": "Source/test/docs e1bdb90cc83b6a4fa25451a2a052ba20fe603e58. Полный CI PASS: 926 Rust, 1270 frontend (143 файлов), 16 workboard; production desktop build PASS. Host70, 14 новых регрессий, 3 мутации detected; прежние 7 unit/15 SDK tests и общие правила сохранены. /tmp/dnd-sdk-batch-full-ci.log, /tmp/dnd-sdk-batch-build.log."
+        },
+        {
+          "label": "Документация и review",
+          "state": "pass",
+          "note": "ADR0067 / SDK contract / README сверены рецензентом; исправлено прежнее обещание request-version check (отдельный t-a8407283). 10 локальных ссылок и 6 ID доски корректны, Prettier/diff check проходят. Public Rust paths/d.ts/app protocol/bindings/DB сохранены."
+        }
+      ],
+      "createdAt": "2026-12-04T20:29:27.973Z",
+      "updatedAt": "2026-12-04T21:13:11.801Z"
+    },
+    {
+      "id": "t-c01fce52",
+      "title": "SDK cache: отделить LRU sequence от фиксированного TTL timestamp",
+      "description": "Родитель t-08087527, review 84f51e7. SdkState использует один now для всех get/set, last_used одинаков. capacity2: set(a),set(b),get(a),set(c) вытесняет a по алфавиту вместо b. Согласовать monotonic logical access sequence отдельно от TTL clock; deterministic public scenario и прежние semantics store/rules. Потери hints допустимы; это отдельный срез после batch correctness.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "bug",
+      "files": [
+        "crates/dnd-plugin-host/src/sdk.rs",
+        "crates/dnd-plugin-host/src/store.rs",
+        "crates/dnd-plugin-host/src/worker.rs"
+      ],
+      "checks": [
+        {
+          "label": "Review finding",
+          "state": "pending",
+          "note": "Зафиксировано при read-only review 84f51e7; реализация требует отдельного конкретного плана."
+        }
+      ],
+      "createdAt": "2026-12-04T20:19:45.221Z",
+      "updatedAt": "2026-12-04T20:19:45.221Z"
+    },
+    {
+      "id": "t-92b63c64",
+      "title": "SDK: ограничить накопление journal/cache effects до сериализации",
+      "description": "Родитель t-08087527, review 84f51e7. journal_records и cache_writes Vec не имеют cumulative bytes/count cap; cache_entries ограничивает CacheHints, но повторный set того же ключа append-ит cache_writes. Итоговый result_bytes проверяется после effects().clone()/serde_json::to_vec, VM heap не ограничивает Rust heap. До любых append/conversion нужны отдельный согласованный budget и bounded serialization, public loop/failure tests с пустым batch. Сейчас только InternalFixtures, не разрешать untrusted activation. Этот backlog фиксирует gap, не обещает готовый OS/RSS cap.",
+      "column": "backlog",
+      "priority": "high",
+      "kind": "bug",
+      "files": [
+        "crates/dnd-plugin-host/src/sdk.rs",
+        "crates/dnd-plugin-host/src/store.rs",
+        "crates/dnd-plugin-host/src/worker.rs"
+      ],
+      "checks": [
+        {
+          "label": "Review finding",
+          "state": "pending",
+          "note": "Зафиксировано при read-only review 84f51e7; реализация требует отдельного конкретного плана."
+        }
+      ],
+      "createdAt": "2026-12-04T20:19:45.184Z",
+      "updatedAt": "2026-12-04T20:19:45.184Z"
+    },
+    {
       "id": "t-9fe9f1f7",
       "title": "EV‑1.5e: подпись и идентичность source3 без grant",
       "description": "Подзадача t-4a17f802; n-87473b85b757 source-crypto-inspection подтверждён агентом владельца. CatalogEntry::verify_source_package→обычный ExecutableInspection: earlysize→sharedhash/signature→inspector→id/version/kind. Один verification module, sharedexactprefix/identityguard и internal package-sizeguard, старые стадии/errors сохранены. Revoked diagnostic допустима, installable/newest прежние; другиеmetadata неequality. Безregistry/membership/authoritytoken/grant/install/runtime/CLI/network/Cargo изменений. Baseline98plugin+CLI+26net; meaningful public crypto-stage/identity/resignedmismatch/limits/revocation/indexchain tests; preservation comparison. Targetedfmt/Clippy/boundaries/docs+одинfullCI/build; source/tests/docs commit/hash, metadata отдельно, verify. Nativeowner acceptance отдельно.\n\nReview: независимая read-only рецензия c0a33d4 — PASS, блокеров нет. Закрыт тестовый пробел 0ff8332 (подпись предшествует id/version/kind). Остаточные заметки: двойной compressed-cap (ранний + внутри inspector) — не обход; прямой тест «legacy cap после crypto» не добавлен из-за 256 MiB DEFAULT; verify_source_package наследует границы inspector.\n\nReview: независимая read-only рецензия c0a33d4 — PASS, блокеров нет. Закрыт тестовый пробел 0ff8332 (подпись раньше id/version/kind). Остаточные заметки: двойной compressed-cap (ранний + внутри inspector) — не обход; прямой тест «legacy cap после crypto» не добавлен из-за 256 MiB DEFAULT; verify_source_package наследует границы inspector.",
@@ -1523,7 +1634,7 @@
     {
       "id": "t-08087527",
       "title": "[EV-1.2] Определить и реализовать Prelude SDK v0",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСинхронный детерминированный host API + d.ts: dice/rng, разрешённое readonly состояние, staged store effects и namespaced journal records. Сериализация/размеры/права валидируются в Rust. HP/AC/isAlive/applyDamage реализовать системным facade в плагине, не в универсальном game core. Ошибка SDK откатывает весь batch.\n\nПриёмка:\nПоложительные/отрицательные SDK contract fixtures, типы и runtime согласованы; нельзя прочесть чужое/скрытое, подделать системное событие, записать за namespace, превысить квоту или обойти commit. Клиент/сервер исполняют одинаковый bundle.\n\nЗависимости: EV-1.1, EV-2.1, EV-3.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.1=t-de953dca; EV-2.1=t-a2313e6a; EV-3.1=t-4328765b; родитель=t-1dcfc70d.\n\nПодготовка к n-15dfbd9ee1f2: d.ts-набросок и таблица «операция → read/effect/audience» в /tmp/ev12/; точка внедрения prelude в worker.rs — между BOOTSTRAP и eval(source); RequestFrame/кадра отчёта расширяются полями view/store/journal.\n\nСрез EV-1.2 выполнен, коммит 84f51e7. Решение: вариант A (однокадровый SDK + d.ts), выбрано владельцем в консоли 2026-12-04; вопрос n-15dfbd9ee1f2 на доске остаётся pending, потому что ответ не записан через доску. Итог: sdk.rs (SdkState, validate_effects, journal без envelope), prelude в profile.rs (мост __sdk удаляется, ctx заморожен), snapshot в кадре запроса и effects в отчёте (версии 2), HostOutcome.effects, sdk_error/invalid_input/invalid_effects, обязательные бюджеты cache_entries/cache_ttl_ms, ADR-0067 + docs/plugin-sdk.md + sdk/prelude.d.ts. Не сделано осознанно: commit эффектов (EV-1.3), RNG/dice (EV-1.4), фильтрация view и grants/activation (EV-1.5).",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСинхронный детерминированный host API + d.ts: dice/rng, разрешённое readonly состояние, staged store effects и namespaced journal records. Сериализация/размеры/права валидируются в Rust. HP/AC/isAlive/applyDamage реализовать системным facade в плагине, не в универсальном game core. Ошибка SDK откатывает весь batch.\n\nПриёмка:\nПоложительные/отрицательные SDK contract fixtures, типы и runtime согласованы; нельзя прочесть чужое/скрытое, подделать системное событие, записать за namespace, превысить квоту или обойти commit. Клиент/сервер исполняют одинаковый bundle.\n\nЗависимости: EV-1.1, EV-2.1, EV-3.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.1=t-de953dca; EV-2.1=t-a2313e6a; EV-3.1=t-4328765b; родитель=t-1dcfc70d.\n\nПодготовка к n-15dfbd9ee1f2: d.ts-набросок и таблица «операция → read/effect/audience» в /tmp/ev12/; точка внедрения prelude в worker.rs — между BOOTSTRAP и eval(source); RequestFrame/кадра отчёта расширяются полями view/store/journal.\n\nСрез EV-1.2 выполнен, коммит 84f51e7. Решение: вариант A (однокадровый SDK + d.ts), выбрано владельцем в консоли 2026-12-04; решение n-15dfbd9ee1f2 перенесено в запись доски и вопрос resolved без повторного запуска или новой приёмки. Итог: sdk.rs (SdkState, validate_effects, journal без envelope), prelude в profile.rs (мост __sdk удаляется, ctx заморожен), snapshot в кадре запроса и effects в отчёте (версии 2), HostOutcome.effects, sdk_error/invalid_input/invalid_effects, обязательные бюджеты cache_entries/cache_ttl_ms, ADR-0067 + docs/plugin-sdk.md + sdk/prelude.d.ts. Не сделано осознанно: commit эффектов (EV-1.3), RNG/dice (EV-1.4), фильтрация view и grants/activation (EV-1.5).\n\nReview t-667728be: e1bdb90cc83b6a4fa25451a2a052ba20fe603e58, report3/request2, null отдельно от delete, полный rollback локальных отказов и атомарные final-state квоты. SDK: фасад sdk.rs + sdk/effects.rs, sdk/state.rs, sdk/validation.rs. Полный CI/build PASS; resource/LRU/request admission остаются отдельными задачами. Статус приёмки родителя не менялся.",
       "column": "verify",
       "priority": "normal",
       "kind": "task",
@@ -1561,10 +1672,25 @@
           "label": "Security contract EV-0.3: границы SDK v0",
           "state": "pass",
           "note": "Read/effect/audience зафиксированы таблицей в docs/plugin-sdk.md; namespace ставит хост, не guest; host validates batch again (invalid_effects); view не фильтруется хостом — ответственность вызывающего, noninterference не доказана; commit/grants/activation остаются EV-1.3/1.5."
+        },
+        {
+          "label": "Актуальный review после 84f51e7",
+          "state": "pass",
+          "note": "Три подтверждённых дефекта устранены в t-667728be, e1bdb90cc83b6a4fa25451a2a052ba20fe603e58. Poison local refusals, tagged set/null/delete, atomic final quotas; host70 и полный CI/build PASS. Resource/LRU и request-version admission — отдельные backlog t-92b63c64 / t-c01fce52 / t-a8407283; InternalFixtures-only."
+        },
+        {
+          "label": "План исправления batch review",
+          "state": "pass",
+          "note": "n-fc11a9be413a: согласовано агентом; исправление t-667728be. Родитель остаётся verify, ручная приёмка не подменяется."
+        },
+        {
+          "label": "SDK batch correctness review",
+          "state": "pass",
+          "note": "Source/test/docs e1bdb90cc83b6a4fa25451a2a052ba20fe603e58. Полный CI PASS: 926 Rust, 1270 frontend (143 файлов), 16 workboard; production desktop build PASS. Host70, 14 новых регрессий, 3 мутации detected; прежние 7 unit/15 SDK tests и общие правила сохранены. /tmp/dnd-sdk-batch-full-ci.log, /tmp/dnd-sdk-batch-build.log."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.965Z",
-      "updatedAt": "2026-12-04T19:50:12.985Z"
+      "updatedAt": "2026-12-04T21:13:11.876Z"
     },
     {
       "id": "t-de953dca",
@@ -1926,10 +2052,15 @@
           "label": "EV1.5d — file inspection CLI",
           "state": "pass",
           "note": "t-74871dbc verify; 1f630a5efb5d; explicit inspect-source<file>,sharedboundedfile reader,модульныйCLI. Full804/1270/16+desktopbuild OK. Никаких новых install/runtime/signature trust/grant полномочий; parentEV1.5/программа doing."
+        },
+        {
+          "label": "EV-1.2 SDK batch review",
+          "state": "pass",
+          "note": "t-667728be verify, e1bdb90cc83b6a4fa25451a2a052ba20fe603e58; 3 ошибки batch устранены, модульность и публичный API сохранены. Полный CI/build PASS. Followups t-92b63c64 / t-c01fce52 / t-a8407283 в backlog; активация/commit/RNG/native приёмка не объявляются готовыми."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.884Z",
-      "updatedAt": "2026-12-04T09:11:15.540Z"
+      "updatedAt": "2026-12-04T21:13:11.918Z"
     },
     {
       "id": "t-befd928c",
@@ -4677,10 +4808,15 @@
           "label": "EV1.5d — модули CLI и общий file reader",
           "state": "pass",
           "note": "t-74871dbc verify,1f630a5efb5d: main404→59,commands/keyreader/calendar отдельными cohesive modules;file ingress общий1/2+source3.25olddeclarations exacttokens/10CLI functions preserved,4scopedtransforms;oldtests/Cargo/backend/crypto unchanged.98+26targeted,full804/1270/16+build;nativeowner acceptance отдельно."
+        },
+        {
+          "label": "EV-1.2 SDK batch review",
+          "state": "pass",
+          "note": "Source/test/docs e1bdb90cc83b6a4fa25451a2a052ba20fe603e58. Полный CI PASS: 926 Rust, 1270 frontend (143 файлов), 16 workboard; production desktop build PASS. Host70, 14 новых регрессий, 3 мутации detected; прежние 7 unit/15 SDK tests и общие правила сохранены. /tmp/dnd-sdk-batch-full-ci.log, /tmp/dnd-sdk-batch-build.log."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-12-04T09:11:15.570Z"
+      "updatedAt": "2026-12-04T21:13:11.897Z"
     },
     {
       "id": "t-bbf940b9",
