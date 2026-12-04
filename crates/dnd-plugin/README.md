@@ -25,17 +25,23 @@
 - `signature::verify_plugin(...)` / `signature::verify_index(...)` — явная проверка подписей
   с переданным публичным ключом. `catalog::read_index(...)` проверяет подпись до разбора индекса;
   `CatalogEntry::verify_package(...)` — хеш, подпись, содержимое и соответствие записи каталога.
+- `CatalogEntry::verify_source_package(bytes, public_key, InspectionLimits)` →
+  `ExecutableInspection` того же source3-профиля. Порядок: лимит архива → SHA-256 → подпись
+  ADR-0060 → bounded inspector → id/version → kind. Успешная подпись данным ключом не доказывает
+  происхождение `CatalogEntry` и не выдаёт grant; `revoked` не запрещает диагностическую
+  проверку, а установимость по-прежнему решают `Catalog::installable`/`newest`.
 - `check_app_compat(manifest, app)`, `check_install(candidate, installed, app)`,
   `resolve(manifests, app)` → `Resolution { active, deactivated }`.
 - `check_data(schema, data)` — эталонная проверка данных листа по подмножеству JSON Schema
   (ядро реализует те же правила у себя: оно не зависит от этого крейта).
 - Ошибки — `PluginError`, стабильные коды `code()` для UI.
 
-## Модули загрузчика
+## Модули загрузчика и проверки каталога
 
 | Файл                                                               | Ответственность                                                                            |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
 | [package.rs](src/package.rs)                                       | Публичные типы, входы чтения, SHA-256 и прежние пути переэкспорта                          |
+| [catalog/verification.rs](src/catalog/verification.rs)             | Проверка скачанного пакета и source3 по записи каталога; общий криптографический префикс   |
 | [package/names.rs](src/package/names.rs)                           | Полные допустимые имена и классификация ZIP-записей; тот же whitelist использует упаковщик |
 | [package/limits.rs](src/package/limits.rs)                         | `PackageLimits`, ограниченное чтение и ошибки превышения размера                           |
 | [package/archive.rs](src/package/archive.rs)                       | Проверки ZIP и извлечение сырых документов и ассетов                                       |
@@ -61,6 +67,9 @@
   не доказывает доверие к издателю. Проверка подписи требует отдельного вызова с ключом;
   она не выдаёт разрешения на исполнение кода. Контракт будущего runtime —
   [отдельная спецификация](../../docs/plugin-runtime-security.md).
+- Проверка каталога не решает, откуда взялся `CatalogEntry` и кому принадлежит ключ:
+  `verify_package`/`verify_source_package` получают запись и публичный ключ от вызывающего,
+  не сравнивают license/app_compat/зависимости и не выдают evidence, membership или grant.
 
 ## Зависимости (CLAUDE.md §3, §14)
 

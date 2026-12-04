@@ -278,3 +278,15 @@ source3, без исполнения/установки/подписей. Ста
 ответственностям с сохранением их аргументов, ошибок и криптографической семантики.
 EV-1.5 остаётся в работе: это authoring inspection bridge, не pack3/SDK/runtime
 или grant/activation contract.
+
+## Криптографический подсрез EV-1.5e
+
+`t-9fe9f1f7` по `n-87473b85b757` добавляет
+`CatalogEntry::verify_source_package` в отдельном модуле
+[`catalog/verification.rs`](../crates/dnd-plugin/src/catalog/verification.rs):
+ранний лимит архива → прежняя подпись ADR-0060 → bounded source3-инспектор →
+`id`/`version`/`kind`. Старый `verify_package` делегирует тому же префиксу и
+сохраняет порядок и ошибки; домен подписи, формат пакета и install-политика
+не менялись. Результат — диагностическая инспекция, не происхождение записи,
+не membership, не evidence и не grant. EV-1.5 остаётся в работе: hybrid3,
+SDK, grants, Safe Mode и activation — отдельные контракты.

@@ -137,8 +137,9 @@ packer не начинает включать JS и выдаёт прежние 
 Публичные сценарии: [manifest/source tests](../crates/dnd-plugin/tests/inspection.rs),
 [ZIP/limits tests](../crates/dnd-plugin/tests/inspection_archive.rs),
 [общие fixtures](../crates/dnd-plugin/tests/common/inspection.rs).
-Отдельно остаются SDK/OS launch gate, подписи/evidence/grants, активация и Safe Mode,
-расширения hybrid3, схемы объектов, pack/build pipeline и native приёмка. Успех
+Отдельно остаются SDK/OS launch gate, реестр доверенных ключей, evidence/grants,
+активация и Safe Mode; проверка подписи конкретным ключом добавлена отдельным API
+каталога (EV-1.5e), но не является допуском к установке. Успех
 инспекции не объявляет эти пункты выполненными и не принимает ADR-0063 целиком.
 
 ## Файловый API и CLI: EV-1.5d
@@ -172,3 +173,32 @@ Directory/stdin/URL fetch/packing/dialect dispatch не подключены. О
 [CLI tests](../tools/plugin-tool/tests/inspect_source.rs).
 Старые validate/sign/index продолжают отказывать source3; SDK/grants/activation
 остаются отдельными задачами.
+
+## Каталог и подпись source3: EV-1.5e
+
+`t-9fe9f1f7`, `n-87473b85b757`:
+`CatalogEntry::verify_source_package(bytes, public_key, InspectionLimits)` возвращает
+обычный `ExecutableInspection` того же content-профиля 3. Порядок отказов:
+лимит сжатого архива → SHA-256 против `sha256` записи → прежняя подпись ADR-0060
+(`id`/`version`/`hash`) → bounded inspector → совпадение фактических `id`/`version` →
+совпадение `kind`. Прочие лимиты, схема, UTF-8 и source-правила проверяет инспектор
+после криптографии; JS не разбирается и не исполняется.
+
+Старый `CatalogEntry::verify_package` сохраняет свой порядок `hash`/`signature` →
+`read_package` и по-прежнему отказывает format3. Оба метода используют один приватный
+криптографический префикс и одну проверку `id`/`version`; домен подписи
+`dndstudio-plugin-v1`, hex-политика и размеры полей не менялись. Выделенный
+[модуль проверки](../crates/dnd-plugin/src/catalog/verification.rs) содержит только
+эти методы; разбор индекса, запросы и отзыв остаются в `catalog.rs`.
+
+Границы: `CatalogEntry` и публичный ключ — данные вызывающего. Успешная подпись не
+доказывает происхождение записи, членство в каталоге или доверие к `key_id`, не
+создаёт evidence-токен и не выдаёт право исполнения. `revoked = true` не блокирует
+диагностическую проверку; установимость и обновления по-прежнему решают
+`Catalog::installable`/`newest`. License, `app_compat` и зависимости не сравниваются
+с индексом: возвращается фактический manifest. `CatalogClient` продолжает вызывать
+legacy-путь и source3 не принимает; CLI, installer и формат не расширялись.
+
+Публичные сценарии: [source verification tests](../crates/dnd-plugin/tests/source_verification.rs)
+(точные source/hash/BOM/CRLF, порядок ошибок, подмена и чужая подпись, identity после
+повторной подписи, kind, отзыв, лимиты и сквозная цепочка индекса).

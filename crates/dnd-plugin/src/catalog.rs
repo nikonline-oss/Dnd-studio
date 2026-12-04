@@ -4,6 +4,8 @@
 //! is parsed, every entry is checked again when its package arrives, and a revoked version is
 //! never installable. Nothing here performs I/O — `dnd-net` fetches, this module decides.
 
+mod verification;
+
 use std::collections::BTreeMap;
 
 use semver::{Version, VersionReq};
@@ -11,7 +13,8 @@ use serde::Deserialize;
 
 use crate::error::{PluginError, PluginResult};
 use crate::model::PluginKind;
-use crate::package::{PackageLimits, PluginPackage, read_package};
+#[cfg(test)]
+use crate::package::{PackageLimits, read_package};
 use crate::signature;
 
 /// Index format this build understands.
@@ -163,39 +166,6 @@ impl Catalog {
             .iter()
             .filter(|entry| entry.id == id && entry.revoked)
             .collect()
-    }
-}
-
-impl CatalogEntry {
-    /// Verifies the downloaded package against this entry and returns it parsed.
-    ///
-    /// The order is the point: hash, then signature over id/version/hash, then the package's own
-    /// validation. A package that arrives from the catalog is never opened before both checks.
-    pub fn verify_package(&self, bytes: &[u8], public_key: &[u8]) -> PluginResult<PluginPackage> {
-        use sha2::{Digest as _, Sha256};
-        let hash = signature::encode_hex(&Sha256::digest(bytes));
-        if hash != self.sha256 {
-            return Err(PluginError::HashMismatch {
-                name: self.archive_url.clone(),
-            });
-        }
-        signature::verify_plugin(
-            public_key,
-            &self.id,
-            &self.version.to_string(),
-            &self.sha256,
-            &self.signature,
-        )?;
-        let package = read_package(bytes, PackageLimits::default())?;
-        if package.manifest.id != self.id || package.manifest.version != self.version {
-            return Err(PluginError::InvalidManifest {
-                reason: format!(
-                    "the index lists {} {}, the package says {} {}",
-                    self.id, self.version, package.manifest.id, package.manifest.version
-                ),
-            });
-        }
-        Ok(package)
     }
 }
 

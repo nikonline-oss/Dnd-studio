@@ -15,9 +15,9 @@ use std::path::Path;
 use crate::error::{PluginError, PluginResult};
 
 use super::archive::{ExtractionProfile, extract_with_profile};
-use super::hex_sha256;
-use super::limits::{read_file_bytes, too_large};
+use super::limits::read_file_bytes;
 use super::names::MANIFEST_FILE;
+use super::{check_package_size, hex_sha256};
 
 mod manifest;
 mod model;
@@ -44,9 +44,7 @@ pub fn inspect_executable_package(
     bytes: &[u8],
     limits: InspectionLimits,
 ) -> PluginResult<ExecutableInspection> {
-    if bytes.len() as u64 > limits.package.max_package_bytes {
-        return Err(too_large("the package", limits.package.max_package_bytes));
-    }
+    check_package_size(bytes.len() as u64, limits.package.max_package_bytes)?;
     let sha256 = hex_sha256(bytes);
     let mut files = extract_with_profile(
         bytes,

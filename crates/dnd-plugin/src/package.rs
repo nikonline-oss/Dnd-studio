@@ -24,9 +24,10 @@ mod names;
 
 use archive::extract;
 use assemble::assemble;
-use limits::{read_file_bytes, too_large};
+use limits::read_file_bytes;
 
 pub use limits::PackageLimits;
+pub(crate) use limits::check_package_size;
 pub(crate) use names::is_package_name;
 pub use names::{MANIFEST_FILE, SYSTEM_FILE, THEME_FILE};
 
@@ -101,9 +102,7 @@ pub fn read_package_file(
 
 /// Reads and validates a package from its bytes.
 pub fn read_package(bytes: &[u8], limits: PackageLimits) -> PluginResult<PluginPackage> {
-    if bytes.len() as u64 > limits.max_package_bytes {
-        return Err(too_large("the package", limits.max_package_bytes));
-    }
+    check_package_size(bytes.len() as u64, limits.max_package_bytes)?;
     let sha256 = hex_sha256(bytes);
     let files = extract(bytes, limits)?;
     assemble(sha256, files)

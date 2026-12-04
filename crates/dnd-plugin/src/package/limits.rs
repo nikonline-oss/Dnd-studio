@@ -39,11 +39,17 @@ impl Default for PackageLimits {
 /// Shared file ingress: metadata is advisory; the actual read enforces the same byte cap.
 pub(super) fn read_file_bytes(path: &Path, max_package_bytes: u64) -> PluginResult<Vec<u8>> {
     let file = File::open(path)?;
-    if file.metadata()?.len() > max_package_bytes {
-        return Err(too_large("the package", max_package_bytes));
-    }
+    check_package_size(file.metadata()?.len(), max_package_bytes)?;
     read_limited(file, max_package_bytes)
         .map_err(|e| io_or_too_large(e, "the package", max_package_bytes))
+}
+
+/// Compressed archive budget shared by bytes, file and explicit verification entry points.
+pub(crate) fn check_package_size(size: u64, limit: u64) -> PluginResult<()> {
+    if size > limit {
+        return Err(too_large("the package", limit));
+    }
+    Ok(())
 }
 
 /// Reads at most `limit` bytes; more is an error (`FileTooLarge`), whatever the header claimed.

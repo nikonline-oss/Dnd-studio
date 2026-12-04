@@ -70,3 +70,9 @@ SDK/grants/OS isolation/activation и итоговая приёмка ADR эти
 `t-74871dbc` / `n-1386d123efb9` добавляет к инспекции файловый API и отдельную
 CLI-команду. Source остаётся данными; legacy signing/install и статус всего ADR
 не меняются. [Команды и границы](../../tools/plugin-tool/README.md).
+
+`t-9fe9f1f7` / `n-87473b85b757` добавляет `CatalogEntry::verify_source_package`:
+прежний криптографический префикс ADR-0060, затем source3-инспектор и сверка
+`id`/`version`/`kind`. Это diagnostic verification, а не происхождение записи,
+членство в каталоге, evidence или execution grant; старый `verify_package`
+и install-политика не меняются.
