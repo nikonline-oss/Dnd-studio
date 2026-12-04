@@ -2,6 +2,49 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-9fe9f1f7",
+      "title": "EV‑1.5e: подпись и идентичность source3 без grant",
+      "description": "Подзадача t-4a17f802; n-87473b85b757 source-crypto-inspection подтверждён агентом владельца. CatalogEntry::verify_source_package→обычный ExecutableInspection: earlysize→sharedhash/signature→inspector→id/version/kind. Один verification module, sharedexactprefix/identityguard и internal package-sizeguard, старые стадии/errors сохранены. Revoked diagnostic допустима, installable/newest прежние; другиеmetadata неequality. Безregistry/membership/authoritytoken/grant/install/runtime/CLI/network/Cargo изменений. Baseline98plugin+CLI+26net; meaningful public crypto-stage/identity/resignedmismatch/limits/revocation/indexchain tests; preservation comparison. Targetedfmt/Clippy/boundaries/docs+одинfullCI/build; source/tests/docs commit/hash, metadata отдельно, verify. Nativeowner acceptance отдельно.",
+      "column": "verify",
+      "priority": "high",
+      "kind": "task",
+      "files": [
+        "crates/dnd-plugin/src/catalog.rs",
+        "crates/dnd-plugin/src/package.rs",
+        "crates/dnd-plugin/src/package/inspection.rs",
+        "crates/dnd-plugin/src/package/limits.rs"
+      ],
+      "checks": [
+        {
+          "label": "Baseline",
+          "state": "pass",
+          "note": "83 dnd-plugin+15CLI=98;26 net catalog/limits/cache/download integration доизменений. Logs /tmp/dnd-source-verification-baseline.log и -net-baseline.log."
+        },
+        {
+          "label": "Криптографическая инспекция",
+          "state": "pass",
+          "note": "verify_source_package: cap→hash→подпись ADR-0060→inspector→id/version→kind; общий префикс с verify_package, revoked не блокирует диагностику, grant/membership не выдаются."
+        },
+        {
+          "label": "Public тесты и preservation",
+          "state": "pass",
+          "note": "16 новых сценариев в tests/source_verification.rs; старые 83 dnd-plugin, 15 CLI и 31 net без изменений ожиданий."
+        },
+        {
+          "label": "Полный CI и desktop build",
+          "state": "pass",
+          "note": "local-ci.sh OK: 820 Rust (804+16), 143 файла / 1270 тестов, workboard, fmt/clippy/boundaries/bindings/Prettier/ESLint/TS, release-ready для локальной работы; desktop build OK, известное предупреждение о размере chunks."
+        },
+        {
+          "label": "Коммит среза",
+          "state": "pass",
+          "note": "c0a33d4b977444ed03d6dff9a47444b7205353fd — 10 файлов: модуль verification, guard размера, тесты, README, source contract, Evolution plan, ADR-0063."
+        }
+      ],
+      "createdAt": "2026-12-04T09:33:45.600Z",
+      "updatedAt": "2026-12-04T10:10:09.867Z"
+    },
+    {
       "id": "t-74871dbc",
       "title": "EV‑1.5d: файловая инспекция source3 и модульный plugin-tool",
       "description": "Подзадача t-4a17f802; n-1386d123efb9 source-file-cli-modules подтверждён агентом по поручению владельца. Новый file API→ExecutableInspection через один private bounded file reader; old fileAPI tuple/order/errors preserved. inspect-source <file>: JSON summary1, identity/format/API/hash/UTF8 byte lengths; без source dump/install/execution/trust. Разбить old main404 по command modules без смены прежних semantics. Fixed ZIP fixtures+recipe безCargo; new library file/blackboxCLI tests; baseline78plugin+8CLI+26net, token/bodycomparison, old assertions unchanged. Targeted fmt/Clippy/boundaries/docs+одинfullCI/build. Source/test/docs commit сhash; metadata отдельно, verify. Pack3/runtime/grants/SDK/backend/deps исключены; native owner acceptance отдельно.",
@@ -1376,10 +1419,15 @@
           "label": "File API и inspect-source CLI",
           "state": "pass",
           "note": "t-74871dbc verify, 1f630a5efb5d: bounded file inspection иJSON-onlyCLI безrawsource/install/execution/trust. main404→59 иcommand modules,oldcrypto/args/errors preserved.98plugin+CLI+26net,full804/1270/16+build. EV1.5doing: pack3/SDK/evidence/grants/activation ещё отдельные контракты."
+        },
+        {
+          "label": "Подпись source3 и идентичность",
+          "state": "pass",
+          "note": "t-9fe9f1f7 в verify; c0a33d4b977444ed03d6dff9a47444b7205353fd. verify_source_package без grant/membership, old verify_package сохранён. Родитель остаётся в doing до остальных подсрезов EV-1.5."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.008Z",
-      "updatedAt": "2026-12-04T09:11:15.514Z"
+      "updatedAt": "2026-12-04T10:10:10.243Z"
     },
     {
       "id": "t-ca6444f9",
