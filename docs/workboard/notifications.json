@@ -2,6 +2,49 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-d5a5948f1247",
+      "kind": "question",
+      "title": "EV-2.5: граница сцены и окно отмены — как зафиксировать правило для старых кампаний",
+      "description": "Карточка t-2d716c93 требует согласовать scene.end и права void; зависимости EV-0.1 и EV-2.1 выполнены, решение по матрице уже принято вами (n-e47229cfab58: ordinary GM/CoGM, retroactive GM, player/spectator не отменяют, новая Owner identity не вводится). Прочитано: crates/dnd-protocol/src/ids.rs (Role{Gm,CoGm,Player,Spectator}, Seq), crates/dnd-game-core/src/permissions.rs, docs/new.md §2.3, ADR-0064, docs/plugin-evolution-decisions.md, docs/plugin-evolution-plan.md.\n\nФАКТ: сцены в коде сейчас НЕТ — слово встречается только в текстах про триггеры. Значит scene.end вводится спецификацией, а не находится. Это делает срез почти полностью проектным; KPI — не код, а непротиворечивая матрица и проверяемые границы.\n\nГЛАВНОЕ ПРОДУКТОВОЕ РЕШЕНИЕ, которое нужно подтвердить. В new.md окно отмены — «target_seq > last_scene_end_seq». Если маркеров сцены нет (все существующие кампании), last_scene_end_seq не определён, и буквальное чтение открывает отмену всей истории. Предлагаю fail-closed: без маркеров сцены окно закрыто, обычный void запрещён, остаётся только retroactive GM. Это сохраняет данные и не даёт случайно отменить старую кампанию «бесплатно». Альтернатива — открыть всё (удобно, но опасно) или ограничить последними N событиями (произвольно).\n\nВАРИАНТ A (рекомендуемый), ADR + исполняемая политика:\n1. ADR-0065 «Сцена, окно отмены и права void» (Предложено): что такое scene.end (явная граница seq, не combat end, не пауза), кто её ставит (GM/CoGM), идемпотентность и запрет отмены самой границы.\n2. Матрица прав: обычный void — GM и CoGM в открытом окне; retroactive — только GM; player/spectator — никогда; смена роли/отключение участника/remote-сессия не расширяют право; CoGM не получает retro.\n3. Чистый модуль crates/dnd-game-core/src/void_policy.rs (без I/O, без serde, без изменения протокола): типы SceneBoundary (опциональный seq), VoidRequest {target, retroactive, role}, VoidDecision {Allowed | Refused(reason)}; стабильные reason-коды: no_scene_marker, outside_window, retroactive_requires_gm, forbidden_role, boundary_itself, already_voided, dependent_events. Функция evaluate(...) — единственное место правила.\n4. Legacy: маркеров нет → no_scene_marker, обычный void запрещён; retroactive GM разрешён. Старые кампании не переписываются, миграция не нужна.\n5. Зависимые события: правило «нельзя отменять target, пока более позднее событие ссылается на него» фиксируется как контракт с reason dependent_events; фактический поиск зависимостей — EV-2.4.\n6. Журнал редактуры: записи void видны GM/CoGM; игрок получает пересчитанное состояние без аудит-ленты; retro помечается флагом и автором. Повторный void того же target — идемпотентен; отмены void нет (restore — отдельное будущее решение).\n7. Fixtures: JSON в crates/dnd-game-core/tests/fixtures/void/ — окно (target>boundary), граница (target==boundary), до границы без retro, retro, нет маркеров, player, co_gm retro, dependent; тест на каждую строку матрицы и на неизменность решения при повторном вызове.\n\nПроверки A: cargo test -p dnd-game-core (новые сценарии + весь прежний набор), fmt/clippy, границы крейтов, docs-ссылки; полный CI + desktop build; bindings не меняются (serde/specta не добавляем).\n\nВАРИАНТ B, docs-only: ADR-0065 и матрица без Rust-модуля. Быстрее, но окно и запрет границы останутся текстом без исполняемой проверки.\n\nВАРИАНТ C, rework-plan: укажите, что изменить (поведение без маркеров, набор reason-кодов, место модуля — protocol вместо game-core).\n\nЧего не делает ни один вариант: не добавляет Event::SceneEnd, не пишет в БД, не реализует void/replay/snapshots (EV-2.2/2.3/2.4), не меняет протокол v20 и bindings.",
+      "taskId": "t-2d716c93",
+      "options": [
+        {
+          "id": "policy-with-fail-closed-legacy",
+          "label": "ADR + политика, старые кампании fail-closed (A)",
+          "description": "ADR-0065, чистый void_policy в dnd-game-core, fixtures на окно/границу/роли/legacy. Без маркеров сцены обычный void запрещён, retroactive — только GM.",
+          "recommended": true
+        },
+        {
+          "id": "policy-with-open-legacy",
+          "label": "ADR + политика, старые кампании открыты (A′)",
+          "description": "То же, но без маркеров окно считается открытым от seq 1: обычный void разрешён всю историю. Удобно, но легко отменить старое событие.",
+          "recommended": false
+        },
+        {
+          "id": "docs-only",
+          "label": "Только ADR и матрица (B)",
+          "description": "Без исполняемой политики: окно и запрет границы остаются текстом.",
+          "recommended": false
+        },
+        {
+          "id": "rework-plan",
+          "label": "Вернуть план на доработку (C)",
+          "description": "Укажите изменения: legacy-поведение, reason-коды, размещение модуля.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-12-04T13:01:25.950Z",
+      "updatedAt": "2026-12-04T13:01:25.950Z"
+    },
+    {
       "id": "n-8616263a7272",
       "kind": "question",
       "title": "EV-2.1: спецификация Event envelope — что сделать в срезе и как исправить инвариант before/hash",

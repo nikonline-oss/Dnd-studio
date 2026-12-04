@@ -1155,8 +1155,8 @@
     {
       "id": "t-2d716c93",
       "title": "[EV-2.5] Согласовать сцены и права отмены",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nРазобрать scene.end из источника: кто начинает/завершает, batch/seq граница, отличие от combat end. Owner не существующая роль: определить campaign/session owner identity или явную матрицу gm/co_gm. Обычный/retroactive void и edit log visibility — продуктовые решения, не вывод из названия кнопки.\n\nПриёмка:\nУтверждена permission matrix с owner сменой/отключением/remote; old campaigns without scene markers имеют понятное поведение. Boundary fixtures определяют окно >last_scene_end_seq и запрет отмены самой границы.\n\nЗависимости: EV-0.1, EV-2.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; EV-2.1=t-a2313e6a; родитель=t-1dcfc70d.",
-      "column": "backlog",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nРазобрать scene.end из источника: кто начинает/завершает, batch/seq граница, отличие от combat end. Owner не существующая роль: определить campaign/session owner identity или явную матрицу gm/co_gm. Обычный/retroactive void и edit log visibility — продуктовые решения, не вывод из названия кнопки.\n\nПриёмка:\nУтверждена permission matrix с owner сменой/отключением/remote; old campaigns without scene markers имеют понятное поведение. Boundary fixtures определяют окно >last_scene_end_seq и запрет отмены самой границы.\n\nЗависимости: EV-0.1, EV-2.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; EV-2.1=t-a2313e6a; родитель=t-1dcfc70d.\n\nПлан среза: n-d5a5948f1247 (A fail-closed / A′ открытые старые кампании / B docs-only / C rework). Ключевая развилка: поведение без маркеров сцены.",
+      "column": "doing",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1192,7 +1192,7 @@
         }
       ],
       "createdAt": "2026-12-01T13:10:40.084Z",
-      "updatedAt": "2026-12-01T14:00:41.773Z"
+      "updatedAt": "2026-12-04T13:01:29.525Z"
     },
     {
       "id": "t-9ed0db9b",
