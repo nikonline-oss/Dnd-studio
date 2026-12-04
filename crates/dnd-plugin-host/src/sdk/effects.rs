@@ -119,6 +119,8 @@ pub enum SdkReject {
     JournalNamespace,
     /// A cache key is not a valid key.
     CacheKey,
+    /// The reported batch exceeds the invocation's effect count or byte budget.
+    EffectsLimit,
 }
 
 impl SdkReject {
@@ -131,6 +133,7 @@ impl SdkReject {
             Self::JournalPayload => "journal_payload_invalid",
             Self::JournalNamespace => "journal_namespace_invalid",
             Self::CacheKey => "key_invalid",
+            Self::EffectsLimit => "effects_limit",
         }
     }
 }

@@ -31,6 +31,10 @@ pub struct HostPolicy {
     pub input_bytes: Option<usize>,
     /// Largest result frame and, independently, the largest capped stdout.
     pub result_bytes: Option<usize>,
+    /// Maximum cumulative mutating SDK calls per invocation.
+    pub effect_count: Option<usize>,
+    /// Maximum cumulative JSON bytes of staged effect objects.
+    pub effect_bytes: Option<usize>,
     /// Largest retained stderr.
     pub stderr_bytes: Option<usize>,
     /// `ctx.cache` hint entries one invocation may keep in memory.
@@ -60,6 +64,8 @@ impl HostPolicy {
             input_bytes: Some(1024 * 1024),
             result_bytes: Some(256 * 1024),
             stderr_bytes: Some(64 * 1024),
+            effect_count: Some(4096),
+            effect_bytes: Some(1024 * 1024),
             cache_entries: Some(64),
             cache_ttl_ms: Some(30_000),
             per_campaign_slots: Some(8),
@@ -98,6 +104,8 @@ impl HostPolicy {
             input_bytes: required_usize(self.input_bytes, "input bytes")?,
             result_bytes: required_usize(self.result_bytes, "result bytes")?,
             stderr_bytes: required_usize(self.stderr_bytes, "stderr bytes")?,
+            effect_count: required_usize(self.effect_count, "effect count")?,
+            effect_bytes: required_usize(self.effect_bytes, "effect bytes")?,
             cache_entries: required_usize(self.cache_entries, "cache entries")?,
             cache_ttl_ms: required(self.cache_ttl_ms, "cache ttl")?,
             per_campaign_slots,
@@ -137,6 +145,10 @@ pub struct ResolvedPolicy {
     pub input_bytes: usize,
     /// Largest result frame and capped stdout.
     pub result_bytes: usize,
+    /// Maximum cumulative mutating SDK calls.
+    pub effect_count: usize,
+    /// Maximum cumulative JSON bytes of staged effect objects.
+    pub effect_bytes: usize,
     /// Largest retained stderr.
     pub stderr_bytes: usize,
     /// `ctx.cache` hint entries one invocation may keep in memory.

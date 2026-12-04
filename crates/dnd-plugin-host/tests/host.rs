@@ -32,6 +32,8 @@ fn policy() -> HostPolicy {
         result_bytes: Some(4 * 1024),
         stderr_bytes: Some(4 * 1024),
         cache_entries: Some(8),
+        effect_count: Some(4096),
+        effect_bytes: Some(1024 * 1024),
         cache_ttl_ms: Some(1_000),
         per_campaign_slots: Some(2),
         global_slots: Some(4),

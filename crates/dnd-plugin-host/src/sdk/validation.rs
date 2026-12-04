@@ -6,7 +6,34 @@ use serde_json::Value;
 
 use crate::store::{self, PluginNamespace, StoreError};
 
+use super::limits::Counter;
 use super::{MAX_JOURNAL_PAYLOAD_BYTES, MAX_JOURNAL_TYPE_BYTES, SdkEffects, SdkReject};
+
+/// Independently checks the final batch's wire bytes and entry count. Store overwrites were
+/// deduplicated before reporting; only the helper can account for that complete call history.
+pub fn validate_effects_budget(
+    effects: &SdkEffects,
+    count: usize,
+    bytes: usize,
+) -> Result<(), SdkReject> {
+    let mut budget = Counter::new(count, bytes);
+    for effect in &effects.store_changes {
+        budget
+            .reserve(effect)
+            .map_err(|_| SdkReject::EffectsLimit)?;
+    }
+    for effect in &effects.journal_records {
+        budget
+            .reserve(effect)
+            .map_err(|_| SdkReject::EffectsLimit)?;
+    }
+    for effect in &effects.cache_writes {
+        budget
+            .reserve(effect)
+            .map_err(|_| SdkReject::EffectsLimit)?;
+    }
+    Ok(())
+}
 
 /// Checks a journal label and payload against their budgets and JSON rules.
 ///

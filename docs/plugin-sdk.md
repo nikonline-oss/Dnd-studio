@@ -10,6 +10,7 @@ Runtime — [`profile.rs`](../crates/dnd-plugin-host/src/profile.rs) (устан
 
 Статус: v0 в срезе EV-1.2. Эффекты не коммитятся: хост возвращает проверенный batch,
 применение к кампании — EV-1.3. RNG и dice отсутствуют до EV-1.4.
+Бюджеты накопления и транспорт описаны в [ADR-0068](adr/0068-sdk-effect-budgets.md).
 
 ## Что получает guest
 
@@ -47,6 +48,16 @@ Runtime — [`profile.rs`](../crates/dnd-plugin-host/src/profile.rs) (устан
 `[a-z0-9][a-z0-9._-]*`, до 64 байт; payload до 16 KiB канонического JSON. Кэш ограничен
 `cache_entries` и `cache_ttl_ms` из политики хоста.
 
+`effect_count` и `effect_bytes` — отдельные обязательные положительные бюджеты всех
+изменяющих вызовов SDK (candidate v0: 4096 / 1 MiB). Каждый set/delete/record расходует
+один вызов и JSON bytes своего effect object, включая ключ/op/namespace. Повторные
+записи и delete отсутствующего ключа не возвращают квоту; reads её не расходуют.
+Array/report overhead ограничивает отдельный `result_bytes`. Превышение даёт
+`sdk_error` с `effects_limit` и пустым batch. Проверка remaining count/raw bytes до
+parse может опередить per-value отказ для входа за новым cap. В пределах бюджета
+прежние коды сохраняются. Ответ get имеет cap 64 KiB + 256 байт конверта; превышение
+даёт value_too_large с тем же whole-batch rollback.
+
 ## Правила батча
 
 1. **Read-your-writes.** `get` видит то, что `set` записал ранее в этом же вызове; `delete`
@@ -65,7 +76,7 @@ Runtime — [`profile.rs`](../crates/dnd-plugin-host/src/profile.rs) (устан
    ставит хост из invocation. Guest может положить эти имена только внутрь `payload`.
 6. **Null — значение.** `set(key, null)` читается как null и передаётся как запись;
    `delete(key)` создаёт tombstone. В отчёте helper версии 3 это соответственно
-   `{op:"set",key,value:null}` и `{op:"delete",key}`. Версия запроса остаётся 2;
+   `{op:"set",key,value:null}` и `{op:"delete",key}`. Версия запроса — 3;
    отчёты версии 2 отклоняются без попытки угадать значение прежнего null.
 7. **Квоты batch.** Хост проверяет строго отсортированные уникальные ключи и каждое значение,
    затем квоты полного конечного namespace. Порядок отчёта не воспроизводит порядок guest:
@@ -83,10 +94,10 @@ Runtime — [`profile.rs`](../crates/dnd-plugin-host/src/profile.rs) (устан
 - `ctx.creatures.*`, HP/AC/`applyDamage`: это facade системного плагина поверх SDK
   (ADR-0005), а не операция ядра.
 - Доступа к сети, файлам, таймерам, `import` и любым другим host-функциям кроме списка выше.
-- Гарантии общего RSS: лимит VM и лимит готового кадра не ограничивают накопленные
-  Rust-списки journal/cache до сериализации. Отдельная задача — `t-92b63c64`; вместе с LRU
-  она остаётся в backlog. Исполняются только внутренние фикстуры, подключение недоверенных
-  пакетов этим срезом не разрешено.
+- Гарантии общего RSS: Counter ограничивает SDK-produced effects, bounded encoder —
+  JSON bytes. Allocator overhead, VM-side stringify/ToCString flattening и все копии
+  snapshot этим не измеряются; standalone Overlay вне SDK Counter не ограничивает.
+  LRU остаётся в `t-c01fce52`. Исполняются только внутренние фикстуры.
 
 ## Как проверить
 
@@ -103,3 +114,7 @@ cargo clippy -p dnd-plugin-host --all-targets -- -D warnings
 `tests/sdk/regressions.rs` добавляет пойманные локальные отказы, подмену глобальных
 intrinsics, приоритет бюджетов, null/delete после кадра, строгий codec и старую версию
 отчёта, законные перестановки на границе key/byte квот и незаконные batch.
+`tests/sdk/limits.rs`, `tests/encoding.rs` и `tests/helper_frames.rs` проверяют
+накопление до append/parse, ошибку UTF-8 до dispatch, bounded get/result/report и
+request3 admission. Отчёт кодируется целиком до stdout; переполнение даёт пустой
+OutputLimit, слишком маленький fallback budget — helper error без partial frame.

@@ -21,6 +21,7 @@
 //! noninterference) and any commit path.
 
 mod effects;
+mod limits;
 mod state;
 mod validation;
 
@@ -29,7 +30,7 @@ pub use effects::{
     SdkReject, StoreChange,
 };
 pub use state::SdkState;
-pub use validation::{journal_problem, validate_effects};
+pub use validation::{journal_problem, validate_effects, validate_effects_budget};
 
 /// Version of the SDK surface described in `sdk/prelude.d.ts`.
 pub const SDK_VERSION: u32 = 0;

@@ -233,3 +233,13 @@ cooldown, обязательные бюджеты. Отдельно провер
 tree kill) — `EV-1.1b`; только он может открыть `Untrusted`-исполнение и то лишь вместе
 с seccomp/landlock и grant-контрактом EV-1.5. До этого product activation остаётся
 no-go, а пакеты1/2/3 — декларативными.
+
+## Бюджет накопления SDK
+
+[ADR-0068](adr/0068-sdk-effect-budgets.md), `t-92b63c64` / `t-a8407283`: обязательные
+effect_count/bytes ограничивают все mutating calls до накопления, shared bounded
+encoder ограничивает JSON report до stdout, request3 проверяется до Runtime. Borrowed
+CString boundary записывает poison при отказе UTF8/cap; consuming extraction не клонирует
+batch. Parent отдельно проверяет конечный batch, cumulative overwritten calls считает
+helper. Это logical wire budget, не измерение общего RSS/allocator/VM flattening и
+не ограничение standalone Overlay. InternalFixtures-only и OS/grant gates сохраняются.

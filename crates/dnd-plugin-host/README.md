@@ -35,6 +35,8 @@ IPC или пути коммита.
 crates/dnd-plugin-host/
   src/budget.rs      обязательные бюджеты; отсутствующий лимит — отказ
   src/profile.rs     фиксированный deny-all JS-профиль (eval+JSON, Date/Math.random отклоняются)
+  src/bridge.rs      borrowed String/CString boundary, cap/UTF8 refusal с Rust poison
+  src/encoding.rs    общий bounded JSON counting/Vec writer
   src/frame.rs       один кадр в каждую сторону: u64 BE длина + JSON
   src/fencing.rs     attempt/generation/package hash/input hash, которые helper обязан вернуть
   src/admission.rs   слоты на кампанию и глобально, restart-бюджет и cooldown
@@ -44,6 +46,7 @@ crates/dnd-plugin-host/
   src/sdk.rs         стабильный фасад Prelude SDK v0
   src/sdk/effects.rs типы эффектов и tagged wire codec (set/null отдельно от delete)
   src/sdk/state.rs   Rust-состояние вызова и закрытый bridge dispatch
+  src/sdk/limits.rs  cumulative count/bytes всех mutating SDK calls
   src/sdk/validation.rs общие валидаторы journal/cache и полного batch
   sdk/prelude.d.ts   типы SDK для автора плагина (источник истины, ADR-0067)
   src/bin/          бинарник dnd-plugin-helper
@@ -67,16 +70,22 @@ crates/dnd-plugin-host/
   не коммитится и не активирует плагин в кампании; `ctx.dice`/`ctx.rng` отказывают
   `rng_unavailable`.
 - **Windows/macOS** — fail-closed `unsupported_platform`, без fallback в поток.
-- **Общего ограничения RSS и корректного LRU в SDK** — накопление Rust-списков эффектов до
-  сериализации требует отдельного бюджета (`t-92b63c64`), LRU при фиксированном времени —
-  счётчика обращений (`t-c01fce52`). Эти задачи остаются в backlog; финальный cap кадра и
-  VM heap не заменяют бюджет Rust-буферов.
+- **Общего ограничения RSS и корректного LRU в SDK** — logical effect budgets и bounded
+  JSON bytes не измеряют allocator overhead, VM-side flattening и все копии snapshot.
+  Standalone Overlay вне SDK нового Counter не получает. LRU при фиксированном времени
+  остаётся в `t-c01fce52`.
 
-Отчёт helper имеет версию 3, запрос — 2. Wire изменения store различают
+Отчёт helper и запрос имеют версию 3; helper проверяет request version до state/Runtime.
+Wire изменения store различают
 `{op:"set",key,value:null}` и `{op:"delete",key}`; Rust API `Option<Value>` сохранён.
 Отчёты версии 2 отклоняются: их null двусмыслен. Хост проверяет квоты полного конечного
 namespace, а не промежуточных шагов сортированного отчёта. Guest соблюдает квоты после
 каждой операции; локальный отказ Prelude записывается в Rust до throw и уничтожает batch.
+По [ADR-0068](../../docs/adr/0068-sdk-effect-budgets.md) обязательные effect_count/bytes
+ограничивают каждый mutator, включая overwrite/delete absent, до накопления; default
+candidate — 4096 / 1 MiB. effects_limit сохраняет первый poison; get cap/ошибка UTF8
+тоже откатывают batch. Host проверяет бюджет конечного batch, историю overwritten calls
+считает helper. Report кодируется capped writer до stdout, overflow даёт пустой OutputLimit.
 
 ## Пример
 
@@ -105,7 +114,7 @@ assert_eq!(outcome.value.as_deref(), Some("ok"));
 ## Проверки
 
 ```bash
-cargo test -p dnd-plugin-host        # 70 проверок, включая сценарии на реальном helper-процессе
+cargo test -p dnd-plugin-host        # включая SDK, codec и прямые кадры реального helper
 cargo clippy -p dnd-plugin-host --all-targets -- -D warnings
 ```
 

@@ -5,8 +5,10 @@ use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 
+use crate::encoding::{EncodeError, encode_json};
 use crate::store::{self, CacheHints, Overlay, PluginNamespace, StoreError};
 
+use super::limits::{Counter, mutates};
 use super::validation::check_hint;
 use super::{CacheWrite, JournalRecord, SdkEffects, StoreChange, journal_problem};
 
@@ -23,6 +25,7 @@ pub struct SdkState {
     cache_writes: Vec<CacheWrite>,
     poisoned: Option<&'static str>,
     now: Instant,
+    budget: Counter,
 }
 
 impl SdkState {
@@ -36,14 +39,17 @@ impl SdkState {
         committed: BTreeMap<String, Value>,
         cache_entries: usize,
         cache_ttl: Duration,
+        effect_count: usize,
+        effect_bytes: usize,
     ) -> Self {
         Self {
             overlay: Overlay::new(namespace.clone(), committed),
             cache: CacheHints::new(cache_entries, cache_ttl),
             journal: Vec::new(),
             cache_writes: Vec::new(),
-            poisoned: None,
+            poisoned: (effect_count == 0 || effect_bytes == 0).then_some("effects_limit"),
             now: Instant::now(),
+            budget: Counter::new(effect_count, effect_bytes),
             namespace,
         }
     }
@@ -78,6 +84,42 @@ impl SdkState {
         }
     }
 
+    /// Moves a successful invocation's bounded batch without cloning its values.
+    #[must_use]
+    pub fn into_effects(self) -> SdkEffects {
+        if self.poisoned.is_some() {
+            return SdkEffects::default();
+        }
+        SdkEffects {
+            store_changes: self
+                .overlay
+                .into_changes()
+                .into_iter()
+                .map(|(key, value)| StoreChange { key, value })
+                .collect(),
+            journal_records: self.journal,
+            cache_writes: self.cache_writes,
+        }
+    }
+
+    /// Checks remaining call/byte budgets before the bridge converts or parses a payload.
+    pub(crate) fn preflight(
+        &mut self,
+        operation: &str,
+        raw_bytes: usize,
+    ) -> Result<(), &'static str> {
+        if let Some(code) = self.poisoned {
+            return Err(code);
+        }
+        if mutates(operation)
+            && let Err(code) = self.budget.preflight(raw_bytes)
+        {
+            self.poisoned = Some(code);
+            return Err(code);
+        }
+        Ok(())
+    }
+
     /// Handles one bridge call from the prelude and returns a JSON envelope.
     ///
     /// The envelope is the whole protocol: `{"ok":true,…}` or `{"ok":false,"code":…}`. Values
@@ -86,8 +128,12 @@ impl SdkState {
         if let Some(code) = self.poisoned {
             return failure(code);
         }
-        match self.apply(operation, first, second) {
-            Ok(answer) => answer.into_json(),
+        match self
+            .preflight(operation, second.len())
+            .and_then(|()| self.apply(operation, first, second))
+            .and_then(Answer::into_json)
+        {
+            Ok(answer) => answer,
             Err(code) => {
                 self.poisoned = Some(code);
                 failure(code)
@@ -108,6 +154,8 @@ impl SdkState {
                 "key_invalid" => "key_invalid",
                 "not_json" => "not_json",
                 "journal_type_invalid" => "journal_type_invalid",
+                "effects_limit" => "effects_limit",
+                "value_too_large" => "value_too_large",
                 _ => "unknown_operation",
             }),
             "store.get" => {
@@ -119,10 +167,24 @@ impl SdkState {
             }
             "store.set" => {
                 let value = parse(second)?;
-                self.overlay.set(first, value).map_err(StoreError::code)?;
+                store::validate_key(first).map_err(StoreError::code)?;
+                store::check_value(&value).map_err(StoreError::code)?;
+                let effect = StoreChange {
+                    key: first.to_owned(),
+                    value: Some(value),
+                };
+                self.budget.reserve(&effect)?;
+                if let Some(value) = effect.value {
+                    self.overlay.set(first, value).map_err(StoreError::code)?;
+                }
                 Ok(Answer::Done)
             }
             "store.delete" => {
+                store::validate_key(first).map_err(StoreError::code)?;
+                self.budget.reserve(&StoreChange {
+                    key: first.to_owned(),
+                    value: None,
+                })?;
                 self.overlay.delete(first).map_err(StoreError::code)?;
                 Ok(Answer::Done)
             }
@@ -137,11 +199,13 @@ impl SdkState {
                 store::validate_key(first).map_err(StoreError::code)?;
                 let value = parse(second)?;
                 check_hint(&value).map_err(StoreError::code)?;
-                self.cache.set(first, value.clone(), self.now);
-                self.cache_writes.push(CacheWrite {
+                let effect = CacheWrite {
                     key: first.to_owned(),
                     value,
-                });
+                };
+                self.budget.reserve(&effect)?;
+                self.cache.set(first, effect.value.clone(), self.now);
+                self.cache_writes.push(effect);
                 Ok(Answer::Done)
             }
             "journal.record" => {
@@ -149,11 +213,13 @@ impl SdkState {
                 if let Some(problem) = journal_problem(first, &payload) {
                     return Err(problem.code());
                 }
-                self.journal.push(JournalRecord {
+                let effect = JournalRecord {
                     namespace: self.namespace.content_sha256.clone(),
                     kind: first.to_owned(),
                     payload,
-                });
+                };
+                self.budget.reserve(&effect)?;
+                self.journal.push(effect);
                 Ok(Answer::Done)
             }
             // Deterministic randomness with an audit record is EV-1.4. A local generator would
@@ -172,13 +238,18 @@ enum Answer {
 }
 
 impl Answer {
-    fn into_json(self) -> String {
+    fn into_json(self) -> Result<String, &'static str> {
         let envelope = match self {
             Self::Found(value) => json!({ "ok": true, "found": true, "value": value }),
             Self::Absent => json!({ "ok": true, "found": false }),
             Self::Done => json!({ "ok": true }),
         };
-        envelope.to_string()
+        let bytes =
+            encode_json(&envelope, store::MAX_VALUE_BYTES + 256).map_err(|error| match error {
+                EncodeError::TooLarge => "value_too_large",
+                EncodeError::Json(_) => "not_json",
+            })?;
+        String::from_utf8(bytes).map_err(|_| "not_json")
     }
 }
 

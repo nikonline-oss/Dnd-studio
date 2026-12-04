@@ -29,7 +29,7 @@ use crate::fencing::{GuestReport, InvocationId, REQUEST_VERSION};
 use crate::frame::{self, FrameError, GuestBudget, RequestFrame, SdkSnapshot};
 use crate::outcome::GuestOutcome;
 use crate::profile::PROFILE_ID;
-use crate::sdk::{SdkEffects, validate_effects};
+use crate::sdk::{SdkEffects, validate_effects, validate_effects_budget};
 use crate::source::{AllowedSource, hash_hex};
 use crate::store::{self, PluginNamespace};
 
@@ -245,6 +245,8 @@ impl Host {
                 vm_bytes: self.policy.vm_bytes,
                 stack_bytes: self.policy.stack_bytes,
                 result_bytes: self.policy.result_bytes,
+                effect_count: self.policy.effect_count,
+                effect_bytes: self.policy.effect_bytes,
                 cache_entries: self.policy.cache_entries,
                 cache_ttl_ms: self.policy.cache_ttl_ms,
             },
@@ -382,7 +384,13 @@ impl Host {
         }
         // The helper already validated the batch; the host validates it again with the same
         // functions against the rows it actually sent, so neither side alone is trusted.
-        if let Err(problem) = validate_effects(&report.effects, &namespace, &snapshot.store) {
+        if let Err(problem) = validate_effects_budget(
+            &report.effects,
+            self.policy.effect_count,
+            self.policy.effect_bytes,
+        )
+        .and_then(|()| validate_effects(&report.effects, &namespace, &snapshot.store))
+        {
             return Err(HostError::InvalidEffects(problem.code()));
         }
         Ok(HostOutcome {

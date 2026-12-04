@@ -186,6 +186,23 @@ impl Overlay {
             .collect()
     }
 
+    /// Consumes the overlay, moving staged values without cloning committed or staged rows.
+    #[must_use]
+    pub fn into_changes(self) -> Vec<(String, Option<serde_json::Value>)> {
+        self.staged
+            .into_iter()
+            .map(|(key, staged)| {
+                (
+                    key,
+                    match staged {
+                        Staged::Value(value) => Some(value),
+                        Staged::Removed => None,
+                    },
+                )
+            })
+            .collect()
+    }
+
     /// The state this overlay would leave behind, for tests and diagnostics.
     #[must_use]
     pub fn resulting_state(&self) -> BTreeMap<String, serde_json::Value> {

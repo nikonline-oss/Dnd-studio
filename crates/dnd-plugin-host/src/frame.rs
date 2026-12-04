@@ -78,6 +78,10 @@ pub struct GuestBudget {
     pub stack_bytes: u64,
     /// Largest value the helper may report.
     pub result_bytes: usize,
+    /// Maximum cumulative mutating SDK calls.
+    pub effect_count: usize,
+    /// Maximum cumulative JSON bytes of staged effect objects.
+    pub effect_bytes: usize,
     /// Cache hint entries this invocation may keep in memory.
     pub cache_entries: usize,
     /// Cache hint lifetime, in milliseconds, counted from one instant per invocation.

@@ -19,7 +19,7 @@ use std::time::{Duration, Instant};
 use rquickjs::{Context, Function, Runtime, context::intrinsic};
 use serde_json::json;
 
-use crate::fencing::GuestReport;
+use crate::fencing::{GuestReport, REQUEST_VERSION};
 use crate::frame::RequestFrame;
 use crate::outcome::GuestOutcome;
 use crate::profile::{BOOTSTRAP, PRELUDE, PROFILE_ID};
@@ -32,6 +32,14 @@ const MAX_DETAIL_CHARS: usize = 256;
 /// Evaluates one request and returns the report to send.
 pub fn run(request: &RequestFrame) -> GuestReport {
     let invocation = request.invocation.clone();
+    if request.version != REQUEST_VERSION
+        || request.budget.effect_count == 0
+        || request.budget.effect_bytes == 0
+    {
+        return GuestReport::new(invocation, GuestOutcome::InvalidRequest).with_detail(
+            "unsupported request version or missing positive effect budget".to_owned(),
+        );
+    }
     if request.profile != PROFILE_ID {
         return GuestReport::new(invocation, GuestOutcome::InvalidRequest).with_detail(format!(
             "unknown profile {}; this helper serves {PROFILE_ID}",
@@ -53,6 +61,8 @@ pub fn run(request: &RequestFrame) -> GuestReport {
         request.snapshot.store.clone(),
         request.budget.cache_entries,
         Duration::from_millis(request.budget.cache_ttl_ms),
+        request.budget.effect_count,
+        request.budget.effect_bytes,
     )));
     let evaluated = evaluate(request, &state);
     // A budget refusal outranks the SDK: the guest did not finish, and reporting a quiet SDK
@@ -75,9 +85,13 @@ pub fn run(request: &RequestFrame) -> GuestReport {
             GuestReport::new(invocation, GuestOutcome::OutputLimit)
                 .with_detail("the value exceeds the output budget".to_owned())
         }
-        Ok(value) => GuestReport::new(invocation, GuestOutcome::Ok)
-            .with_value(value)
-            .with_effects(state.borrow().effects()),
+        Ok(value) => match Rc::try_unwrap(state) {
+            Ok(state) => GuestReport::new(invocation, GuestOutcome::Ok)
+                .with_value(value)
+                .with_effects(state.into_inner().into_effects()),
+            Err(_) => GuestReport::new(invocation, GuestOutcome::HostError)
+                .with_detail("SDK state remained borrowed after evaluation".to_owned()),
+        },
         // A failed invocation reports no effects at all; nothing is committed from an error path.
         Err((outcome, detail)) => GuestReport::new(invocation, outcome).with_detail(detail),
     }
@@ -125,18 +139,16 @@ fn evaluate(
     })));
     let context =
         Context::custom::<(intrinsic::Eval, intrinsic::Json)>(&runtime).map_err(host_error)?;
-    let result: Result<String, (rquickjs::Error, Option<String>)> = context.with(|ctx| {
+    let result: Result<Option<String>, (rquickjs::Error, Option<String>)> = context.with(|ctx| {
         ctx.eval::<(), _>(BOOTSTRAP)
             .map_err(|error| (error, None))?;
         let shared = Rc::clone(state);
         let bridge = Function::new(
             ctx.clone(),
-            move |operation: String, first: String, second: String| -> String {
-                match shared.try_borrow_mut() {
-                    Ok(mut state) => state.dispatch(&operation, &first, &second),
-                    // Unreachable without re-entrancy; refuse instead of panicking in the helper.
-                    Err(_) => r#"{"ok":false,"code":"sdk_unavailable"}"#.to_owned(),
-                }
+            move |operation: rquickjs::String<'_>,
+                  first: rquickjs::String<'_>,
+                  second: rquickjs::String<'_>| {
+                crate::bridge::dispatch(&shared, operation, first, second)
             },
         )
         .map_err(|error| (error, None))?;
@@ -147,8 +159,12 @@ fn evaluate(
             .set("__sdk_bootstrap", bootstrap)
             .map_err(|error| (error, None))?;
         ctx.eval::<(), _>(PRELUDE).map_err(|error| (error, None))?;
-        match ctx.eval::<String, _>(request.source.as_str()) {
-            Ok(value) => Ok(value),
+        match ctx
+            .eval::<rquickjs::String<'_>, _>(request.source.as_str())
+            .and_then(|value| value.to_cstring()?.validate())
+        {
+            Ok(value) if value.len() > request.budget.result_bytes => Ok(None),
+            Ok(value) => Ok(Some(value.as_str().to_owned())),
             Err(error) => {
                 let exception = ctx.catch();
                 let message = exception
@@ -158,7 +174,14 @@ fn evaluate(
             }
         }
     });
-    result.map_err(|(error, message)| classify(error, message, &interrupted))
+    result
+        .map_err(|(error, message)| classify(error, message, &interrupted))?
+        .ok_or_else(|| {
+            (
+                GuestOutcome::OutputLimit,
+                "the value exceeds the output budget".to_owned(),
+            )
+        })
 }
 
 fn invalid(source: &str, detail: &str) -> (GuestOutcome, String) {

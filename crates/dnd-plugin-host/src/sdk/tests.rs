@@ -16,7 +16,14 @@ fn namespace() -> PluginNamespace {
 }
 
 fn state() -> SdkState {
-    SdkState::new(namespace(), BTreeMap::new(), 8, Duration::from_secs(30))
+    SdkState::new(
+        namespace(),
+        BTreeMap::new(),
+        8,
+        Duration::from_secs(30),
+        4096,
+        1024 * 1024,
+    )
 }
 
 fn envelope(answer: &str) -> Value {

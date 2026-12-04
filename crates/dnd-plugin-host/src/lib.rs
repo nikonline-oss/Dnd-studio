@@ -25,7 +25,9 @@
 //! - [`sdk`] — the Prelude SDK v0 contract: what a guest may call, what it may report back.
 
 pub mod admission;
+mod bridge;
 pub mod budget;
+pub mod encoding;
 pub mod error;
 pub mod fencing;
 pub mod frame;

@@ -13,7 +13,7 @@ use crate::outcome::GuestOutcome;
 pub const REPORT_VERSION: u8 = 3;
 
 /// Request format version understood by the helper.
-pub const REQUEST_VERSION: u8 = 2;
+pub const REQUEST_VERSION: u8 = 3;
 
 /// Identity of one invocation attempt.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]

@@ -21,6 +21,9 @@ use serde_json::{Value, json};
 #[path = "sdk/regressions.rs"]
 mod regressions;
 
+#[path = "sdk/limits.rs"]
+mod limits;
+
 fn helper() -> HelperLocation {
     HelperLocation::Explicit(env!("CARGO_BIN_EXE_dnd-plugin-helper").into())
 }
@@ -35,6 +38,8 @@ fn policy() -> HostPolicy {
         result_bytes: Some(64 * 1024),
         stderr_bytes: Some(4 * 1024),
         cache_entries: Some(8),
+        effect_count: Some(4096),
+        effect_bytes: Some(1024 * 1024),
         cache_ttl_ms: Some(1_000),
         per_campaign_slots: Some(2),
         global_slots: Some(4),
