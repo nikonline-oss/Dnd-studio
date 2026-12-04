@@ -1326,7 +1326,7 @@
       "id": "t-a2313e6a",
       "title": "[EV-2.1] Специфицировать Event envelope и touched patches",
       "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nADR/schema для seq/actor/time/plugin provenance и touched before/after/schemaVersion. Сопоставить с Event enum/full DTOs/EventBatch, определить namespaces и privacy. Canonical encoding/hash, сравнение одной и той же partial projection, missing/null/delete/array semantics и safe integers. Задать STATE_DIVERGED и совместимость legacy.\n\nПриёмка:\nТаблица полей/версий и fixtures old→new; нельзя сравнивать hash частичного before с полным GameState. Нет утечки before/after скрытых полей игроку. Новые event names dice.roll/trap.save.rolled/damage.applied отделены от UI journal и typed core facts.\n\nЗависимости: EV-0.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; родитель=t-1dcfc70d.\n\nПлан среза опубликован: n-8616263a7272 (spec-with-canonical-patch / docs-only / rework). До ответа — чтение и подготовка.",
-      "column": "doing",
+      "column": "verify",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1338,27 +1338,27 @@
       "checks": [
         {
           "label": "План, решение и baseline",
-          "state": "pending",
-          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+          "state": "pass",
+          "note": "n-8616263a7272: вариант A (spec-with-canonical-patch). Baseline: 845 Rust / 1270 frontend / 16 workboard; protocol 6 наборов до среза."
         },
         {
           "label": "Результат и public сценарии",
-          "state": "pending",
-          "note": "Таблица полей/версий и fixtures old→new; нельзя сравнивать hash частичного before с полным GameState. Нет утечки before/after скрытых полей игроку. Новые event names dice.roll/trap.save.rolled/damage.applied отделены от UI journal и typed core facts."
+          "state": "pass",
+          "note": "ADR-0064 + dnd_protocol::patch: 17 сценариев (каноника, проекция, missing/null/delete, массивы, safe integers, пути, moved/scalar, видимость, дубли в конверте, non-canonical байты, fixtures old→new). Мутация «сравнивать before с самим собой» валит 4 теста — правило проекции действительно закреплено."
         },
         {
           "label": "Проверки среза",
-          "state": "pending",
-          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+          "state": "pass",
+          "note": "local-ci.sh OK: 862 Rust, 143 файла/1270, fmt/clippy/boundaries/bindings; desktop build OK; bindings.ts не изменён (проверено git status)."
         },
         {
           "label": "Коммит и ручная приёмка",
           "state": "pending",
-          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+          "note": "7bc67bdec2a591db142c528617ceb6ec53553426 (15 файлов). Ручная приёмка владельца — отдельно."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.025Z",
-      "updatedAt": "2026-12-04T11:32:43.852Z"
+      "updatedAt": "2026-12-04T12:08:41.799Z"
     },
     {
       "id": "t-4a17f802",

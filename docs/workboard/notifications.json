@@ -27,16 +27,23 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "spec-with-canonical-patch",
+        "text": "Владелец выбрал рекомендованный вариант A (spec + исполняемая каноническая норма).",
+        "answeredAt": "2026-12-04T11:37:39.800Z"
+      },
+      "resolution": {
+        "note": "Вариант A: ADR-0064, таблица 68 событий, patch.rs с canonical/projection_hash/check_before, fixtures old→new; протокол, bindings и БД не меняются.",
+        "at": "2026-12-04T11:37:39.818Z"
+      },
       "delivery": {
-        "state": "not_required",
+        "state": "pending",
         "attempts": 0,
         "error": ""
       },
       "createdAt": "2026-12-04T11:32:41.048Z",
-      "updatedAt": "2026-12-04T11:32:41.048Z"
+      "updatedAt": "2026-12-04T11:37:39.818Z"
     },
     {
       "id": "n-3a8e50012c7f",
