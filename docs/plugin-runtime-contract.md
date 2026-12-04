@@ -227,3 +227,32 @@ pass. [Отчёт стенда](plugin-runtime-spike-report.md) ограничи
 gates, grant/evidence, парные read/output scopes, quotas и fail-closed recovery.
 [Adversarial catalogue](plugin-runtime-security-cases.md) связывает требования
 со следующими EV задачами; он не объявляется выполненным security test suite.
+
+## Реализованный подсрез EV-1.1: host infrastructure
+
+`t-de953dca` по `n-3a8e50012c7f` (выбран вариант host-infra-first, продолжение
+классифицируется в контракте как отдельный `EV-1.1b` для OS-прав). Крейт
+[`crates/dnd-plugin-host`](../crates/dnd-plugin-host/README.md) и бинарник
+`dnd-plugin-helper` реализуют границу «один одноразовый процесс на вызов»:
+
+- helper получает `env_clear`, `cwd` во временной папке, явные stdio и собственную
+  process group; исходник передаётся кадром по stdin, не через argv/env;
+- один кадр запроса и один кадр отчёта ограничены байтами; результат сверяется по
+  attempt, generation, хэшу пакета и хэшу входа, поэтому поздний или чужой отчёт
+  отклоняется (`stale_result`);
+- guest-отказы (interrupt, memory, stack, output, exception) отличаются от сбоя
+  helper (`worker_exit`, `invalid_report`) и от отказа хоста (`backpressure`,
+  `cooldown`, `cancelled`, `deadline`, `unsupported_platform`);
+- admission ограничен на кампанию и глобально; переполнение — отказ, а не
+  безлимитный spawn; повторные падения helper дают cooldown;
+- бюджеты обязательны: отсутствующий или нулевой лимит отклоняет политику, а не
+  подставляет default.
+
+Границы и честно названные пробелы: OS-ограничений прав нет (workspace запрещает
+`unsafe`, `libc` не добавлен), поэтому запускается только `ExecutionTrust::InternalFixtures`
+— конструктора для недоверенного пакета не существует. Убийства дерева процессов нет:
+если посторонний helper оставит потомка с открытым stdout, хост вернёт
+`invalid_report` через `READER_GRACE`, а не зависнет. SDK (EV-1.2), эффекты и commit
+(EV-1.3), RNG/dice (EV-1.4), wiring пакета format3 и Safe Mode (EV-1.5) не входят.
+Windows/macOS отвечают `unsupported_platform` без fallback. ADR-0063 не принят,
+CLAUDE.md §9 не изменён по существу: продукт по-прежнему не исполняет код плагинов.

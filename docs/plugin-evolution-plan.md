@@ -290,3 +290,12 @@ EV-1.5 остаётся в работе: это authoring inspection bridge, н�
 не менялись. Результат — диагностическая инспекция, не происхождение записи,
 не membership, не evidence и не grant. EV-1.5 остаётся в работе: hybrid3,
 SDK, grants, Safe Mode и activation — отдельные контракты.
+
+## Подсрез EV-1.1: host infrastructure
+
+`t-de953dca` по `n-3a8e50012c7f` (вариант host-infra-first, продолжение — EV-1.1b для
+OS-прав) добавляет [`dnd-plugin-host`](../crates/dnd-plugin-host/README.md): helper-процесс
+на вызов, обязательные бюджеты, bounded admission/backpressure/cooldown, cancel и
+fencing, структурированные ошибки. Исполняется только `ExecutionTrust::InternalFixtures`;
+недоверенные пакеты по-прежнему не запускаются, SDK/эффекты/RNG/wiring/Safe Mode —
+отдельные задачи. ADR-0063 остаётся предложением.

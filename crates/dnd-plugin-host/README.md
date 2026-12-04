@@ -1,0 +1,88 @@
+# dnd-plugin-host
+
+Изолированный хост исполняемых плагинов: один одноразовый helper-процесс на вызов,
+обязательные бюджеты, ограниченная очередь допуска, fencing поздних результатов и
+структурированные ошибки.
+
+Контракт и границы — [runtime security](../../docs/plugin-runtime-security.md),
+[контракт исполнения](../../docs/plugin-runtime-contract.md),
+[ADR-0063](../../docs/adr/0063-hybrid-executable-plugins.md) (остаётся предложением).
+
+**Внутренних зависимостей нет:** крейт не знает `dnd-protocol`, `dnd-db`, `dnd-game-core`
+и Tauri. Это механизм, а не соглашение: helper не может дотянуться до кампании, БД,
+IPC или пути коммита.
+
+## Что делает
+
+- `Host::invoke` запускает helper, пишет один ограниченный кадр запроса и читает один
+  ограниченный кадр отчёта.
+- Guest-отказы (`interrupt`, `memory_limit`, `stack_limit`, `output_limit`,
+  `guest_exception`) — успешная супервизия: хост остаётся рабочим, следующий вызов идёт в
+  свежем realm.
+- `backpressure`, `cooldown`, `cancelled`, `deadline`, `helper_unavailable`,
+  `invalid_report`, `stale_result` — `HostError` со стабильным `code()`.
+- Очередь допуска ограничена на кампанию и глобально; переполнение — отказ, не
+  безлимитный spawn. Повторные падения helper исчерпывают restart-бюджет и дают cooldown.
+
+## Границы этого среза
+
+```
+crates/dnd-plugin-host/
+  src/budget.rs      обязательные бюджеты; отсутствующий лимит — отказ
+  src/profile.rs     фиксированный deny-all JS-профиль (eval+JSON, Date/Math.random отклоняются)
+  src/frame.rs       один кадр в каждую сторону: u64 BE длина + JSON
+  src/fencing.rs     attempt/generation/package hash/input hash, которые helper обязан вернуть
+  src/admission.rs   слоты на кампанию и глобально, restart-бюджет и cooldown
+  src/host.rs        spawn, env_clear, отдельная process group, deadline, cancel, bounded readers
+  src/worker.rs      helper-сторона: свежий Runtime/Context на вызов
+  src/bin/          бинарник dnd-plugin-helper
+```
+
+Чего здесь **нет** и почему:
+
+- **OS-ограничений прав** (rlimits, seccomp/landlock, закрытие унаследованных fd). Workspace
+  запрещает `unsafe`, а `libc` не добавлен, поэтому запускается только внутренняя фикстура
+  (`ExecutionTrust::InternalFixtures`). Конструктора для недоверенного пакета нет вообще:
+  тип не позволяет выразить «запусти это», пока нет grant и OS-права. Пользовательские пакеты
+  остаются декларативными, CLAUDE.md §9 не меняется.
+- **Убийства дерева процессов.** Helper получает свою process group (`process_group(0)`),
+  но `kill(-pgid)` требует `libc`. Если посторонний helper оставит потомка с открытым stdout,
+  хост вернёт `invalid_report` через ограниченное время (`READER_GRACE`), а не зависнет.
+  Завершение дерева и проверяемый probe прав — EV-1.1b.
+- **SDK, эффектов, RNG, commit, replay, Safe Mode, интеграции в приложение/сессию** — это
+  EV-1.2/1.3/1.4/1.5 и последующие срезы.
+- **Windows/macOS** — fail-closed `unsupported_platform`, без fallback в поток.
+
+## Пример
+
+```rust
+use dnd_plugin_host::{
+    AllowedSource, CancelHandle, HelperLocation, Host, HostPolicy, InvokeRequest,
+};
+
+let host = Host::new(HostPolicy::v0(), HelperLocation::BesideParent)?;
+let source = AllowedSource::internal_fixture("fixture.healthy", "'ok'", 1);
+let outcome = host.invoke(InvokeRequest {
+    campaign: "campaign-a",
+    attempt: 1,
+    source: &source,
+    input: "{}",
+    cancel: CancelHandle::new(),
+})?;
+assert_eq!(outcome.value.as_deref(), Some("ok"));
+# Ok::<(), dnd_plugin_host::HostError>(())
+```
+
+`HostPolicy::v0()` — кандидаты для внутренних фикстур, не SLA и не релизный профиль.
+
+## Проверки
+
+```bash
+cargo test -p dnd-plugin-host        # 20 сценариев на реальном helper-процессе
+cargo clippy -p dnd-plugin-host --all-targets -- -D warnings
+```
+
+Покрыто: бесконечный цикл, рекурсия, исчерпание памяти, превышение результата, отклонение
+`Date`/`Math.random`, свежий realm, битый/чужой кадр, helper без отчёта, отсутствующий helper,
+cancel, supervision deadline, потомок с открытым pipe, backpressure, cooldown, невалидная
+политика, ограничение входа, fencing generation/attempt/hash.

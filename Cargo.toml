@@ -7,6 +7,7 @@ members = [
     "crates/dnd-expr",
     "crates/dnd-db",
     "crates/dnd-plugin",
+    "crates/dnd-plugin-host",
     "crates/dnd-assets",
     "crates/dnd-net",
     "apps/session-server",
@@ -114,7 +115,8 @@ tracing-appender = "0.2.5"
 proptest = "1.12.0"
 insta = { version = "1.49.0", features = ["json", "yaml"] }
 tempfile = "3.27.0"
-# Dev-only runtime spike; production crates do not depend on this engine.
+# Executable plugin host (crates/dnd-plugin-host): the helper process embeds this engine and the
+# parent never evaluates guest source. The dev-only runtime spike uses the same pinned version.
 rquickjs = { version = "=0.15.0", default-features = false, features = ["std"] }
 
 [workspace.lints.rust]

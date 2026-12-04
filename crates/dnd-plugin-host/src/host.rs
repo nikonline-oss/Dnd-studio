@@ -1,0 +1,415 @@
+//! The host side of the boundary: spawn, feed, supervise, fence.
+//!
+//! One invocation is one disposable helper process. The host writes a single bounded request
+//! frame, reads exactly one bounded report, and enforces an independent supervision deadline so
+//! that a guest which ignores its own wall limit still cannot hold the caller. Every failure
+//! path reaps the child and joins the pipe readers.
+//!
+//! Deliberate gap: this slice does not install OS rights restrictions (that needs the unsafe
+//! exception and `libc` of the OS-rights slice), so only [`ExecutionTrust::InternalFixtures`] can
+//! be executed and the helper is never allowed to spawn descendants. Process-tree termination and
+//! a verified rights probe belong to EV-1.1b.
+
+use std::io::Read;
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{self, Receiver};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use crate::admission::{Admission, RestartWindow};
+use crate::budget::{HostPolicy, ResolvedPolicy};
+use crate::error::HostError;
+use crate::fencing::{GuestReport, InvocationId, REQUEST_VERSION};
+use crate::frame::{self, FrameError, GuestBudget, RequestFrame};
+use crate::outcome::GuestOutcome;
+use crate::profile::PROFILE_ID;
+use crate::source::{AllowedSource, hash_hex};
+
+/// How often the host checks cancellation, the deadline and child exit.
+const POLL_INTERVAL: Duration = Duration::from_millis(2);
+
+/// How long the host waits for the pipe readers after the helper is gone.
+///
+/// A helper that leaves a descendant holding its stdout would otherwise block the caller forever.
+/// This slice does not kill process trees (that needs the OS-rights adapter), so a leaked reader
+/// is bounded in time here and reported instead of hanging.
+const READER_GRACE: Duration = Duration::from_millis(500);
+
+/// File name of the helper binary next to the application executable.
+pub fn helper_file_name() -> &'static str {
+    if cfg!(windows) {
+        "dnd-plugin-helper.exe"
+    } else {
+        "dnd-plugin-helper"
+    }
+}
+
+/// Where to find the helper binary.
+#[derive(Clone, Debug)]
+pub enum HelperLocation {
+    /// Next to the current executable, which is how a packaged application ships it.
+    BesideParent,
+    /// An explicit path, used by tests and by packaging that moves the helper elsewhere.
+    Explicit(PathBuf),
+}
+
+impl HelperLocation {
+    /// Resolves the path without checking that it exists.
+    pub fn path(&self) -> Result<PathBuf, HostError> {
+        match self {
+            Self::Explicit(path) => Ok(path.clone()),
+            Self::BesideParent => {
+                let exe = std::env::current_exe()
+                    .map_err(|error| HostError::HelperUnavailable(error.to_string()))?;
+                let dir = exe.parent().ok_or_else(|| {
+                    HostError::HelperUnavailable(
+                        "the current executable has no directory".to_owned(),
+                    )
+                })?;
+                Ok(dir.join(helper_file_name()))
+            }
+        }
+    }
+}
+
+/// A cancellation flag a caller can trip from another thread.
+#[derive(Clone, Debug, Default)]
+pub struct CancelHandle(Arc<AtomicBool>);
+
+impl CancelHandle {
+    /// A fresh, not cancelled handle.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Requests cancellation. The supervisor kills the helper at its next poll.
+    pub fn cancel(&self) {
+        self.0.store(true, Ordering::SeqCst);
+    }
+
+    /// Whether cancellation was requested.
+    pub fn is_cancelled(&self) -> bool {
+        self.0.load(Ordering::SeqCst)
+    }
+}
+
+/// One invocation to run.
+#[derive(Debug)]
+pub struct InvokeRequest<'a> {
+    /// Campaign scope used for admission. Never sent to the guest.
+    pub campaign: &'a str,
+    /// Monotonic attempt number for this intent.
+    pub attempt: u64,
+    /// Source allowed to run.
+    pub source: &'a AllowedSource,
+    /// Immutable input handed to the guest.
+    pub input: &'a str,
+    /// Cancellation flag.
+    pub cancel: CancelHandle,
+}
+
+/// A successful supervision with a classified guest result.
+#[derive(Clone, Debug)]
+pub struct HostOutcome {
+    /// Classified guest outcome.
+    pub outcome: GuestOutcome,
+    /// Value within the output budget, if any.
+    pub value: Option<String>,
+    /// Short diagnostic detail from the helper, if any.
+    pub detail: Option<String>,
+    /// Retained stderr, bounded by the policy.
+    pub stderr: String,
+    /// Supervision wall time in milliseconds.
+    pub wall_ms: u64,
+}
+
+/// Bounded helper-process supervisor.
+#[derive(Debug)]
+pub struct Host {
+    policy: ResolvedPolicy,
+    admission: Admission,
+    restarts: RestartWindow,
+    helper: HelperLocation,
+}
+
+impl Host {
+    /// Builds a host from a validated policy.
+    pub fn new(policy: HostPolicy, helper: HelperLocation) -> Result<Self, HostError> {
+        let policy = policy.resolve()?;
+        Ok(Self {
+            admission: Admission::new(policy.global_slots, policy.per_campaign_slots),
+            restarts: RestartWindow::new(
+                policy.restarts_per_window,
+                policy.window_ms,
+                policy.cooldown_ms,
+            ),
+            policy,
+            helper,
+        })
+    }
+
+    /// The budgets this host enforces.
+    pub fn policy(&self) -> &ResolvedPolicy {
+        &self.policy
+    }
+
+    /// Occupied admission slots, for diagnostics and tests.
+    pub fn occupied(&self) -> usize {
+        self.admission.occupied()
+    }
+
+    /// Runs one invocation under the policy.
+    ///
+    /// Guest-side refusals (`Interrupt`, `MemoryLimit`, `StackLimit`, `OutputLimit`,
+    /// `GuestException`) are a successful supervision. Broken policy, capacity, cancellation,
+    /// the supervision deadline, a missing helper or a malformed report are [`HostError`]s.
+    pub fn invoke(&self, request: InvokeRequest<'_>) -> Result<HostOutcome, HostError> {
+        crate::platform_support()?;
+        if request.cancel.is_cancelled() {
+            return Err(HostError::Cancelled);
+        }
+        let path = self.helper.path()?;
+        if !path.is_file() {
+            return Err(HostError::HelperUnavailable(format!(
+                "{} is missing",
+                path.display()
+            )));
+        }
+        let path = path.as_path();
+        // Capacity is released when the permit drops, including on every error path below.
+        let _permit = self.admission.try_enter(request.campaign)?;
+        self.restarts.check(Instant::now())?;
+        let result = self.run(path, &request);
+        if let Err(error) = &result
+            && error.counts_as_helper_failure()
+        {
+            self.restarts.record_failure(Instant::now());
+        }
+        result
+    }
+
+    fn run(&self, path: &Path, request: &InvokeRequest<'_>) -> Result<HostOutcome, HostError> {
+        let started = Instant::now();
+        let invocation = InvocationId {
+            attempt: request.attempt,
+            generation: request.source.generation(),
+            package_sha256: request.source.sha256().to_owned(),
+            input_sha256: hash_hex(request.input.as_bytes()),
+        };
+        let frame = RequestFrame {
+            version: REQUEST_VERSION,
+            profile: PROFILE_ID.to_owned(),
+            invocation: invocation.clone(),
+            budget: GuestBudget {
+                guest_wall_ms: self.policy.guest_wall_ms,
+                vm_bytes: self.policy.vm_bytes,
+                stack_bytes: self.policy.stack_bytes,
+                result_bytes: self.policy.result_bytes,
+            },
+            source: request.source.source().to_owned(),
+            input: request.input.to_owned(),
+        };
+        let encoded = serde_json::to_vec(&frame)
+            .map_err(|error| HostError::Io(format!("request encoding failed: {error}")))?;
+        if encoded.len() > self.policy.input_bytes {
+            return Err(HostError::InputTooLarge(encoded.len()));
+        }
+
+        let mut child = ReapedChild(spawn(path)?);
+        {
+            let mut stdin = child
+                .0
+                .stdin
+                .take()
+                .ok_or_else(|| HostError::Io("helper stdin is unavailable".to_owned()))?;
+            frame::write_frame(&mut stdin, &encoded, self.policy.input_bytes)
+                .map_err(write_error)?;
+        }
+        let stdout = child
+            .0
+            .stdout
+            .take()
+            .ok_or_else(|| HostError::Io("helper stdout is unavailable".to_owned()))?;
+        let stderr = child
+            .0
+            .stderr
+            .take()
+            .ok_or_else(|| HostError::Io("helper stderr is unavailable".to_owned()))?;
+        let overflow = Arc::new(AtomicBool::new(false));
+        // The reader also has to see the length prefix, so its cap is the frame budget plus the
+        // prefix. The frame parser below enforces the payload budget itself.
+        let stdout_reader = bounded_reader(
+            stdout,
+            self.policy
+                .result_bytes
+                .saturating_add(frame::LENGTH_PREFIX_BYTES),
+            Arc::clone(&overflow),
+        );
+        let stderr_reader = bounded_reader(stderr, self.policy.stderr_bytes, Arc::clone(&overflow));
+
+        let deadline = started + Duration::from_millis(self.policy.parent_deadline_ms);
+        let forced = loop {
+            if request.cancel.is_cancelled() {
+                child.kill();
+                break Some(HostError::Cancelled);
+            }
+            if Instant::now() >= deadline {
+                child.kill();
+                break Some(HostError::Deadline);
+            }
+            match child.0.try_wait() {
+                Ok(Some(_)) => break None,
+                Ok(None) => {}
+                Err(error) => {
+                    child.kill();
+                    break Some(HostError::Io(error.to_string()));
+                }
+            }
+            thread::sleep(POLL_INTERVAL);
+        };
+        let status = child
+            .0
+            .wait()
+            .map_err(|error| HostError::Io(error.to_string()))?;
+        // Cancellation and the supervision deadline outrank whatever the pipes still hold: the
+        // result is not accepted, and the readers are detached instead of awaited.
+        if let Some(error) = forced {
+            return Err(error);
+        }
+        let stdout = await_reader(stdout_reader, "stdout")?;
+        let stderr = await_reader(stderr_reader, "stderr")?;
+        let wall_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
+        let stderr = String::from_utf8_lossy(&stderr).into_owned();
+        if overflow.load(Ordering::Relaxed) {
+            return Ok(HostOutcome {
+                outcome: GuestOutcome::OutputLimit,
+                value: None,
+                detail: Some("the helper exceeded its output budget".to_owned()),
+                stderr,
+                wall_ms,
+            });
+        }
+        if stdout.is_empty() {
+            return Err(HostError::WorkerExit(status.to_string()));
+        }
+        let mut cursor = std::io::Cursor::new(&stdout);
+        let payload = match frame::read_frame(&mut cursor, self.policy.result_bytes) {
+            Ok(payload) => payload,
+            Err(FrameError::TooLarge(_)) => return Err(HostError::FrameTooLarge(stdout.len())),
+            Err(FrameError::Truncated) => {
+                return Err(HostError::InvalidReport("the report frame is truncated"));
+            }
+            Err(FrameError::Io(message)) => return Err(HostError::Io(message)),
+        };
+        let report: GuestReport = serde_json::from_slice(&payload).map_err(|_| {
+            HostError::InvalidReport("the report is not a valid JSON object with known fields")
+        })?;
+        if !report.matches(&invocation) {
+            return Err(HostError::StaleResult);
+        }
+        Ok(HostOutcome {
+            outcome: report.outcome,
+            value: report.value,
+            detail: report.detail,
+            stderr,
+            wall_ms,
+        })
+    }
+}
+
+fn spawn(path: &Path) -> Result<Child, HostError> {
+    let mut command = Command::new(path);
+    command
+        .env_clear()
+        .current_dir(std::env::temp_dir())
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        // Give the helper its own group so a signal aimed at the host's group does not reach it.
+        command.process_group(0);
+    }
+    command
+        .spawn()
+        .map_err(|error| HostError::HelperUnavailable(format!("{}: {error}", path.display())))
+}
+
+fn write_error(error: FrameError) -> HostError {
+    match error {
+        FrameError::TooLarge(bytes) => HostError::FrameTooLarge(bytes),
+        FrameError::Truncated => HostError::InvalidReport("the request frame was truncated"),
+        FrameError::Io(message) => {
+            // The helper stopped reading before consuming a well-formed request; that is the same
+            // class of failure as stopping without a report.
+            HostError::WorkerExit(format!("the helper stopped reading its input: {message}"))
+        }
+    }
+}
+
+/// Waits for one reader with the bounded grace period instead of joining unconditionally.
+fn await_reader(
+    reader: Receiver<std::io::Result<Vec<u8>>>,
+    which: &'static str,
+) -> Result<Vec<u8>, HostError> {
+    match reader.recv_timeout(READER_GRACE) {
+        Ok(Ok(bytes)) => Ok(bytes),
+        Ok(Err(error)) => Err(HostError::Io(format!("{which}: {error}"))),
+        Err(mpsc::RecvTimeoutError::Timeout) => Err(HostError::InvalidReport(
+            "the helper left an output pipe open after exiting",
+        )),
+        Err(mpsc::RecvTimeoutError::Disconnected) => {
+            Err(HostError::Io(format!("the {which} reader vanished")))
+        }
+    }
+}
+
+/// Reads a pipe while retaining at most `limit` bytes and keeps draining afterwards so the child
+/// never blocks on a full pipe.
+fn bounded_reader<R: Read + Send + 'static>(
+    mut pipe: R,
+    limit: usize,
+    overflow: Arc<AtomicBool>,
+) -> Receiver<std::io::Result<Vec<u8>>> {
+    let (sender, receiver) = mpsc::channel();
+    thread::spawn(move || {
+        let result = (|| {
+            let mut kept = Vec::new();
+            let mut buffer = [0_u8; 4096];
+            loop {
+                let count = pipe.read(&mut buffer)?;
+                if count == 0 {
+                    return Ok(kept);
+                }
+                let remaining = limit.saturating_sub(kept.len());
+                kept.extend_from_slice(&buffer[..count.min(remaining)]);
+                if count > remaining {
+                    overflow.store(true, Ordering::Relaxed);
+                }
+            }
+        })();
+        // The caller may have given up already; a closed receiver is not an error.
+        let _ = sender.send(result);
+    });
+    receiver
+}
+
+/// Kills and reaps the helper even when setup, polling or validation fails.
+struct ReapedChild(Child);
+
+impl ReapedChild {
+    fn kill(&mut self) {
+        let _ = self.0.kill();
+    }
+}
+
+impl Drop for ReapedChild {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}

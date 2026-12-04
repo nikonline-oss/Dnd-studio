@@ -217,3 +217,19 @@ Safe Mode запрещает все guest hooks уже до load/pending materia
 hash/signature остаются у callers. Default caps16MiB/4KiB/256MiB, явно настраиваемые
 через Rust CatalogLimits. Это частичное закрытие IO-02, не execution trust grant,
 OS sandbox и не общий лимит всех HTTP/asset/export/error responses.
+
+## Второй implementation gate: EV-1.1
+
+Подкарточка `t-de953dca`, план `n-3a8e50012c7f` (вариант host-infra-first). Реализован
+[`dnd-plugin-host`](../crates/dnd-plugin-host/README.md): одноразовый helper-процесс на
+вызов, `env_clear`, отдельная process group, ограниченные кадры в обе стороны, fencing
+по attempt/generation/package hash/input hash, bounded admission с backpressure и
+cooldown, обязательные бюджеты. Отдельно проверено, что потомок, удерживающий pipe, не
+подвешивает хост — он даёт `invalid_report` через ограниченную паузу.
+
+Что этот gate **не** даёт: OS-ограничений прав и завершения дерева процессов. Поэтому
+запускается только `ExecutionTrust::InternalFixtures`, а конструктора для недоверенного
+пакета нет. Следующий шаг изоляции (rlimits, закрытие fd, подтверждаемый probe,
+tree kill) — `EV-1.1b`; только он может открыть `Untrusted`-исполнение и то лишь вместе
+с seccomp/landlock и grant-контрактом EV-1.5. До этого product activation остаётся
+no-go, а пакеты1/2/3 — декларативными.

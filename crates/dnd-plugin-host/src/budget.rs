@@ -1,0 +1,160 @@
+//! Budgets of one host invocation.
+//!
+//! A budget is mandatory: [`HostPolicy`] keeps every field optional so that a missing limit is
+//! visible, and [`HostPolicy::resolve`] refuses to build a policy with a missing, zero or
+//! inconsistent value. [`HostPolicy::v0`] is a candidate profile for internal fixtures, not a
+//! service-level guarantee and not a release default.
+
+use serde::{Deserialize, Serialize};
+
+use crate::error::HostError;
+
+/// Candidate profile id reported by the host and echoed in diagnostics.
+pub const HOST_POLICY_VERSION: &str = "host-v0";
+
+/// Budgets as configured by the caller. Any `None` field is a refusal, not a default.
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct HostPolicy {
+    /// Guest wall deadline enforced inside the helper by the interrupt handler.
+    pub guest_wall_ms: Option<u64>,
+    /// Independent supervision deadline enforced by the host process.
+    pub parent_deadline_ms: Option<u64>,
+    /// VM allocation limit inside the helper.
+    pub vm_bytes: Option<u64>,
+    /// Guest stack limit inside the helper.
+    pub stack_bytes: Option<u64>,
+    /// Largest request frame, which carries the source and the input.
+    pub input_bytes: Option<usize>,
+    /// Largest result frame and, independently, the largest capped stdout.
+    pub result_bytes: Option<usize>,
+    /// Largest retained stderr.
+    pub stderr_bytes: Option<usize>,
+    /// Concurrent invocations for one campaign.
+    pub per_campaign_slots: Option<usize>,
+    /// Concurrent invocations for the whole host.
+    pub global_slots: Option<usize>,
+    /// Helper failures tolerated inside [`HostPolicy::window_ms`].
+    pub restarts_per_window: Option<u32>,
+    /// Window used by the restart budget.
+    pub window_ms: Option<u64>,
+    /// Pause after the restart budget is exhausted.
+    pub cooldown_ms: Option<u64>,
+}
+
+impl HostPolicy {
+    /// Candidate values for internal fixtures. Research numbers, not a production SLA.
+    pub const fn v0() -> Self {
+        Self {
+            guest_wall_ms: Some(500),
+            parent_deadline_ms: Some(2_000),
+            vm_bytes: Some(32 * 1024 * 1024),
+            stack_bytes: Some(512 * 1024),
+            input_bytes: Some(1024 * 1024),
+            result_bytes: Some(256 * 1024),
+            stderr_bytes: Some(64 * 1024),
+            per_campaign_slots: Some(8),
+            global_slots: Some(32),
+            restarts_per_window: Some(3),
+            window_ms: Some(60_000),
+            cooldown_ms: Some(1_000),
+        }
+    }
+
+    /// Validates every budget and returns the values the host will enforce.
+    pub fn resolve(self) -> Result<ResolvedPolicy, HostError> {
+        let guest_wall_ms = required(self.guest_wall_ms, "guest wall")?;
+        let parent_deadline_ms = required(self.parent_deadline_ms, "supervision deadline")?;
+        if parent_deadline_ms <= guest_wall_ms {
+            return Err(HostError::InvalidPolicy(
+                "the supervision deadline must exceed the guest wall".to_owned(),
+            ));
+        }
+        let per_campaign_slots = required_usize(self.per_campaign_slots, "per-campaign slots")?;
+        let global_slots = required_usize(self.global_slots, "global slots")?;
+        if global_slots < per_campaign_slots {
+            return Err(HostError::InvalidPolicy(
+                "global slots cannot be fewer than per-campaign slots".to_owned(),
+            ));
+        }
+        Ok(ResolvedPolicy {
+            guest_wall_ms,
+            parent_deadline_ms,
+            vm_bytes: required(self.vm_bytes, "vm bytes")?,
+            stack_bytes: required(self.stack_bytes, "stack bytes")?,
+            input_bytes: required_usize(self.input_bytes, "input bytes")?,
+            result_bytes: required_usize(self.result_bytes, "result bytes")?,
+            stderr_bytes: required_usize(self.stderr_bytes, "stderr bytes")?,
+            per_campaign_slots,
+            global_slots,
+            restarts_per_window: match self.restarts_per_window {
+                Some(value) if value > 0 => value,
+                _ => {
+                    return Err(HostError::InvalidPolicy(
+                        "restarts per window must be a positive number".to_owned(),
+                    ));
+                }
+            },
+            window_ms: required(self.window_ms, "restart window")?,
+            cooldown_ms: required(self.cooldown_ms, "cooldown")?,
+        })
+    }
+}
+
+impl Default for HostPolicy {
+    fn default() -> Self {
+        Self::v0()
+    }
+}
+
+/// Budgets the host enforces after validation. Every field is non-zero.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ResolvedPolicy {
+    /// Guest wall deadline enforced inside the helper.
+    pub guest_wall_ms: u64,
+    /// Independent supervision deadline enforced by the host.
+    pub parent_deadline_ms: u64,
+    /// VM allocation limit inside the helper.
+    pub vm_bytes: u64,
+    /// Guest stack limit inside the helper.
+    pub stack_bytes: u64,
+    /// Largest request frame.
+    pub input_bytes: usize,
+    /// Largest result frame and capped stdout.
+    pub result_bytes: usize,
+    /// Largest retained stderr.
+    pub stderr_bytes: usize,
+    /// Concurrent invocations for one campaign.
+    pub per_campaign_slots: usize,
+    /// Concurrent invocations for the whole host.
+    pub global_slots: usize,
+    /// Helper failures tolerated inside the window.
+    pub restarts_per_window: u32,
+    /// Window used by the restart budget, in milliseconds.
+    pub window_ms: u64,
+    /// Pause after the restart budget is exhausted, in milliseconds.
+    pub cooldown_ms: u64,
+}
+
+impl ResolvedPolicy {
+    /// Profile id reported in diagnostics.
+    pub fn version(&self) -> &'static str {
+        HOST_POLICY_VERSION
+    }
+}
+
+fn required(value: Option<u64>, what: &str) -> Result<u64, HostError> {
+    match value {
+        Some(value) if value > 0 => Ok(value),
+        Some(_) => Err(HostError::InvalidPolicy(format!("{what} must be positive"))),
+        None => Err(HostError::InvalidPolicy(format!("{what} is missing"))),
+    }
+}
+
+fn required_usize(value: Option<usize>, what: &str) -> Result<usize, HostError> {
+    match value {
+        Some(value) if value > 0 => Ok(value),
+        Some(_) => Err(HostError::InvalidPolicy(format!("{what} must be positive"))),
+        None => Err(HostError::InvalidPolicy(format!("{what} is missing"))),
+    }
+}

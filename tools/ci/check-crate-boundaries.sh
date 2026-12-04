@@ -10,6 +10,9 @@ declare -A ALLOWED=(
   [dnd-game-core]="dnd-protocol dnd-dice dnd-expr"
   [dnd-db]="dnd-protocol dnd-game-core"
   [dnd-plugin]="dnd-protocol dnd-expr"
+  # Executable plugin host: the process boundary and its helper. No internal dependencies on
+  # purpose, so the guest side cannot reach core, DB, protocol or asset crates.
+  [dnd-plugin-host]=""
   [dnd-assets]="dnd-protocol"
   # dnd-net also fetches and verifies the signed plugin index (CLAUDE.md §4).
   [dnd-net]="dnd-protocol dnd-plugin"
