@@ -2,6 +2,70 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-74871dbc",
+      "title": "EV‑1.5d: файловая инспекция source3 и модульный plugin-tool",
+      "description": "Подзадача t-4a17f802; n-1386d123efb9 source-file-cli-modules подтверждён агентом по поручению владельца. Новый file API→ExecutableInspection через один private bounded file reader; old fileAPI tuple/order/errors preserved. inspect-source <file>: JSON summary1, identity/format/API/hash/UTF8 byte lengths; без source dump/install/execution/trust. Разбить old main404 по command modules без смены прежних semantics. Fixed ZIP fixtures+recipe безCargo; new library file/blackboxCLI tests; baseline78plugin+8CLI+26net, token/bodycomparison, old assertions unchanged. Targeted fmt/Clippy/boundaries/docs+одинfullCI/build. Source/test/docs commit сhash; metadata отдельно, verify. Pack3/runtime/grants/SDK/backend/deps исключены; native owner acceptance отдельно.",
+      "column": "verify",
+      "priority": "high",
+      "kind": "task",
+      "files": [
+        "crates/dnd-plugin/README.md",
+        "crates/dnd-plugin/src/package.rs",
+        "crates/dnd-plugin/src/package/inspection.rs",
+        "crates/dnd-plugin/src/package/limits.rs",
+        "crates/dnd-plugin/tests/inspection_file.rs",
+        "docs/adr/0063-hybrid-executable-plugins.md",
+        "docs/plugin-evolution-plan.md",
+        "docs/plugin-executable-source.md",
+        "tools/plugin-tool/README.md",
+        "tools/plugin-tool/src/catalog.rs",
+        "tools/plugin-tool/src/inspect_source.rs",
+        "tools/plugin-tool/src/main.rs",
+        "tools/plugin-tool/src/pack.rs",
+        "tools/plugin-tool/src/published_at.rs",
+        "tools/plugin-tool/src/signing.rs",
+        "tools/plugin-tool/src/validate.rs",
+        "tools/plugin-tool/tests/fixtures/README.md",
+        "tools/plugin-tool/tests/fixtures/source-client.dndplugin",
+        "tools/plugin-tool/tests/fixtures/source-server.dndplugin",
+        "tools/plugin-tool/tests/inspect_source.rs"
+      ],
+      "checks": [
+        {
+          "label": "Baseline",
+          "state": "pass",
+          "note": "78 dnd-plugin +8 plugin-tool CLI tests =86;26 net catalog/limits/cache/download integration до изменений. Logs /tmp/dnd-source-cli-baseline.log и -net-baseline.log."
+        },
+        {
+          "label": "Результат file API и CLI",
+          "state": "pass",
+          "note": "Source fileAPI→ExecutableInspection использует прежний byteAPI и shared bounded reader; oldFileAPI tuple/bytes/order preserved. inspect-source ровно1path/defaultcaps/одинJSON+newline,11fixedfields/server-client UTF8 bytes+hashes; без rawsource/trust/install/execution. main404→59, command modules. Source/tests/docs review без блокеров."
+        },
+        {
+          "label": "Public тесты и preservation",
+          "state": "pass",
+          "note": "98 plugin+CLI =78 прежних library +8 прежних CLI +5newfile +7newCLI. Frozen577/774B artifacts иknown hashes; recipe reproduced byteexact в/tmp. 25 old declarations exacttokens incl attrs (10CLI funcs),4plannedtransforms separately checked, help stdout только1newline. Old assertions/schema/model/DTO/pack/crypto/backend/Cargo unchanged. Clippy pass."
+        },
+        {
+          "label": "Полный CI и desktop build",
+          "state": "pass",
+          "note": "1f630a5efb5dac78c4778403c3c401757b2ac50c: local-ci.sh OK — 804 Rust,1270frontend(143files),16workboard; fmt/Clippy/boundaries/bindings/release local/frozen install/Prettier/ESLint/TS OK. Desktop tsc+Vite production build OK. Logs /tmp/dnd-source-cli-full-ci.log и -build.log. Native/manual приёмка отдельно; runtime/grants/release-platform gates этим не закрыты."
+        },
+        {
+          "label": "Целевые проверки",
+          "state": "pass",
+          "note": "98 plugin+CLI (78old library+8oldCLI+5newfile+7newCLI),26 net catalog/limits/cache/download integration; Clippy3crates --all-targets -D warnings,fmt,boundaries,Prettier,71localdocslinks+1JSONexample,boardrefs,diffcheck OK. 2fixtures byteidentical documented recipe. Full804/1270/16+build тоже завершены."
+        },
+        {
+          "label": "Коммит среза",
+          "state": "pass",
+          "note": "1f630a5efb5dac78c4778403c3c401757b2ac50c. 20source/test/docs/artifact files. main404→59;9oldhelpers moved+main preserved (10CLI funcs),25olddeclarations exacttokens,4plannedtransforms separately checked inclhelpstdout. Общий bounded file reader/новый file API+JSON-only inspect-source; legacy tests/schema/model/DTO/pack/crypto/backend/Cargo unchanged. n-1386d123efb9 уже применён: повтор не запускает срез заново."
+        }
+      ],
+      "createdAt": "2026-12-04T08:43:13.334Z",
+      "updatedAt": "2026-12-04T09:11:15.489Z"
+    },
+    {
       "id": "t-56c96130",
       "title": "EV‑1.5c: отдельная инспекция content source-пакетов format3",
       "description": "Подзадача t-4a17f802 EV1.5; n-2a5f1f4c33c7 inspect-content-source3 согласован делегированным агентом. Separate bytes-only inspector/ExecutableInspection, content-only exact manifest/modules/server.js/modules/client.js, required empty network/storage/rpc requests, API structural1, strict duplicate-aware JSON, exact UTF8/hash, общий bounded ZIP traversal. Без to_dto/install/pack dispatch/runtime/SDK/grants/signature evidence/OS/backend/protocol/Cargo. Legacy1/2 API/whitelist/errors preserved; tiny shared self-dependency guard в прежнем месте. Baseline51plugin+26net; meaningful public manifest/source/ZIP/limit tests, compile_fail no-to_dto; targeted fmt/Clippy/boundaries/docs; один fullCI+build. Source/test/docs commit с хешем, metadata отдельно, verify; native owner acceptance отдельно.",
@@ -1307,10 +1371,15 @@
           "label": "Инспекция content-source3",
           "state": "pass",
           "note": "t-56c96130 verify, d40f77c82c58: отдельный V3-only content source inspector/API1/deny-all empty requests, strict duplicate-awareJSON, exactUTF8/hash и shared bounded ZIP. 26newpublic+doc1,old51 preserved,net26;full792/1270/16+build. EV1.5 doing: final hybrid3/SDK/evidence/grants/activation/SafeMode ещё отдельно."
+        },
+        {
+          "label": "File API и inspect-source CLI",
+          "state": "pass",
+          "note": "t-74871dbc verify, 1f630a5efb5d: bounded file inspection иJSON-onlyCLI безrawsource/install/execution/trust. main404→59 иcommand modules,oldcrypto/args/errors preserved.98plugin+CLI+26net,full804/1270/16+build. EV1.5doing: pack3/SDK/evidence/grants/activation ещё отдельные контракты."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.008Z",
-      "updatedAt": "2026-12-04T08:20:19.173Z"
+      "updatedAt": "2026-12-04T09:11:15.514Z"
     },
     {
       "id": "t-ca6444f9",
@@ -1799,10 +1868,15 @@
           "label": "EV1.5c — source inspector",
           "state": "pass",
           "note": "t-56c96130 verify; d40f77c82c58; separate content-source3 inspection без установки/выполнения/доверия. Legacy1/2 сохранены, canonical identity/ZIP reused. Full792/1270/16+desktop build OK. EV1.5 и программа doing; остальные runtime/SDK/grants/hybrid задачи не выполнены."
+        },
+        {
+          "label": "EV1.5d — file inspection CLI",
+          "state": "pass",
+          "note": "t-74871dbc verify; 1f630a5efb5d; explicit inspect-source<file>,sharedboundedfile reader,модульныйCLI. Full804/1270/16+desktopbuild OK. Никаких новых install/runtime/signature trust/grant полномочий; parentEV1.5/программа doing."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.884Z",
-      "updatedAt": "2026-12-04T08:20:19.197Z"
+      "updatedAt": "2026-12-04T09:11:15.540Z"
     },
     {
       "id": "t-befd928c",
@@ -4545,10 +4619,15 @@
           "label": "EV1.5c — модульная инспекция source",
           "state": "pass",
           "note": "t-56c96130 verify, d40f77c82c58: API/model/manifest/strictJSON в отдельных cohesive modules, общие ZIP/identity/selfdep без второго загрузчика. 38 old declarations exacttokens+7plannedtransforms,oldassertions/DTO/pack/Cargo/backend unchanged. 78plugin+26net,full792/1270/16+build OK; native acceptance отдельно."
+        },
+        {
+          "label": "EV1.5d — модули CLI и общий file reader",
+          "state": "pass",
+          "note": "t-74871dbc verify,1f630a5efb5d: main404→59,commands/keyreader/calendar отдельными cohesive modules;file ingress общий1/2+source3.25olddeclarations exacttokens/10CLI functions preserved,4scopedtransforms;oldtests/Cargo/backend/crypto unchanged.98+26targeted,full804/1270/16+build;nativeowner acceptance отдельно."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-12-04T08:20:19.221Z"
+      "updatedAt": "2026-12-04T09:11:15.570Z"
     },
     {
       "id": "t-bbf940b9",
