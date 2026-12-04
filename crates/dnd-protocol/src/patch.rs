@@ -97,7 +97,7 @@ pub enum PatchKind {
 
 /// One changed object, as the envelope carries it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TouchedPatch {
     /// Object family: `character`, `token`, `map`, `item`, `combat`, and so on.
     pub object: String,
@@ -160,6 +160,9 @@ pub enum PatchError {
     /// The current object is not a JSON object.
     #[error("the current object is not a JSON object")]
     NotAnObject,
+    /// One field path is a prefix of another, so a value has two canonical spellings.
+    #[error("one field path is a prefix of another")]
+    AmbiguousPaths,
 }
 
 /// Result of comparing a patch's `before` with the current object.
@@ -216,6 +219,8 @@ impl TouchedPatch {
         for path in self.before.keys().chain(self.after.keys()) {
             validate_path(path)?;
         }
+        reject_overlapping(&self.before).map_err(|()| PatchError::AmbiguousPaths)?;
+        reject_overlapping(&self.after).map_err(|()| PatchError::AmbiguousPaths)?;
         match self.kind {
             PatchKind::Created => {
                 if !self.before.is_empty() || self.after.is_empty() {
@@ -310,26 +315,33 @@ impl TouchedPatch {
         }
     }
 
-    /// Keeps only the fields a recipient may see.
+    /// Keeps only the leaves a recipient may see, or drops the patch.
     ///
-    /// The predicate receives the root segment of a path, so a policy written for snapshot fields
-    /// (ADR-0049) applies unchanged to `before` and `after`.
-    pub fn retain_visible(&self, is_visible: impl Fn(&str) -> bool) -> Self {
+    /// The predicate receives the **full** dot path, not a root segment: the snapshot policy
+    /// (ADR-0049) filters nested sheet fields, and a root-only filter would leak a hidden leaf
+    /// under a visible root such as `sheet_json`.
+    pub fn retain_visible(&self, is_visible: impl Fn(&str) -> bool) -> Option<Self> {
         let keep = |patch: &BTreeMap<String, serde_json::Value>| {
             patch
                 .iter()
-                .filter(|(path, _)| is_visible(root_of(path)))
+                .filter(|(path, _)| is_visible(path))
                 .map(|(path, value)| (path.clone(), value.clone()))
                 .collect::<BTreeMap<_, _>>()
         };
-        Self {
+        let filtered = Self {
             object: self.object.clone(),
             id: self.id.clone(),
             schema_version: self.schema_version,
             kind: self.kind,
             before: keep(&self.before),
             after: keep(&self.after),
+        };
+        // A filtered patch must stay a valid patch: hiding one coordinate of a move drops the
+        // whole move instead of emitting a shape that cannot be validated or hashed.
+        if filtered.is_empty() || filtered.validate().is_err() {
+            return None;
         }
+        Some(filtered)
     }
 
     /// Whether the recipient may see any changed field at all.
@@ -344,6 +356,7 @@ impl TouchedPatch {
 /// Sequenced facts are outside the patch itself; `seq`, actor, time and plugin provenance are
 /// carried by the envelope that will wrap these patches in EV-2.2.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct TouchedEnvelope {
     /// Format version of this envelope.
     pub format: u8,
@@ -394,9 +407,8 @@ impl TouchedEnvelope {
             .touched
             .iter()
             .filter_map(|patch| {
-                let kept =
-                    patch.retain_visible(|field| is_visible(&patch.object, &patch.id, field));
-                (!kept.is_empty()).then_some(kept)
+                // Full path, so nested sheet leaves are filtered exactly as the snapshot is.
+                patch.retain_visible(|path| is_visible(&patch.object, &patch.id, path))
             })
             .collect();
         Self {
@@ -418,6 +430,19 @@ pub fn parse_canonical(bytes: &[u8]) -> Result<TouchedPatch, PatchError> {
     Ok(patch)
 }
 
+/// Parses an envelope and applies the same structural rules as [`TouchedEnvelope::new`].
+///
+/// Deserializing straight into the type would skip those rules, so this is the entry point a
+/// reader should use: it checks the format version and refuses empty or duplicated objects.
+pub fn parse_envelope(bytes: &[u8]) -> Result<TouchedEnvelope, PatchError> {
+    let envelope: TouchedEnvelope =
+        serde_json::from_slice(bytes).map_err(|_| PatchError::Unencodable)?;
+    if envelope.format != PATCH_FORMAT_VERSION {
+        return Err(PatchError::Unencodable);
+    }
+    TouchedEnvelope::new(envelope.touched)
+}
+
 /// Canonical encoding of an arbitrary JSON value, used by fixtures and tests.
 pub fn canonical_value(value: &serde_json::Value) -> Result<Vec<u8>, PatchError> {
     let mut writer = Canonical::new();
@@ -435,8 +460,19 @@ fn kind_name(kind: PatchKind) -> &'static str {
     }
 }
 
-fn root_of(path: &str) -> &str {
-    path.split('.').next().unwrap_or(path)
+/// Rejects `a` together with `a.b`: the same value would then have two canonical spellings.
+fn reject_overlapping(paths: &BTreeMap<String, serde_json::Value>) -> Result<(), ()> {
+    let mut ordered: Vec<&String> = paths.keys().collect();
+    ordered.sort_unstable();
+    for (index, path) in ordered.iter().enumerate() {
+        if let Some(next) = ordered.get(index + 1)
+            && next.starts_with(path.as_str())
+            && next.as_bytes().get(path.len()) == Some(&b'.')
+        {
+            return Err(());
+        }
+    }
+    Ok(())
 }
 
 fn validate_path(path: &str) -> Result<(), PatchError> {

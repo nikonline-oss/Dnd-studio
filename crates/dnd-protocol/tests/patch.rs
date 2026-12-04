@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 
 use dnd_protocol::patch::{
     BeforeCheck, MAX_SAFE_INTEGER, PatchError, PatchKind, TouchedEnvelope, TouchedPatch,
-    canonical_value, parse_canonical,
+    canonical_value, parse_canonical, parse_envelope,
 };
 use serde_json::{Value, json};
 
@@ -306,7 +306,9 @@ fn moved_and_scalar_kinds_are_narrow() {
 #[test]
 fn a_recipient_sees_only_visible_fields() {
     let hidden = parse_canonical(&fixture("character-hidden-field.patch.json")).unwrap();
-    let visible = hidden.retain_visible(|field| field != "secret_notes");
+    let visible = hidden
+        .retain_visible(|path| path != "secret_notes")
+        .expect("the rest stays visible");
     assert_eq!(visible.after.len(), 2);
     assert!(!visible.after.contains_key("secret_notes"));
     assert!(!visible.before.contains_key("secret_notes"));
@@ -318,8 +320,8 @@ fn a_recipient_sees_only_visible_fields() {
     let nothing = envelope.retain_visible(|_, _, _| false);
     assert!(nothing.touched.is_empty());
     // A recipient who may see the character but not the secret keeps the rest.
-    let partial = envelope
-        .retain_visible(|object, _, field| object == "character" && field != "secret_notes");
+    let partial =
+        envelope.retain_visible(|object, _, path| object == "character" && path != "secret_notes");
     assert_eq!(partial.touched.len(), 1);
     assert_eq!(partial.touched[0].after.len(), 2);
 }
@@ -450,4 +452,162 @@ fn fixture_hashes_are_stable() {
         // Re-encoding reproduces the fixture byte for byte.
         assert_eq!(parsed.canonical().unwrap(), bytes, "{name}");
     }
+}
+
+#[test]
+fn unknown_fields_and_float_parsing_are_refused_early() {
+    // An extra member is rejected by the shape, not accepted and then dropped.
+    let extra = String::from(
+        r#"{"after":{"hp":5},"before":{"hp":15},"id":"x","kind":"updated","object":"character","schemaVersion":2,"extra":true}"#,
+    );
+    assert_eq!(
+        parse_canonical(extra.as_bytes()).unwrap_err(),
+        PatchError::Unencodable
+    );
+    // `1.0` arrives from JSON as a float and is refused: only integers are canonical.
+    let float = String::from(
+        r#"{"after":{"hp":5.0},"before":{"hp":15},"id":"x","kind":"updated","object":"character","schemaVersion":2}"#,
+    );
+    // The specific reason is preserved rather than flattened into "unencodable".
+    assert_eq!(
+        parse_canonical(float.as_bytes()).unwrap_err(),
+        PatchError::Float
+    );
+    assert_eq!(
+        canonical_value(&json!({"hp": 1.0})).unwrap_err(),
+        PatchError::Float
+    );
+}
+
+#[test]
+fn nested_hidden_leaves_do_not_slip_through_a_visible_root() {
+    // The snapshot policy (ADR-0049) filters nested sheet leaves. A root-only filter would keep
+    // `sheet_json.secret_notes` just because the root `sheet_json` is visible.
+    let nested = updated(
+        &[
+            ("sheet_json.hp", json!(15)),
+            ("sheet_json.secret_notes", json!("the duke is a lich")),
+        ],
+        &[
+            ("sheet_json.hp", json!(5)),
+            ("sheet_json.secret_notes", json!("the duke is a lich")),
+        ],
+    );
+    let visible = nested
+        .retain_visible(|path| path != "sheet_json.secret_notes")
+        .expect("a visible subset remains");
+    assert!(visible.after.contains_key("sheet_json.hp"));
+    assert!(!visible.after.contains_key("sheet_json.secret_notes"));
+    let canonical = String::from_utf8(visible.canonical().unwrap()).unwrap();
+    assert!(!canonical.contains("lich"), "{canonical}");
+
+    // Hiding every field of the patch removes it entirely.
+    assert!(nested.retain_visible(|_| false).is_none());
+}
+
+#[test]
+fn overlapping_paths_are_ambiguous_and_refused() {
+    // `sheet_json` as a whole and `sheet_json.hp` would encode the same value two ways.
+    let overlapping = raw(
+        PatchKind::Updated,
+        &[
+            ("sheet_json", json!({"hp": 15})),
+            ("sheet_json.hp", json!(15)),
+        ],
+        &[
+            ("sheet_json", json!({"hp": 5})),
+            ("sheet_json.hp", json!(5)),
+        ],
+    );
+    assert_eq!(overlapping.validate(), Err(PatchError::AmbiguousPaths));
+    // Object-valued leaf plus a dotted path into the same object would have two spellings.
+    let mixed = raw(
+        PatchKind::Updated,
+        &[("sheet_json", json!({"hp": 15}))],
+        &[("sheet_json.hp", json!(5))],
+    );
+    assert_eq!(mixed.validate(), Err(PatchError::PathMismatch));
+    let same_side = raw(
+        PatchKind::Created,
+        &[],
+        &[("a", json!(1)), ("a.b", json!(2))],
+    );
+    assert_eq!(same_side.validate(), Err(PatchError::AmbiguousPaths));
+}
+
+#[test]
+fn hiding_one_coordinate_drops_the_whole_move() {
+    let moved = moved_token(0, 16);
+    assert!(moved.retain_visible(|_| true).is_some());
+    // A recipient who may not see `y` must not receive a half-move that cannot be hashed.
+    assert!(moved.retain_visible(|path| path != "y").is_none());
+    let envelope = TouchedEnvelope::new(vec![moved]).unwrap();
+    assert!(
+        envelope
+            .retain_visible(|_, _, path| path != "y")
+            .touched
+            .is_empty()
+    );
+}
+
+#[test]
+fn envelope_parsing_applies_the_envelope_rules() {
+    let one = updated(&[("hp", json!(1))], &[("hp", json!(2))]);
+    let good = serde_json::to_vec(&TouchedEnvelope::new(vec![one.clone()]).unwrap()).unwrap();
+    assert_eq!(parse_envelope(&good).unwrap().touched.len(), 1);
+
+    // Failed format version.
+    let wrong_format = String::from_utf8(good.clone())
+        .unwrap()
+        .replace(r#""format":1"#, r#""format":2"#);
+    assert_eq!(
+        parse_envelope(wrong_format.as_bytes()).unwrap_err(),
+        PatchError::Unencodable
+    );
+
+    // Duplicates and an empty list are refused even though serde would accept the shape.
+    let duplicates =
+        serde_json::to_vec(&json!({"format": 1, "touched": [one.clone(), one]})).unwrap();
+    assert_eq!(
+        parse_envelope(&duplicates).unwrap_err(),
+        PatchError::DuplicateObject
+    );
+    let empty = serde_json::to_vec(&json!({"format": 1, "touched": []})).unwrap();
+    assert_eq!(parse_envelope(&empty).unwrap_err(), PatchError::EmptyFields);
+}
+
+#[test]
+fn the_wire_dto_needs_a_parsed_sheet_before_leaf_paths_work() {
+    // `CharacterDto.sheet_json` is a JSON *string*, not an object. A leaf path such as
+    // `sheet_json.hp` therefore cannot be projected from the wire DTO itself: EV-2.2 must parse
+    // the sheet first. This test pins the limitation so it cannot be discovered late.
+    let character = dnd_protocol::CharacterDto {
+        id: dnd_protocol::CharacterId(uuid::Uuid::from_u128(1)),
+        kind: dnd_protocol::CharacterKind::Pc,
+        name: "Aria".to_owned(),
+        owner: None,
+        status: dnd_protocol::CharacterStatus::Active,
+        sheet_json: r#"{"hp":15}"#.to_owned(),
+        conditions: Vec::new(),
+        version: dnd_protocol::Version::INITIAL,
+    };
+    let wire = serde_json::to_value(&character).unwrap();
+    assert!(wire.get("sheet_json").unwrap().is_string());
+
+    let leaf = updated(
+        &[("sheet_json.hp", json!(15))],
+        &[("sheet_json.hp", json!(5))],
+    );
+    assert!(matches!(
+        leaf.check_before(Some(&wire)).unwrap(),
+        BeforeCheck::Diverged { .. }
+    ));
+
+    // Once the sheet is parsed into the object the caller projects against, the leaf works.
+    let mut parsed = wire;
+    parsed["sheet_json"] = serde_json::from_str(&character.sheet_json).unwrap();
+    assert_eq!(
+        leaf.check_before(Some(&parsed)).unwrap(),
+        BeforeCheck::Match
+    );
 }
