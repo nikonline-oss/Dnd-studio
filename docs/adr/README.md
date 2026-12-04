@@ -97,3 +97,4 @@
 - [0063 — Гибридные исполняемые плагины (предложено, не принято)](0063-hybrid-executable-plugins.md)
 - [0064 — Event envelope v1 и touched-патчи (предложено)](0064-event-envelope.md)
 - [0065 — Сцена, окно отмены и права event.void (предложено)](0065-scene-void-policy.md)
+- [0066 — Campaign DB, производный кэш и staged plugin store (предложено)](0066-store-and-cache.md)

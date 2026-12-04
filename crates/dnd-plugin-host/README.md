@@ -40,6 +40,7 @@ crates/dnd-plugin-host/
   src/admission.rs   слоты на кампанию и глобально, restart-бюджет и cooldown
   src/host.rs        spawn, env_clear, отдельная process group, deadline, cancel, bounded readers
   src/worker.rs      helper-сторона: свежий Runtime/Context на вызов
+  src/store.rs       staged ctx.store overlay (read-your-writes, tombstone, квоты) и ctx.cache hints
   src/bin/          бинарник dnd-plugin-helper
 ```
 
@@ -55,7 +56,8 @@ crates/dnd-plugin-host/
   хост вернёт `invalid_report` через ограниченное время (`READER_GRACE`), а не зависнет.
   Завершение дерева и проверяемый probe прав — EV-1.1b.
 - **SDK, эффектов, RNG, commit, replay, Safe Mode, интеграции в приложение/сессию** — это
-  EV-1.2/1.3/1.4/1.5 и последующие срезы.
+  EV-1.2/1.3/1.4/1.5 и последующие срезы. `store.rs` задаёт семантику `ctx.store`/
+  `ctx.cache` (ADR-0066), но не подключает их к исполнению.
 - **Windows/macOS** — fail-closed `unsupported_platform`, без fallback в поток.
 
 ## Пример

@@ -30,6 +30,7 @@ pub mod host;
 pub mod outcome;
 pub mod profile;
 pub mod source;
+pub mod store;
 pub mod worker;
 
 pub use budget::{HostPolicy, ResolvedPolicy};
@@ -38,6 +39,7 @@ pub use fencing::{GuestReport, InvocationId, REPORT_VERSION};
 pub use host::{CancelHandle, HelperLocation, Host, HostOutcome, InvokeRequest};
 pub use outcome::GuestOutcome;
 pub use source::{AllowedSource, ExecutionTrust};
+pub use store::{CacheHints, Overlay, PluginNamespace, StoreError};
 
 /// Whether this build has a verified helper adapter for the current platform.
 ///

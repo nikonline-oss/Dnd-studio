@@ -320,3 +320,13 @@ fencing, структурированные ошибки. Исполняется
 сцены fail-closed: обычный void запрещён (`no_scene_marker`), ретроактивный —
 только `gm`. Матрица из 17 строк проверяется исполняемой политикой. Событие границы,
 `event.void` и пересборка проекции — EV-2.2/2.4.
+
+## Подсрез EV-3.1: границы store и cache
+
+`t-4328765b` по `n-b859214c8b48` (вариант overlay-in-host) фиксирует
+[ADR-0066](../docs/adr/0066-store-and-cache.md) и добавляет чистый модуль
+[`dnd_plugin_host::store`](../crates/dnd-plugin-host/src/store.rs): staged `Overlay`
+с read-your-writes, tombstone и квотами, и `CacheHints` как derived данные с TTL.
+Namespace — по content hash пакета, поэтому новый контент не наследует данные старого,
+а uninstall не удаляет записанное. Рантайм `ctx.store`/`ctx.cache`, схема БД и миграции —
+EV-1.2/1.3. Таблица authoritative/derived — в ADR; CAS-ассеты объявлены не evictable.

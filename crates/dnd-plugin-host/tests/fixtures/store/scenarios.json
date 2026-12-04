@@ -1,0 +1,184 @@
+[
+  {
+    "name": "set_new_key",
+    "committed": {},
+    "ops": [
+      {
+        "op": "set",
+        "key": "hp",
+        "value": 10
+      }
+    ],
+    "expect_error": null,
+    "expect_state": {
+      "hp": 10
+    }
+  },
+  {
+    "name": "read_your_writes",
+    "committed": {},
+    "ops": [
+      {
+        "op": "set",
+        "key": "hp",
+        "value": 10
+      },
+      {
+        "op": "set",
+        "key": "hp",
+        "value": 7
+      }
+    ],
+    "expect_error": null,
+    "expect_state": {
+      "hp": 7
+    }
+  },
+  {
+    "name": "delete_tombstone",
+    "committed": {
+      "hp": 10,
+      "ac": 12
+    },
+    "ops": [
+      {
+        "op": "delete",
+        "key": "hp"
+      }
+    ],
+    "expect_error": null,
+    "expect_state": {
+      "ac": 12
+    }
+  },
+  {
+    "name": "delete_then_reset",
+    "committed": {
+      "hp": 10
+    },
+    "ops": [
+      {
+        "op": "delete",
+        "key": "hp"
+      },
+      {
+        "op": "set",
+        "key": "hp",
+        "value": 3
+      }
+    ],
+    "expect_error": null,
+    "expect_state": {
+      "hp": 3
+    }
+  },
+  {
+    "name": "nested_key",
+    "committed": {},
+    "ops": [
+      {
+        "op": "set",
+        "key": "sheet.hp.current",
+        "value": 4
+      }
+    ],
+    "expect_error": null,
+    "expect_state": {
+      "sheet.hp.current": 4
+    }
+  },
+  {
+    "name": "invalid_key_upper",
+    "committed": {},
+    "ops": [
+      {
+        "op": "set",
+        "key": "HP",
+        "value": 1
+      }
+    ],
+    "expect_error": "key_invalid",
+    "expect_state": null
+  },
+  {
+    "name": "invalid_key_empty_segment",
+    "committed": {},
+    "ops": [
+      {
+        "op": "set",
+        "key": "a..b",
+        "value": 1
+      }
+    ],
+    "expect_error": "key_invalid",
+    "expect_state": null
+  },
+  {
+    "name": "invalid_key_too_deep",
+    "committed": {},
+    "ops": [
+      {
+        "op": "set",
+        "key": "a.b.c.d.e.f.g.h.i",
+        "value": 1
+      }
+    ],
+    "expect_error": "key_invalid",
+    "expect_state": null
+  },
+  {
+    "name": "value_float_rejected",
+    "committed": {},
+    "ops": [
+      {
+        "op": "set",
+        "key": "hp",
+        "value": 1.5
+      }
+    ],
+    "expect_error": "not_json",
+    "expect_state": null
+  },
+  {
+    "name": "value_too_deep",
+    "committed": {},
+    "ops": [
+      {
+        "op": "set",
+        "key": "k",
+        "value": {
+          "a": {
+            "b": {
+              "c": {
+                "d": {
+                  "e": {
+                    "f": {
+                      "g": {
+                        "h": {
+                          "i": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "expect_error": "value_too_deep",
+    "expect_state": null
+  },
+  {
+    "name": "empty_overlay",
+    "committed": {
+      "hp": 1
+    },
+    "ops": [],
+    "expect_error": null,
+    "expect_state": {
+      "hp": 1
+    }
+  }
+]
