@@ -20,6 +20,7 @@ pub mod modifier;
 pub use modifier::*;
 pub mod message;
 pub mod model;
+pub mod patch;
 pub use mechanics::*;
 pub mod playlist;
 pub mod plugin;

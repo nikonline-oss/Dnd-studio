@@ -6,9 +6,18 @@
 
 Новый event envelope, provenance плагина, replay/snapshots и event.void из
 `docs/new.md` пока являются [предложением Evolution](plugin-evolution-plan.md)
-(EV-2.*). Они не добавлены в действующий протокол этой документационной правкой.
-До реализации нужны согласованные schema/compatibility, права, миграция и typed
-bindings; называть plugin payload авторитетным Event без проверки нельзя.
+(EV-2.*). EV-2.1 специфицировал конверт и `touched`-патчи:
+
+- [ADR-0064](adr/0064-event-envelope.md) — поля конверта, форма патча, каноническое
+  кодирование, правило проверки `before` вместо невыполнимого `hash(before) == state_hash`,
+  пространства имён и совместимость;
+- [`dnd_protocol::patch`](../crates/dnd-protocol/src/patch.rs) — исполняемая часть
+  спецификации (каноника, `PatchHash`, `check_before`, видимость).
+
+Действующий протокол этим не изменён: `v = 20`, `Event`, `EventBatch` и `bindings.ts`
+прежние, конверт не передаётся по сети и в БД не пишется. До включения нужны
+реализация EV-2.2 и совместимая миграция; называть plugin payload авторитетным Event
+без проверки нельзя.
 
 ## Конверт
 

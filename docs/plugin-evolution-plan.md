@@ -299,3 +299,14 @@ OS-прав) добавляет [`dnd-plugin-host`](../crates/dnd-plugin-host/RE
 fencing, структурированные ошибки. Исполняется только `ExecutionTrust::InternalFixtures`;
 недоверенные пакеты по-прежнему не запускаются, SDK/эффекты/RNG/wiring/Safe Mode —
 отдельные задачи. ADR-0063 остаётся предложением.
+
+## Подсрез EV-2.1: Event envelope и touched-патчи
+
+`t-a2313e6a` по `n-8616263a7272` (вариант spec-with-canonical-patch) фиксирует
+[ADR-0064](../docs/adr/0064-event-envelope.md) и добавляет чистый
+[`dnd_protocol::patch`](../crates/dnd-protocol/src/patch.rs). Инвариант
+`hash(before) == state_hash` из `docs/new.md` заменён проверяемым правилом: canonical
+`before` сравнивается с той же проекцией текущего объекта, полное состояние не
+участвует. Удаление выражается `kind: "deleted"`, а не `null`-маркером. Протокол
+`v = 20`, `Event`, `EventBatch`, bindings и БД не изменены; replay/snapshots/void и
+эмиссия новых событий — EV-2.2/2.3/2.4 и EV-1.3/1.4.

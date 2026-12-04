@@ -11,6 +11,10 @@ apps/desktop/src-tauri/gen/
 .claude/
 # Runtime state written by the agent harness, not project source.
 .codewhale/
+# Canonical envelope fixtures: their exact bytes are the fixture, sorted and compact by definition
+# (ADR-0064). Reformatting them would change what the test asserts.
+crates/dnd-protocol/tests/fixtures/envelope/
+
 # Runtime state written by the workboard CLI (`tools/workboard`), not project source.
 docs/workboard/tasks.json
 docs/workboard/notifications.json
