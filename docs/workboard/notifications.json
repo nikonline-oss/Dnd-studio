@@ -2,6 +2,49 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-b859214c8b48",
+      "kind": "question",
+      "title": "EV-3.1: границы ctx.store и ctx.cache — где живёт staged overlay и что можно удалять",
+      "description": "Карточка t-4328765b требует развести Campaign DB и производный кэш и определить ctx.store/ctx.cache; зависимости EV-0.1 и EV-2.1 выполнены. Прочитано: docs/new.md (эпик 3, §1 шаблон/экземпляр, §1.4 ctx.store/ctx.cache), docs/plugin-runtime-security.md (broker — единственная граница SDK-эффектов; cache не oracle), ADR-0062 (uninstall не удаляет экземпляры), ADR-0014 (атомарная запись), migration-список dnd-db (28 файлов), crates/dnd-assets/src/lib.rs (CAS по SHA-256, write_once, неизменяемые файлы).\n\nФАКТЫ, на которых строится срез. (1) Авторитетная база уже одна: event_log + SQL-проекция в одной транзакции, commit-before-broadcast. (2) CAS ассетов уже content-addressed и write-once — это не «кэш», который можно выбросить: файлы принадлежат кампании и входят в экспорт. (3) ctx.store в коде ещё нет — это спецификация, а не поиск существующего поведения. (4) Правило «uninstall/upgrade не удаляет данные кампании» уже действует для предметов (ADR-0062) и должно действовать для store.\n\nРЕШЕНИЕ 1 — место staged overlay. По security contract broker — единственная граница SDK-эффектов, а сам overlay это не wire-тип и не правило игры. Поэтому предлагаю держать чистый модуль в crates/dnd-plugin-host (он уже граница исполнения, без dnd-* зависимостей), а не в protocol и не в game-core.\n\nРЕШЕНИЕ 2 — ключ namespace. Предлагаю namespace = (content sha256 пакета, generation), а не plugin id + version: id/version можно переиспользовать, а content hash нельзя. Reinstall того же контента читает свой namespace; новый контент того же плагина старый namespace не видит и не мигрирует молча.\n\nВАРИАНТ A (рекомендуемый), ADR + исполняемый overlay:\n1. ADR-0066 «Campaign DB, производный кэш и staged plugin store» (Предложено): две разные гарантии, а не два имени одной БД. Авторитетное: campaign.sqlite (event_log, проекции, plugin store, pending ops), экспортируется и восстанавливается вместе с кампанией. Производное: RulesView (пересчитывается), индексы поиска, кэш каталога/загрузок — отсутствие или eviction не меняет итог правил. CAS-ассеты: content-addressed, неизменяемые, принадлежат кампании, НЕ evictable, входят в экспорт.\n2. Таблица authoritative/derived по реальным миграциям: перечислить, что авторитетно (event_log, characters, tokens, maps, journal, items, triggers, plugin_runtime, assets-манифест и т.д.) и что производно (RulesView, производные изображения, кэши).\n3. Чистый модуль crates/dnd-plugin-host/src/store.rs (без I/O, без serde-ломающих изменений, не подключён к supervisor): типы PluginNamespace{content_sha256, generation}, StoreKey (только [a-z0-9._-], ≤ 128 байт, ≤ 8 сегментов), StoreValue (JSON, ≤ 64 KiB, ≤ 8 уровней), Overlay с set/get/delete/tombstone/read-your-writes, quotas на кампанию и на пакет (ключей ≤ 1024, суммарно ≤ 1 MiB), стабильные коды отказа: key_invalid, value_too_large, quota_keys, quota_bytes, namespace_invalid, not_json.\n4. Семантика: store.set не коммитит БД; overlay применяется целиком или не применяется; повторное применение того же overlay идемпотентно; delete ставит tombstone, который виден внутри overlay, но в БД превращается в удаление; после reject никаких следов.\n5. ctx.cache: отдельный тип CacheHints с TTL и eviction, явно помечен как derived; тест-свойство: любой набор cache-операций (включая полный промах и принудительный eviction) не меняет результат evaluate/правил, потому что правила его не читают как авторитет.\n6. Ownership и удаление: uninstall/upgrade не удаляет store-данные (как ADR-0062 для экземпляров); новый контент получает новый namespace; отдельного «GC мёртвых namespace» нет — это явное будущее решение, а не побочный эффект удаления пакета.\n7. Legacy/миграция: plugin store в старых кампаниях отсутствует, миграция не нужна; существующие SQLite/export/recovery и CAS-ссылки не меняются. Таблица «что переносим» пустая с обоснованием.\n8. Fixtures: JSON-таблица сценариев в crates/dnd-plugin-host/tests/fixtures/store/ (set/get, delete+tombstone, read-your-writes, два namespace одного плагина, квоты по ключам и байтам, невалидный ключ, не-JSON значение, повтор overlay) — тест исполняет каждую строку.\n\nПроверки A: targeted cargo test -p dnd-plugin-host (новые сценарии + прежние 24), clippy -D warnings, fmt, границы крейтов, docs-ссылки, git diff --check; один полный CI + desktop build; bindings не меняются (specta не добавляем).\n\nВАРИАНТ B, docs-only: ADR-0066 и таблицы без модуля. Быстрее, но «cache не меняет итог правил» и «store не коммитит напрямую» останутся текстом.\n\nВАРИАНТ C, rework-plan: укажите, что изменить (место модуля, ключ namespace, набор квот, владение данными при uninstall).\n\nЧего не делает ни один вариант: не реализует ctx.store в рантайме (это EV-1.2/1.3), не меняет схему БД и миграции, не трогает экспорт/восстановление, не добавляет wire-типы, не удаляет данные плагинов.",
+      "taskId": "t-4328765b",
+      "options": [
+        {
+          "id": "overlay-in-host",
+          "label": "ADR + overlay в dnd-plugin-host, namespace по content hash (A)",
+          "description": "ADR-0066, таблица authoritative/derived по реальным миграциям, чистый Overlay с квотами и tombstone, CacheHints с TTL и свойством «absence не меняет итог», fixtures. Без рантайма и миграций.",
+          "recommended": true
+        },
+        {
+          "id": "overlay-in-protocol",
+          "label": "То же, но модуль в dnd-protocol (A′)",
+          "description": "Namespace/overlay как типы данных рядом с patch. Плюс: единое место спецификаций. Минус: protocol перестаёт быть только контрактом провода.",
+          "recommended": false
+        },
+        {
+          "id": "docs-only",
+          "label": "Только ADR и таблицы (B)",
+          "description": "Без исполняемой семантики: квоты, tombstone и «cache не влияет» остаются заявлениями.",
+          "recommended": false
+        },
+        {
+          "id": "rework-plan",
+          "label": "Вернуть план на доработку (C)",
+          "description": "Укажите изменения: место модуля, ключ namespace, квоты, поведение при uninstall.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-12-04T13:57:24.267Z",
+      "updatedAt": "2026-12-04T13:57:24.267Z"
+    },
+    {
       "id": "n-d5a5948f1247",
       "kind": "question",
       "title": "EV-2.5: граница сцены и окно отмены — как зафиксировать правило для старых кампаний",

@@ -1076,8 +1076,8 @@
     {
       "id": "t-4328765b",
       "title": "[EV-3.1] Разделить полномочия ctx.store и ctx.cache",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nADR Campaign DB vs производный Cache DB: namespace/quotas/serialization, staged reads+writes в рамках host transaction, ownership и удаление плагина. ctx.store.set не прямой DB commit; ctx.cache не источник авторитетных правил. План сохранения текущего SQLite file/export/recovery и CAS references.\n\nПриёмка:\nStore commit/rollback/idempotency и restart fixtures; cache eviction/TTL/absence не меняет итог правил и не уничтожает кампанийные ассеты. Определён список authoritative/derived таблиц и перенос старых данных.\n\nЗависимости: EV-0.1, EV-2.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; EV-2.1=t-a2313e6a; родитель=t-1dcfc70d.",
-      "column": "backlog",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nADR Campaign DB vs производный Cache DB: namespace/quotas/serialization, staged reads+writes в рамках host transaction, ownership и удаление плагина. ctx.store.set не прямой DB commit; ctx.cache не источник авторитетных правил. План сохранения текущего SQLite file/export/recovery и CAS references.\n\nПриёмка:\nStore commit/rollback/idempotency и restart fixtures; cache eviction/TTL/absence не меняет итог правил и не уничтожает кампанийные ассеты. Определён список authoritative/derived таблиц и перенос старых данных.\n\nЗависимости: EV-0.1, EV-2.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; EV-2.1=t-a2313e6a; родитель=t-1dcfc70d.\n\nПлан среза опубликован: (см. уведомление по EV-3.1). До ответа — чтение и подготовка.\n\nПодготовка: авторитетных таблиц 30 из 32 CREATE TABLE (tokens_v5 и assets_v18 — временные таблицы миграций, переименованы), RulesView и производные изображения — derived, CAS ассетов не evictable. Черновик таблицы в /tmp/ev31/table.md.",
+      "column": "doing",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1087,8 +1087,8 @@
       "checks": [
         {
           "label": "План, решение и baseline",
-          "state": "pending",
-          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+          "state": "pass",
+          "note": "План n-b859214c8b48 (overlay-in-host / overlay-in-protocol / docs-only / rework). Baseline до среза: 880 Rust, 143 файла / 1270 frontend, 24 теста dnd-plugin-host; plugin store в коде отсутствует."
         },
         {
           "label": "Результат и public сценарии",
@@ -1107,7 +1107,7 @@
         }
       ],
       "createdAt": "2026-12-01T13:10:40.110Z",
-      "updatedAt": "2026-12-01T13:10:40.683Z"
+      "updatedAt": "2026-12-04T14:00:42.117Z"
     },
     {
       "id": "t-4c0293d1",
