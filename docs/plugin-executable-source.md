@@ -1,0 +1,141 @@
+# Source-пакет format 3: структурная инспекция
+
+Срез EV-1.5c, `t-56c96130`, согласован через `n-2a5f1f4c33c7` агентом по поручению
+владельца. Это первый узкий профиль для чтения метаданных и исходников. Он не
+определяет весь будущий hybrid format 3, не реализует SDK и не разрешает установку
+или исполнение JS. [ADR-0063](adr/0063-hybrid-executable-plugins.md) остаётся
+предложением; [security contract](plugin-runtime-security.md) сохраняет все gates.
+
+Декларативный [формат 1/2](plugin-format.md), `PLUGIN_FORMAT = 2`, обычный
+`read_package` и действующие способы установки не меняются.
+
+## Публичный API и результат
+
+`dnd_plugin::inspection::inspect_executable_package(bytes, InspectionLimits)`
+возвращает отдельный `ExecutableInspection`:
+
+- `sha256` — SHA-256 всего оригинального ZIP;
+- `manifest` — `ExecutableManifest` с общей `metadata: Manifest`, `api_version`,
+  `permissions` и `entrypoints`; `metadata.format` остаётся **3**;
+- `server` и необязательный `client` — `SourceModule { path, sha256, source }`.
+
+`Manifest` здесь служит общей моделью идентичности. Сам по себе этот публично
+конструируемый тип не является подтверждением допуска к установке. Результат
+инспекции не содержит `PluginPackage`, не имеет `to_dto`, `Deref` или преобразования
+в install DTO. Формат не переписывается 3→2, исполняемые поля не отбрасываются для
+передачи пакета старому установщику. Запрет `to_dto` проверяет public compile-fail
+doctest. Нет нового file wrapper, CLI, pack/installer dispatch или backend hook.
+
+Модуль возвращает данные, а не authority token: изменённый вручную результат или
+его копия не становятся publisher evidence, execution grant или разрешением SDK.
+Проверка app compatibility и установленного набора зависимостей сюда не входит.
+
+## Единственный распознаваемый профиль
+
+ZIP содержит только файлы:
+
+| Полное имя          | Требование                                              |
+| ------------------- | ------------------------------------------------------- |
+| `manifest.json`     | Обязателен                                              |
+| `modules/server.js` | Обязателен и объявлен в `entrypoints.server`            |
+| `modules/client.js` | Присутствует ровно при объявленном `entrypoints.client` |
+
+Порядок записей произвольный. Папки-записи, включая `modules/`, в этом узком
+профиле не принимаются; старые разрешённые directories форматов 1/2 сохранены.
+Не принимаются другие имена, регистр, расширения, URL, дополнительные вложенные пути, `.ts`,
+bytecode, source maps, `system.json`, темы, sheet/compendia/triggers/forms/objects
+или произвольный source metadata. Отсутствующий объявленный модуль — `missing_file`,
+необъявленный client — `unexpected_file`. Server не может быть опущен.
+
+Полный hybrid-профиль с декларативными payloads, authoring/source maps и формами
+требует отдельного контракта и проверки их содержимого. Нынешний inspector не
+объявляет неподдерживаемые файлы «проверенными» и не обещает всю будущую грамматику формата 3.
+
+## Манифест
+
+```json
+{
+  "format": 3,
+  "id": "example-source",
+  "name": { "ru": "Пример", "en": "Example" },
+  "version": "1.0.0",
+  "kind": "content",
+  "authors": ["Example author"],
+  "license": "MIT",
+  "app_compat": "^0.1",
+  "dependencies": {},
+  "apiVersion": 1,
+  "permissions": { "network": [], "storage": [], "rpc": [] },
+  "entrypoints": { "server": "modules/server.js" }
+}
+```
+
+В этом профиле `format` строго `3`, `kind` строго `content`, `apiVersion` строго `1`.
+Это structural API marker `INSPECTION_API_VERSION`, не заявление о реализованном
+runtime SDK. `version` остаётся semver-версией плагина; отдельного второго поля
+`pluginVersion` нет. Object schema, protocol, runtime и storage versions сюда
+не добавлены и не приравниваются к `apiVersion`.
+
+`permissions` обязателен, все три ключа тоже обязательны и допускают только пустые
+массивы. Непустые и неизвестные requests отклоняются. Это deny-all профиль;
+распознаваемые запросы и grants для будущего SDK требуют отдельного решения.
+`entrypoints` обязателен: server — только `modules/server.js`, client при наличии —
+только `modules/client.js`. Имена экспортов и import resolution не определяются.
+
+Правила id, Label, authors/license/attribution, semver/app range и dependencies
+переиспользуются из канонической встроенной
+[manifest schema](../crates/dnd-plugin/schemas/manifest.schema.json). Новый validator
+один раз расширяет **доверенную схему**, заменяя ограничения format/kind и добавляя
+три новых поля с required. Исходный документ не переписывается, старая схема не
+редактируется. После schema validation выполняются typed deserialization и общий
+semantic guard запрета зависимости от самого себя.
+
+До schema validation Serde visitor строит Value без повторяющихся JSON-ключей.
+Дубли запрещены рекурсивно, в том числе эквивалентные escaped keys вроде
+`apiVersion`/`\u0061piVersion`. Сохраняются recursion budget `serde_json` и byte cap;
+trailing JSON запрещён, имя duplicate key в диагностике ограничено 80 символами.
+Неизвестные поля во всех структурированных объектах отклоняются. Правила обработки
+дублирующихся ключей в старом API не изменены.
+
+## ZIP, лимиты и точные байты
+
+Один [ZIP traversal](../crates/dnd-plugin/src/package/archive.rs) обслуживает fixed
+legacy wrapper и явный source profile. Общие проверки количества записей,
+согласованности local/central headers, дубликатов, overlap, шифрования, symlink,
+CRC и размеров выполняются до разбора манифеста. В новом профиле разрешённые имена
+выбирает код, а не содержимое манифеста; повторной распаковки/переупаковки нет.
+
+`InspectionLimits::DEFAULT` содержит неизменённый `PackageLimits::DEFAULT` и
+`max_source_bytes = 1 MiB` на каждый модуль. PackageLimits ограничивает compressed
+archive 256 MiB, число entries 5000, manifest 16 MiB и суммарные распакованные bytes 512 MiB.
+Source cap независим от JSON/asset cap; оба модуля входят в aggregate. Размеры
+считаются по реально прочитанным bytes, без доверия к заголовкам и предварительного
+выделения памяти по ним. Caller может задавать меньшие или большие пределы.
+Это byte budgets, не доказательство общего RSS/CPU или OS sandbox.
+
+UTF-8 проверяется строго, без lossy replacement, trim, удаления BOM или изменения
+переводов строк. Пустой source разрешён, в том числе при source cap 0. Хеш модуля
+считается по оригинальным bytes; `source.as_bytes()` возвращает те же bytes.
+
+JS синтаксис не проверяется. Ошибочный JS, infinite loop и import statement остаются
+неисполненным текстом. Никакой import не разрешается по сети или ФС. Client module
+тоже не запускается и не получает полномочий правил.
+
+## Отказы и границы приёмки
+
+Используются прежние stable codes: `invalid_archive`, `too_large`, `unexpected_file`,
+`unsafe_entry`, `missing_file`, `unsupported_format`, `invalid_manifest`,
+`invalid_document`. ZIP может отклонить unsupported encryption раньше собственного
+attribute check и вернуть `invalid_archive`. Невалидный UTF-8 source возвращает
+`invalid_document` с именем файла.
+
+Новый API отказывает формату1/2. Старый отказывает format3 и JS по прежнему порядку:
+например, лишний JS даёт `unexpected_file` до проверки manifest format. Legacy
+packer не начинает включать JS и выдаёт прежние bytes при добавлении `modules/`.
+
+Публичные сценарии: [manifest/source tests](../crates/dnd-plugin/tests/inspection.rs),
+[ZIP/limits tests](../crates/dnd-plugin/tests/inspection_archive.rs),
+[общие fixtures](../crates/dnd-plugin/tests/common/inspection.rs).
+Отдельно остаются SDK/OS launch gate, подписи/evidence/grants, активация и Safe Mode,
+расширения hybrid3, схемы объектов, pack/build pipeline и native приёмка. Успех
+инспекции не объявляет эти пункты выполненными и не принимает ADR-0063 целиком.

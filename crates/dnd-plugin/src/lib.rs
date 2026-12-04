@@ -4,7 +4,8 @@
 //! The format is described in `docs/plugin-format.md`; scope and boundaries in `README.md`.
 //! Expressions and dice in `system.json` are carried as strings: their syntax is checked by the
 //! game core with `dnd-expr`/`dnd-dice` when the plugin's rules are applied, not here.
-//! Signatures (catalog, ed25519) come in stage 5; until then every local package is unsigned.
+//! Signature/catalog verification are explicit APIs. Source format 3 has a separate structural
+//! inspector; it is not admitted by the declarative loader and is never executed here.
 
 pub mod catalog;
 mod compat;
@@ -28,6 +29,7 @@ pub use model::{
     SystemRules, Widget,
 };
 pub use pack::pack_directory;
+pub use package::inspection;
 pub use package::{
     AssetFormat, MANIFEST_FILE, PackageAsset, PackageLimits, PluginPackage, SYSTEM_FILE,
     SystemPackage, hex_sha256, read_package, read_package_file,

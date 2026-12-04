@@ -5,6 +5,8 @@ use super::AssetFormat;
 pub const MANIFEST_FILE: &str = "manifest.json";
 pub const SYSTEM_FILE: &str = "system.json";
 pub const THEME_FILE: &str = "theme.json";
+pub const SERVER_MODULE: &str = "modules/server.js";
+pub const CLIENT_MODULE: &str = "modules/client.js";
 pub(super) const SHEET_DIR: &str = "sheet/";
 pub(super) const COMPENDIA_DIR: &str = "compendia/";
 pub(super) const TRIGGERS_DIR: &str = "triggers/";
@@ -19,12 +21,22 @@ pub(super) enum Entry {
     Sheet,
     Compendium,
     TriggerTemplate,
+    Source,
     Asset { sha256: String, format: AssetFormat },
 }
 
 /// Whether a package may contain this name (see [`classify`]).
 pub(crate) fn is_package_name(name: &str) -> bool {
     classify(name).is_some()
+}
+
+/// The experimental source-only profile admits no declarative payload or folder entries.
+pub(super) fn classify_executable_source(name: &str) -> Option<Entry> {
+    match name {
+        MANIFEST_FILE => Some(Entry::Manifest),
+        SERVER_MODULE | CLIENT_MODULE => Some(Entry::Source),
+        _ => None,
+    }
 }
 
 /// The only names a package may contain.

@@ -27,10 +27,17 @@ pub(super) fn parse_manifest(bytes: &[u8]) -> PluginResult<Manifest> {
     }
     MetaSchema::Manifest.check(&value)?.map_err(invalid)?;
     let manifest: Manifest = serde_json::from_value(value).map_err(|e| invalid(e.to_string()))?;
-    if manifest.dependencies.contains_key(&manifest.id) {
-        return Err(invalid("a plugin cannot depend on itself".to_owned()));
-    }
+    check_manifest_dependencies(&manifest)?;
     Ok(manifest)
+}
+
+pub(super) fn check_manifest_dependencies(manifest: &Manifest) -> PluginResult<()> {
+    if manifest.dependencies.contains_key(&manifest.id) {
+        return Err(PluginError::InvalidManifest {
+            reason: "a plugin cannot depend on itself".to_owned(),
+        });
+    }
+    Ok(())
 }
 
 pub(super) fn parse_system(

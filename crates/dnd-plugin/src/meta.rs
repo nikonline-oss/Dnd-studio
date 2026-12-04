@@ -17,6 +17,7 @@ const MAX_REPORTED: usize = 5;
 pub(crate) enum MetaSchema {
     Theme,
     Manifest,
+    ExecutableManifest,
     System,
     SheetSchema,
     Layout,
@@ -30,6 +31,12 @@ static THEME: LazyLock<Compiled> =
 
 static MANIFEST: LazyLock<Compiled> =
     LazyLock::new(|| compile(include_str!("../schemas/manifest.schema.json")));
+static EXECUTABLE_MANIFEST: LazyLock<Compiled> = LazyLock::new(|| {
+    let base: Value = serde_json::from_str(include_str!("../schemas/manifest.schema.json"))
+        .map_err(|e| e.to_string())?;
+    let schema = crate::inspection::manifest_schema(base)?;
+    compile_value(&schema)
+});
 static SYSTEM: LazyLock<Compiled> =
     LazyLock::new(|| compile(include_str!("../schemas/system.schema.json")));
 static SHEET_SCHEMA: LazyLock<Compiled> =
@@ -43,7 +50,11 @@ static TRIGGER_TEMPLATE: LazyLock<Compiled> =
 
 fn compile(source: &str) -> Compiled {
     let schema: Value = serde_json::from_str(source).map_err(|e| e.to_string())?;
-    jsonschema::draft202012::new(&schema).map_err(|e| e.to_string())
+    compile_value(&schema)
+}
+
+fn compile_value(schema: &Value) -> Compiled {
+    jsonschema::draft202012::new(schema).map_err(|e| e.to_string())
 }
 
 impl MetaSchema {
@@ -51,6 +62,7 @@ impl MetaSchema {
         match self {
             Self::Theme => &THEME,
             Self::Manifest => &MANIFEST,
+            Self::ExecutableManifest => &EXECUTABLE_MANIFEST,
             Self::System => &SYSTEM,
             Self::SheetSchema => &SHEET_SCHEMA,
             Self::Layout => &LAYOUT,

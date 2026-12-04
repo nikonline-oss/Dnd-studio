@@ -58,3 +58,11 @@ Safe Mode до pending materialization, late results и несохранённы
 [adversarial catalogue](../plugin-runtime-security-cases.md). Это согласование
 требований EV-0.3 без реализации OS sandbox/новых grant API. ADR целиком остаётся
 предложением до реализации/приёмки отдельных последующих контрактов.
+
+## Структурная инспекция source-профиля 3
+
+По `n-2a5f1f4c33c7`, `t-56c96130` реализуется отдельный
+[узкий inspector](../plugin-executable-source.md) content manifest и фиксированных
+JS sources. Это не новый install/runtime путь: legacy formats 1/2 сохраняются,
+source остаётся данными, результат не имеет install conversion. Полный hybrid3,
+SDK/grants/OS isolation/activation и итоговая приёмка ADR этим подсрезом не закрыты.

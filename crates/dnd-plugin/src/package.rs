@@ -19,6 +19,7 @@ use crate::model::{Compendium, LayoutNode, Manifest, SystemRules};
 mod archive;
 mod assemble;
 mod documents;
+pub mod inspection;
 mod limits;
 mod names;
 

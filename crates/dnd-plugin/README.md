@@ -8,6 +8,8 @@
 
 Загрузчик поддерживает декларативные форматы 1/2. Проверка подписей и подписанного каталога
 реализована отдельными API; исполнение кода плагинов не входит в загрузчик.
+Экспериментальный [source-профиль 3](../../docs/plugin-executable-source.md) имеет отдельный
+структурный inspector без установки и выполнения JS.
 
 ## API
 
@@ -15,6 +17,9 @@
   (`sha256` всего файла, `manifest`, `system: Option<SystemPackage>`, `theme`, `compendia`,
   `trigger_templates`, `assets`). Проверяет структуру и содержимое пакета.
 - `PluginPackage::to_dto()` → `InstalledPluginDto` из `dnd-protocol` (то, что получит ядро).
+- `inspection::inspect_executable_package(bytes, InspectionLimits)` → `ExecutableInspection`:
+  content source3, строгий manifest/API1/deny-all requests, точный UTF-8 и хеши server/client.
+  Результат не имеет `to_dto`; проверка не выдаёт доверие к издателю или execution grant.
 - `signature::verify_plugin(...)` / `signature::verify_index(...)` — явная проверка подписей
   с переданным публичным ключом. `catalog::read_index(...)` проверяет подпись до разбора индекса;
   `CatalogEntry::verify_package(...)` — хеш, подпись, содержимое и соответствие записи каталога.
@@ -26,14 +31,18 @@
 
 ## Модули загрузчика
 
-| Файл                                             | Ответственность                                                                            |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| [package.rs](src/package.rs)                     | Публичные типы, входы чтения, SHA-256 и прежние пути переэкспорта                          |
-| [package/names.rs](src/package/names.rs)         | Полные допустимые имена и классификация ZIP-записей; тот же whitelist использует упаковщик |
-| [package/limits.rs](src/package/limits.rs)       | `PackageLimits`, ограниченное чтение и ошибки превышения размера                           |
-| [package/archive.rs](src/package/archive.rs)     | Проверки ZIP и извлечение сырых документов и ассетов                                       |
-| [package/documents.rs](src/package/documents.rs) | Разбор JSON, мета-схемы и правила отдельных документов                                     |
-| [package/assemble.rs](src/package/assemble.rs)   | Сборка пакета и проверки связей между документами                                          |
+| Файл                                                               | Ответственность                                                                            |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| [package.rs](src/package.rs)                                       | Публичные типы, входы чтения, SHA-256 и прежние пути переэкспорта                          |
+| [package/names.rs](src/package/names.rs)                           | Полные допустимые имена и классификация ZIP-записей; тот же whitelist использует упаковщик |
+| [package/limits.rs](src/package/limits.rs)                         | `PackageLimits`, ограниченное чтение и ошибки превышения размера                           |
+| [package/archive.rs](src/package/archive.rs)                       | Проверки ZIP и извлечение сырых документов и ассетов                                       |
+| [package/documents.rs](src/package/documents.rs)                   | Разбор JSON, мета-схемы и правила отдельных документов                                     |
+| [package/assemble.rs](src/package/assemble.rs)                     | Сборка пакета и проверки связей между документами                                          |
+| [package/inspection.rs](src/package/inspection.rs)                 | Отдельный source-profile API и сборка результата без install conversion                    |
+| [inspection/model.rs](src/package/inspection/model.rs)             | Типы/лимиты структурной инспекции                                                          |
+| [inspection/manifest.rs](src/package/inspection/manifest.rs)       | Новый manifest и расширение канонических правил identity без переписывания format          |
+| [inspection/strict_json.rs](src/package/inspection/strict_json.rs) | Recursive duplicate-aware JSON поверх Serde, только для нового API                         |
 
 Публичный фасад последовательно ограничивает размер архива, вычисляет хеш, извлекает записи
 и собирает пакет. Разделение модулей сохраняет порядок проверок и ошибок; лимиты чтения

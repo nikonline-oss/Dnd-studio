@@ -8,7 +8,9 @@ use zip::ZipArchive;
 use crate::error::{PluginError, PluginResult};
 
 use super::limits::{PackageLimits, read_limited, too_large};
-use super::names::{ASSETS_DIR, COMPENDIA_DIR, Entry, SHEET_DIR, TRIGGERS_DIR, classify};
+use super::names::{
+    ASSETS_DIR, COMPENDIA_DIR, Entry, SHEET_DIR, TRIGGERS_DIR, classify, classify_executable_source,
+};
 use super::{PackageAsset, hex_sha256};
 
 /// Raw contents of the whitelisted entries.
@@ -22,9 +24,47 @@ pub(super) struct Files {
     pub(super) compendia: BTreeMap<String, Vec<u8>>,
     pub(super) triggers: BTreeMap<String, Vec<u8>>,
     pub(super) assets: BTreeMap<String, PackageAsset>,
+    pub(super) sources: BTreeMap<String, Vec<u8>>,
 }
 
 pub(super) fn extract(bytes: &[u8], limits: PackageLimits) -> PluginResult<Files> {
+    extract_with_profile(bytes, limits, ExtractionProfile::Legacy)
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum ExtractionProfile {
+    Legacy,
+    ExecutableSource { max_source_bytes: u64 },
+}
+
+impl ExtractionProfile {
+    fn classify(self, name: &str) -> Option<Entry> {
+        match self {
+            Self::Legacy => classify(name),
+            Self::ExecutableSource { .. } => classify_executable_source(name),
+        }
+    }
+
+    fn allows_directory(self, name: &str) -> bool {
+        matches!(self, Self::Legacy)
+            && matches!(name, SHEET_DIR | COMPENDIA_DIR | TRIGGERS_DIR | ASSETS_DIR)
+    }
+
+    fn entry_limit(self, entry: &Entry, limits: PackageLimits) -> u64 {
+        match (self, entry) {
+            (_, Entry::Asset { .. }) => limits.max_asset_bytes,
+            (Self::ExecutableSource { max_source_bytes }, Entry::Source) => max_source_bytes,
+            _ => limits.max_json_bytes,
+        }
+    }
+}
+
+/// One traversal for both admission profiles. Classification never comes from package content.
+pub(super) fn extract_with_profile(
+    bytes: &[u8],
+    limits: PackageLimits,
+    profile: ExtractionProfile,
+) -> PluginResult<Files> {
     let mut zip = ZipArchive::new(Cursor::new(bytes)).map_err(zip_error)?;
     if zip.len() > limits.max_entries {
         return Err(too_large("the number of files", limits.max_entries as u64));
@@ -39,10 +79,7 @@ pub(super) fn extract(bytes: &[u8], limits: PackageLimits) -> PluginResult<Files
         let mut file = zip.by_index(i).map_err(zip_error)?;
         let name = file.name().map_err(zip_error)?.into_owned();
         if file.is_dir() {
-            if matches!(
-                name.as_str(),
-                SHEET_DIR | COMPENDIA_DIR | TRIGGERS_DIR | ASSETS_DIR
-            ) {
+            if profile.allows_directory(&name) {
                 continue;
             }
             return Err(PluginError::UnexpectedFile { name });
@@ -53,12 +90,10 @@ pub(super) fn extract(bytes: &[u8], limits: PackageLimits) -> PluginResult<Files
         if file.is_symlink() {
             return Err(unsafe_entry(name, "a symbolic link"));
         }
-        let entry =
-            classify(&name).ok_or_else(|| PluginError::UnexpectedFile { name: name.clone() })?;
-        let per_file = match entry {
-            Entry::Asset { .. } => limits.max_asset_bytes,
-            _ => limits.max_json_bytes,
-        };
+        let entry = profile
+            .classify(&name)
+            .ok_or_else(|| PluginError::UnexpectedFile { name: name.clone() })?;
+        let per_file = profile.entry_limit(&entry, limits);
         let remaining = limits.max_total_bytes.saturating_sub(total);
         let (limit, what) = if per_file <= remaining {
             (per_file, name.clone())
@@ -85,6 +120,9 @@ pub(super) fn extract(bytes: &[u8], limits: PackageLimits) -> PluginResult<Files
             }
             Entry::TriggerTemplate => {
                 files.triggers.insert(name, content);
+            }
+            Entry::Source => {
+                files.sources.insert(name, content);
             }
             Entry::Asset { sha256, format } => {
                 if hex_sha256(&content) != sha256 {

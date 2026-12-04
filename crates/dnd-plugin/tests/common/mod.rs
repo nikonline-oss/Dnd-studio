@@ -2,6 +2,8 @@
 
 #![allow(dead_code, clippy::unwrap_used, clippy::expect_used)] // test code
 
+pub mod inspection;
+
 use std::io::{Cursor, Write};
 
 use dnd_plugin::{PackageLimits, PluginError, PluginPackage, hex_sha256, read_package};
