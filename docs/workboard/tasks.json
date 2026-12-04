@@ -1564,7 +1564,7 @@
     {
       "id": "t-de953dca",
       "title": "[EV-1.1] Реализовать изолированный PluginHost",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nПо выбранной границе построить host executor, bounded queue/mpsc, command/result correlation, лимиты и структурированный PluginError. Загрузка только разрешённого собранного JS. Прерванное выполнение не пишет CampaignDb, не выдаёт частичные effects; restart не повторяет уже принятый intent.\n\nПриёмка:\nPublic host scenarios: бесконечный цикл, рекурсия, память, invalid bundle, panic/error, cancel, queue saturation, shutdown/restart. Родительский процесс и последующие корректные команды ведут себя по гарантированной политике. Проверка на поддерживаемых платформах.\n\nЗависимости: EV-0.2, EV-0.3. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.2=t-aceda9ca; EV-0.3=t-f2d38670; родитель=t-1dcfc70d.\n\nПлан среза EV-1.1 опубликован в уведомлениях: n-3a8e50012c7f (варианты host-infra-first / os-rights-first / rework-plan). До ответа — только чтение и подготовка.\n\nПодготовка к n-3a8e50012c7f: rquickjs=0.15.0 уже в Cargo.lock и резолвится offline; CARGO_BIN_EXE_<name> используется в тестах plugin-tool и стенда, значит helper-бинарник тестируется без доп. обвязки. Если выбран вариант A/B, потребуется строка о production-зависимости rquickjs в CLAUDE.md §3 и правка комментария в Cargo.toml («Dev-only runtime spike»); новых пакетов в lock-файл не добавляется.",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nПо выбранной границе построить host executor, bounded queue/mpsc, command/result correlation, лимиты и структурированный PluginError. Загрузка только разрешённого собранного JS. Прерванное выполнение не пишет CampaignDb, не выдаёт частичные effects; restart не повторяет уже принятый intent.\n\nПриёмка:\nPublic host scenarios: бесконечный цикл, рекурсия, память, invalid bundle, panic/error, cancel, queue saturation, shutdown/restart. Родительский процесс и последующие корректные команды ведут себя по гарантированной политике. Проверка на поддерживаемых платформах.\n\nЗависимости: EV-0.2, EV-0.3. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.2=t-aceda9ca; EV-0.3=t-f2d38670; родитель=t-1dcfc70d.\n\nПлан среза EV-1.1 опубликован в уведомлениях: n-3a8e50012c7f (варианты host-infra-first / os-rights-first / rework-plan). До ответа — только чтение и подготовка.\n\nПодготовка к n-3a8e50012c7f: rquickjs=0.15.0 уже в Cargo.lock и резолвится offline; CARGO_BIN_EXE_<name> используется в тестах plugin-tool и стенда, значит helper-бинарник тестируется без доп. обвязки. Если выбран вариант A/B, потребуется строка о production-зависимости rquickjs в CLAUDE.md §3 и правка комментария в Cargo.toml («Dev-only runtime spike»); новых пакетов в lock-файл не добавляется.\n\nReview ffb484c: BLOCKER (синхронная запись в stdin блокировала вызывающего) + 4 should-fix. Исправлено в f6bf1c7: запись кадра отдельным потоком под deadline, раздельные overflow-флаги (stderr только усекает, stdout overrun = frame_too_large), host_error helper → HostError в restart-бюджет, cooldown на кампанию, обязательный зазор deadline≥wall+100мс. Регрессионный тест подтверждён мутацией (30 с блокировки на старом коде).",
       "column": "verify",
       "priority": "normal",
       "kind": "task",
@@ -1581,17 +1581,17 @@
         {
           "label": "Результат и public сценарии",
           "state": "pass",
-          "note": "Крейт dnd-plugin-host + helper: 20 сценариев (loop, recursion, memory, output, Date/Math.random, fresh realm, чужой кадр, helper без отчёта, missing helper, cancel, deadline, потомок с pipe, backpressure, cooldown, invalid policy, input cap, fencing)."
+          "note": "24 сценария: прежние 20 + большой запрос к helper, который не читает stdin; stderr flood; классификатор host_error; cooldown с изоляцией кампаний. Проверка мутацией: возврат синхронной записи даёт 30-секундную блокировку и падение теста."
         },
         {
           "label": "Проверки среза",
           "state": "pass",
-          "note": "fmt/clippy -D warnings/boundaries/docs OK; local-ci.sh OK 841 Rust, 143 файла/1270, bindings/release; desktop build OK."
+          "note": "local-ci.sh OK: 845 Rust (820 базовых + 24 host + 1), 143 файла/1270 frontend, fmt/clippy/boundaries/bindings/release; desktop build OK."
         },
         {
           "label": "Коммит и ручная приёмка",
           "state": "pending",
-          "note": "ffb484c4e5c21d9ef9201ad53a1d2f4fb6320e51 (23 файла). Native/ручная приёмка владельца — отдельно."
+          "note": "ffb484c (срез) + f6bf1c7 (исправления рецензии). Native/ручная приёмка владельца отдельно."
         },
         {
           "label": "Технические ограничения текущего baseline",
@@ -1605,7 +1605,7 @@
         }
       ],
       "createdAt": "2026-12-01T13:10:39.952Z",
-      "updatedAt": "2026-12-04T11:12:15.513Z"
+      "updatedAt": "2026-12-04T11:30:46.743Z"
     },
     {
       "id": "t-f2d38670",
