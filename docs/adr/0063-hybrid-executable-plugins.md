@@ -76,3 +76,12 @@ CLI-команду. Source остаётся данными; legacy signing/insta
 `id`/`version`/`kind`. Это diagnostic verification, а не происхождение записи,
 членство в каталоге, evidence или execution grant; старый `verify_package`
 и install-политика не меняются.
+
+## Упаковка прежнего inspect-only профиля
+
+EV-1.5f (`t-66bdc268`, `n-943804254309`) добавляет reproducible pack-source для
+[того же узкого content source3](../plugin-executable-source.md). Bounded directory
+reads и capped ZIP writer завершаются прежним inspector над финальными bytes;
+source не нормализуется, не исполняется и не превращается в install DTO. Legacy
+pack1/2 bytes и loader admission сохранены. Это authoring artifact path, не принятие
+hybrid3 целиком, не SDK/grant/OS gate и не разрешение активации.

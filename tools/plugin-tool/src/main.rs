@@ -8,8 +8,11 @@ use anyhow::{Result, bail};
 mod catalog;
 mod inspect_source;
 mod pack;
+mod pack_arguments;
+mod pack_source;
 mod published_at;
 mod signing;
+mod source_summary;
 mod validate;
 
 fn main() -> ExitCode {
@@ -30,6 +33,7 @@ fn run(args: Vec<String>) -> Result<()> {
     match command {
         "validate" => validate::run(&args[1..]),
         "inspect-source" => inspect_source::run(&args[1..]),
+        "pack-source" => pack_source::run(&args[1..]),
         "pack" => pack::pack(&args[1..]),
         "keygen" => signing::keygen(&args[1..]),
         "sign" => signing::sign(&args[1..]),
@@ -53,6 +57,7 @@ fn print_help() {
          \x20 plugin-tool sign --key <pkcs8> --package <file>  signature for one package\n\
          \x20 plugin-tool index --key <pkcs8> --base-url <url> --out <index.json> <packages...>\n\
          \x20 plugin-tool inspect-source <file.dndplugin>     inspect source profile 3\n\
+         \x20 plugin-tool pack-source <dir> [-o <file>]      build inspect-only source3\n\
          \x20 plugin-tool help                              this text\n",
         env!("CARGO_PKG_VERSION")
     );

@@ -330,3 +330,15 @@ fencing, структурированные ошибки. Исполняется
 Namespace — по content hash пакета, поэтому новый контент не наследует данные старого,
 а uninstall не удаляет записанное. Рантайм `ctx.store`/`ctx.cache`, схема БД и миграции —
 EV-1.2/1.3. Таблица authoritative/derived — в ADR; CAS-ассеты объявлены не evictable.
+
+## Упаковка source-профиля: EV-1.5f
+
+`t-66bdc268`, `n-943804254309`: отдельные library directory packer и CLI pack-source
+воспроизводимо создают уже инспектируемый content source3. Shared ZIP encoder
+сохраняет legacy bytes; новый capped Write+Seek ограничивает полный архив, fixed
+cooperative tree читается bounded handles, результат проверяет прежний inspector.
+Shared CLI argument grammar/summary не меняют old inspect/pack contracts; новый
+output create_new создаётся после validation, без установки/подписи/исполнения.
+Filesystem TOCTOU/RSS/OS, полный hybrid3, registry/evidence/grants/activation и EV2.6
+не объявляются выполненными. EV1.5 остаётся doing; детали в
+[контракте source3](plugin-executable-source.md#воспроизводимая-упаковка-ev-15f).

@@ -25,7 +25,8 @@
 в install DTO. Формат не переписывается 3→2, исполняемые поля не отбрасываются для
 передачи пакета старому установщику. Запрет `to_dto` проверяет public compile-fail
 doctest. File API и `plugin-tool inspect-source` добавлены отдельным EV-1.5d ниже;
-pack/installer dispatch или backend hook для source3 не добавлены.
+Прежний pack и installer/backend dispatch по-прежнему source3 не принимают; отдельная
+упаковка EV-1.5f описана ниже.
 
 Модуль возвращает данные, а не authority token: изменённый вручную результат или
 его копия не становятся publisher evidence, execution grant или разрешением SDK.
@@ -166,7 +167,7 @@ server/client порядке. Source не выводится и не испол�
 `trust_verified:false` описывают результат команды, не policy или authority.
 `summary_format`, package format и API marker — разные версии.
 
-Directory/stdin/URL fetch/packing/dialect dispatch не подключены. Ошибки дают
+В inspect-source directory/stdin/URL fetch/packing/dialect dispatch не подключены. Ошибки дают
 ненулевой exit code и пустой stdout. Детали полей и команды —
 [README plugin-tool](../tools/plugin-tool/README.md),
 [file API tests](../crates/dnd-plugin/tests/inspection_file.rs),
@@ -197,8 +198,62 @@ Directory/stdin/URL fetch/packing/dialect dispatch не подключены. О
 диагностическую проверку; установимость и обновления по-прежнему решают
 `Catalog::installable`/`newest`. License, `app_compat` и зависимости не сравниваются
 с индексом: возвращается фактический manifest. `CatalogClient` продолжает вызывать
-legacy-путь и source3 не принимает; CLI, installer и формат не расширялись.
+legacy-путь и source3 не принимает; эта проверка не расширяет CLI подписи, installer
+или грамматику source-профиля.
 
 Публичные сценарии: [source verification tests](../crates/dnd-plugin/tests/source_verification.rs)
 (точные source/hash/BOM/CRLF, порядок ошибок, подмена и чужая подпись, identity после
 повторной подписи, kind, отзыв, лимиты и сквозная цепочка индекса).
+
+## Воспроизводимая упаковка: EV-1.5f
+
+`t-66bdc268`, `n-943804254309` добавляют отдельный
+`inspection::pack_executable_directory(dir, InspectionLimits)` →
+`(ExecutableInspection, Vec<u8>)` и команду:
+
+```bash
+cargo run -p dnd-plugin-tool -- pack-source artifact-dir [-o source.dndplugin]
+```
+
+Это тот же content/API1/deny-all профиль, не полный hybrid3. Structural apiVersion1
+не приравнивается runtime SDK_VERSION0. Единственная semantic validation — прежний
+inspector над окончательными bytes; возвращённый archive hash описывает именно их.
+Manifest и modules сохраняют точные bytes, включая допустимые whitespace/CRLF/BOM
+модулей. JS остаётся текстом даже при loop/invalid syntax; `.ts` не компилируется.
+
+Вход — кооперативный artifact tree: root содержит только `manifest.json` и directory
+`modules`, внутри — только `server.js` и необязательный `client.js`. Физический
+контейнер `modules/` не добавляется записью в ZIP. README, hidden files, вложенные
+directories, source maps, формы и другие payloads отклоняются. Обязательность
+server/client и client declaration проверяет inspector. Observable root/modules/file
+symlink и special file отклоняются до open. Завершающие `/` и `/.` не обходят root
+check; ancestor symlink выбранного пути допускается. Canonicalization для default
+output выполняется после library root check.
+
+После проверки типа каждый opened regular file читается одним handle: metadata
+advisory + actual bounded read, без preallocation по длине. Manifest использует
+max_json_bytes, module — max_source_bytes; cap чтения не больше remaining aggregate.
+max_entries считает ZIP files (2/3). Sorted names, fixed timestamp и Deflated
+обеспечивают воспроизводимость. Общий encoder reused с legacy pack; старый whitelist,
+ленивое чтение и bytes1/2 сохранены. Новый Write+Seek buffer ограничивает полный ZIP
+до роста логических bytes, включая gaps, backpatch и finish/central directory.
+Перезапись заголовка не расходует cap дважды; превышение сохраняет too_large.
+
+Library не пишет output. CLI после validation создаёт новый файл через create_new,
+отказывая existing file/symlink. Default — рядом с canonical source directory, вне
+strict tree, включая вызов с `.`. Ошибка write/flush даёт ненулевой exit и best-effort
+cleanup newly-created artifact в кооперативной destination. Это не atomic replacement
+или crash-durability. Hostile path replacement/TOCTOU/root confinement, блокирующий
+filesystem I/O и общий allocator/RSS этим срезом не решены.
+
+Успешный stdout — прежняя structural JSON summary format1 плюс `output_path`.
+Raw source не выводится; trust_verified/executed/install_supported остаются false.
+Inspect-source сохраняет прежние 11 полей и точные stdout bytes. Старые
+validate/pack/sign/index не начинают принимать source3. Signing CLI, registry/evidence,
+installer, grants и executable activation остаются отдельными задачами.
+
+Проверки: [library](../crates/dnd-plugin/tests/source_packing.rs),
+[CLI](../tools/plugin-tool/tests/pack_source.rs), trait Write/Seek boundaries в
+[bounded writer](../crates/dnd-plugin/src/pack/bounded.rs). Frozen legacy archives,
+старые help/inspect summaries сверяются с baseline; отдельные мутации writer cap и
+source normalization обязаны обнаруживаться тестами.

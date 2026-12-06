@@ -22,6 +22,9 @@
   Результат не имеет `to_dto`; проверка не выдаёт доверие к издателю или execution grant.
 - `inspection::inspect_executable_package_file(path, InspectionLimits)` → тот же inspection:
   общий bounded file reader с `read_package_file`, без возврата archive bytes или записи файлов.
+- `inspection::pack_executable_directory(dir, InspectionLimits)` → `(ExecutableInspection, Vec<u8>)`:
+  bounded cooperative artifact tree, deterministic capped ZIP и прежний inspector над финальными
+  bytes. Не пишет output на диск; exact source bytes сохранены, authority/install не добавлены.
 - `signature::verify_plugin(...)` / `signature::verify_index(...)` — явная проверка подписей
   с переданным публичным ключом. `catalog::read_index(...)` проверяет подпись до разбора индекса;
   `CatalogEntry::verify_package(...)` — хеш, подпись, содержимое и соответствие записи каталога.
@@ -48,6 +51,10 @@
 | [package/documents.rs](src/package/documents.rs)                   | Разбор JSON, мета-схемы и правила отдельных документов                                     |
 | [package/assemble.rs](src/package/assemble.rs)                     | Сборка пакета и проверки связей между документами                                          |
 | [package/inspection.rs](src/package/inspection.rs)                 | Отдельный source-profile API и сборка результата без install conversion                    |
+| [inspection/packing.rs](src/package/inspection/packing.rs)         | Source3 packing orchestration и финальный canonical inspector                              |
+| [inspection/directory.rs](src/package/inspection/directory.rs)     | Fixed cooperative tree, type/link checks и bounded opened reads                            |
+| [pack/archive.rs](src/pack/archive.rs)                             | Общий deterministic ZIP encoder, прежние legacy read/error semantics                       |
+| [pack/bounded.rs](src/pack/bounded.rs)                             | Capped Write+Seek buffer для нового source packer                                          |
 | [inspection/model.rs](src/package/inspection/model.rs)             | Типы/лимиты структурной инспекции                                                          |
 | [inspection/manifest.rs](src/package/inspection/manifest.rs)       | Новый manifest и расширение канонических правил identity без переписывания format          |
 | [inspection/strict_json.rs](src/package/inspection/strict_json.rs) | Recursive duplicate-aware JSON поверх Serde, только для нового API                         |

@@ -4,14 +4,15 @@
 //! sorted order with a fixed timestamp, so the same sources always give the same bytes and the
 //! same SHA-256.
 
-use std::io::Write;
 use std::path::Path;
 
-use zip::write::SimpleFileOptions;
-use zip::{CompressionMethod, DateTime, ZipWriter};
-
-use crate::error::{PluginError, PluginResult};
+use crate::error::PluginResult;
 use crate::package::{MANIFEST_FILE, SYSTEM_FILE, THEME_FILE, is_package_name};
+
+mod archive;
+mod bounded;
+pub(crate) use archive::write_zip;
+pub(crate) use bounded::BoundedCursor;
 
 /// Packs the whitelisted files of `dir` into `.dndplugin` bytes. The result still has to pass
 /// [`crate::read_package`]; this only builds the ZIP.
@@ -42,17 +43,10 @@ pub fn pack_directory(dir: &Path) -> PluginResult<Vec<u8>> {
     }
     names.sort();
 
-    let mut zip = ZipWriter::new(std::io::Cursor::new(Vec::new()));
-    let options = SimpleFileOptions::default()
-        .compression_method(CompressionMethod::Deflated)
-        .last_modified_time(DateTime::default());
-    let archive_error = |e: zip::result::ZipError| PluginError::InvalidArchive {
-        reason: e.to_string(),
-    };
-    for name in &names {
-        zip.start_file(name.as_str(), options)
-            .map_err(archive_error)?;
-        zip.write_all(&std::fs::read(dir.join(name))?)?;
-    }
-    Ok(zip.finish().map_err(archive_error)?.into_inner())
+    Ok(
+        write_zip(std::io::Cursor::new(Vec::new()), &names, None, |name| {
+            Ok(std::fs::read(dir.join(name))?)
+        })?
+        .into_inner(),
+    )
 }

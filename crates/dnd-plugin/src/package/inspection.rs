@@ -19,9 +19,13 @@ use super::limits::read_file_bytes;
 use super::names::MANIFEST_FILE;
 use super::{check_package_size, hex_sha256};
 
+mod directory;
 mod manifest;
 mod model;
+mod packing;
 mod strict_json;
+
+pub use packing::pack_executable_directory;
 
 pub use super::names::{CLIENT_MODULE, SERVER_MODULE};
 pub(crate) use manifest::schema as manifest_schema;
