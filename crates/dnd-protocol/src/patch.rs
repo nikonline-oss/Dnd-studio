@@ -461,7 +461,7 @@ fn kind_name(kind: PatchKind) -> &'static str {
 }
 
 /// Rejects `a` together with `a.b`: the same value would then have two canonical spellings.
-fn reject_overlapping(paths: &BTreeMap<String, serde_json::Value>) -> Result<(), ()> {
+pub(crate) fn reject_overlapping(paths: &BTreeMap<String, serde_json::Value>) -> Result<(), ()> {
     let mut ordered: Vec<&String> = paths.keys().collect();
     ordered.sort_unstable();
     for (index, path) in ordered.iter().enumerate() {
@@ -475,7 +475,7 @@ fn reject_overlapping(paths: &BTreeMap<String, serde_json::Value>) -> Result<(),
     Ok(())
 }
 
-fn validate_path(path: &str) -> Result<(), PatchError> {
+pub(crate) fn validate_path(path: &str) -> Result<(), PatchError> {
     if path.is_empty() || path.len() > MAX_PATH_BYTES {
         return Err(PatchError::InvalidPath(path.to_owned()));
     }

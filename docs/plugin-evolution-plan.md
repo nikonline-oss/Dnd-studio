@@ -353,3 +353,27 @@ Filesystem TOCTOU/RSS/OS, полный hybrid3, registry/evidence/grants/activat
 Детали и границы ключа/вывода — [source3](plugin-executable-source.md#detached-authoring-подпись-ev-15g).
 EV1.5 остаётся doing: registry/evidence/grants, полный hybrid3, Safe Mode и activation
 этим authoring helper не реализованы.
+
+## Версии и upcasters: EV-2.6
+
+`t-4c0293d1`, `n-b2d2bdbca2ea` (вариант A с правками рецензента-агента) добавляют
+[ADR-0069](adr/0069-versioning-and-upcasters.md) и чистый модуль
+[`dnd_protocol::versioning`](../crates/dnd-protocol/src/versioning.rs). Таксономия
+шести видов версий фиксирует владельца каждой константы вместо второго инвентаря
+чисел: `pluginVersion` — манифест, `apiVersion` — контракт SDK, object
+`schemaVersion` — touched-патч, `PROTOCOL_VERSION` — провод, уровень миграций и
+saved runtime — `dnd-db` (ADR-0051). Реестр `n → n + 1`, keyed by object kind,
+применяет только контигуальные шаги; Add требует канонический default, Remove
+разрешён лишь для отсутствующего/пустого поля без guard'а ссылки, механики,
+видимости или bind формы; правило может быть привязано к content hash пакета.
+Конверсия возвращает весь payload или отказ, без частичного результата.
+
+Границы: схема БД, миграции, `PROTOCOL_VERSION`, wire-типы, bindings, installer,
+hybrid3 и `RUNTIME_VERSION` не менялись; реестр пуст по умолчанию. Срез снимает
+один гейт EV-2.2 («какая версия текущая» + безопасное преобразование); EV-1.3/1.4
+дополнительно ждут EV-1.2/EV-1.1, replay/snapshots/void остаются EV-2.3/2.4.
+
+Разделение ответственности с EV-1.5: EV-1.5 ведёт формат пакета, negotiation и
+полный hybrid3; EV-2.6 ведёт таксономию версий и движок upcast. Проверки —
+[корпус из 17 сценариев](../crates/dnd-protocol/tests/versioning.rs), включая
+property-тест детерминизма и две обнаруженные мутации.

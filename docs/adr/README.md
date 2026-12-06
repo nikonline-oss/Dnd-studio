@@ -100,3 +100,4 @@
 - [0066 — Campaign DB, производный кэш и staged plugin store (предложено)](0066-store-and-cache.md)
 - [0067 — Prelude SDK v0: однокадровый контракт и staged-эффекты (предложено)](0067-prelude-sdk.md)
 - [0068 — Общий бюджет эффектов SDK и ограниченное кодирование (предложено)](0068-sdk-effect-budgets.md)
+- [0069 — Шесть видов версий и безопасные upcasters (предложено)](0069-versioning-and-upcasters.md)

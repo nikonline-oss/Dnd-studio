@@ -30,6 +30,7 @@ mod snapshot;
 pub mod theme;
 pub mod trigger;
 pub mod validate;
+pub mod versioning;
 pub mod zone;
 
 #[cfg(feature = "arbitrary")]
@@ -92,6 +93,10 @@ pub use trigger::{
 pub use uuid::Uuid;
 pub use validate::{
     MAX_SAFE_INTEGER, SheetFieldError, is_js_safe, is_uuid_v7, sheet_field, validate_sheet_json,
+};
+pub use versioning::{
+    PlanStep, PlanWarning, RemoveGuard, SchemaVersion, UpcastError, UpcastOutcome, UpcastPlan,
+    UpcastRegistry, UpcastRequest, UpcastRule, VersionKind, upcast,
 };
 pub use zone::{
     MAX_ZONE_PARTS, MAX_ZONE_POINTS, MAX_ZONES_PER_MAP, ZoneDto, ZoneLabel, ZoneOcclusion,
