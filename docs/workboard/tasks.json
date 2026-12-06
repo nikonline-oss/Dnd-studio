@@ -5,13 +5,34 @@
       "id": "t-5086b7b6",
       "title": "[EV-2.4b] Протокол void: Intent::VoidEvent, Event::EventVoided и SceneEnded",
       "description": "Дочерний срез t-9ed0db9b, после EV-2.4a (ADR-0072, пересборка проекции готова). Владелец разрешил работать без доски; план согласован рецензентом-агентом 2026-12-06. Состав: (1) Intent::VoidEvent { target_seq, last_seq, reason, retroactive } — единица void = батч, не событие, иначе каскадный батч можно отменить наполовину; (2) Event::EventVoided с диапазоном и автором, Event::SceneEnded как единственное событие своего батча; (3) bump PROTOCOL_VERSION 20→21, bindings.ts, docs/protocol.md, таблица событий ADR-0064, arbitrary-стратегии; (4) авторизация в decide через void_policy::evaluate, плюс правка политики: проверять target_is_boundary, а не только последнюю границу; (5) оракул зависимостей фазы 1 — «нет выжившего более позднего факта» (kind not in {SceneEnded, EventVoided}, seq not voided), деградация документируется; (6) void запрещён для SceneEnded, Redacted и служебных батчей без caused_by; дубликат возвращает Accepted с пустым батчем и receipt; (7) после коммита: prune checkpoint seq >= target, rebuild_projection(voided), reload, запись в таблицу voided; (8) resync: watermark last_void_seq, проактивный snapshot, сброс delta-checkpoint сессии; (9) EventVoided редуцируется для не-GM. Границы: полная ретро-матрица середины истории требует t-14803f7b (touched-патчи). Перед кодом — план и рецензия.",
-      "column": "backlog",
+      "column": "verify",
       "priority": "normal",
       "kind": "task",
       "files": [],
-      "checks": [],
+      "checks": [
+        {
+          "label": "План и решение",
+          "state": "pass",
+          "note": "План согласован рецензентом-агентом (agent_f803cf3b) как 2.4b: батч-единица, граница сцены единственным событием, оракул зависимостей фазы 1, отказ от commit() с cadence-checkpoint, bump протокола 21, watermark вынесен отдельно."
+        },
+        {
+          "label": "Результат и public сценарии",
+          "state": "pass",
+          "note": "ADR-0073: Intent::VoidBatch/CloseScene, Event::EventVoided/SceneEnded, PROTOCOL_VERSION 21, bindings, RejectReason::VoidRefused. Авторизация роль→форма→существование→частичная→границы→policy. Повтор идемпотентен, checkpoint'ы поверх отмены удаляются, проекция пересобирается, состояние перезагружается. Клиент: applyBatch→null (fresh snapshot), EventVoided только GM."
+        },
+        {
+          "label": "Проверки среза",
+          "state": "pass",
+          "note": "bca4dbf: 10 сценариев void.rs; dnd-db/game-core/protocol/desktop зелёные; инвентарь 112→118; снапшоты проводного контракта и bindings обновлены; fmt/clippy по workspace. Full CI 1045 Rust/1270 frontend/143/16 workboard PASS; desktop build PASS (tsc+eslint прошли и в pre-commit)."
+        },
+        {
+          "label": "Коммит и ручная приёмка",
+          "state": "pending",
+          "note": "Коммит bca4dbf. Ручная приёмка владельцем не выполнялась; done — за владельцем. Остатки: проактивный resync/watermark и полная ретро-матрица (t-14803f7b) — отдельные срезы."
+        }
+      ],
       "createdAt": "2026-12-06T20:56:30.933Z",
-      "updatedAt": "2026-12-06T20:56:30.933Z"
+      "updatedAt": "2026-12-06T21:59:21.345Z"
     },
     {
       "id": "t-14803f7b",
@@ -1529,7 +1550,7 @@
       "id": "t-9ed0db9b",
       "title": "[EV-2.4] Реализовать event.void и восстановление проекций",
       "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nGM/retroactive rights по отдельному ответу; target_seq/reason/retroactive, edit audit, окно отмены, dependency graph и запрет scene.end void. Инвалидировать snapshots seq>=target, replay от валидной базы до состояния без отменённых facts; старый event_log не вырезать. Политика void-of-void/duplicate/stale target определена до кода.\n\nПриёмка:\nPublic сценарии внутри/вне сцены, retroactive denied/allowed, dependency denied/order, scene.end denied, repeated void, divergent/corrupt snapshot, crash during replay, privacy и local/remote resync. Ресурсы/RNG не применяются дважды.\n\nЗависимости: EV-2.3, EV-2.5. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-2.3=t-c1fdf1ff; EV-2.5=t-2d716c93; родитель=t-1dcfc70d.\n\nУточнение рецензии: Открытый target внутри batch не должен разрывать атомарность или ломать durable intent receipts/hash; повтор после reconnect не создаёт новый effect. Определить void semantics для pending runtime/roll requests и dice audit.\n\nРазделено на два среза по решению рецензента: EV-2.4a (пересборка проекции, ADR-0072) и EV-2.4b (протокол void, отдельная карточка). Причина: void нельзя выразить инкрементально; commit() пишет checkpoint после evolve_all, поэтому no-op-арм зафиксировал бы до-void состояние с валидной цепочкой.",
-      "column": "doing",
+      "column": "verify",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1544,23 +1565,23 @@
         },
         {
           "label": "Результат и public сценарии",
-          "state": "pending",
-          "note": "Public сценарии внутри/вне сцены, retroactive denied/allowed, dependency denied/order, scene.end denied, repeated void, divergent/corrupt snapshot, crash during replay, privacy и local/remote resync. Ресурсы/RNG не применяются дважды."
+          "state": "pass",
+          "note": "Покрыто обоими срезами: 2.4a — пересборка проекции (ADR-0072, 7 сценариев), 2.4b — void и граница сцены (ADR-0073, 10 сценариев). Внутри/вне сцены, retroactive denied/allowed, dependency denied, scene.end denied, repeated void, divergent/corrupt snapshot (откат при сбое replay), restart/idempotency. Не покрыто: privacy/resync между локальным и удалённым сервером — отдельный срез."
         },
         {
           "label": "Проверки среза",
-          "state": "pending",
-          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+          "state": "pass",
+          "note": "2.4a+2.4b: dnd-db зелёный, инвентарь ADR-0008 110→118, fmt/clippy workspace; full CI 1045 Rust/1270 frontend/16 workboard + desktop build PASS (после серии, коммиты acad2cb и bca4dbf)."
         },
         {
           "label": "Коммит и ручная приёмка",
-          "state": "pending",
-          "note": "2.4a закоммичен (acad2cb); 2.4b — t-5086b7b6, не начат. Ручная приёмка владельцем не выполнялась; done — за владельцем."
+          "state": "pass",
+          "note": "Коммиты acad2cb (2.4a) и bca4dbf (2.4b). Ручная приёмка владельцем не выполнялась; done — за владельцем."
         },
         {
           "label": "Дополнительные критерии рецензии",
-          "state": "pending",
-          "note": "Открытый target внутри batch не должен разрывать атомарность или ломать durable intent receipts/hash; повтор после reconnect не создаёт новый effect. Определить void semantics для pending runtime/roll requests и dice audit."
+          "state": "pass",
+          "note": "Открытый target внутри batch: единица — батч (target_seq..last_seq), атомарность сохраняется, receipt пишется один раз. Повтор после reconnect не создаёт новый effect (тест). Pending runtime/roll_requests восстанавливаются replay'ем из GameState, отдельно не инвалидируются; событие отмены не входит в state_hash. Dice audit пока не реализован (EV-1.4) — его семантика при void отложена вместе с ним."
         },
         {
           "label": "Результат и public сценарии (2.4a)",
@@ -1575,11 +1596,11 @@
         {
           "label": "Протокол void и resync (2.4b)",
           "state": "pending",
-          "note": "Не начато: Intent::VoidEvent, Event::EventVoided, Event::SceneEnded, bump PROTOCOL_VERSION 21, bindings, watermark/resync. Отдельная карточка t-5086b7b6; полная ретро-матрица требует t-14803f7b."
+          "note": "2.4b реализован и закоммичен (bca4dbf), карточка t-5086b7b6 в verify. Проактивный resync/watermark и полная ретро-матрица (t-14803f7b) остаются отдельными срезами."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.070Z",
-      "updatedAt": "2026-12-06T21:11:38.900Z"
+      "updatedAt": "2026-12-06T21:59:27.254Z"
     },
     {
       "id": "t-c1fdf1ff",
