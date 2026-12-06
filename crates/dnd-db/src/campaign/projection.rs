@@ -67,7 +67,11 @@ impl CampaignDb {
     }
 }
 
-async fn project_event(conn: &mut SqliteConnection, event: &Event, at_ms: i64) -> DbResult<()> {
+pub(super) async fn project_event(
+    conn: &mut SqliteConnection,
+    event: &Event,
+    at_ms: i64,
+) -> DbResult<()> {
     match event {
         Event::GameTimeAdvanced { clock } => {
             set_meta(conn, "game_clock", &serde_json::to_string(clock)?).await

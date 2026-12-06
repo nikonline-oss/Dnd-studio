@@ -23,6 +23,7 @@ pub use backup::{MAX_BACKUPS, backup_dir, create_backup, list_backups, restore_l
 pub use campaign::checkpoints::{
     CheckpointVerdict, DEFAULT_CHECKPOINT_RETENTION, verify_checkpoint,
 };
+pub use campaign::rebuild::{REBUILT_TABLES, RebuildReport};
 pub use campaign::{
     BatchRecord, CampaignDb, LocalUser, OpenReport, PendingOp, RecentIntent, StoredEvent,
 };

@@ -234,6 +234,32 @@ impl CampaignEngine {
         Ok(Some(checkpoint))
     }
 
+    /// Rebuilds the event-derived tables from the journal and reloads the in-memory state.
+    ///
+    /// `voided` names sequences whose facts must not be projected (an empty set reproduces the
+    /// incremental projection). The journal, receipts and checkpoints are not touched, so the
+    /// sequence counter and the idempotency window stay valid; only the derived tables and the
+    /// state that mirrors them are recomputed. EV-2.4b calls this after committing a void.
+    pub async fn rebuild_projection(
+        &mut self,
+        voided: &std::collections::BTreeSet<Seq>,
+    ) -> Result<crate::campaign::rebuild::RebuildReport, EngineError> {
+        let report = self.db.rebuild_projection(voided).await?;
+        self.reload_state_from_db().await?;
+        Ok(report)
+    }
+
+    /// Reloads the in-memory state and chat from the database, keeping the sequence counter.
+    ///
+    /// Used after a rebuild, when the tables changed underneath the engine. Rules are reloaded as
+    /// stored: a Safe Mode engine keeps its reduced rules only until it is reopened.
+    pub async fn reload_state_from_db(&mut self) -> Result<(), EngineError> {
+        let (state, _last) = self.db.load_state().await?;
+        self.state = state;
+        self.chat = self.db.chat_history(None, CHAT_SNAPSHOT_LEN).await?.into();
+        Ok(())
+    }
+
     /// Sequence number of the last committed event (0 = none yet).
     #[must_use]
     pub fn last_seq(&self) -> Seq {

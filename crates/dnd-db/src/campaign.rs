@@ -12,6 +12,7 @@ mod load;
 mod metadata;
 mod pending;
 mod projection;
+pub mod rebuild;
 mod store;
 
 /// The user that owns the campaign on this machine (the GM in local play).
