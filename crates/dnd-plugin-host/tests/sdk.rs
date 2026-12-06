@@ -24,6 +24,9 @@ mod regressions;
 #[path = "sdk/limits.rs"]
 mod limits;
 
+#[path = "sdk/cache.rs"]
+mod cache;
+
 fn helper() -> HelperLocation {
     HelperLocation::Explicit(env!("CARGO_BIN_EXE_dnd-plugin-helper").into())
 }

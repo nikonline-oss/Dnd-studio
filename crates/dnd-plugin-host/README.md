@@ -42,7 +42,8 @@ crates/dnd-plugin-host/
   src/admission.rs   слоты на кампанию и глобально, restart-бюджет и cooldown
   src/host.rs        spawn, env_clear, отдельная process group, deadline, cancel, bounded readers
   src/worker.rs      helper-сторона: свежий Runtime/Context на вызов
-  src/store.rs       staged ctx.store overlay (read-your-writes, tombstone, квоты) и ctx.cache hints
+  src/store.rs       staged ctx.store overlay (read-your-writes, tombstone, квоты), cache reexport
+  src/store/cache.rs derived hints: TTL по времени, LRU по очереди обращений
   src/sdk.rs         стабильный фасад Prelude SDK v0
   src/sdk/effects.rs типы эффектов и tagged wire codec (set/null отдельно от delete)
   src/sdk/state.rs   Rust-состояние вызова и закрытый bridge dispatch
@@ -70,10 +71,14 @@ crates/dnd-plugin-host/
   не коммитится и не активирует плагин в кампании; `ctx.dice`/`ctx.rng` отказывают
   `rng_unavailable`.
 - **Windows/macOS** — fail-closed `unsupported_platform`, без fallback в поток.
-- **Общего ограничения RSS и корректного LRU в SDK** — logical effect budgets и bounded
+- **Общего ограничения RSS** — logical effect budgets и bounded
   JSON bytes не измеряют allocator overhead, VM-side flattening и все копии snapshot.
-  Standalone Overlay вне SDK нового Counter не получает. LRU при фиксированном времени
-  остаётся в `t-c01fce52`.
+  Standalone Overlay вне SDK нового Counter не получает.
+
+LRU кэша (`t-c01fce52`, ADR-0066) отделён от TTL: map содержит значения и expires_at,
+очередь — уникальные ключи LRU→MRU. Get-hit/set обновляют MRU, miss не меняет порядок;
+get не продлевает TTL. Одинаковый SDK now не создаёт ties. Touch O(capacity), память
+очереди O(capacity); API и policy budgets прежние, cache_writes остаются в call order.
 
 Отчёт helper и запрос имеют версию 3; helper проверяет request version до state/Runtime.
 Wire изменения store различают

@@ -23,7 +23,7 @@ Runtime — [`profile.rs`](../crates/dnd-plugin-host/src/profile.rs) (устан
 | `ctx.view`            | `JSON`-снимок, который передал вызывающий, глубоко заморожен. Хост его **не** фильтрует: состав ограничивает вызывающий по ADR-0049 |
 | `ctx.plugin`          | `contentSha256`, `generation`, `sdkVersion` — выставляет хост, guest их не задаёт                                                   |
 | `ctx.store`           | committed-строки namespace'а своего контент-хэша + staged-запись в памяти вызова                                                    |
-| `ctx.cache`           | производные подсказки с TTL в памяти вызова; исправление LRU учтено в `t-c01fce52`                                                  |
+| `ctx.cache`           | производные подсказки в памяти вызова; TTL по переданному времени, LRU по порядку обращений                                         |
 | `ctx.journal`         | staged-записи с namespace хоста, локальной меткой и payload                                                                         |
 | `ctx.dice`, `ctx.rng` | всегда `rng_unavailable`                                                                                                            |
 
@@ -47,6 +47,12 @@ Runtime — [`profile.rs`](../crates/dnd-plugin-host/src/profile.rs) (устан
 канонический JSON до 64 KiB, глубина до 8; на namespace до 1024 ключей и 1 MiB. Метка журнала —
 `[a-z0-9][a-z0-9._-]*`, до 64 байт; payload до 16 KiB канонического JSON. Кэш ограничен
 `cache_entries` и `cache_ttl_ms` из политики хоста.
+
+Recency кэша не зависит от одинакового SDK timestamp: успешный get и каждый set
+перемещают ключ в MRU, miss не переставляет остальные. Overwrite обновляет TTL,
+get его не продлевает; на точной границе expiry запись исчезает при чтении. Очередь
+LRU→MRU и значения находятся в отдельном `store/cache.rs`, прежний Rust API сохранён.
+Ленивое удаление expired записей, capacity0→1 и ttl0→немедленное истечение не меняются.
 
 `effect_count` и `effect_bytes` — отдельные обязательные положительные бюджеты всех
 изменяющих вызовов SDK (candidate v0: 4096 / 1 MiB). Каждый set/delete/record расходует
@@ -97,7 +103,7 @@ parse может опередить per-value отказ для входа за 
 - Гарантии общего RSS: Counter ограничивает SDK-produced effects, bounded encoder —
   JSON bytes. Allocator overhead, VM-side stringify/ToCString flattening и все копии
   snapshot этим не измеряются; standalone Overlay вне SDK Counter не ограничивает.
-  LRU остаётся в `t-c01fce52`. Исполняются только внутренние фикстуры.
+  Исправление LRU (`t-c01fce52`) этих границ не меняет. Исполняются только внутренние фикстуры.
 
 ## Как проверить
 

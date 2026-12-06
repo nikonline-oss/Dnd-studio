@@ -14,7 +14,9 @@
 //! old content wrote.
 
 use std::collections::BTreeMap;
-use std::time::{Duration, Instant};
+
+mod cache;
+pub use cache::CacheHints;
 
 /// One package generation, as the store sees it.
 ///
@@ -278,86 +280,6 @@ fn check_state_quotas(state: &BTreeMap<String, serde_json::Value>) -> Result<(),
         return Err(StoreError::QuotaBytes);
     }
     Ok(())
-}
-
-/// A derived cache entry with an expiry.
-#[derive(Clone, Debug)]
-pub struct CacheHints {
-    entries: BTreeMap<String, CacheEntry>,
-    capacity: usize,
-    ttl: Duration,
-}
-
-#[derive(Clone, Debug)]
-struct CacheEntry {
-    value: serde_json::Value,
-    expires_at: Instant,
-    last_used: Instant,
-}
-
-impl CacheHints {
-    /// Hints with `capacity` entries and a `ttl` per entry.
-    #[must_use]
-    pub fn new(capacity: usize, ttl: Duration) -> Self {
-        Self {
-            entries: BTreeMap::new(),
-            capacity: capacity.max(1),
-            ttl,
-        }
-    }
-
-    /// A hint, if present and not expired. Never authoritative.
-    pub fn get(&mut self, key: &str, now: Instant) -> Option<serde_json::Value> {
-        let entry = self.entries.get(key)?;
-        if now >= entry.expires_at {
-            self.entries.remove(key);
-            return None;
-        }
-        let value = entry.value.clone();
-        if let Some(entry) = self.entries.get_mut(key) {
-            entry.last_used = now;
-        }
-        Some(value)
-    }
-
-    /// Stores a hint, evicting the least recently used entry when full.
-    pub fn set(&mut self, key: &str, value: serde_json::Value, now: Instant) {
-        if !self.entries.contains_key(key)
-            && self.entries.len() >= self.capacity
-            && let Some(oldest) = self
-                .entries
-                .iter()
-                .min_by_key(|(_, entry)| entry.last_used)
-                .map(|(key, _)| key.clone())
-        {
-            self.entries.remove(&oldest);
-        }
-        self.entries.insert(
-            key.to_owned(),
-            CacheEntry {
-                value,
-                expires_at: now + self.ttl,
-                last_used: now,
-            },
-        );
-    }
-
-    /// Drops everything, as a restart or an eviction would.
-    pub fn clear(&mut self) {
-        self.entries.clear();
-    }
-
-    /// Entries currently held. Expired-but-unread entries still count; `get` removes them.
-    #[must_use]
-    pub fn len(&self) -> usize {
-        self.entries.len()
-    }
-
-    /// Whether the cache holds nothing.
-    #[must_use]
-    pub fn is_empty(&self) -> bool {
-        self.entries.is_empty()
-    }
 }
 
 fn is_sha256_hex(value: &str) -> bool {

@@ -7,10 +7,9 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use std::collections::BTreeMap;
-use std::time::{Duration, Instant};
 
 use dnd_plugin_host::store::{
-    CacheHints, MAX_BYTES_PER_PACKAGE, MAX_KEYS_PER_PACKAGE, Overlay, PluginNamespace,
+    MAX_BYTES_PER_PACKAGE, MAX_KEYS_PER_PACKAGE, Overlay, PluginNamespace,
 };
 use serde::Deserialize;
 use serde_json::Value;
@@ -201,72 +200,4 @@ fn quotas_are_per_package_and_counted_on_the_resulting_state() {
         assert!(written < 100, "the byte quota never triggered");
     }
     assert!(written * chunk.len() <= MAX_BYTES_PER_PACKAGE + chunk.len());
-}
-
-#[test]
-fn cache_never_changes_the_outcome_of_authoritative_state() {
-    // A stand-in for the rules engine: it reads only committed state.
-    fn rules_outcome(state: &BTreeMap<String, i64>) -> i64 {
-        state.values().sum()
-    }
-
-    let state = BTreeMap::from([("hp".to_owned(), 7), ("ac".to_owned(), 12)]);
-    let authoritative = rules_outcome(&state);
-
-    let now = Instant::now();
-    let mut cache = CacheHints::new(4, Duration::from_secs(30));
-    // Populate, then read back: still the same outcome.
-    cache.set("hp", serde_json::json!(999), now);
-    let _ = cache.get("hp", now);
-    assert_eq!(rules_outcome(&state), authoritative);
-
-    // Every cache outcome leaves the rules result untouched.
-    for scenario in [
-        cache.get("missing", now),
-        cache.get("hp", now + Duration::from_secs(31)),
-        {
-            cache.clear();
-            None
-        },
-        {
-            cache.set("k1", serde_json::json!(1), now);
-            cache.set("k2", serde_json::json!(2), now);
-            cache.set("k3", serde_json::json!(3), now);
-            cache.set("k4", serde_json::json!(4), now);
-            cache.set("k5", serde_json::json!(5), now);
-            cache.get("k5", now)
-        },
-    ] {
-        let _ = scenario;
-        assert_eq!(rules_outcome(&state), authoritative);
-    }
-}
-
-#[test]
-fn cache_entries_expire_and_are_evicted_least_recently_used() {
-    let now = Instant::now();
-    let mut cache = CacheHints::new(2, Duration::from_secs(10));
-    cache.set("a", serde_json::json!(1), now);
-    // Distinct instants: with equal timestamps "least recently used" would be decided by key
-    // order, which is not what the test is about.
-    cache.set("b", serde_json::json!(2), now + Duration::from_millis(1));
-    // Touch `a` so `b` becomes the least recently used.
-    assert_eq!(
-        cache.get("a", now + Duration::from_millis(2)),
-        Some(serde_json::json!(1))
-    );
-    cache.set("c", serde_json::json!(3), now + Duration::from_millis(3));
-    assert_eq!(cache.len(), 2);
-    assert_eq!(cache.get("b", now + Duration::from_millis(4)), None);
-    assert_eq!(
-        cache.get("a", now + Duration::from_millis(5)),
-        Some(serde_json::json!(1))
-    );
-
-    // Absence after expiry, not an error and not a value. Expiry is lazy: `get` removes the
-    // entry it touches, so both remaining keys must be read before the cache is empty.
-    let later = now + Duration::from_secs(11);
-    assert_eq!(cache.get("a", later), None);
-    assert_eq!(cache.get("c", later), None);
-    assert_eq!(cache.len(), 0);
 }

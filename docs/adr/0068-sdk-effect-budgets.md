@@ -53,7 +53,8 @@ dispatch: пойманная ошибка UTF-8 ключа позволяла с
 ToCString flattening относятся к памяти VM; входной snapshot ограничен кадром, но
 данный Counter не измеряет все его копии. Standalone Overlay вне SDK не получает
 новую квоту вызовов. OS-права и общий RSS требуют отдельных adapters; запуск остаётся
-InternalFixtures-only. LRU остаётся отдельной задачей `t-c01fce52`.
+InternalFixtures-only. Исправление LRU в отдельном срезе `t-c01fce52` описано в
+[ADR-0066](0066-store-and-cache.md): очередь обращений сохраняет прежний TTL и бюджеты.
 
 ## Альтернатива
 

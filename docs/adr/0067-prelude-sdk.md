@@ -117,7 +117,7 @@ invocation, метке и бюджету payload, ключи кэша — тем
 - Запуск остаётся `InternalFixtures`-only. [ADR-0068](0068-sdk-effect-budgets.md)
   ограничивает накопление SDK effects и кодирование до stdout (`t-92b63c64`), проверяет
   request version (`t-a8407283`), но не гарантирует общий RSS/OS-права. LRU при фиксированном
-  времени SDK требует отдельного счётчика обращений (`t-c01fce52`).
+  времени SDK исправлен в `t-c01fce52`: отдельная очередь обращений, TTL прежний (ADR-0066).
 
 ## Свидетельства
 
@@ -130,3 +130,5 @@ invocation, метке и бюджету payload, ключи кэша — тем
   14 регрессий публичного SDK/codec, включая реальный helper и квоты после wire roundtrip.
 - `crates/dnd-plugin-host/src/sdk/tests.rs` — прежние 7 проверок семантики батча и
   повторной валидации, включая чужой namespace и квоту по результирующему состоянию.
+- `crates/dnd-plugin-host/tests/sdk/cache.rs` — LRU при едином now на invocation,
+  неизменный call order cache_writes и одинаковые результаты повторных запусков.
