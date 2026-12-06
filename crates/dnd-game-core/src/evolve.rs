@@ -206,6 +206,10 @@ pub fn evolve(state: &mut GameState, event: &Event) {
         // Chat history is not part of the game state (see `chat`); redacted events hide nothing
         // to apply.
         Event::ChatMessagePosted { .. } | Event::Redacted => {}
+        // Undo and the scene boundary are facts about history, not changes to the state: the
+        // voided set and the boundary are read from the journal (ADR-0073). Applying an undo here
+        // would have to invent an inverse, which no event carries.
+        Event::EventVoided { .. } | Event::SceneEnded { .. } => {}
     }
 }
 

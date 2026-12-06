@@ -183,6 +183,12 @@ impl Intent {
             | Self::PlaySound { .. }
             | Self::SetSoundPlayback { .. }
             | Self::StopSound { .. } => Vec::new(),
+            Self::VoidBatch {
+                target_seq,
+                last_seq,
+                ..
+            } => vec![("target_seq", target_seq.0), ("last_seq", last_seq.0)],
+            Self::CloseScene {} => Vec::new(),
             Self::RegisterAsset { asset } => vec![("size_bytes", asset.size_bytes)],
             Self::ApplyFog { op, .. } => match &op.shape {
                 FogShape::Rect {
@@ -302,7 +308,9 @@ impl Intent {
             | Self::RenameAsset { .. }
             | Self::PlaySound { .. }
             | Self::SetSoundPlayback { .. }
-            | Self::StopSound { .. } => None,
+            | Self::StopSound { .. }
+            | Self::VoidBatch { .. }
+            | Self::CloseScene {} => None,
         }
     }
 }

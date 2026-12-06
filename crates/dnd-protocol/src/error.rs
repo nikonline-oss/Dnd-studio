@@ -35,6 +35,12 @@ pub enum RejectReason {
     /// `limit` names it. Retrying the same intent cannot succeed.
     #[error("limit `{limit}` exceeded")]
     LimitExceeded { limit: String },
+    /// A void request was refused; `code` is the stable reason from the undo policy (ADR-0073).
+    #[error("undo refused ({reason})")]
+    VoidRefused {
+        /// Stable policy code, e.g. `outside_window` or `dependent_events`.
+        reason: String,
+    },
     /// Client and server speak different protocol versions.
     #[error(
         "protocol version mismatch (server {server}, client {client}); update the client or the server"
@@ -55,6 +61,7 @@ impl RejectReason {
             Self::IntentIdReused => "intent_id_reused",
             Self::Invalid { .. } => "invalid",
             Self::LimitExceeded { .. } => "limit_exceeded",
+            Self::VoidRefused { .. } => "void_refused",
             Self::ProtocolMismatch { .. } => "protocol_mismatch",
         }
     }

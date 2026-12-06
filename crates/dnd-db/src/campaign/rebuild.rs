@@ -106,6 +106,110 @@ pub struct RebuildReport {
 }
 
 impl CampaignDb {
+    /// Every sequence an `EventVoided` event has undone, as ranges.
+    ///
+    /// Derived from the journal rather than from a second table: the journal is the record of what
+    /// happened, and a voided set kept elsewhere could disagree with it.
+    pub async fn voided_sequences(&self) -> DbResult<BTreeSet<Seq>> {
+        let rows = sqlx::query("SELECT event FROM event_log ORDER BY seq")
+            .fetch_all(&self.pool)
+            .await?;
+        let mut voided = BTreeSet::new();
+        for row in rows {
+            let event: Event = serde_json::from_str(&row.try_get::<String, _>("event")?)?;
+            if let Event::EventVoided {
+                target_seq,
+                last_seq,
+                ..
+            } = event
+            {
+                let mut seq = target_seq.0;
+                while seq <= last_seq.0 {
+                    voided.insert(Seq(seq));
+                    seq += 1;
+                }
+            }
+        }
+        Ok(voided)
+    }
+
+    /// Sequence number of the last closed scene, if any (ADR-0065).
+    pub async fn last_scene_end(&self) -> DbResult<Option<Seq>> {
+        let rows = sqlx::query("SELECT seq, event FROM event_log ORDER BY seq DESC LIMIT 64")
+            .fetch_all(&self.pool)
+            .await?;
+        for row in rows {
+            let event: Event = serde_json::from_str(&row.try_get::<String, _>("event")?)?;
+            if matches!(event, Event::SceneEnded { .. }) {
+                return Ok(Some(Seq(row.try_get::<i64, _>("seq")?)));
+            }
+        }
+        Ok(None)
+    }
+
+    /// Whether the range `target..=last` contains a scene boundary.
+    ///
+    /// The policy in ADR-0065 only knows the *last* boundary; without this check an older boundary
+    /// could be undone retroactively, which would silently redefine every undo window before it.
+    pub async fn range_contains_scene_end(&self, target: Seq, last: Seq) -> DbResult<bool> {
+        let rows =
+            sqlx::query("SELECT event FROM event_log WHERE seq >= ? AND seq <= ? ORDER BY seq")
+                .bind(target.0)
+                .bind(last.0)
+                .fetch_all(&self.pool)
+                .await?;
+        for row in rows {
+            let event: Event = serde_json::from_str(&row.try_get::<String, _>("event")?)?;
+            if matches!(event, Event::SceneEnded { .. }) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// Whether every sequence in `target..=last` exists in the journal.
+    pub async fn batch_exists(&self, target: Seq, last: Seq) -> DbResult<bool> {
+        let count: i64 =
+            sqlx::query_scalar("SELECT COUNT(*) FROM event_log WHERE seq >= ? AND seq <= ?")
+                .bind(target.0)
+                .bind(last.0)
+                .fetch_one(&self.pool)
+                .await?;
+        Ok(target.0 <= last.0 && count == last.0 - target.0 + 1)
+    }
+
+    /// Whether any event after `last` survives: not undone and not itself an undo or a boundary.
+    ///
+    /// This is the phase-1 dependency oracle (ADR-0073). It is conservative by design: touched
+    /// patches would let a narrower answer, and they arrive with the first patch producer.
+    pub async fn has_surviving_dependents(&self, last: Seq) -> DbResult<bool> {
+        let voided = self.voided_sequences().await?;
+        let rows = sqlx::query("SELECT seq, event FROM event_log WHERE seq > ? ORDER BY seq")
+            .bind(last.0)
+            .fetch_all(&self.pool)
+            .await?;
+        for row in rows {
+            let seq = Seq(row.try_get::<i64, _>("seq")?);
+            if voided.contains(&seq) {
+                continue;
+            }
+            let event: Event = serde_json::from_str(&row.try_get::<String, _>("event")?)?;
+            if !matches!(event, Event::EventVoided { .. } | Event::SceneEnded { .. }) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// Drops every checkpoint at or after `seq`, because it was taken over undone facts.
+    pub async fn prune_checkpoints_from(&self, seq: Seq) -> DbResult<u64> {
+        let result = sqlx::query("DELETE FROM state_checkpoint WHERE seq >= ?")
+            .bind(seq.0)
+            .execute(&self.pool)
+            .await?;
+        Ok(result.rows_affected())
+    }
+
     /// Rebuilds every event-derived table from the journal in one transaction.
     ///
     /// `voided` names the sequences whose facts must not be projected. An empty set reproduces the

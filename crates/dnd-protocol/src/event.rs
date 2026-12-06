@@ -290,6 +290,27 @@ pub enum Event {
         id: crate::PlaylistId,
     },
 
+    /// A committed batch was undone (ADR-0073). The range stays in the journal, so history keeps
+    /// the fact; readers derive the voided set from these events and leave the range out of replay.
+    EventVoided {
+        /// First sequence number of the undone batch.
+        target_seq: Seq,
+        /// Last sequence number of the undone batch.
+        last_seq: Seq,
+        /// Why it was undone, as the actor wrote it.
+        reason: String,
+        /// Whether the actor crossed a scene boundary to do it.
+        retroactive: bool,
+        /// Who undid it.
+        by: crate::UserId,
+    },
+    /// A scene boundary (ADR-0065): the window for a plain undo opens here, and this event itself
+    /// is never undoable.
+    SceneEnded {
+        /// Who closed the scene.
+        by: crate::UserId,
+    },
+
     /// Stands in for an event the recipient may not see, so sequence numbers stay contiguous
     /// (ADR-0022). Never stored; applying it changes nothing.
     Redacted,

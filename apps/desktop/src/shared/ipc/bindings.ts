@@ -802,6 +802,28 @@ export type Event = { kind: "rules_view_updated"; view: RulesView } | { kind: "i
 /**  A sound stops; `None`: every sound stops. */
 { kind: "sound_stopped"; asset_id: AssetId | null } | { kind: "playlist_created"; playlist: PlaylistDto } | { kind: "playlist_updated"; playlist: PlaylistDto } | { kind: "playlist_deleted"; id: PlaylistId } | 
 /**
+ *  A committed batch was undone (ADR-0073). The range stays in the journal, so history keeps
+ *  the fact; readers derive the voided set from these events and leave the range out of replay.
+ */
+{ kind: "event_voided"; 
+/**  First sequence number of the undone batch. */
+target_seq: Seq; 
+/**  Last sequence number of the undone batch. */
+last_seq: Seq; 
+/**  Why it was undone, as the actor wrote it. */
+reason: string; 
+/**  Whether the actor crossed a scene boundary to do it. */
+retroactive: boolean; 
+/**  Who undid it. */
+by: UserId } | 
+/**
+ *  A scene boundary (ADR-0065): the window for a plain undo opens here, and this event itself
+ *  is never undoable.
+ */
+{ kind: "scene_ended"; 
+/**  Who closed the scene. */
+by: UserId } | 
+/**
  *  Stands in for an event the recipient may not see, so sequence numbers stay contiguous
  *  (ADR-0022). Never stored; applying it changes nothing.
  */
@@ -1104,7 +1126,24 @@ label?: ZoneLabel | null } |
 /**  GM / Co-GM: replaces shared playback, last-write-wins (ADR-0028). */
 { kind: "set_sound_playback"; asset_id: AssetId; position_ms: number; paused: boolean; volume: number; looped: boolean } | 
 /**  GM / Co-GM: stops a sound (`None`: all). */
-{ kind: "stop_sound"; asset_id: AssetId | null };
+{ kind: "stop_sound"; asset_id: AssetId | null } | 
+/**
+ *  GM / Co-GM: undo one committed batch (ADR-0073).
+ * 
+ *  The unit is a batch, not one event: a cascade (`delete_map` → its tokens) is one fact, and
+ *  undoing half of it would leave the campaign in a state no rule ever produced.
+ */
+{ kind: "void_batch"; 
+/**  First sequence number of the batch to undo. */
+target_seq: Seq; 
+/**  Last sequence number of the batch; equal to `target_seq` for a single event. */
+last_seq: Seq; 
+/**  Why the batch is undone, for the audit trail. */
+reason: string; 
+/**  The actor explicitly asked to cross a scene boundary (GM only). */
+retroactive: boolean } | 
+/**  GM / Co-GM: close the current scene, opening a new undo window (ADR-0065/ADR-0073). */
+{ kind: "close_scene" };
 
 /**  An intent together with its correlation id and the version it was based on (ADR-0003). */
 export type IntentEnvelope = {
@@ -1697,6 +1736,10 @@ export type RejectReason =
  *  `limit` names it. Retrying the same intent cannot succeed.
  */
 { code: "limit_exceeded"; limit: string } | 
+/**  A void request was refused; `code` is the stable reason from the undo policy (ADR-0073). */
+{ code: "void_refused"; 
+/**  Stable policy code, e.g. `outside_window` or `dependent_events`. */
+reason: string } | 
 /**  Client and server speak different protocol versions. */
 { code: "protocol_mismatch"; server: number; client: number };
 

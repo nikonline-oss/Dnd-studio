@@ -80,6 +80,11 @@ pub fn apply_traced(
     }
     let decided = decide(&work, envelope, actor, rng)?;
     trace.add("intent", decided.len());
+    // A scene boundary is the only event of its batch (ADR-0065/ADR-0073): the undo window is
+    // defined by that exact sequence number, so nothing else may share it.
+    if matches!(decided.as_slice(), [Event::SceneEnded { .. }]) {
+        return Ok((decided, trace));
+    }
     events.extend(decided);
     // A turn-end effect can only expire when effects exist or this batch adds one (ADR-0053):
     // the clone is skipped on the hot path otherwise.
@@ -627,6 +632,13 @@ fn decide(
         | Intent::UpdatePlaylist { .. }
         | Intent::MovePlaylist { .. }
         | Intent::DeletePlaylist { .. } => crate::playlists::apply(state, intent),
+
+        // Undo authorises against the journal, which `apply` cannot see: the engine checks the
+        // policy and writes the audit event (ADR-0073). Reaching here means the caller skipped
+        // that path, so it fails closed instead of guessing.
+        Intent::VoidBatch { .. } => Err(RejectReason::invalid("intent")),
+        // The boundary needs the sequence number of its own event, which only the engine knows.
+        Intent::CloseScene {} => Ok(vec![Event::SceneEnded { by: actor.user_id }]),
     }
 }
 
@@ -635,6 +647,7 @@ fn decide(
 pub fn current_version(state: &GameState, intent: &Intent) -> Result<Version, RejectReason> {
     let version = match intent {
         Intent::CreatePlaylist { .. } => None,
+        Intent::VoidBatch { .. } | Intent::CloseScene {} => None,
         Intent::UpdatePlaylist { id, .. }
         | Intent::MovePlaylist { id, .. }
         | Intent::DeletePlaylist { id } => state.playlists.get(id).map(|p| p.version),

@@ -154,6 +154,9 @@ pub(super) async fn project_event(
         Event::AssetUpdated { asset } => assets::asset_updated(conn, asset).await,
         // Playback (including pauses/seeks) has no projection rows; a campaign opens in silence.
         Event::SoundPlayed { .. } | Event::SoundStopped { .. } => Ok(()),
+        // Undo and the scene boundary are journal facts (ADR-0073): the voided set and the last
+        // boundary are derived by reading `event_log`, so a rebuild must not write rows for them.
+        Event::EventVoided { .. } | Event::SceneEnded { .. } => Ok(()),
         Event::PlaylistCreated { playlist } | Event::PlaylistUpdated { playlist } => {
             playlists::upsert_playlist(conn, playlist).await
         }

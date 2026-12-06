@@ -147,40 +147,42 @@ EV-1.3/1.4.
 Форма: `full` — остаётся полным DTO (поток фактов, не правка полей), `patch` — выразимо
 патчем, `non_patchable` — патчем не выражается по смыслу.
 
-| Вариант                                              | Объект        | Форма            | Namespace  | Примечание                        |
-| ---------------------------------------------------- | ------------- | ---------------- | ---------- | --------------------------------- |
-| `RulesViewUpdated`                                   | RulesView     | non_patchable    | diagnostic | производное представление         |
-| `ItemCreated/Updated/Deleted`                        | Item          | patch            | core       | `ItemDeleted` — `deleted`         |
-| `GameTimeAdvanced`                                   | GameClock     | patch (`scalar`) | core       | мета, не сущность                 |
-| `PluginRuntimeUpdated`                               | PluginRuntime | non_patchable    | rules      | внутреннее состояние движка       |
-| `CampaignMetaUpdated`                                | CampaignMeta  | patch            | core       |                                   |
-| `MapCreated/Updated/Deleted`                         | Map           | patch            | core       |                                   |
-| `FogApplied` / `FogReset`                            | Map.fog       | non_patchable    | core       | операция добавления/сброса        |
-| `TokenCreated/Updated/Deleted`                       | Token         | patch            | core       |                                   |
-| `TokenMoved`                                         | Token.x/y     | patch (`moved`)  | core       | last-write-wins                   |
-| `CharacterCreated/Updated/Deleted`                   | Character     | patch            | core       | `sheet_json` — только по листьям  |
-| `JournalEntryCreated/Updated/Deleted`                | JournalEntry  | patch            | ui_journal | текст целиком                     |
-| `JournalFolderCreated/Updated/Deleted`               | JournalFolder | patch            | ui_journal |                                   |
-| `AssetRegistered`                                    | Asset         | full             | core       | метаданные бинарника              |
-| `AssetUpdated`                                       | Asset         | patch            | core       | папка/имя                         |
-| `CombatStarted/Updated/Ended`                        | Combat        | patch            | core       |                                   |
-| `CombatantAdded/Updated/Removed`                     | Combatant     | patch            | core       |                                   |
-| `ChatMessagePosted`                                  | ChatMessage   | full             | ui_journal | только добавление                 |
-| `UserJoined`                                         | User          | full             | core       | создаёт сервер, intent'а нет      |
-| `PluginInstalled/Uninstalled`                        | Plugin        | full             | rules      | идентичность установки            |
-| `SystemPluginSet`                                    | —             | patch (`scalar`) | rules      | `id`                              |
-| `BoardCreated/Updated/Deleted`                       | Board         | patch            | core       |                                   |
-| `BoardNodeCreated/Updated/Deleted`, `BoardNodeMoved` | BoardNode     | patch            | core       | `moved` для координат             |
-| `BoardEdgeCreated/Updated/Deleted`                   | BoardEdge     | patch            | core       |                                   |
-| `ZoneCreated/Updated/Deleted`                        | Zone          | patch            | core       |                                   |
-| `TriggerCreated/Updated/Deleted`                     | Trigger       | patch            | rules      |                                   |
-| `TriggerFired`                                       | TriggerFired  | full             | rules      | факт, не правка сущности          |
-| `TokenEffectApplied/Updated/Removed`                 | TokenEffect   | patch            | core       |                                   |
-| `RollRequested/Updated`                              | RollRequest   | patch            | rules      |                                   |
-| `LibraryFolderCreated/Updated/Deleted`               | LibraryFolder | patch            | ui_journal |                                   |
-| `SoundPlayed`/`SoundStopped`                         | —             | full             | ui_journal | широковещательное воспроизведение |
-| `PlaylistCreated/Updated/Deleted`                    | Playlist      | patch            | ui_journal |                                   |
-| `Redacted`                                           | —             | non_patchable    | diagnostic | не хранится, сохраняет `seq`      |
+| Вариант                                              | Объект        | Форма            | Namespace  | Примечание                                |
+| ---------------------------------------------------- | ------------- | ---------------- | ---------- | ----------------------------------------- |
+| `RulesViewUpdated`                                   | RulesView     | non_patchable    | diagnostic | производное представление                 |
+| `ItemCreated/Updated/Deleted`                        | Item          | patch            | core       | `ItemDeleted` — `deleted`                 |
+| `GameTimeAdvanced`                                   | GameClock     | patch (`scalar`) | core       | мета, не сущность                         |
+| `PluginRuntimeUpdated`                               | PluginRuntime | non_patchable    | rules      | внутреннее состояние движка               |
+| `CampaignMetaUpdated`                                | CampaignMeta  | patch            | core       |                                           |
+| `MapCreated/Updated/Deleted`                         | Map           | patch            | core       |                                           |
+| `FogApplied` / `FogReset`                            | Map.fog       | non_patchable    | core       | операция добавления/сброса                |
+| `TokenCreated/Updated/Deleted`                       | Token         | patch            | core       |                                           |
+| `TokenMoved`                                         | Token.x/y     | patch (`moved`)  | core       | last-write-wins                           |
+| `CharacterCreated/Updated/Deleted`                   | Character     | patch            | core       | `sheet_json` — только по листьям          |
+| `JournalEntryCreated/Updated/Deleted`                | JournalEntry  | patch            | ui_journal | текст целиком                             |
+| `JournalFolderCreated/Updated/Deleted`               | JournalFolder | patch            | ui_journal |                                           |
+| `AssetRegistered`                                    | Asset         | full             | core       | метаданные бинарника                      |
+| `AssetUpdated`                                       | Asset         | patch            | core       | папка/имя                                 |
+| `CombatStarted/Updated/Ended`                        | Combat        | patch            | core       |                                           |
+| `CombatantAdded/Updated/Removed`                     | Combatant     | patch            | core       |                                           |
+| `ChatMessagePosted`                                  | ChatMessage   | full             | ui_journal | только добавление                         |
+| `UserJoined`                                         | User          | full             | core       | создаёт сервер, intent'а нет              |
+| `PluginInstalled/Uninstalled`                        | Plugin        | full             | rules      | идентичность установки                    |
+| `SystemPluginSet`                                    | —             | patch (`scalar`) | rules      | `id`                                      |
+| `BoardCreated/Updated/Deleted`                       | Board         | patch            | core       |                                           |
+| `BoardNodeCreated/Updated/Deleted`, `BoardNodeMoved` | BoardNode     | patch            | core       | `moved` для координат                     |
+| `BoardEdgeCreated/Updated/Deleted`                   | BoardEdge     | patch            | core       |                                           |
+| `ZoneCreated/Updated/Deleted`                        | Zone          | patch            | core       |                                           |
+| `TriggerCreated/Updated/Deleted`                     | Trigger       | patch            | rules      |                                           |
+| `TriggerFired`                                       | TriggerFired  | full             | rules      | факт, не правка сущности                  |
+| `TokenEffectApplied/Updated/Removed`                 | TokenEffect   | patch            | core       |                                           |
+| `RollRequested/Updated`                              | RollRequest   | patch            | rules      |                                           |
+| `LibraryFolderCreated/Updated/Deleted`               | LibraryFolder | patch            | ui_journal |                                           |
+| `SoundPlayed`/`SoundStopped`                         | —             | full             | ui_journal | широковещательное воспроизведение         |
+| `PlaylistCreated/Updated/Deleted`                    | Playlist      | patch            | ui_journal |                                           |
+| `EventVoided`                                        | —             | non_patchable    | gm_only    | ADR-0073; диапазон отменённого батча      |
+| `SceneEnded`                                         | —             | non_patchable    | all        | ADR-0065/0073; единственное событие батча |
+| `Redacted`                                           | —             | non_patchable    | diagnostic | не хранится, сохраняет `seq`              |
 
 ## Альтернативы
 

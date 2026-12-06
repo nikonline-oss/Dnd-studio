@@ -104,3 +104,4 @@
 - [0070 — Durable receipt принятого intent, включая пустой batch (предложено)](0070-intent-receipts.md)
 - [0071 — Журнальный checkpoint, вид и дельта-база (предложено)](0071-journal-checkpoints.md)
 - [0072 — Пересборка проекции из журнала (предложено)](0072-projection-rebuild.md)
+- [0073 — Отмена батча: event.void, граница сцены и пересборка (предложено)](0073-void-batch.md)

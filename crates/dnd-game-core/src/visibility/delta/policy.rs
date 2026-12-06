@@ -144,5 +144,10 @@ pub(super) fn visible(
                         | Event::SoundPlayed { .. }
                         | Event::SoundStopped { .. }
                         | Event::Redacted => true,
+                        // The reason names what the recipient may not see, so the audit event
+                        // stays GM-side; a player receives a redacted placeholder instead.
+                        | Event::EventVoided { .. } => false,
+                        // Closing a scene changes no visible state; it only moves the undo window.
+                        | Event::SceneEnded { .. } => true,
                     }
 }

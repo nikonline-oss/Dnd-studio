@@ -231,6 +231,13 @@ export function applyEvent(snapshot: Snapshot, event: Event): Snapshot {
         ...snapshot,
         playlists: (snapshot.playlists ?? []).filter((p) => p.id !== event.id),
       };
+    case 'scene_ended':
+      // A boundary moves the undo window; no visible state changes.
+      return snapshot;
+    case 'event_voided':
+      // Undo is applied by rebuilding on the server. A client cannot remove the undone facts from
+      // its snapshot alone, so `applyBatch` answers `null` and the caller refetches (ADR-0073).
+      return snapshot;
     case 'redacted':
       // Something the server hides from this recipient: only its sequence number counts.
       return snapshot;
@@ -245,6 +252,9 @@ export function applyBatch(snapshot: Snapshot, batch: EventBatch): Snapshot | nu
   const last = batch.seq + batch.events.length - 1;
   if (last <= snapshot.seq) return snapshot;
   if (batch.seq !== snapshot.seq + 1) return null;
+  // An undo cannot be applied incrementally: the snapshot still holds the undone facts, so the
+  // only correct answer is a fresh snapshot from the authority.
+  if (batch.events.some((event) => event.kind === 'event_voided')) return null;
   const next = batch.events.reduce(applyEvent, snapshot);
   return { ...next, seq: last };
 }

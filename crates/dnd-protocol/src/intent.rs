@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::ids::Seq;
+
 use crate::board::{BoardNodeContent, BoardVisibility};
 use crate::ids::{
     AssetId, BoardEdgeId, BoardId, BoardNodeId, CharacterId, ChatMessageId, CombatId, CombatantId,
@@ -639,6 +641,22 @@ pub enum Intent {
     StopSound {
         asset_id: Option<AssetId>,
     },
+    /// GM / Co-GM: undo one committed batch (ADR-0073).
+    ///
+    /// The unit is a batch, not one event: a cascade (`delete_map` → its tokens) is one fact, and
+    /// undoing half of it would leave the campaign in a state no rule ever produced.
+    VoidBatch {
+        /// First sequence number of the batch to undo.
+        target_seq: Seq,
+        /// Last sequence number of the batch; equal to `target_seq` for a single event.
+        last_seq: Seq,
+        /// Why the batch is undone, for the audit trail.
+        reason: String,
+        /// The actor explicitly asked to cross a scene boundary (GM only).
+        retroactive: bool,
+    },
+    /// GM / Co-GM: close the current scene, opening a new undo window (ADR-0065/ADR-0073).
+    CloseScene {},
 }
 
 /// What kind of version handling an intent needs.
@@ -708,6 +726,8 @@ impl Intent {
             Self::InstallPlugin { .. } => "install_plugin",
             Self::UninstallPlugin { .. } => "uninstall_plugin",
             Self::SetSystemPlugin { .. } => "set_system_plugin",
+            Self::VoidBatch { .. } => "void_batch",
+            Self::CloseScene { .. } => "close_scene",
             Self::ConfigurePluginFeature { .. } => "configure_plugin_feature",
             Self::MoveTokenWithMode { .. } => "move_token_with_mode",
             Self::ResolvePluginReaction { .. } => "resolve_plugin_reaction",
@@ -803,6 +823,8 @@ impl Intent {
             | Self::ExecutePluginAction { .. }
             | Self::ConfigurePluginFeature { .. }
             | Self::SetSystemPlugin { .. } => VersionPolicy::LastWriteWins,
+            // Undo is an explicit act about history, not an edit of an entity's version.
+            Self::VoidBatch { .. } | Self::CloseScene { .. } => VersionPolicy::LastWriteWins,
             Self::UpdatePlaylist { .. }
             | Self::MovePlaylist { .. }
             | Self::DeletePlaylist { .. }
