@@ -2,6 +2,51 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-e7a8f387e488",
+      "kind": "question",
+      "title": "SDK cache: LRU по порядку вызовов и отдельный модуль",
+      "description": "База 3ef3c25 / код 5dcb4f9, дерево чистое, новых коммитов/неразрешённых вопросов нет. Предыдущий full CI945 Rust/1270 frontend/16 workboard, desktop build и host89 PASS. Следующий ограниченный срез — t-c01fce52, родитель t-08087527.\n\nПричина: CacheHints использует Instant одновременно для TTL и last_used. SDK передаёт один now на invocation; capacity2: set(a),set(b),get(a),set(c) удаляет a по порядку ключей вместо b. Кэш производный, но его публично обещанная LRU-семантика нарушена.\n\nРекомендую A — логический порядок обращений через bounded VecDeque ключей, отдельно от TTL:\n1. Вынести CacheHints/CacheEntry и всю cache-логику из store.rs в private store/cache.rs. В store.rs pub use cache::CacheHints; root reexport и публичные методы new/get/set/clear/len/is_empty неизменны. Остальные PluginNamespace/Overlay/квоты/encoding store остаются без семантических правок. Зависимостей, wire formats, profile/ctx/d.ts, HostPolicy/SDK budgets, Cargo, app protocol, БД и активации не менять. SDK state/worker не требуют алгоритмических правок.\n2. entries BTreeMap хранит Value и expires_at. VecDeque хранит ключи строго от LRU к MRU, каждый ровно один раз. Успешный get и любой set помещают ключ в MRU; перезапись обновляет значение/TTL как раньше, не создаёт дубликат в очереди. Miss не меняет порядок. При добавлении нового ключа на capacity вытеснить только LRU. Общий private helper удаления позиции переиспользуют touch/expire; clear очищает обе структуры. O(capacity) на поиск/touch и O(capacity) дополнительной памяти; SDK capacity уже ограничена policy. Это простой ограниченный контейнер, без нового crate и скрытого переполнения integer sequence.\n3. Instant используется только для expires_at и проверки now>=expiry. Get не продлевает TTL; set продлевает TTL как раньше. Удаление истёкших записей остаётся ленивым только на get этой записи; set не начинает глобально prune другие expired entries. capacity.max(1), ttl0, len (включает ещё не прочитанные expired rows), clear/reinsert semantics сохраняются. Произвольный входной now не определяет recency; нет нового чтения системных часов. Исходная arithmetic now+ttl не пересматривается этим срезом.\n4. Старые две public cache-проверки из tests/store.rs переместить в tests/cache.rs с прежними assertions; исправить только устаревший комментарий о равных timestamps. Store-only тесты и scenario fixtures остаются там же. Новые публичные регрессии: равный Instant и touch(a) перед вставкой c (сначала RED на старом коде); overwrite обновляет MRU без дубликатов; get miss и clear не оставляют ghost-order; exact TTL boundary/get не обновляет expiry; expiry→reinsert→evict; capacity0/ttl0 прежние; одинаковая последовательность при разных/убывающих timestamp всё равно задаёт recency порядком вызовов.\n5. Через реальный helper добавить child tests/sdk/cache.rs к существующему SDK harness: capacity2, set(a),set(b),get(a),set(c) → [a=1,b=undefined,c=3], прежние store/journal untouched, cache_writes в call order; повторные одинаковые bundle дают одинаковые ответы/effects. Новые fixtures не читают приватные поля. Сохранить все прежние89 assertions, исключение только импорты/перемещение двух тестов/поясняющий комментарий. Мутации: убрать touch на get и на overwrite — соответствующие public регрессии обязаны упасть; restored source затем targeted tests/Clippy.\n6. ADR0066 §5 / evidence, ADR0067/0068, docs/plugin-sdk.md, crate README актуализировать: LRU реализован порядком вызовов, TTL прежний, t-c01fce52 закрывается только после проверок. Разделить модульные карты. Не переписывать исторический контекст всех прежних ADR и не обещать общий RSS/OS/untrusted readiness; InternalFixtures-only и прежние budgets сохраняются. Native/ручная приёмка SDK не подменяется.\n7. До кода дождаться агентской рецензии этого плана. Затем t-c01fce52 doing, RED→GREEN/2 meaningful мутации, exact token-preservation остальных store методов и старых тестов, links/IDs/Prettier/fmt/diff. После завершённого среза ОДИН полный local CI + desktop production build. Source/test/docs commit с хешем, карточка verify; board metadata отдельным коммитом. Родитель SDK сохраняет owner state. Повторная доставка ID не повторяет уже выполненный срез/CI/commit.\n\nАльтернатива B — integer access sequence в CacheEntry: меньше копий ключей при hit, но нужен явный план overflow/rebase/потери hints; в таком ограниченном кэше дополнительная сложность не окупается. Можно выбрать B с конкретным overflow contract до кода. C — уточнить конкретную часть A. Это рецензия по делегированию владельца, не автоматическая ручная приёмка.",
+      "taskId": "t-c01fce52",
+      "options": [
+        {
+          "id": "ordered-cache-queue",
+          "label": "Очередь обращений и отдельный модуль",
+          "description": "Рекомендую A: VecDeque LRU→MRU, TTL отдельно, без переполнения счётчика; публичный API сохраняется.",
+          "recommended": true
+        },
+        {
+          "id": "logical-access-counter",
+          "label": "Целочисленный access sequence",
+          "description": "B: указать контракт overflow/rebase; меньше копий ключей, но больше граничных состояний.",
+          "recommended": false
+        },
+        {
+          "id": "revise-lru-plan",
+          "label": "Уточнить план",
+          "description": "C: конкретные замечания к TTL/LRU/module/API/test границам до кода.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "ordered-cache-queue",
+        "text": "Рецензент-агент по прямому поручению владельца прочитал n-e7a8f387e488, текущий CacheHints в store.rs, SDK с фиксированным now и прежние public cache-тесты/ADR0066. Выбираю ordered-cache-queue. VecDeque LRU→MRU непосредственно выражает порядок успешных обращений и устраняет timestamp ties без счётчика/overflow; для bounded cache O(capacity) touch и дополнительная копия ключей — разумный простой обмен. Инварианты обязательны: entries и queue содержат один и тот же набор ключей, каждый ключ в queue ровно один раз; hit и overwrite переводят в MRU, miss не переставляет остальные; expire/clear/eviction/reinsert синхронно очищают обе структуры. TTL остаётся отдельной прежней политикой: expiry проверяется now>=expires_at, get не продлевает срок, set обновляет его, lazy removal только при get конкретного ключа, без скрытого глобального prune; capacity.max(1), ttl0 и len semantics сохраняются. Модуль store/cache.rs с прежним CacheHints reexport оправдан отдельной ответственностью; namespace/Overlay/квоты/encoding/SDK effects/wire/budgets не затрагиваются. Нужны baseline assertions без переписывания, RED→GREEN с равным Instant и реальным SDK capacity2, overwrite/expire/reinsert/clear/обратное время, отдельные мутации get-touch и overwrite-touch. Не использовать сами проверочные get так, чтобы они случайно маскировали неверный recency order. Cache_writes остаются в call order и Counter считает каждый set без refund; cache остаётся derived и не даёт authority. Документы должны убрать pending LRU gap только после проверок, сохранив RSS/OS/InternalFixtures-only ограничения. Это агентское согласование ограниченного плана, не native/ручная приёмка и не подтверждение будущего CI. Resolve/реализация/коммиты — root.",
+        "answeredAt": "2026-12-06T11:38:34.046Z"
+      },
+      "resolution": {
+        "note": "Агентское решение ordered-cache-queue применено в a595245bbd3da9b27902e71062e77df532bd2106, t-c01fce52 verify. CacheHints отделён в private store/cache.rs с прежними public reexports/методами. VecDeque LRU→MRU учитывает hit/overwrite, miss/expiry/clear/reinsert не оставляют ghost positions; TTL/lazy expiry/capacity0/ttl0 и SDK fixed now прежние. До исправления 4 direct +1 helper regression fail; теперь targeted97 green, 2 возврата прежних дефектов detected. Старые89 assertions сохранены, 2 cache tests перенесены. Full CI 953/1270/16 + desktop build PASS. Документы согласованы с O(capacity) cost, derived cache/Counter/wire/RSS/OS/activation границы не расширены. Ручная приёмка отдельно. Повторный ID не повторяет код, commit или CI.",
+        "at": "2026-12-06T12:01:03.025Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 2,
+        "error": "",
+        "queuedAt": "2026-12-06T11:38:42.235Z"
+      },
+      "createdAt": "2026-12-06T11:37:44.195Z",
+      "updatedAt": "2026-12-06T12:01:03.025Z"
+    },
+    {
       "id": "n-569dfc8f8eb1",
       "kind": "question",
       "title": "SDK: общий бюджет эффектов и ограниченное кодирование отчёта",

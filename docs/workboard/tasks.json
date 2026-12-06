@@ -76,24 +76,52 @@
     {
       "id": "t-c01fce52",
       "title": "SDK cache: отделить LRU sequence от фиксированного TTL timestamp",
-      "description": "Родитель t-08087527, review 84f51e7. SdkState использует один now для всех get/set, last_used одинаков. capacity2: set(a),set(b),get(a),set(c) вытесняет a по алфавиту вместо b. Согласовать monotonic logical access sequence отдельно от TTL clock; deterministic public scenario и прежние semantics store/rules. Потери hints допустимы; это отдельный срез после batch correctness.",
-      "column": "backlog",
+      "description": "Родитель t-08087527, review 84f51e7. SdkState использует один now для всех get/set, last_used одинаков. capacity2: set(a),set(b),get(a),set(c) вытесняет a по алфавиту вместо b. Согласовать monotonic logical access sequence отдельно от TTL clock; deterministic public scenario и прежние semantics store/rules. Потери hints допустимы; это отдельный срез после batch correctness.\n\nРезультат a595245bbd3da9b27902e71062e77df532bd2106, план n-e7a8f387e488 (агентская рецензия A). Queue LRU→MRU отделена от TTL: hit/overwrite touch, miss не переставляет, expire/evict/clear/reinsert сохраняют map↔order invariant. TTL/lazy expiry/capacity0/ttl0 прежние. Private store/cache.rs и отдельные public cache tests упрощают границы файлов; API и прежние89 assertions сохранены. 8 новых public cases; 2 meaningful мутации detected. Полный CI/build и targeted97 PASS. O(capacity) touch/дополнительные ключи, без integer overflow ветки; InternalFixtures-only/RSS/OS/activation границы прежние. Verify ожидает владельца.",
+      "column": "verify",
       "priority": "normal",
       "kind": "bug",
       "files": [
-        "crates/dnd-plugin-host/src/sdk.rs",
+        "crates/dnd-plugin-host/README.md",
         "crates/dnd-plugin-host/src/store.rs",
-        "crates/dnd-plugin-host/src/worker.rs"
+        "crates/dnd-plugin-host/src/store/cache.rs",
+        "crates/dnd-plugin-host/tests/cache.rs",
+        "crates/dnd-plugin-host/tests/sdk.rs",
+        "crates/dnd-plugin-host/tests/sdk/cache.rs",
+        "crates/dnd-plugin-host/tests/store.rs",
+        "docs/adr/0066-store-and-cache.md",
+        "docs/adr/0067-prelude-sdk.md",
+        "docs/adr/0068-sdk-effect-budgets.md",
+        "docs/plugin-sdk.md"
       ],
       "checks": [
         {
           "label": "Review finding",
-          "state": "pending",
-          "note": "Зафиксировано при read-only review 84f51e7; реализация требует отдельного конкретного плана."
+          "state": "pass",
+          "note": "Закрыто a595245bbd3da9b27902e71062e77df532bd2106: TTL использует Instant, LRU — логический порядок VecDeque. CacheHints вынесен в private store/cache.rs, public root/store reexports и 6 методов прежние. SDK now/Counter/cache_writes/wire/authority не менялись. Ручная приёмка отдельно."
+        },
+        {
+          "label": "План среза",
+          "state": "pass",
+          "note": "n-e7a8f387e488: агентская рецензия A принята; private store/cache.rs, VecDeque LRU→MRU отдельно от TTL, API и прежние semantics сохранены. База3ef3c25, host89. Инварианты queue↔map, old tests/mutations/fullCI обязательны."
+        },
+        {
+          "label": "Регрессии и мутации",
+          "state": "pass",
+          "note": "Targeted97 / Clippy PASS. На прежнем коде direct4fail/5pass +helperfail; теперь 8 новых public cases GREEN. Get-touch и overwrite-touch мутации detected; исходники восстановлены. Review без замечаний. /tmp/dnd-cache-lru-mutations.json"
+        },
+        {
+          "label": "Сохранение и документация",
+          "state": "pass",
+          "note": "Прежние89 assertions сохранены; 2 public cache tests перемещены. 6 public CacheHints methods и root/store reexports прежние; весь non-cache store код token-exact. SDK state/Counter/wire/profile/Cargo/БД не менялись. 17 локальных ссылок/IDs и Prettier/diff check PASS. /tmp/dnd-cache-lru-preservation.json"
+        },
+        {
+          "label": "Полный CI и desktop build",
+          "state": "pass",
+          "note": "a595245bbd3da9b27902e71062e77df532bd2106: full CI PASS 953 Rust/1270 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted97/Clippy PASS, 2 meaningful мутации detected; прежние89 assertions сохранены, 2 cache-теста перемещены. /tmp/dnd-cache-lru-full-ci.log, /tmp/dnd-cache-lru-build.log; source/test/docs11 files без drift."
         }
       ],
       "createdAt": "2026-12-04T20:19:45.221Z",
-      "updatedAt": "2026-12-04T20:19:45.221Z"
+      "updatedAt": "2026-12-06T12:01:02.880Z"
     },
     {
       "id": "t-92b63c64",
@@ -1264,10 +1292,15 @@
           "label": "Коммит и ручная приёмка",
           "state": "pending",
           "note": "dbef04b9dfa37702054ced706c22ff3d4c41ba84 (8 файлов). Ручная приёмка владельца — отдельно."
+        },
+        {
+          "label": "SDK cache LRU",
+          "state": "pass",
+          "note": "a595245bbd3da9b27902e71062e77df532bd2106: full CI PASS 953 Rust/1270 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted97/Clippy PASS, 2 meaningful мутации detected; прежние89 assertions сохранены, 2 cache-теста перемещены. /tmp/dnd-cache-lru-full-ci.log, /tmp/dnd-cache-lru-build.log; source/test/docs11 files без drift."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.110Z",
-      "updatedAt": "2026-12-04T14:36:07.002Z"
+      "updatedAt": "2026-12-06T12:01:02.982Z"
     },
     {
       "id": "t-4c0293d1",
@@ -1683,7 +1716,7 @@
     {
       "id": "t-08087527",
       "title": "[EV-1.2] Определить и реализовать Prelude SDK v0",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСинхронный детерминированный host API + d.ts: dice/rng, разрешённое readonly состояние, staged store effects и namespaced journal records. Сериализация/размеры/права валидируются в Rust. HP/AC/isAlive/applyDamage реализовать системным facade в плагине, не в универсальном game core. Ошибка SDK откатывает весь batch.\n\nПриёмка:\nПоложительные/отрицательные SDK contract fixtures, типы и runtime согласованы; нельзя прочесть чужое/скрытое, подделать системное событие, записать за namespace, превысить квоту или обойти commit. Клиент/сервер исполняют одинаковый bundle.\n\nЗависимости: EV-1.1, EV-2.1, EV-3.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.1=t-de953dca; EV-2.1=t-a2313e6a; EV-3.1=t-4328765b; родитель=t-1dcfc70d.\n\nПодготовка к n-15dfbd9ee1f2: d.ts-набросок и таблица «операция → read/effect/audience» в /tmp/ev12/; точка внедрения prelude в worker.rs — между BOOTSTRAP и eval(source); RequestFrame/кадра отчёта расширяются полями view/store/journal.\n\nСрез EV-1.2 выполнен, коммит 84f51e7. Решение: вариант A (однокадровый SDK + d.ts), выбрано владельцем в консоли 2026-12-04; решение n-15dfbd9ee1f2 перенесено в запись доски и вопрос resolved без повторного запуска или новой приёмки. Итог: sdk.rs (SdkState, validate_effects, journal без envelope), prelude в profile.rs (мост __sdk удаляется, ctx заморожен), snapshot в кадре запроса и effects в отчёте (версии 2), HostOutcome.effects, sdk_error/invalid_input/invalid_effects, обязательные бюджеты cache_entries/cache_ttl_ms, ADR-0067 + docs/plugin-sdk.md + sdk/prelude.d.ts. Не сделано осознанно: commit эффектов (EV-1.3), RNG/dice (EV-1.4), фильтрация view и grants/activation (EV-1.5).\n\nReview t-667728be: e1bdb90cc83b6a4fa25451a2a052ba20fe603e58, report3/request2, null отдельно от delete, полный rollback локальных отказов и атомарные final-state квоты. SDK: фасад sdk.rs + sdk/effects.rs, sdk/state.rs, sdk/validation.rs. Полный CI/build PASS; resource/LRU/request admission остаются отдельными задачами. Статус приёмки родителя не менялся.\n\nResource review t-92b63c64 + request admission t-a8407283: 5dcb4f9014a243667fa4fc56ad05e20eee4e92e8, REQUEST3/report3, явные mandatory budgets, borrowed boundary и bounded reports. Полный CI/build PASS; карточки verify. Лимиты логические JSON/count, не общий RSS/OS; LRU t-c01fce52 отдельно. Статус родителя не менялся.",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСинхронный детерминированный host API + d.ts: dice/rng, разрешённое readonly состояние, staged store effects и namespaced journal records. Сериализация/размеры/права валидируются в Rust. HP/AC/isAlive/applyDamage реализовать системным facade в плагине, не в универсальном game core. Ошибка SDK откатывает весь batch.\n\nПриёмка:\nПоложительные/отрицательные SDK contract fixtures, типы и runtime согласованы; нельзя прочесть чужое/скрытое, подделать системное событие, записать за namespace, превысить квоту или обойти commit. Клиент/сервер исполняют одинаковый bundle.\n\nЗависимости: EV-1.1, EV-2.1, EV-3.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.1=t-de953dca; EV-2.1=t-a2313e6a; EV-3.1=t-4328765b; родитель=t-1dcfc70d.\n\nПодготовка к n-15dfbd9ee1f2: d.ts-набросок и таблица «операция → read/effect/audience» в /tmp/ev12/; точка внедрения prelude в worker.rs — между BOOTSTRAP и eval(source); RequestFrame/кадра отчёта расширяются полями view/store/journal.\n\nСрез EV-1.2 выполнен, коммит 84f51e7. Решение: вариант A (однокадровый SDK + d.ts), выбрано владельцем в консоли 2026-12-04; решение n-15dfbd9ee1f2 перенесено в запись доски и вопрос resolved без повторного запуска или новой приёмки. Итог: sdk.rs (SdkState, validate_effects, journal без envelope), prelude в profile.rs (мост __sdk удаляется, ctx заморожен), snapshot в кадре запроса и effects в отчёте (версии 2), HostOutcome.effects, sdk_error/invalid_input/invalid_effects, обязательные бюджеты cache_entries/cache_ttl_ms, ADR-0067 + docs/plugin-sdk.md + sdk/prelude.d.ts. Не сделано осознанно: commit эффектов (EV-1.3), RNG/dice (EV-1.4), фильтрация view и grants/activation (EV-1.5).\n\nReview t-667728be: e1bdb90cc83b6a4fa25451a2a052ba20fe603e58, report3/request2, null отдельно от delete, полный rollback локальных отказов и атомарные final-state квоты. SDK: фасад sdk.rs + sdk/effects.rs, sdk/state.rs, sdk/validation.rs. Полный CI/build PASS; resource/LRU/request admission остаются отдельными задачами. Статус приёмки родителя не менялся.\n\nResource review t-92b63c64 + request admission t-a8407283: 5dcb4f9014a243667fa4fc56ad05e20eee4e92e8, REQUEST3/report3, явные mandatory budgets, borrowed boundary и bounded reports. Полный CI/build PASS; карточки verify. Лимиты логические JSON/count, не общий RSS/OS; LRU t-c01fce52 отдельно. Статус родителя не менялся.\n\nLRU review t-c01fce52: a595245bbd3da9b27902e71062e77df532bd2106, recency теперь по порядку вызовов, TTL прежний. Cache модуль и tests отделены; API/budgets/wire неизменны. Полный CI/build PASS, targeted97, карточка verify; статус родителя/native acceptance не менялся.",
       "column": "verify",
       "priority": "normal",
       "kind": "task",
@@ -1741,10 +1774,15 @@
           "label": "SDK effect budgets",
           "state": "pass",
           "note": "5dcb4f9014a243667fa4fc56ad05e20eee4e92e8: full CI PASS 945 Rust/1270 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted89/Clippy PASS, 3 meaningful мутации detected; прежние70 assertions сохранены. /tmp/dnd-sdk-limits-full-ci.log, /tmp/dnd-sdk-limits-build.log; source/test/docs27 files без drift."
+        },
+        {
+          "label": "SDK cache LRU",
+          "state": "pass",
+          "note": "a595245bbd3da9b27902e71062e77df532bd2106: full CI PASS 953 Rust/1270 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted97/Clippy PASS, 2 meaningful мутации detected; прежние89 assertions сохранены, 2 cache-теста перемещены. /tmp/dnd-cache-lru-full-ci.log, /tmp/dnd-cache-lru-build.log; source/test/docs11 files без drift."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.965Z",
-      "updatedAt": "2026-12-04T21:55:26.626Z"
+      "updatedAt": "2026-12-06T12:01:03.004Z"
     },
     {
       "id": "t-de953dca",
@@ -2116,10 +2154,15 @@
           "label": "SDK effect budgets",
           "state": "pass",
           "note": "5dcb4f9014a243667fa4fc56ad05e20eee4e92e8: full CI PASS 945 Rust/1270 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted89/Clippy PASS, 3 meaningful мутации detected; прежние70 assertions сохранены. /tmp/dnd-sdk-limits-full-ci.log, /tmp/dnd-sdk-limits-build.log; source/test/docs27 files без drift."
+        },
+        {
+          "label": "SDK cache LRU",
+          "state": "pass",
+          "note": "a595245bbd3da9b27902e71062e77df532bd2106: full CI PASS 953 Rust/1270 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted97/Clippy PASS, 2 meaningful мутации detected; прежние89 assertions сохранены, 2 cache-теста перемещены. /tmp/dnd-cache-lru-full-ci.log, /tmp/dnd-cache-lru-build.log; source/test/docs11 files без drift."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.884Z",
-      "updatedAt": "2026-12-04T21:55:26.601Z"
+      "updatedAt": "2026-12-06T12:01:02.957Z"
     },
     {
       "id": "t-befd928c",
@@ -4877,10 +4920,15 @@
           "label": "SDK effect budgets",
           "state": "pass",
           "note": "5dcb4f9014a243667fa4fc56ad05e20eee4e92e8: full CI PASS 945 Rust/1270 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted89/Clippy PASS, 3 meaningful мутации detected; прежние70 assertions сохранены. /tmp/dnd-sdk-limits-full-ci.log, /tmp/dnd-sdk-limits-build.log; source/test/docs27 files без drift."
+        },
+        {
+          "label": "SDK cache LRU",
+          "state": "pass",
+          "note": "a595245bbd3da9b27902e71062e77df532bd2106: full CI PASS 953 Rust/1270 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted97/Clippy PASS, 2 meaningful мутации detected; прежние89 assertions сохранены, 2 cache-теста перемещены. /tmp/dnd-cache-lru-full-ci.log, /tmp/dnd-cache-lru-build.log; source/test/docs11 files без drift."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-12-04T21:55:26.550Z"
+      "updatedAt": "2026-12-06T12:01:02.909Z"
     },
     {
       "id": "t-bbf940b9",
