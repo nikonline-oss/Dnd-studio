@@ -2,6 +2,18 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-14803f7b",
+      "title": "[EV-2.2b] Подключить patch projection и check_before с первым producer'ом",
+      "description": "Дочерний срез t-4a750a98 и ADR-0064. dnd_protocol::patch (TouchedPatch/TouchedEnvelope/check_before) остаётся спецификацией: у конверта нет producer'а, проекция хранит объекты типизированно, а не JSON-картой. Срез должен: определить первый producer touched-патчей (вероятно, EV-1.3 или event envelope wiring), дать атомарную проверку before против текущей проекции в той же транзакции, что append+receipt+projection (ADR-0070), и закрыть остаток acceptance EV-2.2 «Patch precondition проверяется атомарно». Границы: не вводить второй commit path, не менять PROTOCOL_VERSION и wire до отдельного решения. Перед кодом — план и рецензия.",
+      "column": "backlog",
+      "priority": "normal",
+      "kind": "task",
+      "files": [],
+      "checks": [],
+      "createdAt": "2026-12-06T17:38:38.117Z",
+      "updatedAt": "2026-12-06T17:38:38.130Z"
+    },
+    {
       "id": "t-0abe9e99",
       "title": "[EV-1.5g] Отдельная подпись source3 и общий CLI signing pipeline",
       "description": "Дочерний срез t-4a17f802 по n-c058584cc20c. База ea86ce5. Отдельная sign-source для существующего inspect-only content source3/API1/empty permissions; единственный bounded file inspector, фактические manifest identity/archive hash. Общие signing args и подпись/record с legacy sign/index, сохранение precedence/bytes. Ключ явно выбран автором, прежний key reader; без установки/исполнения/index-source/trust grant. Clock неизменен: baseline/new index exact сравнение только при одинаковом generated_at, bounded retry. Baseline134 PASS; старые sign3/args18/inspect2/help + oldbinary snapshots /tmp/dnd-source-sign-baseline. Targeted/regressions/2 mutations, один full CI/build, source commit/hash и verify, metadata отдельно. EV1.5 остаётся doing, done владельцем.",
@@ -1588,8 +1600,8 @@
     {
       "id": "t-4a750a98",
       "title": "[EV-2.2] Расширить существующий Event Store и атомарную проекцию",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nРасширять текущий CampaignEngine/event_log, не создавать второй commit path. Сохранить одну транзакцию event_log+projection+receipt, актуальные actor/intent_hash, contiguous seq, batch boundary и запись до UI/WS. Backup/forward migrations и legacy data определены заранее.\n\nПриёмка:\nСбой в append/projection/commit оставляет DB/memory/seq без частичных изменений; restart/idempotency возвращает прежний outcome. Patch precondition проверяется атомарно. Старые кампании открываются/экспортируются по выбранной совместимости.\n\nЗависимости: EV-2.1, EV-2.6. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-2.1=t-a2313e6a; EV-2.6=t-4c0293d1; родитель=t-1dcfc70d.",
-      "column": "backlog",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nРасширять текущий CampaignEngine/event_log, не создавать второй commit path. Сохранить одну транзакцию event_log+projection+receipt, актуальные actor/intent_hash, contiguous seq, batch boundary и запись до UI/WS. Backup/forward migrations и legacy data определены заранее.\n\nПриёмка:\nСбой в append/projection/commit оставляет DB/memory/seq без частичных изменений; restart/idempotency возвращает прежний outcome. Patch precondition проверяется атомарно. Старые кампании открываются/экспортируются по выбранной совместимости.\n\nЗависимости: EV-2.1, EV-2.6. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-2.1=t-a2313e6a; EV-2.6=t-4c0293d1; родитель=t-1dcfc70d.\n\nEV-2.2 срез: ADR-0070, миграция 0029_intent_receipts, receipt в project_with_pending, чтение receipt→fallback event_log, окно по at_ms/rowid, backfill из MAX(seq). Один intent — один батч (тест pending_projection переведён на два разных intent'а, цель отката сохранена). Инвентарь ADR-0008 102→104. Остаток — patch projection и check_before: t-14803f7b.",
+      "column": "verify",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1602,32 +1614,37 @@
       "checks": [
         {
           "label": "План, решение и baseline",
-          "state": "pending",
-          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+          "state": "pass",
+          "note": "Вариант A с правками рецензента-агента (agent_72b6b2eb), база a94e7f1: отдельная append-only intent_receipt в той же транзакции, фолбэк чтения на event_log, backfill из строки MAX(seq), окно по at_ms/rowid, обычный INSERT, инвентарь ADR-0008 102→104, patch precondition — отдельный срез t-14803f7b (дополнение к ADR-0064)."
         },
         {
           "label": "Результат и public сценарии",
-          "state": "pending",
-          "note": "Сбой в append/projection/commit оставляет DB/memory/seq без частичных изменений; restart/idempotency возвращает прежний outcome. Patch precondition проверяется атомарно. Старые кампании открываются/экспортируются по выбранной совместимости."
+          "state": "pass",
+          "note": "ADR-0070 + миграция 0029: receipt для пустого батча, no-op durable после reopen, repeat возвращает прежний Accepted без исполнения, seq не сжигается, append-only триггер, второй батч того же intent отвергается, служебный батч receipt не пишет, окно по at_ms."
         },
         {
           "label": "Проверки среза",
-          "state": "pending",
-          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+          "state": "pass",
+          "note": "dnd-db 90 тестов (8 новых intent_receipts), desktop local_server 29, protocol/game-core зелёные; инвентарь ADR-0008 102→104 с новыми строками; снапшот схемы обновлён (таблица+индекс+триггер); fmt/clippy."
         },
         {
           "label": "Коммит и ручная приёмка",
-          "state": "pending",
-          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+          "state": "pass",
+          "note": "Коммит 7e80202 (source+docs). Full CI/build PASS; first CI run hit an unrelated spawn flake in host.rs (helper_unavailable vs worker_exit), reproduced 0/4 afterwards and passed in the rerun. Ручная приёмка владельцем не выполнена; done — за владельцем."
         },
         {
           "label": "Технические ограничения текущего baseline",
-          "state": "pending",
-          "note": "Executable no-op должен иметь durable completion receipt/fact: сейчас accepted_intent берётся из event_log, empty batch не пишет rows. No-op→restart→retry проверяет host count=1 без выдуманной правки sheet."
+          "state": "pass",
+          "note": "Закрыто: пустой батч больше не теряет исход. Receipt пишется в той же транзакции, что event_log+projection; сбой вставки receipt откатывает событие и проекцию (тест intent_receipts::a_failing_receipt_insert_rolls_back...). Patch precondition вынесен отдельным срезом t-14803f7b с дополнением к ADR-0064."
+        },
+        {
+          "label": "План и решение",
+          "state": "pass",
+          "note": "Вариант A с правками рецензента-агента (agent_72b6b2eb): отдельная append-only intent_receipt в той же транзакции, фолбэк чтения на event_log, backfill из строки MAX(seq), окно по at_ms/rowid, обычный INSERT вместо OR IGNORE, обновление инвентаря запросов ADR-0008, patch precondition — отдельный срез (ADR-0064 дополнение)."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.040Z",
-      "updatedAt": "2026-12-01T13:41:36.578Z"
+      "updatedAt": "2026-12-06T20:06:28.884Z"
     },
     {
       "id": "t-a2313e6a",
