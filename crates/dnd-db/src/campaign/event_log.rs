@@ -42,13 +42,15 @@ impl CampaignDb {
 
     /// Accepted intents for the idempotency window after a restart (ADR-0015): at most `limit`,
     /// recorded at or after `since_ms`, most recent ones, returned oldest first.
+    ///
+    /// Ordered by arrival time and then `rowid`, not by `last_seq`: an empty batch shares the
+    /// sequence number of the event before it, so sequence alone would drop fresh no-ops from
+    /// the window in favour of older ones.
     pub async fn recent_intents(&self, limit: usize, since_ms: i64) -> DbResult<Vec<RecentIntent>> {
         let limit = i64::try_from(limit).unwrap_or(i64::MAX);
         let rows = sqlx::query(
-            "SELECT intent_id, MAX(seq) AS last_seq, MAX(created_at) AS at_ms, \
-             MAX(intent_hash) AS intent_hash FROM event_log \
-             WHERE intent_id IS NOT NULL AND created_at >= ? GROUP BY intent_id \
-             ORDER BY last_seq DESC LIMIT ?",
+            "SELECT intent_id, last_seq, at_ms, intent_hash FROM intent_receipt \
+             WHERE at_ms >= ? ORDER BY at_ms DESC, rowid DESC LIMIT ?",
         )
         .bind(since_ms)
         .bind(limit)
@@ -73,7 +75,25 @@ impl CampaignDb {
     }
 
     /// Durable accepted receipt, including operations older than the in-memory cache.
+    ///
+    /// The receipt table answers first. A fallback to `event_log` keeps campaigns written before
+    /// the receipt existed (and any future path that appends events without one) from silently
+    /// re-executing an accepted intent; the fallback is a read, never a second writer.
     pub async fn accepted_intent(&self, id: IntentId) -> DbResult<Option<RecentIntent>> {
+        let receipt = sqlx::query(
+            "SELECT last_seq, intent_hash, at_ms FROM intent_receipt WHERE intent_id = ?",
+        )
+        .bind(id.to_string())
+        .fetch_optional(&self.pool)
+        .await?;
+        if let Some(row) = receipt {
+            return Ok(Some(RecentIntent {
+                intent_id: id,
+                intent_hash: decode_hash(row.try_get("intent_hash")?)?,
+                last_seq: Seq(row.try_get("last_seq")?),
+                at_ms: row.try_get("at_ms")?,
+            }));
+        }
         let row = sqlx::query("SELECT MAX(seq) AS last_seq, MAX(intent_hash) AS intent_hash, MAX(created_at) AS at_ms FROM event_log WHERE intent_id = ? GROUP BY intent_id")
             .bind(id.to_string()).fetch_optional(&self.pool).await?;
         row.map(|row| {
@@ -87,6 +107,29 @@ impl CampaignDb {
         })
         .transpose()
     }
+}
+
+/// Record the accepted intent on the projection's connection; never commit independently.
+///
+/// Called for every batch that names an intent, including a batch with no events: that is what
+/// makes an accepted no-op durable and a retry after a restart return the original outcome.
+pub(super) async fn insert_receipt(
+    conn: &mut sqlx::SqliteConnection,
+    intent_id: IntentId,
+    intent_hash: Option<PayloadHash>,
+    last_seq: Seq,
+    at_ms: i64,
+) -> DbResult<()> {
+    sqlx::query(
+        "INSERT INTO intent_receipt (intent_id, intent_hash, last_seq, at_ms) VALUES (?, ?, ?, ?)",
+    )
+    .bind(intent_id.to_string())
+    .bind(intent_hash.map(|hash| hash.to_hex()))
+    .bind(last_seq.0)
+    .bind(at_ms)
+    .execute(conn)
+    .await?;
+    Ok(())
 }
 
 /// Append on the projection's connection; never commit independently.

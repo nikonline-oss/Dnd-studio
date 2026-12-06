@@ -377,3 +377,27 @@ hybrid3 и `RUNTIME_VERSION` не менялись; реестр пуст по �
 полный hybrid3; EV-2.6 ведёт таксономию версий и движок upcast. Проверки —
 [корпус из 17 сценариев](../crates/dnd-protocol/tests/versioning.rs), включая
 property-тест детерминизма и две обнаруженные мутации.
+
+## Durable receipt принятого intent: EV-2.2
+
+`t-4a750a98` (вариант A с правками рецензента-агента) добавляет
+[ADR-0070](adr/0070-intent-receipts.md) и миграцию
+[`0029_intent_receipts`](../crates/dnd-db/migrations/campaign/0029_intent_receipts.sql).
+Принятый intent теперь оставляет строку `intent_receipt` в той же транзакции, что
+`event_log` и проекция, — включая батч без событий. Именно этого не хватало: пустой
+батч не писал ничего, поэтому исполняемый no-op после рестарта исполнялся заново.
+`event_log` остаётся журналом событий, receipt защищён `BEFORE UPDATE`-триггером,
+второй батч с тем же `intent_id` отвергается, а не перезаписывает исход.
+
+Чтение: `accepted_intent` сначала смотрит receipt и только при промахе откатывается к
+прежнему `GROUP BY` по `event_log`; `recent_intents` сортируется по `at_ms`, потому
+что no-op делит `seq` с предыдущим событием. Backfill legacy берёт hash и время из
+строки с максимальным `seq`. Пустой батч не сжигает `seq`, поэтому дельта ADR-0053
+и `batch_seq` не меняются. Служебный батч без intent receipt'а не пишет.
+
+Границы: схема кампании изменилась одной таблицей, индексом и триггером;
+`PROTOCOL_VERSION`, wire-типы, bindings, публичный Rust API и экспорт (VACUUM INTO)
+не менялись. Patch precondition (`check_before`, ADR-0064) намеренно перенесён на
+отдельный срез с первым producer'ом патчей — дополнение к ADR-0064. Проверки —
+[8 сценариев](../crates/dnd-db/tests/intent_receipts.rs) плюс существующие engine,
+queries, pending и local_server (включая `storage_failure_changes_nothing`).

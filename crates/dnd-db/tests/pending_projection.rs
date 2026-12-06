@@ -63,11 +63,17 @@ async fn check_atomic_projection(already_queued: bool) {
     };
 
     // Failure in a later batch rolls back earlier writes and the pending marker as well.
+    // One intent produces exactly one batch, so the failing batch names its own intent: since
+    // EV-2.2 a repeated intent_id is refused by the receipt primary key.
+    let other = IntentEnvelope {
+        intent_id: IntentId::new_v7(),
+        ..envelope.clone()
+    };
     let error = db
         .project_with_pending(
             &[
                 record(&envelope, 1, vec![update.clone()]),
-                record(&envelope, 2, vec![Event::Redacted]),
+                record(&other, 2, vec![Event::Redacted]),
             ],
             pending,
             queued_id,
@@ -90,6 +96,8 @@ async fn check_atomic_projection(already_queued: bool) {
             .unwrap()
             .is_none()
     );
+    // The receipt of the failing batch rolled back with it.
+    assert!(db.accepted_intent(other.intent_id).await.unwrap().is_none());
     assert!(db.events_between(Seq(0), Seq(2)).await.unwrap().is_empty());
 
     db.project_with_pending(

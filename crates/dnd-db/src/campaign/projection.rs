@@ -40,6 +40,21 @@ impl CampaignDb {
             set_meta(&mut tx, "local.speculative", "1").await?;
         }
         for record in records {
+            // The receipt is written for every batch that names an intent, even one without
+            // events: an accepted no-op must survive a restart like any other outcome.
+            if let Some(intent_id) = record.batch.caused_by {
+                super::event_log::insert_receipt(
+                    &mut tx,
+                    intent_id,
+                    record.intent_hash,
+                    record.batch.last_seq(),
+                    record.at_ms,
+                )
+                .await?;
+            } else if record.batch.events.is_empty() {
+                // A batch with neither an intent nor events has nothing to remember or project.
+                continue;
+            }
             let mut seq = record.batch.seq;
             for event in &record.batch.events {
                 super::event_log::append(&mut tx, record, seq, event).await?;

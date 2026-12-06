@@ -16,6 +16,7 @@ CREATE TABLE compendium_entries ( id TEXT PRIMARY KEY NOT NULL, compendium_id TE
 CREATE TABLE dice_rolls ( id TEXT PRIMARY KEY NOT NULL, user_id TEXT REFERENCES users (id) ON DELETE SET NULL, expression TEXT NOT NULL, result TEXT NOT NULL CHECK (json_valid(result)), total INTEGER NOT NULL, chat_message_id TEXT REFERENCES chat_messages (id), created_at INTEGER NOT NULL , user_name TEXT NOT NULL DEFAULT '') STRICT;
 CREATE TABLE event_log ( seq INTEGER PRIMARY KEY NOT NULL CHECK (seq > 0), intent_id TEXT, actor_user_id TEXT, event TEXT NOT NULL CHECK (json_valid(event)), created_at INTEGER NOT NULL , intent_hash TEXT CHECK (intent_hash IS NULL OR length(intent_hash) = 64), batch_seq INTEGER) STRICT;
 CREATE TABLE installed_plugins ( id TEXT PRIMARY KEY NOT NULL, version TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)), config TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(config)), installed_at INTEGER NOT NULL, compat_warning TEXT, row_version INTEGER NOT NULL DEFAULT 1 , dto TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(dto))) STRICT;
+CREATE TABLE intent_receipt ( intent_id TEXT PRIMARY KEY NOT NULL, intent_hash TEXT CHECK (intent_hash IS NULL OR length(intent_hash) = 64), last_seq INTEGER NOT NULL CHECK (last_seq >= 0), at_ms INTEGER NOT NULL ) STRICT;
 CREATE TABLE items ( id TEXT PRIMARY KEY NOT NULL, dto TEXT NOT NULL CHECK (json_valid(dto)) ) STRICT;
 CREATE TABLE journal_entries ( id TEXT PRIMARY KEY NOT NULL, folder TEXT NOT NULL DEFAULT '', title TEXT NOT NULL, markdown TEXT NOT NULL DEFAULT '', sort_order INTEGER NOT NULL DEFAULT 0, visibility TEXT NOT NULL DEFAULT 'gm' CHECK (visibility IN ('gm', 'players')), players_can_edit INTEGER NOT NULL DEFAULT 0 CHECK (players_can_edit IN (0, 1)), author_user_id TEXT REFERENCES users (id) ON DELETE SET NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, version INTEGER NOT NULL DEFAULT 1 , folder_id TEXT REFERENCES journal_folders (id) ON DELETE CASCADE, table_data TEXT CHECK (table_data IS NULL OR json_valid(table_data))) STRICT;
 CREATE TABLE journal_folders ( id TEXT PRIMARY KEY NOT NULL, parent_id TEXT REFERENCES journal_folders (id) ON DELETE CASCADE, name TEXT NOT NULL, sort_order INTEGER NOT NULL DEFAULT 0, version INTEGER NOT NULL DEFAULT 1 ) STRICT;
@@ -48,6 +49,7 @@ CREATE INDEX dice_rolls_chat_message_id ON dice_rolls (chat_message_id);
 CREATE INDEX dice_rolls_user_id ON dice_rolls (user_id);
 CREATE INDEX event_log_batch_seq ON event_log (batch_seq);
 CREATE INDEX event_log_intent_id ON event_log (intent_id);
+CREATE INDEX intent_receipt_at_ms ON intent_receipt (at_ms);
 CREATE INDEX journal_entries_author_user_id ON journal_entries (author_user_id);
 CREATE INDEX journal_entries_folder ON journal_entries (folder, sort_order);
 CREATE INDEX journal_entries_folder_id ON journal_entries (folder_id, sort_order);
@@ -65,3 +67,4 @@ CREATE TRIGGER chat_messages_no_delete BEFORE DELETE ON chat_messages BEGIN SELE
 CREATE TRIGGER chat_messages_no_update BEFORE UPDATE ON chat_messages WHEN NOT ( OLD.sender_user_id IS NOT NULL AND NEW.sender_user_id IS NULL AND NEW.id IS OLD.id AND NEW.kind IS OLD.kind AND NEW.body IS OLD.body AND NEW.whisper_to IS OLD.whisper_to AND NEW.created_at IS OLD.created_at AND NEW.sender_name IS OLD.sender_name AND NEW.visibility IS OLD.visibility ) BEGIN SELECT RAISE(ABORT, 'chat_messages is append-only'); END;
 CREATE TRIGGER dice_rolls_no_update BEFORE UPDATE ON dice_rolls WHEN NOT ( OLD.user_id IS NOT NULL AND NEW.user_id IS NULL AND NEW.id IS OLD.id AND NEW.expression IS OLD.expression AND NEW.result IS OLD.result AND NEW.total IS OLD.total AND NEW.chat_message_id IS OLD.chat_message_id AND NEW.created_at IS OLD.created_at AND NEW.user_name IS OLD.user_name ) BEGIN SELECT RAISE(ABORT, 'dice_rolls is append-only'); END;
 CREATE TRIGGER event_log_no_update BEFORE UPDATE ON event_log BEGIN SELECT RAISE(ABORT, 'event_log is append-only'); END;
+CREATE TRIGGER intent_receipt_no_update BEFORE UPDATE ON intent_receipt BEGIN SELECT RAISE(ABORT, 'intent_receipt is append-only'); END;
