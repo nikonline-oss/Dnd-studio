@@ -2,6 +2,56 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-b2d2bdbca2ea",
+      "kind": "question",
+      "title": "EV-2.6: версии и upcasters — чистый реестр сейчас или сначала hybrid3-профиль EV-1.5?",
+      "description": "Карточка t-4c0293d1; зависимости по таблице плана: EV-1.5 (doing, подсрезы a–g в verify) и EV-2.1 (verify). Изучено: ADR-0051 (runtime version живёт в dnd-db, RUNTIME_VERSION=1, SchemaTooNew/RuntimeTooNew уже fail-closed), dnd-protocol::patch (schemaVersion в touched-патче, canonical/projection hash), package/inspection (узкий content/API1 профиль source3, classify() в package/names.rs уже знает system.json, theme.json, sheet/, compendia/, triggers/, assets/), docs/plugin-evolution-plan.md §«Границы и последовательность» (Event Store и upcasters — основа replay/snapshots/void) и §EV-2.2/EV-1.3/EV-1.4 (все трое ждут EV-2.2, а EV-2.2 ждёт EV-2.6).\n\nПРЕДЛАГАЕМЫЙ СРЕЗ (вариант A, рекомендуемый): чистый модуль версий и upcasters без БД.\n1. dnd_protocol::versioning (рядом с patch.rs, без новых зависимостей): различение pluginVersion / apiVersion / object schemaVersion / protocol v20 / DB migration / saved runtime version ADR-0051 как разных типов, а не одного числа; ни одно из них не переиспользуется как другое.\n2. Реестр объектных версий: ключ (object kind, from→to), pure-функция upcast над JSON payload, без I/O, часов и случайности; версия фиксирована в типе шага, поэтому «последняя» форма не подставляется молча.\n3. Fail-closed правила для add/remove: добавление поля допустимо только с явным default; удаление — только если поле пустое/отсутствует, не является ссылкой на существующую сущность и не требуется механикой; required без default, непустое удаление, висячая ссылка и неизвестная будущая версия → стабильные коды отказа, а не потеря данных.\n4. Dry-run план: UpcastPlan { from, to, steps, warnings } и применение только при полном успехе; частично преобразованный payload не возвращается. Это проверяемое свойство, а не обещание.\n5. Corpus-фикстуры: item-v1→v2 с default, missing default, removed nonempty, removed reference, unknown future version, incompatible pending action (интеграция с RUNTIME_VERSION только чтением; запись не меняется). Restart/failed migration остаются EV-2.2: здесь нет транзакций и миграций.\n6. Границы: схема БД, миграции, protocol v20, bindings, wire-типы, installer/activation и hybrid3 не меняются; модуль ничего не пишет и не активирует. ADR-0068 фиксирует шесть разных версий и правила безопасного upcast.\n7. Проверки: unit + corpus fixtures в dnd-protocol, сохранение patch/snapshot тестов, targeted fmt/clippy, один полный CI + desktop build, отдельный коммит и запись на доске.\n\nЧего A не делает: не переписывает сохранённые кампании, не трогает RUNTIME_VERSION и миграции, не реализует replay/snapshots (EV-2.3) и не решает, какие object kinds существуют в будущем hybrid3.\n\nВАРИАНТ B (сначала EV-1.5h): расширить source-профиль до hybrid3 с декларативными payloads (system.json, sheet/, compendia/, triggers/, theme.json) поверх существующего classify() и meta-схем, без assets/установки/исполнения. Закрывает приёмку EV-1.5 и разблокирует EV-3.2/4.2/5.3/6.2, но design surface больше (состав payloads, формы, source maps), и цепочка runtime (EV-2.2→EV-1.3/1.4) при этом не двигается.\n\nВАРИАНТ C (research): отчёт по evidence/grant контракту (trusted publisher, grant pinned к content/API/policy) без production кода. Снижает риск активации, но не даёт проверяемого среза и не разблокирует очередь.\n\nВОПРОС: начинать A (чистый реестр версий и upcasters), сначала B (hybrid3-payloads), C (research) или вернуть план на доработку?",
+      "taskId": "t-4c0293d1",
+      "options": [
+        {
+          "id": "pure-versioning-slice",
+          "label": "A. Чистый реестр версий и upcasters",
+          "description": "Шесть разных версий, pure upcasters с fail-closed add/remove, dry-run план, corpus фикстур. Без БД, миграций и wire. Разблокирует EV-2.2 и далее EV-1.3/1.4.",
+          "recommended": true
+        },
+        {
+          "id": "hybrid3-payloads-first",
+          "label": "B. Сначала hybrid3-payloads (EV-1.5h)",
+          "description": "Расширить source-профиль декларативными payloads до EV-1.5h. Закрывает EV-1.5, но не двигает runtime-цепочку EV-2.2→EV-1.3/1.4.",
+          "recommended": false
+        },
+        {
+          "id": "evidence-research-first",
+          "label": "C. Research: evidence/grant контракт",
+          "description": "Отчёт без production кода о trusted publisher/grant. Снижает риск активации, не даёт проверяемого среза.",
+          "recommended": false
+        },
+        {
+          "id": "rework-plan",
+          "label": "D. Вернуть план на доработку",
+          "description": "Укажите, что изменить: место модуля, состав версий, правила upcast, corpus.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "pure-versioning-slice",
+        "text": "Рецензент-агент по прямому поручению владельца (agent_9a60c776) изучил план, ADR-0051/runtime_store.rs, patch.rs, inspection/names.rs, карточки EV-2.2/1.3/1.4/1.5 и план: выбираю A с девятью обязательными правками. (1) ADR-0069 вместо занятого 0068. (2) фикстура incompatible pending action убирается из dnd-protocol (нет dev-зависимости на dnd-db, был бы цикл). (3) в dnd-protocol нет числовых констант версий, кроме PROTOCOL_VERSION; версия сохранённого runtime остаётся документальным различением dnd-db. (4) реестр даёт current(kind), неизвестный kind и from>max — стабильные отказы; реестр keyed-by-string, без захардкоженных kinds. (5) в fail-closed remove добавляются bind формы, computed/resource mechanics и visibility policy; правило может быть закреплено content hash исторического пакета. (6) default добавленного поля обязан быть каноническим (без float, JS-safe, без перекрывающихся путей). (7) на доске разделяются EV-1.5 (формат/negotiation/hybrid3) и EV-2.6 (таксономия версий и движок upcast). (8) corpus расширяется: no-op/already current, from>to, дубликат правил, неизвестный kind, удаление отсутствующего поля, порядок массивов, нетронутые поля, property-тест детерминизма. (9) формулировка «разблокирует EV-1.3/1.4» заменяется на «снимает один гейт EV-2.2». Это агентское согласование плана, не native/ручная приёмка владельца.",
+        "answeredAt": "2026-12-06T15:13:22.675Z"
+      },
+      "resolution": {
+        "note": "Вариант A принят с девятью правками рецензента; ADR будет 0069, corpus расширен, EV-1.5/EV-2.6 разделены. Срез начат. Срез завершён: 5b93553, full CI/build PASS; карточка t-4c0293d1 в verify, ручная приёмка за владельцем.",
+        "at": "2026-12-06T15:13:22.889Z"
+      },
+      "delivery": {
+        "state": "unavailable",
+        "attempts": 1,
+        "error": "Автопродолжение не подключено: Codex недоступен, решение записано исполнителем по делегированию."
+      },
+      "createdAt": "2026-12-06T14:58:26.306Z",
+      "updatedAt": "2026-12-06T15:13:22.889Z"
+    },
+    {
       "id": "n-c058584cc20c",
       "kind": "question",
       "title": "EV1.5g: отдельная подпись source3 и общий CLI signing pipeline",

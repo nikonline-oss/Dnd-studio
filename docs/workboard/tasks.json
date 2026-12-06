@@ -1404,8 +1404,8 @@
     {
       "id": "t-4c0293d1",
       "title": "[EV-2.6] Разделить версии и добавить безопасные upcasters",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nРазличить pluginVersion/API/object schemaVersion, protocol version, DB migration и saved runtime version ADR0051. Version-pinned pure upcasters, dry-run, backup/rollback. add/remove — только кандидаты безопасного преобразования: required/defaults/references/nonempty removed data проходят явную проверку; всё остальное fail-closed/manual.\n\nПриёмка:\nCorpus item-v1→v2, missing default, removed nonempty/reference, unknown future version, incompatible pending action, failed migration/restart. Нельзя молча терять поля или обнулять runtime.\n\nЗависимости: EV-1.5, EV-2.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.5=t-4a17f802; EV-2.1=t-a2313e6a; родитель=t-1dcfc70d.\n\nУточнение рецензии: Upcast проверяет bind форм, computed/resource mechanics и visibility policy; версия/identity старого пакета фиксируется content hash. Newer runtime fail-closed, pending state не обнуляется.",
-      "column": "backlog",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nРазличить pluginVersion/API/object schemaVersion, protocol version, DB migration и saved runtime version ADR0051. Version-pinned pure upcasters, dry-run, backup/rollback. add/remove — только кандидаты безопасного преобразования: required/defaults/references/nonempty removed data проходят явную проверку; всё остальное fail-closed/manual.\n\nПриёмка:\nCorpus item-v1→v2, missing default, removed nonempty/reference, unknown future version, incompatible pending action, failed migration/restart. Нельзя молча терять поля или обнулять runtime.\n\nЗависимости: EV-1.5, EV-2.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.5=t-4a17f802; EV-2.1=t-a2313e6a; родитель=t-1dcfc70d.\n\nУточнение рецензии: Upcast проверяет bind форм, computed/resource mechanics и visibility policy; версия/identity старого пакета фиксируется content hash. Newer runtime fail-closed, pending state не обнуляется.\n\nРазделение ответственности с EV-1.5 (правка рецензента 7): EV-1.5 ведёт формат пакета, negotiation и полный hybrid3; EV-2.6 ведёт таксономию шести видов версий и движок upcast. Результат: ADR-0069 + dnd_protocol::versioning + 17 корпусных сценариев и property-тест. Схема БД, миграции, PROTOCOL_VERSION, wire, bindings, RUNTIME_VERSION, installer и hybrid3 не менялись.",
+      "column": "verify",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1422,8 +1422,8 @@
         },
         {
           "label": "Результат и public сценарии",
-          "state": "pending",
-          "note": "Corpus item-v1→v2, missing default, removed nonempty/reference, unknown future version, incompatible pending action, failed migration/restart. Нельзя молча терять поля или обнулять runtime."
+          "state": "pass",
+          "note": "dnd_protocol::versioning: VersionKind (6 видов с владельцем), SchemaVersion, RemoveGuard (4 причины + empty), UpcastRule/Registry, upcast с планом и warnings, 19 стабильных кодов отказа. Whole-or-nothing по типу, Add с каноническим default, Remove только пустого/отсутствующего, пин к content hash, future/missing/unknown/too_many закрыты."
         },
         {
           "label": "Проверки среза",
@@ -1433,16 +1433,31 @@
         {
           "label": "Коммит и ручная приёмка",
           "state": "pending",
-          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+          "note": "Коммит 5b93553. Ручная приёмка владельцем не выполнена; done — за владельцем."
         },
         {
           "label": "Дополнительные критерии рецензии",
           "state": "pending",
           "note": "Upcast проверяет bind форм, computed/resource mechanics и visibility policy; версия/identity старого пакета фиксируется content hash. Newer runtime fail-closed, pending state не обнуляется."
+        },
+        {
+          "label": "План и решение",
+          "state": "pass",
+          "note": "n-b2d2bdbca2ea: вариант A принят рецензентом-агентом по делегированию (agent_9a60c776) с 9 правками; все применены: ADR-0069 (0068 занят), без фикстуры RUNTIME_VERSION в protocol, без числовых констант версий кроме PROTOCOL_VERSION, current(kind)/keyed-by-string, guards bind/mechanics/visibility, канонический default, разделение EV-1.5/EV-2.6, расширенный corpus с property-тестом."
+        },
+        {
+          "label": "Мутации",
+          "state": "pass",
+          "note": "2 мутации обнаружены и восстановлены: emptiness→true (поймал a_removed_field_that_still_holds_data_is_refused), игнор content hash (поймал a_pinned_rule_requires_checks...)."
+        },
+        {
+          "label": "Полный CI и desktop build",
+          "state": "pass",
+          "note": "5b93553: local-ci.sh OK — 1004 Rust, workboard16, Vitest 143 файла/1270, границы крейтов, bindings не менялись; pnpm --filter desktop build (tsc --noEmit + vite) exit0. Targeted dnd-protocol 79 (17 новых corpus + property). /tmp/dnd-ev26-full-ci.log, /tmp/dnd-ev26-build.log."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.097Z",
-      "updatedAt": "2026-12-01T13:12:40.584Z"
+      "updatedAt": "2026-12-06T15:36:55.514Z"
     },
     {
       "id": "t-2d716c93",
@@ -1655,7 +1670,7 @@
     {
       "id": "t-4a17f802",
       "title": "[EV-1.5] Версионировать и валидировать исполняемый пакет",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nОпределить новый format/feature negotiation поверх существующих format1/2, manifest.json и строгих schemas. Описать pluginVersion/apiVersion/objects.schemaVersion, permissions, JS bundles/forms/source metadata и provenance. Расширить pack/load whitelist/limits/signature compatibility после согласования, не разрешать любые .js/.ts файлы автоматически.\n\nПриёмка:\nv1/v2 regression fixtures, неизвестные API/permissions/versions отказ, ZIP/path/size limits, signature/hash mismatch, plugin dependency resolution, legacy coexistence, Safe Mode. manifest из new.md не принимается вторым несогласованным форматом.\n\nЗависимости: EV-0.1, EV-0.3. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; EV-0.3=t-f2d38670; родитель=t-1dcfc70d.",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nОпределить новый format/feature negotiation поверх существующих format1/2, manifest.json и строгих schemas. Описать pluginVersion/apiVersion/objects.schemaVersion, permissions, JS bundles/forms/source metadata и provenance. Расширить pack/load whitelist/limits/signature compatibility после согласования, не разрешать любые .js/.ts файлы автоматически.\n\nПриёмка:\nv1/v2 regression fixtures, неизвестные API/permissions/versions отказ, ZIP/path/size limits, signature/hash mismatch, plugin dependency resolution, legacy coexistence, Safe Mode. manifest из new.md не принимается вторым несогласованным форматом.\n\nЗависимости: EV-0.1, EV-0.3. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; EV-0.3=t-f2d38670; родитель=t-1dcfc70d.\n\nГраница с EV-2.6 (n-b2d2bdbca2ea): таксономия версий и движок upcast принадлежат EV-2.6 (ADR-0069, dnd_protocol::versioning). За EV-1.5 остаются формат пакета, version negotiation, hybrid3/payloads и signature compatibility; повторно объявлять pluginVersion/apiVersion/objects.schemaVersion результатом EV-1.5 не следует.",
       "column": "doing",
       "priority": "normal",
       "kind": "task",
@@ -1734,7 +1749,7 @@
         }
       ],
       "createdAt": "2026-12-01T13:10:40.008Z",
-      "updatedAt": "2026-12-06T13:12:08.947Z"
+      "updatedAt": "2026-12-06T15:18:03.675Z"
     },
     {
       "id": "t-ca6444f9",
