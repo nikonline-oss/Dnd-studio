@@ -2,6 +2,52 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-0abe9e99",
+      "title": "[EV-1.5g] Отдельная подпись source3 и общий CLI signing pipeline",
+      "description": "Дочерний срез t-4a17f802 по n-c058584cc20c. База ea86ce5. Отдельная sign-source для существующего inspect-only content source3/API1/empty permissions; единственный bounded file inspector, фактические manifest identity/archive hash. Общие signing args и подпись/record с legacy sign/index, сохранение precedence/bytes. Ключ явно выбран автором, прежний key reader; без установки/исполнения/index-source/trust grant. Clock неизменен: baseline/new index exact сравнение только при одинаковом generated_at, bounded retry. Baseline134 PASS; старые sign3/args18/inspect2/help + oldbinary snapshots /tmp/dnd-source-sign-baseline. Targeted/regressions/2 mutations, один full CI/build, source commit/hash и verify, metadata отдельно. EV1.5 остаётся doing, done владельцем.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "tools/plugin-tool/src/main.rs",
+        "tools/plugin-tool/src/signing.rs",
+        "tools/plugin-tool/src/catalog.rs",
+        "tools/plugin-tool/src/signing_arguments.rs",
+        "tools/plugin-tool/src/package_signature.rs",
+        "tools/plugin-tool/src/sign_source.rs",
+        "tools/plugin-tool/tests/sign_source.rs",
+        "tools/plugin-tool/tests/common/mod.rs",
+        "tools/plugin-tool/README.md",
+        "docs/plugin-executable-source.md",
+        "docs/plugin-evolution-plan.md",
+        "docs/adr/0063-hybrid-executable-plugins.md"
+      ],
+      "checks": [
+        {
+          "label": "План и baseline",
+          "state": "pass",
+          "note": "n-c058584cc20c sign-source-profile согласован агентом. Baseline134 PASS, oldbinary/sign3/args18/inspect2/help frozen; clock clarification принято."
+        },
+        {
+          "label": "Результат и регрессии",
+          "state": "pass",
+          "note": "Targeted141 (прежние134+7 новых blackbox) / Clippy PASS. Positive сначала RED unknown-command, теперь GREEN. Mutations wrong archivehash и legacy вместо source inspector detected/restored. Source/key inputs unchanged, source semantic negative codes и valid fixture containers проверены. Review clear."
+        },
+        {
+          "label": "Сохранение и документация",
+          "state": "pass",
+          "note": "3 legacy sign stdout/18 args errors, 2 inspect summaries exact, help +1 строка, ZIP3 exact. Index bytes+sig+stdout identical при одинаковом generated_at old/new binaries. Keygen/key-reader byte-exact, shared parser loop exact extraction, catalog только shared signer; 19 old test files unchanged. Docs4/links83/diff PASS; source/test/docs12 files frozen."
+        },
+        {
+          "label": "Полный CI и desktop build",
+          "state": "pass",
+          "note": "c99e158: local-ci.sh OK — 979 Rust (plugin-tool: cli8/inspect7/pack6/sign-source7), workboard16, Vitest 143 файла/1270, границы крейтов, bindings/snapshots без изменений; pnpm --filter desktop build (tsc --noEmit + vite) exit0. Повторно проверено исполнителем на замороженных файлах (12/12 hash совпали): fmt/clippy -D warnings, targeted plugin-tool 28, ручной pack-source→sign-source→inspect-source с совпадающим sha256 и отказом legacy sign на source3. /tmp/dnd-source-sign-full-ci.log, /tmp/dnd-source-sign-build-recheck.log."
+        }
+      ],
+      "createdAt": "2026-12-06T13:12:08.912Z",
+      "updatedAt": "2026-12-06T14:57:07.307Z"
+    },
+    {
       "id": "t-66bdc268",
       "title": "[EV-1.5f] Воспроизводимый pack-source существующего профиля3",
       "description": "Дочерний срез t-4a17f802, n-943804254309: агентская рецензия A. База d2310ca. Отдельный inspection::pack_executable_directory и CLI pack-source, строго существующий content source3/API1/deny-all профиль. Кооперативное artifact tree, bounded reads/aggregate и capped Write+Seek ZIP, shared encoder/parser/summary с сохранением legacy bytes/errors. Единственная semantic validation — существующий inspector над финальными bytes. Source не исполняется, не подписывается и не устанавливается. Native/OS/grants/hybrid3/EV2.6 не объявляются готовыми. После targeted/legacy snapshots/mutations и одного fullCI/build source commit/hash, verify и metadata отдельно.\n\nРезультат 3ad57eb56bbebd66ae83d3e6b9804921d8b061a2: inspection::pack_executable_directory и pack-source. Общий deterministic ZIP encoder, новый bounded Write+Seek buffer и cooperative directory ingress; final inspector над точными bytes. CLI shared parser/summary, create_new после validation, default вне strict tree. Старые115 assertions и legacy bytes/errors/inspect summary сохранены, 19 новых проверок; 2 meaningful мутации detected. Полный CI/build и targeted134 PASS. Формат/API1/permissions/loader/signing/SDK/OS/grants/activation/DB/Cargo не менялись; EV1.5 остаётся doing, native приёмка отдельно.",
@@ -1680,10 +1726,15 @@
           "label": "Source3 directory packer",
           "state": "pass",
           "note": "3ad57eb56bbebd66ae83d3e6b9804921d8b061a2: full CI PASS 972 Rust/1270 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted134/Clippy PASS (115 старых+19 новых), 2 meaningful мутации detected; 3 legacy ZIP/2 inspect summaries byte-identical, help +1 строка. /tmp/dnd-source-pack-full-ci.log, /tmp/dnd-source-pack-build.log; source/test/docs19 files без drift."
+        },
+        {
+          "label": "План source signing CLI",
+          "state": "pass",
+          "note": "n-c058584cc20c согласован агентом; t-0abe9e99 doing. Только detached authoring подпись, no index/install/execution/grants. Clock сохранён."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.008Z",
-      "updatedAt": "2026-12-06T12:57:19.033Z"
+      "updatedAt": "2026-12-06T13:12:08.947Z"
     },
     {
       "id": "t-ca6444f9",
@@ -4998,10 +5049,15 @@
           "label": "Source3 directory packer",
           "state": "pass",
           "note": "3ad57eb56bbebd66ae83d3e6b9804921d8b061a2: full CI PASS 972 Rust/1270 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted134/Clippy PASS (115 старых+19 новых), 2 meaningful мутации detected; 3 legacy ZIP/2 inspect summaries byte-identical, help +1 строка. /tmp/dnd-source-pack-full-ci.log, /tmp/dnd-source-pack-build.log; source/test/docs19 files без drift."
+        },
+        {
+          "label": "Source3 signing CLI",
+          "state": "pending",
+          "note": "t-0abe9e99, n-c058584cc20c: общий parser/signature, baseline134 PASS, реализация после рецензии; EV1.5 doing."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-12-06T12:57:19.058Z"
+      "updatedAt": "2026-12-06T13:12:08.969Z"
     },
     {
       "id": "t-bbf940b9",
