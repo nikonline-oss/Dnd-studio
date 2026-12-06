@@ -1557,8 +1557,8 @@
     {
       "id": "t-c1fdf1ff",
       "title": "[EV-2.3] Реализовать Replay и валидируемые Snapshots",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\njournal_seq/state_hash/journal_prefix_hash с canonical versioned encoding. Проверить кандидат cadence100/events и scene.end; snapshot только на завершённом batch. Replay применяет исторические facts, не вызывает новые правила/RNG. При неверном prefix/hash — определённый fallback, не тихое принятие повреждённого состояния.\n\nПриёмка:\nС replay и snapshot совпадают final state/hash; corruption/missing snapshot/legacy/restart/batch-boundary тесты. Авторитетный полный snapshot отделён от personal network views. Измерения времени/размера и политика fallback с диагностикой.\n\nЗависимости: EV-2.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-2.2=t-4a750a98; родитель=t-1dcfc70d.\n\nУточнение рецензии: Полнота replay: pending saves/reactions/movement PluginRuntime и roll_requests восстанавливаются вместе с sheet state; saved runtime version не теряется. Legacy journal/chat/index network snapshot не подменяет full replay base.",
-      "column": "backlog",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\njournal_seq/state_hash/journal_prefix_hash с canonical versioned encoding. Проверить кандидат cadence100/events и scene.end; snapshot только на завершённом batch. Replay применяет исторические facts, не вызывает новые правила/RNG. При неверном prefix/hash — определённый fallback, не тихое принятие повреждённого состояния.\n\nПриёмка:\nС replay и snapshot совпадают final state/hash; corruption/missing snapshot/legacy/restart/batch-boundary тесты. Авторитетный полный snapshot отделён от personal network views. Измерения времени/размера и политика fallback с диагностикой.\n\nЗависимости: EV-2.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-2.2=t-4a750a98; родитель=t-1dcfc70d.\n\nУточнение рецензии: Полнота replay: pending saves/reactions/movement PluginRuntime и roll_requests восстанавливаются вместе с sheet state; saved runtime version не теряется. Legacy journal/chat/index network snapshot не подменяет full replay base.\n\nСрез EV-2.3: ADR-0071, state_checkpoint в ядре и dnd-db, миграция 0030. Genesis-якорь на seq 0 закрывает ложность replay-с-zero; sounds вне канона; Safe Mode не пишет; кадентность every(100,3) после коммита. Открытые границы: repair расхождения проекции и журнала — EV-2.4; scene.end-каденция ждёт событий сцены; event-sourcing genesis вынесен отдельной карточкой.",
+      "column": "verify",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1570,32 +1570,32 @@
       "checks": [
         {
           "label": "План, решение и baseline",
-          "state": "pending",
-          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+          "state": "pass",
+          "note": "Вариант A с правками рецензента-агента (agent_bf77bad7): genesis-якорь на seq 0 вместо ложного replay-с-zero, sounds исключены из канона, Safe Mode не пишет checkpoint, переименование в state_checkpoint, rolling prefix_hash по байтам журнала, ретенция вместо append-only-роста, переиспользование смысла session replay, инвентарь ADR-0008 104→110."
         },
         {
           "label": "Результат и public сценарии",
-          "state": "pending",
-          "note": "С replay и snapshot совпадают final state/hash; corruption/missing snapshot/legacy/restart/batch-boundary тесты. Авторитетный полный snapshot отделён от personal network views. Измерения времени/размера и политика fallback с диагностикой."
+          "state": "pass",
+          "note": "ADR-0071: state_hash канонического GameState, rolling JournalChain, replay_from(base), StateCheckpoint::verify, StateCheckpointError с 4 кодами; create пишет baseline seq 0, кадентность every(100,3) после коммита отдельной транзакцией, сбой non-fatal, Safe Mode не пишет, чужой журнал отвергается, проекция остаётся путём загрузки."
         },
         {
           "label": "Проверки среза",
-          "state": "pending",
-          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+          "state": "pass",
+          "note": "9 сценариев state_checkpoints + 7 unit-тестов ядра; dnd-db, dnd-desktop, dnd-game-core зелёные; инвентарь 110 со строками ADR-0008; снапшот схемы обновлён; fmt/clippy."
         },
         {
           "label": "Коммит и ручная приёмка",
-          "state": "pending",
-          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+          "state": "pass",
+          "note": "Коммит ac8bc49. Full CI 1028 Rust/1270 frontend/16 workboard PASS, desktop build PASS. Ручная приёмка владельцем не выполнена; done — за владельцем."
         },
         {
           "label": "Дополнительные критерии рецензии",
-          "state": "pending",
-          "note": "Полнота replay: pending saves/reactions/movement PluginRuntime и roll_requests восстанавливаются вместе с sheet state; saved runtime version не теряется. Legacy journal/chat/index network snapshot не подменяет full replay base."
+          "state": "pass",
+          "note": "Полнота replay: plugin_runtime/roll_requests/effects/листы восстанавливаются; чат остаётся engine.chat из chat_history (не часть replay-базы); RUNTIME_VERSION покрыт STATE_FORMAT_VERSION; personal snapshot базой не становится (replay_from принимает GameState, не Snapshot)."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.054Z",
-      "updatedAt": "2026-12-01T13:12:40.511Z"
+      "updatedAt": "2026-12-06T20:45:40.978Z"
     },
     {
       "id": "t-4a750a98",
