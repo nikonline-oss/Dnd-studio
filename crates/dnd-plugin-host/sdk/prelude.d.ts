@@ -11,6 +11,13 @@
 // hands to the caller as one batch; applying that batch to a campaign is a later slice (EV-1.3).
 // Any refused operation discards the whole batch, even when guest code catches the error.
 
+/** Result of one dice expression (the crate's own shape). */
+export interface Roll {
+  expression: unknown;
+  terms: unknown[];
+  total: number;
+}
+
 /** Stable identity of the running bundle, stamped by the host. */
 export interface PluginIdentity {
   /** SHA-256 of the package content, lowercase hex. Also the store namespace. */
@@ -55,12 +62,21 @@ export interface Journal {
 }
 
 export interface Dice {
-  /** v0 refuses with `rng_unavailable`: deterministic randomness arrives in EV-1.4. */
-  roll(expression: string): never;
+  /**
+   * Rolls an expression from entropy the host supplied for this invocation (ADR-0074).
+   *
+   * The same invocation always produces the same faces: a retry cannot reshuffle them. Without
+   * entropy the call refuses with `rng_unavailable` rather than inventing a number. Expressions
+   * with fields (`@path`) or nested rules are refused with `dice_expression_invalid`.
+   */
+  roll(expression: string): Roll;
 }
 
 export interface Rng {
-  /** v0 refuses with `rng_unavailable`. */
+  /**
+   * Always refuses with `rng_unavailable`. A raw `u64` is not a game fact, and exposing one would
+   * let a plugin build a private generator the host could not audit; use `dice.roll`.
+   */
   next(): never;
 }
 

@@ -39,6 +39,9 @@ pub enum HostError {
     /// The helper reported a staged batch the SDK contract refuses.
     #[error("the helper reported staged effects the SDK contract refuses ({0})")]
     InvalidEffects(&'static str),
+    /// A retry of an attempt seen before arrived with different dice entropy.
+    #[error("the retry of this attempt brought different dice entropy")]
+    DiceEntropyReused,
     /// The helper produced no parseable report.
     #[error("the helper returned no usable report: {0}")]
     InvalidReport(&'static str),
@@ -70,6 +73,7 @@ impl HostError {
             Self::InputTooLarge(_) => "input_too_large",
             Self::InvalidInput(_) => "invalid_input",
             Self::InvalidEffects(_) => "invalid_effects",
+            Self::DiceEntropyReused => "dice_entropy_reused",
             Self::InvalidReport(_) => "invalid_report",
             Self::StaleResult => "stale_result",
             Self::WorkerExit(_) => "worker_exit",

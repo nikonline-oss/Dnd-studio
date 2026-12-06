@@ -10,10 +10,10 @@ use serde::{Deserialize, Serialize};
 use crate::outcome::GuestOutcome;
 
 /// Report format version understood by the host.
-pub const REPORT_VERSION: u8 = 3;
+pub const REPORT_VERSION: u8 = 4;
 
 /// Request format version understood by the helper.
-pub const REQUEST_VERSION: u8 = 3;
+pub const REQUEST_VERSION: u8 = 4;
 
 /// Identity of one invocation attempt.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]

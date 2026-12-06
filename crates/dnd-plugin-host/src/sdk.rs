@@ -20,20 +20,21 @@
 //! filtering (the caller supplies an already-filtered `view`; this crate cannot prove
 //! noninterference) and any commit path.
 
+pub mod dice;
 mod effects;
 mod limits;
 mod state;
 mod validation;
 
 pub use effects::{
-    CacheWrite, JournalRecord, MAX_JOURNAL_PAYLOAD_BYTES, MAX_JOURNAL_TYPE_BYTES, SdkEffects,
-    SdkReject, StoreChange,
+    CacheWrite, DiceDraw, JournalRecord, MAX_JOURNAL_PAYLOAD_BYTES, MAX_JOURNAL_TYPE_BYTES,
+    SdkEffects, SdkReject, StoreChange,
 };
 pub use state::SdkState;
 pub use validation::{journal_problem, validate_effects, validate_effects_budget};
 
 /// Version of the SDK surface described in `sdk/prelude.d.ts`.
-pub const SDK_VERSION: u32 = 0;
+pub const SDK_VERSION: u32 = 1;
 
 #[cfg(test)]
 mod tests;

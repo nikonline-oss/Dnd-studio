@@ -70,6 +70,7 @@ fn invoke(
         sdk: SdkInput {
             view: Some(view),
             store: Some(store),
+            dice_pad: None,
         },
         cancel: CancelHandle::new(),
     })
@@ -274,7 +275,7 @@ fn the_bridge_is_unreachable_from_guest_source() {
     assert_eq!(answer["sdk"], "undefined");
     assert_eq!(answer["bootstrap"], "undefined");
     assert_eq!(answer["ctxWritable"], false);
-    assert_eq!(answer["identity"], 0);
+    assert_eq!(answer["identity"], 1, "SDK_VERSION 1 adds ctx.dice.roll");
 }
 
 #[test]

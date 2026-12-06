@@ -123,8 +123,17 @@ pub const PRELUDE: &str = r#"
     // Deterministic randomness with an audit record is EV-1.4. The refusal goes through the same
     // bridge as every other operation, so it is recorded and the batch is discarded like any other
     // refused call instead of looking like a plain guest exception.
+    // The expression goes in the first argument slot; the guest cannot pass a live object.
     const dice = {
-        roll(expression) { call('dice.roll', '', ''); },
+        roll(expression) {
+            // A non-string goes through the bridge so the refusal is recorded and the batch is
+            // discarded, exactly like every other refused operation.
+            if (typeof expression !== 'string') {
+                call('sdk.reject', 'dice_expression_invalid', '');
+            }
+            const answer = call('dice.roll', expression, '');
+            return answer.found ? answer.value : undefined;
+        },
     };
     const rng = { next() { call('rng.next', '', ''); } };
 

@@ -50,6 +50,12 @@ pub struct RequestFrame {
     pub input: String,
     /// Read-only snapshot the prelude exposes as `ctx.view` and `ctx.store`.
     pub snapshot: SdkSnapshot,
+    /// Entropy for `ctx.dice.roll`, as lowercase hex (ADR-0074).
+    ///
+    /// Derived by the caller from a host secret and the invocation identity, never fresh
+    /// randomness per attempt: a guest that throws away an unfavourable roll must not get a new
+    /// one on the retry. Absent means `ctx.dice.roll` refuses with `rng_unavailable`.
+    pub dice_pad: Option<String>,
 }
 
 /// What of the world the guest may read: one immutable frame, nothing live.

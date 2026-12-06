@@ -56,14 +56,24 @@ pub fn run(request: &RequestFrame) -> GuestReport {
                 .with_detail("the invocation identity is not a usable store namespace".to_owned());
         }
     };
-    let state = Rc::new(RefCell::new(SdkState::new(
+    let mut sdk = SdkState::new(
         namespace,
         request.snapshot.store.clone(),
         request.budget.cache_entries,
         Duration::from_millis(request.budget.cache_ttl_ms),
         request.budget.effect_count,
         request.budget.effect_bytes,
-    )));
+    );
+    if let Some(hex) = &request.dice_pad {
+        match decode_hex(hex) {
+            Some(pad) => sdk = sdk.with_dice_pad(pad),
+            None => {
+                return GuestReport::new(invocation, GuestOutcome::InvalidRequest)
+                    .with_detail("the dice pad is not lowercase hex".to_owned());
+            }
+        }
+    }
+    let state = Rc::new(RefCell::new(sdk));
     let evaluated = evaluate(request, &state);
     // A budget refusal outranks the SDK: the guest did not finish, and reporting a quiet SDK
     // refusal would hide an interrupted or runaway invocation from the caller's statistics.
@@ -219,6 +229,24 @@ fn classify(
         GuestOutcome::GuestException
     };
     (outcome, detail)
+}
+
+fn decode_hex(text: &str) -> Option<Vec<u8>> {
+    if !text.len().is_multiple_of(2) || !text.is_ascii() {
+        return None;
+    }
+    let mut bytes = Vec::with_capacity(text.len() / 2);
+    for index in (0..text.len()).step_by(2) {
+        let byte = u8::from_str_radix(text.get(index..index + 2)?, 16).ok()?;
+        if !text[index..index + 2]
+            .bytes()
+            .all(|digit| digit.is_ascii_digit() || (b'a'..=b'f').contains(&digit))
+        {
+            return None;
+        }
+        bytes.push(byte);
+    }
+    Some(bytes)
 }
 
 fn to_usize(value: u64) -> usize {

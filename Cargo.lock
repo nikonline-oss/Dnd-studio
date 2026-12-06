@@ -1400,6 +1400,7 @@ dependencies = [
 name = "dnd-plugin-host"
 version = "0.0.1"
 dependencies = [
+ "dnd-dice",
  "rquickjs",
  "serde",
  "serde_json",

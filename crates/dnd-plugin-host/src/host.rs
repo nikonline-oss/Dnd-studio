@@ -15,12 +15,15 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::Arc;
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver};
 use std::thread;
 use std::time::{Duration, Instant};
 
 use serde_json::Value;
+
+use sha2::{Digest, Sha256};
 
 use crate::admission::{Admission, RestartBudgets};
 use crate::budget::{HostPolicy, ResolvedPolicy};
@@ -116,6 +119,9 @@ pub struct SdkInput<'a> {
     pub view: Option<&'a str>,
     /// Committed store rows of the source's namespace. Absent means an empty namespace.
     pub store: Option<&'a BTreeMap<String, Value>>,
+    /// Entropy for `ctx.dice.roll` (ADR-0074), derived by the caller from a host secret and the
+    /// invocation identity. Absent keeps `ctx.dice.roll` refused with `rng_unavailable`.
+    pub dice_pad: Option<&'a [u8]>,
 }
 
 /// One invocation to run.
@@ -163,6 +169,13 @@ pub struct Host {
     admission: Admission,
     restarts: RestartBudgets,
     helper: HelperLocation,
+    /// Fingerprint of the pad used for each `(campaign, attempt)` seen by this host.
+    ///
+    /// A retry of the same intent must roll the same faces: if the same key arrives with a
+    /// different pad, a guest could throw away an unfavourable roll and get a fresh one. This is
+    /// the in-process half of that guarantee; the durable half is a pad derived from a persisted
+    /// secret, which is the adapter's job.
+    dice_pads: Mutex<BTreeMap<(String, u64), [u8; 32]>>,
 }
 
 impl Host {
@@ -179,6 +192,7 @@ impl Host {
             ),
             policy,
             helper,
+            dice_pads: Mutex::new(BTreeMap::new()),
         })
     }
 
@@ -192,6 +206,41 @@ impl Host {
         self.admission.occupied()
     }
 
+    /// Refuses a retry that brings different entropy for an attempt already seen.
+    ///
+    /// Bounded like the restart budget: the oldest key is dropped when the map is full, so a long
+    /// session cannot grow it without limit. Losing an entry only weakens the guard for that one
+    /// old attempt, never for a live retry.
+    fn check_dice_pad(
+        &self,
+        campaign: &str,
+        attempt: u64,
+        pad: Option<&[u8]>,
+    ) -> Result<(), HostError> {
+        let Some(pad) = pad else {
+            return Ok(());
+        };
+        let fingerprint: [u8; 32] = Sha256::digest(pad).into();
+        let mut seen = self
+            .dice_pads
+            .lock()
+            .map_err(|_| HostError::Io("the dice guard lock is poisoned".to_owned()))?;
+        let key = (campaign.to_owned(), attempt);
+        if let Some(previous) = seen.get(&key) {
+            if *previous != fingerprint {
+                return Err(HostError::DiceEntropyReused);
+            }
+            return Ok(());
+        }
+        if seen.len() >= MAX_TRACKED_CAMPAIGNS * 64
+            && let Some(oldest) = seen.keys().next().cloned()
+        {
+            seen.remove(&oldest);
+        }
+        seen.insert(key, fingerprint);
+        Ok(())
+    }
+
     /// Runs one invocation under the policy.
     ///
     /// Guest-side refusals (`Interrupt`, `MemoryLimit`, `StackLimit`, `OutputLimit`,
@@ -202,6 +251,7 @@ impl Host {
         if request.cancel.is_cancelled() {
             return Err(HostError::Cancelled);
         }
+        self.check_dice_pad(request.campaign, request.attempt, request.sdk.dice_pad)?;
         let path = self.helper.path()?;
         if !path.is_file() {
             return Err(HostError::HelperUnavailable(format!(
@@ -236,6 +286,7 @@ impl Host {
                 HostError::InvalidInput("the source identity is not a usable store namespace")
             })?;
         let snapshot = snapshot_of(request)?;
+        let dice_pad = request.sdk.dice_pad.map(hex_bytes);
         let frame = RequestFrame {
             version: REQUEST_VERSION,
             profile: PROFILE_ID.to_owned(),
@@ -255,6 +306,7 @@ impl Host {
             // The frame owns the snapshot it sends; the same rows are validated against the
             // reported batch below, so both sides are compared with what the guest actually got.
             snapshot: snapshot.clone(),
+            dice_pad,
         };
         let encoded = serde_json::to_vec(&frame)
             .map_err(|error| HostError::Io(format!("request encoding failed: {error}")))?;
@@ -393,6 +445,15 @@ impl Host {
         {
             return Err(HostError::InvalidEffects(problem.code()));
         }
+        // Every reported draw is re-evaluated from the same pad with the same crate functions.
+        // A guest can know the pad; it still cannot report a roll the host does not reproduce.
+        if let Err(code) = verify_dice(
+            &report.effects.dice_draws,
+            request.sdk.dice_pad,
+            self.policy.effect_count,
+        ) {
+            return Err(HostError::InvalidEffects(code));
+        }
         Ok(HostOutcome {
             outcome: report.outcome,
             value: report.value,
@@ -402,6 +463,50 @@ impl Host {
             wall_ms,
         })
     }
+}
+
+/// Replays every reported draw from the pad and compares the complete roll.
+///
+/// An absent pad with reported draws is a refusal, not an empty check: the helper must never be
+/// able to stage dice without entropy the host can verify.
+fn verify_dice(
+    draws: &[crate::sdk::DiceDraw],
+    pad: Option<&[u8]>,
+    draw_limit: usize,
+) -> Result<(), &'static str> {
+    if draws.is_empty() {
+        return Ok(());
+    }
+    let Some(pad) = pad else {
+        return Err("dice_mismatch");
+    };
+    if draws.len() > draw_limit {
+        return Err("effects_limit");
+    }
+    let mut cursor = 0_usize;
+    for draw in draws {
+        if draw.offset != cursor {
+            return Err("dice_mismatch");
+        }
+        let mut window = crate::sdk::dice::Pad::at(pad, cursor);
+        crate::sdk::dice::verify_roll(&draw.expression, &mut window, &draw.roll)?;
+        let consumed = window.cursor() - cursor;
+        if consumed != draw.bytes {
+            return Err("dice_mismatch");
+        }
+        cursor = window.cursor();
+    }
+    Ok(())
+}
+
+fn hex_bytes(bytes: &[u8]) -> String {
+    bytes
+        .iter()
+        .fold(String::with_capacity(bytes.len() * 2), |mut out, byte| {
+            use std::fmt::Write as _;
+            let _ = write!(out, "{byte:02x}");
+            out
+        })
 }
 
 /// Builds the immutable snapshot, refusing anything the helper would have to guess at.

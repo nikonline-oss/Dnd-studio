@@ -25,10 +25,10 @@ pub(crate) fn dispatch(
     let first = argument(
         shared,
         first,
-        if operation.as_str() == "journal.record" {
-            "journal_type_invalid"
-        } else {
-            "key_invalid"
+        match operation.as_str() {
+            "journal.record" => "journal_type_invalid",
+            "sdk.reject" => "dice_expression_invalid",
+            _ => "key_invalid",
         },
     )?;
     let mut state = shared.borrow_mut();

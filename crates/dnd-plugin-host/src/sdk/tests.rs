@@ -70,13 +70,54 @@ fn the_first_refusal_empties_the_whole_batch() {
 }
 
 #[test]
-fn dice_and_rng_refuse_with_a_stable_code() {
-    for operation in ["dice.roll", "rng.next"] {
-        let mut state = state();
-        let answer = envelope(&state.dispatch(operation, "1d20", "{}"));
-        assert_eq!(answer["code"], "rng_unavailable", "{operation}");
-        assert_eq!(state.poisoned(), Some("rng_unavailable"));
-    }
+fn dice_refuse_without_a_pad_and_rng_next_always_refuses() {
+    // No entropy supplied: the honest answer is a refusal, not a number nobody can verify.
+    let mut no_pad = state();
+    assert_eq!(
+        envelope(&no_pad.dispatch("dice.roll", "1d20", ""))["code"],
+        "rng_unavailable"
+    );
+    assert_eq!(no_pad.poisoned(), Some("rng_unavailable"));
+
+    // `rng.next` has no audited form, so it stays refused even with a pad.
+    let mut padded = state().with_dice_pad(vec![7; 64]);
+    assert_eq!(
+        envelope(&padded.dispatch("rng.next", "", ""))["code"],
+        "rng_unavailable"
+    );
+}
+
+#[test]
+fn a_padded_draw_is_reproducible_and_recorded() {
+    let pad = vec![3_u8; 256];
+    let mut first = state().with_dice_pad(pad.clone());
+    let mut second = state().with_dice_pad(pad);
+    let one = envelope(&first.dispatch("dice.roll", "2d6+3", ""));
+    let two = envelope(&second.dispatch("dice.roll", "2d6+3", ""));
+    assert_eq!(one["ok"], true);
+    assert_eq!(one, two, "the same pad produces the same roll");
+    let draws = first.effects().dice_draws;
+    assert_eq!(draws.len(), 1);
+    assert_eq!(draws[0].expression, "2d6+3");
+    assert_eq!(draws[0].offset, 0);
+    assert!(draws[0].bytes >= 16, "two dice consume at least two u64");
+}
+
+#[test]
+fn a_draw_that_runs_past_the_pad_is_refused() {
+    let mut state = state().with_dice_pad(vec![1; 8]);
+    let answer = envelope(&state.dispatch("dice.roll", "10d6", ""));
+    assert_eq!(answer["code"], "rng_unavailable");
+    assert!(state.effects().is_empty());
+}
+
+#[test]
+fn a_field_expression_is_refused_rather_than_guessed() {
+    let mut state = state().with_dice_pad(vec![2; 256]);
+    assert_eq!(
+        envelope(&state.dispatch("dice.roll", "1d20+@str", ""))["code"],
+        "dice_expression_invalid"
+    );
 }
 
 #[test]
@@ -110,6 +151,7 @@ fn a_reported_batch_is_validated_again_against_the_committed_rows() {
             payload: json!({}),
         }],
         cache_writes: Vec::new(),
+        dice_draws: Vec::new(),
     };
     assert!(validate_effects(&effects, &namespace(), &BTreeMap::new()).is_ok());
 

@@ -34,6 +34,7 @@ fn request(source: &str) -> RequestFrame {
             view: "{}".to_owned(),
             store: Default::default(),
         },
+        dice_pad: None,
     }
 }
 

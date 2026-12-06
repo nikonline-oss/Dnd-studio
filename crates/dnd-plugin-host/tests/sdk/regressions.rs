@@ -111,11 +111,19 @@ fn successful_json_stringify_conversions_keep_their_existing_meaning() {
 }
 
 #[test]
-fn unavailable_dice_refuses_before_coercing_the_argument() {
+fn a_dice_expression_is_refused_before_any_coercion() {
+    // The object's `toString` throws: if the prelude coerced the argument, that error would surface
+    // as a plain guest exception instead of a recorded SDK refusal.
     assert_sdk_refusal(
         "ctx.dice.roll({ toString() { throw new Error('coercion'); } })",
-        "rng_unavailable",
+        "dice_expression_invalid",
     );
+}
+
+#[test]
+fn dice_without_entropy_refuses_instead_of_inventing_a_roll() {
+    // `run` passes no pad, so a well-formed expression still has no source of numbers.
+    assert_sdk_refusal("ctx.dice.roll('1d20')", "rng_unavailable");
 }
 
 #[test]

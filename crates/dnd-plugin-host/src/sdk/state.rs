@@ -8,9 +8,10 @@ use serde_json::{Value, json};
 use crate::encoding::{EncodeError, encode_json};
 use crate::store::{self, CacheHints, Overlay, PluginNamespace, StoreError};
 
+use super::dice::{self, Pad};
 use super::limits::{Counter, mutates};
 use super::validation::check_hint;
-use super::{CacheWrite, JournalRecord, SdkEffects, StoreChange, journal_problem};
+use super::{CacheWrite, DiceDraw, JournalRecord, SdkEffects, StoreChange, journal_problem};
 
 /// SDK state for one helper invocation.
 ///
@@ -23,9 +24,14 @@ pub struct SdkState {
     cache: CacheHints,
     journal: Vec<JournalRecord>,
     cache_writes: Vec<CacheWrite>,
+    dice_draws: Vec<DiceDraw>,
     poisoned: Option<&'static str>,
     now: Instant,
     budget: Counter,
+    /// Entropy for `ctx.dice.roll`; `None` keeps every draw refused (ADR-0074).
+    pad: Option<Vec<u8>>,
+    /// How far the pad has been walked by earlier draws of this invocation.
+    dice_cursor: usize,
 }
 
 impl SdkState {
@@ -47,11 +53,24 @@ impl SdkState {
             cache: CacheHints::new(cache_entries, cache_ttl),
             journal: Vec::new(),
             cache_writes: Vec::new(),
+            dice_draws: Vec::new(),
             poisoned: (effect_count == 0 || effect_bytes == 0).then_some("effects_limit"),
             now: Instant::now(),
             budget: Counter::new(effect_count, effect_bytes),
+            pad: None,
+            dice_cursor: 0,
             namespace,
         }
+    }
+
+    /// Supplies the dice pad for this invocation.
+    ///
+    /// The bytes come from the caller, derived from a host secret and the invocation identity; the
+    /// crate never generates entropy itself (ADR-0050/ADR-0074).
+    #[must_use]
+    pub fn with_dice_pad(mut self, pad: Vec<u8>) -> Self {
+        self.pad = Some(pad);
+        self
     }
 
     /// The namespace this state reads and stages for.
@@ -81,6 +100,7 @@ impl SdkState {
                 .collect(),
             journal_records: self.journal.clone(),
             cache_writes: self.cache_writes.clone(),
+            dice_draws: self.dice_draws.clone(),
         }
     }
 
@@ -99,6 +119,7 @@ impl SdkState {
                 .collect(),
             journal_records: self.journal,
             cache_writes: self.cache_writes,
+            dice_draws: self.dice_draws,
         }
     }
 
@@ -156,6 +177,7 @@ impl SdkState {
                 "journal_type_invalid" => "journal_type_invalid",
                 "effects_limit" => "effects_limit",
                 "value_too_large" => "value_too_large",
+                "dice_expression_invalid" => "dice_expression_invalid",
                 _ => "unknown_operation",
             }),
             "store.get" => {
@@ -222,11 +244,44 @@ impl SdkState {
                 self.journal.push(effect);
                 Ok(Answer::Done)
             }
-            // Deterministic randomness with an audit record is EV-1.4. A local generator would
-            // produce a number this host could not replay, so v0 refuses instead of faking it.
-            "dice.roll" | "rng.next" => Err("rng_unavailable"),
+            "dice.roll" => {
+                let effect = self.draw_dice(first)?;
+                self.budget.reserve(&effect)?;
+                let value = serde_json::to_value(&effect.roll).map_err(|_| "not_json")?;
+                self.dice_draws.push(effect);
+                Ok(Answer::Found(value))
+            }
+            // A raw `u64` is not a game fact: exposing one would let a guest build a private
+            // generator the host cannot audit (ADR-0074).
+            "rng.next" => Err("rng_unavailable"),
             _ => Err("unknown_operation"),
         }
+    }
+}
+
+impl SdkState {
+    /// Rolls one expression from the pad and advances the cursor.
+    ///
+    /// The pad is taken out and put back so a refused draw leaves it exactly where it was: a
+    /// failure must not shift the stream for a later, successful call.
+    fn draw_dice(&mut self, expression: &str) -> Result<DiceDraw, &'static str> {
+        let Some(bytes) = self.pad.take() else {
+            // No entropy supplied: refuse rather than invent a number.
+            return Err("rng_unavailable");
+        };
+        let mut pad = Pad::at(&bytes, self.dice_cursor);
+        let offset = pad.cursor();
+        let result = dice::roll(expression, &mut pad);
+        let consumed = pad.cursor() - offset;
+        self.dice_cursor = pad.cursor();
+        self.pad = Some(bytes);
+        let roll = result?;
+        Ok(DiceDraw {
+            expression: expression.to_owned(),
+            offset,
+            bytes: consumed,
+            roll,
+        })
     }
 }
 

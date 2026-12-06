@@ -84,6 +84,25 @@ pub struct CacheWrite {
     pub value: Value,
 }
 
+/// One dice draw the guest asked for, as the helper evaluated it.
+///
+/// The roll is the same type the core uses ([`dnd_dice::Roll`]), so a re-verification compares the
+/// whole result — every die face, the modifier and the total — and a substitution with the same
+/// total cannot slip through.
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct DiceDraw {
+    /// The expression exactly as the guest passed it.
+    pub expression: String,
+    /// Byte offset in the pad where this draw started.
+    pub offset: usize,
+    /// Pad bytes this draw consumed. Rejection sampling makes it data-dependent, so it is
+    /// recorded rather than assumed to be eight per die.
+    pub bytes: usize,
+    /// Evaluated roll, in the crate's own serde form.
+    pub roll: dnd_dice::Roll,
+}
+
 /// Everything one invocation staged, in a deterministic order.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -94,6 +113,9 @@ pub struct SdkEffects {
     pub journal_records: Vec<JournalRecord>,
     /// Cache writes in call order.
     pub cache_writes: Vec<CacheWrite>,
+    /// Dice draws in call order (ADR-0074).
+    #[serde(default)]
+    pub dice_draws: Vec<DiceDraw>,
 }
 
 impl SdkEffects {
@@ -103,6 +125,7 @@ impl SdkEffects {
         self.store_changes.is_empty()
             && self.journal_records.is_empty()
             && self.cache_writes.is_empty()
+            && self.dice_draws.is_empty()
     }
 }
 
@@ -121,6 +144,10 @@ pub enum SdkReject {
     CacheKey,
     /// The reported batch exceeds the invocation's effect count or byte budget.
     EffectsLimit,
+    /// A reported draw cannot be reproduced from the pad, or the pad ran out.
+    DiceMismatch,
+    /// The expression uses a feature v0 does not support (fields, nested rules).
+    DiceExpression,
 }
 
 impl SdkReject {
@@ -134,6 +161,8 @@ impl SdkReject {
             Self::JournalNamespace => "journal_namespace_invalid",
             Self::CacheKey => "key_invalid",
             Self::EffectsLimit => "effects_limit",
+            Self::DiceMismatch => "dice_mismatch",
+            Self::DiceExpression => "dice_expression_invalid",
         }
     }
 }
