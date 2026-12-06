@@ -342,3 +342,14 @@ output create_new создаётся после validation, без устано�
 Filesystem TOCTOU/RSS/OS, полный hybrid3, registry/evidence/grants/activation и EV2.6
 не объявляются выполненными. EV1.5 остаётся doing; детали в
 [контракте source3](plugin-executable-source.md#воспроизводимая-упаковка-ev-15f).
+
+## Authoring подпись source-профиля: EV-1.5g
+
+`t-0abe9e99`, `n-c058584cc20c`: отдельная `sign-source` подписывает структурно
+проверенный content source3 по прежнему ADR-0060, используя фактический archive hash
+единственного bounded inspection read. Общие signing arguments/package signer/record
+сохраняют старые sign/index contracts. Сквозной pack → sign → library verification
+проверяет артефакт без установки/исполнения; index admission остаётся 1/2.
+Детали и границы ключа/вывода — [source3](plugin-executable-source.md#detached-authoring-подпись-ev-15g).
+EV1.5 остаётся doing: registry/evidence/grants, полный hybrid3, Safe Mode и activation
+этим authoring helper не реализованы.

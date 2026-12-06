@@ -85,3 +85,10 @@ reads и capped ZIP writer завершаются прежним inspector на�
 source не нормализуется, не исполняется и не превращается в install DTO. Legacy
 pack1/2 bytes и loader admission сохранены. Это authoring artifact path, не принятие
 hybrid3 целиком, не SDK/grant/OS gate и не разрешение активации.
+
+EV-1.5g (`t-0abe9e99`, `n-c058584cc20c`) завершает ограниченный offline authoring
+сценарий pack-source → sign-source → existing library verification. Новый CLI
+сначала инспектирует source3, затем подписывает фактические id/version/archive hash
+прежним ADR-0060; общая signing grammar/crypto сохраняет legacy contracts. Detached
+record не становится trusted publisher evidence или execution grant; index/installer
+по-прежнему source3 не принимают. Статус полного ADR остаётся «Предложено».

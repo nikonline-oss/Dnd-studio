@@ -60,43 +60,16 @@ pub(super) fn signing_key(path: &Path) -> Result<ring::signature::Ed25519KeyPair
 }
 
 pub(super) fn sign(args: &[String]) -> Result<()> {
-    let mut key: Option<PathBuf> = None;
-    let mut package: Option<PathBuf> = None;
-    let mut index = 0;
-    while index < args.len() {
-        match args[index].as_str() {
-            "--key" => {
-                index += 1;
-                key = Some(PathBuf::from(
-                    args.get(index).context("--key needs a file after it")?,
-                ));
-            }
-            "--package" => {
-                index += 1;
-                package = Some(PathBuf::from(
-                    args.get(index).context("--package needs a file after it")?,
-                ));
-            }
-            other => bail!("unexpected argument {other:?}"),
-        }
-        index += 1;
-    }
-    let key = signing_key(&key.context("sign needs --key <pkcs8>")?)?;
-    let package = package.context("sign needs --package <file.dndplugin>")?;
+    let paths = crate::signing_arguments::parse(args)?;
+    let key = signing_key(&paths.key.context("sign needs --key <pkcs8>")?)?;
+    let package = paths
+        .package
+        .context("sign needs --package <file.dndplugin>")?;
     let (read, _) = read_package_file(&package, PackageLimits::default())
         .with_context(|| format!("reading {}", package.display()))?;
-    let manifest = &read.manifest;
-    let version = manifest.version.to_string();
-    let transcript = dnd_plugin::signature::plugin_transcript(&manifest.id, &version, &read.sha256);
-    let signature = dnd_plugin::signature::encode_hex(key.sign(&transcript).as_ref());
     println!(
         "{}",
-        serde_json::json!({
-            "id": manifest.id,
-            "version": manifest.version,
-            "sha256": read.sha256,
-            "signature": signature,
-        })
+        crate::package_signature::record(&key, &read.manifest, &read.sha256)
     );
     Ok(())
 }

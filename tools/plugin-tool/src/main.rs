@@ -1,5 +1,5 @@
-//! Plugin CLI dispatcher. Declarative validation/packing/signing and source inspection
-//! have separate commands; structural inspection does not execute or install source.
+//! Plugin CLI dispatcher. Declarative packages and source-profile authoring have separate
+//! commands; source inspection, packing and signing do not execute or install source.
 
 use std::process::ExitCode;
 
@@ -10,8 +10,11 @@ mod inspect_source;
 mod pack;
 mod pack_arguments;
 mod pack_source;
+mod package_signature;
 mod published_at;
+mod sign_source;
 mod signing;
+mod signing_arguments;
 mod source_summary;
 mod validate;
 
@@ -34,6 +37,7 @@ fn run(args: Vec<String>) -> Result<()> {
         "validate" => validate::run(&args[1..]),
         "inspect-source" => inspect_source::run(&args[1..]),
         "pack-source" => pack_source::run(&args[1..]),
+        "sign-source" => sign_source::run(&args[1..]),
         "pack" => pack::pack(&args[1..]),
         "keygen" => signing::keygen(&args[1..]),
         "sign" => signing::sign(&args[1..]),
@@ -58,6 +62,7 @@ fn print_help() {
          \x20 plugin-tool index --key <pkcs8> --base-url <url> --out <index.json> <packages...>\n\
          \x20 plugin-tool inspect-source <file.dndplugin>     inspect source profile 3\n\
          \x20 plugin-tool pack-source <dir> [-o <file>]      build inspect-only source3\n\
+         \x20 plugin-tool sign-source --key <pkcs8> --package <file>  sign inspect-only source3\n\
          \x20 plugin-tool help                              this text\n",
         env!("CARGO_PKG_VERSION")
     );

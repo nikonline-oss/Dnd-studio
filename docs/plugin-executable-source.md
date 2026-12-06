@@ -257,3 +257,34 @@ installer, grants и executable activation остаются отдельными
 [bounded writer](../crates/dnd-plugin/src/pack/bounded.rs). Frozen legacy archives,
 старые help/inspect summaries сверяются с baseline; отдельные мутации writer cap и
 source normalization обязаны обнаруживаться тестами.
+
+## Detached authoring подпись: EV-1.5g
+
+По `n-c058584cc20c` отдельный CLI `sign-source --key <pkcs8> --package <file>`
+подписывает уже существующий content source3. После разбора flags и чтения явно
+выбранного ключа единственный `inspect_executable_package_file` со стандартными
+лимитами проверяет исходный архив. Фактические manifest `id`/`version` и полный
+archive `sha256` передаются прежнему транскрипту `dndstudio-plugin-v1`. Повторного
+чтения или пересборки ZIP ради подписи нет; BOM/CRLF, loop/invalid JS остаются
+неисполняемыми данными. Неподдержанные формат/API/permissions, duplicate JSON,
+неверный UTF-8 и превышение archive cap не дают signing record.
+
+Stdout содержит ровно `id`, `version`, `sha256`, `signature` — тот же компактный
+detached JSON record с newline, что у legacy `sign`. Исходники и приватный ключ
+не выводятся; ошибок достаточно для ненулевого exit с пустым stdout. Команда
+не меняет входы и не создаёт файлов. Key reader и его границы остаются прежними:
+это выбранный автором PKCS#8 file, без нового bounded/hostile-key ingress контракта.
+
+Общая грамматика signing arguments сохраняет legacy precedence/last-wins/значения
+flags. Общий signer используется `sign`, `index` и `sign-source`, общий record —
+двумя single-package командами. Domain, hex и типы подписываемых полей не менялись;
+старые команды по-прежнему отвергают source3. `published_at` не меняется: точное
+сравнение старых/новых index bytes, signature и stdout проводится только для пары
+с одинаковым `generated_at`, без нормализации и с ограниченным повтором.
+
+Публичный [CLI сценарий](../tools/plugin-tool/tests/sign_source.rs) проверяет
+pack-source → sign-source → прежний `CatalogEntry::verify_source_package`,
+подмены key/id/version/hash/bytes и структурные отказы. Detached record не является
+evidence-токеном, доказательством membership/trusted registry или разрешением
+исполнения. `index-source`, полный hybrid3, grants, Safe Mode и activation остаются
+отдельными незавершёнными задачами EV-1.5; подпись не меняет install admission.

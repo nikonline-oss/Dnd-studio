@@ -73,9 +73,8 @@ pub(super) fn build_index(args: &[String]) -> Result<()> {
             .and_then(|name| name.to_str())
             .context("a package file name must be valid UTF-8")?;
         let version = manifest.version.to_string();
-        let transcript =
-            dnd_plugin::signature::plugin_transcript(&manifest.id, &version, &package.sha256);
-        let signature = dnd_plugin::signature::encode_hex(key.sign(&transcript).as_ref());
+        let signature =
+            crate::package_signature::sign(&key, &manifest.id, &version, &package.sha256);
         entries.push(serde_json::json!({
             "id": manifest.id,
             "version": manifest.version,
