@@ -13,7 +13,11 @@ use dnd_protocol::{
 
 /// The authoritative state the core reasons about. Ordered maps keep iteration (and therefore
 /// produced events) deterministic.
-#[derive(Clone, Debug, PartialEq)]
+///
+/// `Serialize`/`Deserialize` exist for journal checkpoints (ADR-0071), not for the wire: nothing
+/// here is a protocol type, and no `specta` derive is added. Playback (`sounds`) is excluded from
+/// the canonical hash by `state_checkpoint::canonical_state_bytes`.
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct GameState {
     pub items: BTreeMap<dnd_protocol::ItemId, dnd_protocol::ItemDto>,
     pub plugin_runtime: dnd_protocol::PluginRuntime,

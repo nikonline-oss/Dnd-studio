@@ -4,6 +4,7 @@ use dnd_protocol::{EventBatch, IntentId, PayloadHash, Role, Seq, UserId};
 use sqlx::SqlitePool;
 use std::path::PathBuf;
 
+pub mod checkpoints;
 mod event_log;
 mod history;
 mod lifecycle;

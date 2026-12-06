@@ -43,6 +43,7 @@ mod roll_requests;
 mod rule_eval;
 mod spatial;
 mod state;
+pub mod state_checkpoint;
 mod triggers;
 mod users;
 mod visibility;
@@ -64,6 +65,10 @@ pub use plugins::{
 pub use recent::{IntentWindow, Recall, RecentIntents};
 pub use rng::{GameRng, SplitMix64};
 pub use state::GameState;
+pub use state_checkpoint::{
+    CheckpointError, JournalChain, STATE_FORMAT_VERSION, StateCheckpoint, StateHash,
+    canonical_state_bytes, replay_from, state_hash,
+};
 pub use users::join;
 pub use visibility::{
     ForPlayers, PlayersSee, Viewer, chat_visible_to_players, filter_for_players, journal_pictures,

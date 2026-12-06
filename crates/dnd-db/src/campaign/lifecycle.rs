@@ -2,9 +2,11 @@
 
 use std::path::{Path, PathBuf};
 
-use dnd_game_core::GameState;
+use dnd_game_core::{GameState, JournalChain, StateCheckpoint};
+use dnd_protocol::Seq;
 use sqlx::SqlitePool;
 
+use super::checkpoints::DEFAULT_CHECKPOINT_RETENTION;
 use super::metadata::{META_LOCAL_USER, set_meta, write_campaign_meta};
 use super::{CampaignDb, LocalUser, OpenReport};
 use crate::backup::create_backup;
@@ -21,16 +23,29 @@ impl CampaignDb {
         migrate(&pool, &CAMPAIGN_MIGRATOR).await?;
 
         let mut tx = pool.begin().await?;
-        let state = GameState::new(name);
+        let mut state = GameState::new(name);
         write_campaign_meta(&mut tx, &state.campaign).await?;
         set_meta(&mut tx, META_LOCAL_USER, &gm.id.to_string()).await?;
         super::store::users::create_local(&mut tx, gm, now_ms).await?;
         tx.commit().await?;
 
-        Ok(Self {
+        // ADR-0071: the campaign does not start with an event, so its genesis state is recorded as
+        // the baseline checkpoint at seq 0. Without it, "replay the journal" could never describe
+        // the campaign name and its local GM, both written directly to tables.
+        let gm_dto = dnd_protocol::UserDto {
+            id: gm.id,
+            name: gm.name.clone(),
+            role: gm.role,
+        };
+        state.users.insert(gm.id, gm_dto);
+        let baseline = StateCheckpoint::capture(&state, Seq(0), JournalChain::genesis());
+        let db = Self {
             pool,
             path: path.to_owned(),
-        })
+        };
+        db.save_state_checkpoint(&baseline, now_ms, DEFAULT_CHECKPOINT_RETENTION)
+            .await?;
+        Ok(db)
     }
 
     /// Opens an existing campaign: integrity check, backup before pending migrations, migrate.

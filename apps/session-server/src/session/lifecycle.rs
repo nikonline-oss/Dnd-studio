@@ -30,8 +30,9 @@ impl SessionHandle {
             }
         };
         let rng = dnd_db::OsRng::new().context("the OS random source is unavailable")?;
-        let engine =
-            CampaignEngine::load(db, IntentWindow::DEFAULT, Box::new(rng), now_ms()).await?;
+        let engine = CampaignEngine::load(db, IntentWindow::DEFAULT, Box::new(rng), now_ms())
+            .await?
+            .with_checkpoint_policy(dnd_db::CheckpointPolicy::every(100, 3));
         let name = engine.state().campaign.name.clone();
         let assets = campaign
             .parent()

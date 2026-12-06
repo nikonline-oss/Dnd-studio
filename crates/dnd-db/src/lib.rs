@@ -20,6 +20,9 @@ pub use archive::{
     write_archive,
 };
 pub use backup::{MAX_BACKUPS, backup_dir, create_backup, list_backups, restore_latest_backup};
+pub use campaign::checkpoints::{
+    CheckpointVerdict, DEFAULT_CHECKPOINT_RETENTION, verify_checkpoint,
+};
 pub use campaign::{
     BatchRecord, CampaignDb, LocalUser, OpenReport, PendingOp, RecentIntent, StoredEvent,
 };
@@ -28,7 +31,7 @@ pub use connect::{
     CAMPAIGN_MIGRATOR, SERVER_MIGRATOR, has_pending_migrations, migrate, open_server_db,
     quick_check,
 };
-pub use engine::{CampaignEngine, EngineError};
+pub use engine::{CampaignEngine, CheckpointPolicy, EngineError};
 pub use error::{DbError, DbResult};
 pub use rng::OsRng;
 pub use runtime_store::{RUNTIME_VERSION, decode as decode_runtime, encode as encode_runtime};

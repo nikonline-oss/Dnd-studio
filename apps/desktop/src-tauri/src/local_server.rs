@@ -202,7 +202,11 @@ impl LocalServer {
         };
         let rng = dnd_db::OsRng::new()
             .map_err(|_| IpcError::internal("no_entropy", "the OS random source is unavailable"))?;
-        let mut engine = CampaignEngine::load(db, window, Box::new(rng), now_ms()).await?;
+        // ADR-0071: a journal checkpoint every 100 committed events lets a large campaign open
+        // without replaying the whole journal; the newest three are kept.
+        let mut engine = CampaignEngine::load(db, window, Box::new(rng), now_ms())
+            .await?
+            .with_checkpoint_policy(dnd_db::CheckpointPolicy::every(100, 3));
         let actor = Actor {
             user_id: user.id,
             role: user.role,

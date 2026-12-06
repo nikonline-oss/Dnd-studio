@@ -401,3 +401,31 @@ property-тест детерминизма и две обнаруженные м
 отдельный срез с первым producer'ом патчей — дополнение к ADR-0064. Проверки —
 [8 сценариев](../crates/dnd-db/tests/intent_receipts.rs) плюс существующие engine,
 queries, pending и local_server (включая `storage_failure_changes_nothing`).
+
+## Журнальный checkpoint: EV-2.3
+
+`t-c1fdf1ff` (вариант A с правками рецензента-агента) добавляет
+[ADR-0071](adr/0071-journal-checkpoints.md), чистый модуль
+[`dnd_game_core::state_checkpoint`](../crates/dnd-game-core/src/state_checkpoint.rs),
+хранение [`campaign/checkpoints.rs`](../crates/dnd-db/src/campaign/checkpoints.rs) и
+миграцию [`0030_state_checkpoints`](../crates/dnd-db/migrations/campaign/0030_state_checkpoints.sql).
+
+Рецензент нашёл блокирующее: «replay с нуля == state» в этом коде ложно, потому что
+`CampaignDb::create` пишет имя кампании и локального GM прямо в таблицы, без событий.
+Поэтому введён genesis-якорь: `create` пишет baseline-checkpoint на `seq 0`, а `replay_from`
+переигрывает события от базы. Playback (`sounds`) исключён из канонического состояния — он
+применяется `evolve`, но не проецируется, и кампания открывается в тишине. Safe Mode не пишет
+checkpoint: урезанное состояние не должно стать авторитетным.
+
+`state_hash` — SHA-256 канонического `GameState`; `prefix_hash` — rolling-цепочка по точным
+байтам `event_log`, поэтому апгрейд serde не ломает её. Запись — по кадентности
+`every(100, 3)` после коммита, отдельной транзакцией: сбой checkpoint не откатывает батч.
+Проверка цепочки — отдельная операция, не на каждом открытии. Проекция остаётся путём
+загрузки; checkpoint — база восстановления и свидетель согласованности.
+
+Три «снимка» разведены: сетевой `Snapshot`/`personal_snapshot` (вид), дельта-база сессии
+(`session/replay.rs`) и журнальный checkpoint. Границы: protocol, wire, bindings и
+`RUNTIME_VERSION` не менялись; `GameState` получил `Serialize`/`Deserialize` только для
+checkpoint'ов. `scene.end`-каденция отложена до событий сцены (EV-2.4). Для кампаний до
+миграции 0030 история до первого checkpoint'а честно объявлена непроверяемой. Проверки —
+[9 сценариев](../crates/dnd-db/tests/state_checkpoints.rs) и 7 unit-тестов ядра.

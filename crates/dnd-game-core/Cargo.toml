@@ -8,12 +8,15 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
-# Boundary (ADR-0001): only dnd-protocol, dnd-dice, dnd-expr. No I/O, async, Tauri or sqlx.
+# Boundary (ADR-0001): only dnd-protocol, dnd-dice, dnd-expr plus hashing/serialization.
+# No I/O, async, Tauri or sqlx; `sha2` is a pure digest used by state checkpoints (ADR-0071).
 [dependencies]
 dnd-protocol.workspace = true
 dnd-dice.workspace = true
 dnd-expr.workspace = true
+serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
 
 [dev-dependencies]
 # Builds the bundled system plugins for tests (dev only; the core itself never reads packages).

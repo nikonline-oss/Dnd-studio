@@ -102,3 +102,4 @@
 - [0068 — Общий бюджет эффектов SDK и ограниченное кодирование (предложено)](0068-sdk-effect-budgets.md)
 - [0069 — Шесть видов версий и безопасные upcasters (предложено)](0069-versioning-and-upcasters.md)
 - [0070 — Durable receipt принятого intent, включая пустой batch (предложено)](0070-intent-receipts.md)
+- [0071 — Журнальный checkpoint, вид и дельта-база (предложено)](0071-journal-checkpoints.md)
