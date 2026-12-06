@@ -2,6 +2,59 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-66bdc268",
+      "title": "[EV-1.5f] Воспроизводимый pack-source существующего профиля3",
+      "description": "Дочерний срез t-4a17f802, n-943804254309: агентская рецензия A. База d2310ca. Отдельный inspection::pack_executable_directory и CLI pack-source, строго существующий content source3/API1/deny-all профиль. Кооперативное artifact tree, bounded reads/aggregate и capped Write+Seek ZIP, shared encoder/parser/summary с сохранением legacy bytes/errors. Единственная semantic validation — существующий inspector над финальными bytes. Source не исполняется, не подписывается и не устанавливается. Native/OS/grants/hybrid3/EV2.6 не объявляются готовыми. После targeted/legacy snapshots/mutations и одного fullCI/build source commit/hash, verify и metadata отдельно.\n\nРезультат 3ad57eb56bbebd66ae83d3e6b9804921d8b061a2: inspection::pack_executable_directory и pack-source. Общий deterministic ZIP encoder, новый bounded Write+Seek buffer и cooperative directory ingress; final inspector над точными bytes. CLI shared parser/summary, create_new после validation, default вне strict tree. Старые115 assertions и legacy bytes/errors/inspect summary сохранены, 19 новых проверок; 2 meaningful мутации detected. Полный CI/build и targeted134 PASS. Формат/API1/permissions/loader/signing/SDK/OS/grants/activation/DB/Cargo не менялись; EV1.5 остаётся doing, native приёмка отдельно.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "crates/dnd-plugin/README.md",
+        "crates/dnd-plugin/src/pack.rs",
+        "crates/dnd-plugin/src/pack/archive.rs",
+        "crates/dnd-plugin/src/pack/bounded.rs",
+        "crates/dnd-plugin/src/package/inspection.rs",
+        "crates/dnd-plugin/src/package/inspection/directory.rs",
+        "crates/dnd-plugin/src/package/inspection/packing.rs",
+        "crates/dnd-plugin/tests/source_packing.rs",
+        "docs/adr/0063-hybrid-executable-plugins.md",
+        "docs/plugin-evolution-plan.md",
+        "docs/plugin-executable-source.md",
+        "tools/plugin-tool/README.md",
+        "tools/plugin-tool/src/inspect_source.rs",
+        "tools/plugin-tool/src/main.rs",
+        "tools/plugin-tool/src/pack.rs",
+        "tools/plugin-tool/src/pack_arguments.rs",
+        "tools/plugin-tool/src/pack_source.rs",
+        "tools/plugin-tool/src/source_summary.rs",
+        "tools/plugin-tool/tests/pack_source.rs"
+      ],
+      "checks": [
+        {
+          "label": "План и baseline",
+          "state": "pass",
+          "note": "n-943804254309 pack-source-profile. Baseline plugin/tool tests PASS; 3 bundled ZIP snapshots + help + 2 exact inspect summaries /tmp/dnd-source-pack-baseline."
+        },
+        {
+          "label": "Результат и регрессии",
+          "state": "pass",
+          "note": "Targeted134 (старые115+новые19) / Clippy PASS. Новая CLI regression была RED unknown-command, теперь GREEN. Writer cap и source normalization мутации detected/restored; public API/CLI/caps/UTF8/tree/links/no-overwrite и std Write/Seek. Review без технических замечаний."
+        },
+        {
+          "label": "Полный CI и desktop build",
+          "state": "pass",
+          "note": "3ad57eb56bbebd66ae83d3e6b9804921d8b061a2: full CI PASS 972 Rust/1270 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted134/Clippy PASS (115 старых+19 новых), 2 meaningful мутации detected; 3 legacy ZIP/2 inspect summaries byte-identical, help +1 строка. /tmp/dnd-source-pack-full-ci.log, /tmp/dnd-source-pack-build.log; source/test/docs19 files без drift."
+        },
+        {
+          "label": "Сохранение и документация",
+          "state": "pass",
+          "note": "3 bundled archives byte-identical; 2 exact inspect summaries; help только +1строка. Старые115 tests и parser/packer/inspector bodies сохранены с явными extractions. 94 links/IDs/Prettier/diff check PASS. /tmp/dnd-source-pack-preservation.json. Source/test/docs19 files frozen."
+        }
+      ],
+      "createdAt": "2026-12-06T12:19:16.429Z",
+      "updatedAt": "2026-12-06T12:57:19.006Z"
+    },
+    {
       "id": "t-a8407283",
       "title": "Helper: проверять версию запроса до исполнения",
       "description": "Read-only review SDK выявил существующий gap: host отправляет REQUEST_VERSION=2, но worker/helper не проверяют request.version перед исполнением. Отчёт проверяется exact REPORT_VERSION=3. Отдельно согласовать fail-closed admission неизвестной версии с публичным тестом helper frame; не расширять текущий срез t-667728be. Запуск остаётся InternalFixtures-only. В ADR0067 убрано обещание проверки обеих версий.\n\nИсправлено в согласованном срезе t-92b63c64 / 5dcb4f9014a243667fa4fc56ad05e20eee4e92e8: REQUEST3 проверяется до state/snapshot clones/Runtime/eval; report3 сохранён. Полный CI/build PASS, source acceptance остаётся владельцу.",
@@ -1617,10 +1670,20 @@
           "label": "Подпись source3 и идентичность",
           "state": "pass",
           "note": "t-9fe9f1f7 в verify; c0a33d4 + 0ff8332 (тест порядка стадий). Review PASS."
+        },
+        {
+          "label": "План source packer",
+          "state": "pass",
+          "note": "n-943804254309: pack-source-profile согласован агентом; t-66bdc268 doing. Source3 упаковка без grants/установки/исполнения, EV1.5 остаётся doing."
+        },
+        {
+          "label": "Source3 directory packer",
+          "state": "pass",
+          "note": "3ad57eb56bbebd66ae83d3e6b9804921d8b061a2: full CI PASS 972 Rust/1270 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted134/Clippy PASS (115 старых+19 новых), 2 meaningful мутации detected; 3 legacy ZIP/2 inspect summaries byte-identical, help +1 строка. /tmp/dnd-source-pack-full-ci.log, /tmp/dnd-source-pack-build.log; source/test/docs19 files без drift."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.008Z",
-      "updatedAt": "2026-12-04T10:16:46.262Z"
+      "updatedAt": "2026-12-06T12:57:19.033Z"
     },
     {
       "id": "t-ca6444f9",
@@ -2159,10 +2222,15 @@
           "label": "SDK cache LRU",
           "state": "pass",
           "note": "a595245bbd3da9b27902e71062e77df532bd2106: full CI PASS 953 Rust/1270 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted97/Clippy PASS, 2 meaningful мутации detected; прежние89 assertions сохранены, 2 cache-теста перемещены. /tmp/dnd-cache-lru-full-ci.log, /tmp/dnd-cache-lru-build.log; source/test/docs11 files без drift."
+        },
+        {
+          "label": "Source3 directory packer",
+          "state": "pass",
+          "note": "3ad57eb56bbebd66ae83d3e6b9804921d8b061a2: full CI PASS 972 Rust/1270 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted134/Clippy PASS (115 старых+19 новых), 2 meaningful мутации detected; 3 legacy ZIP/2 inspect summaries byte-identical, help +1 строка. /tmp/dnd-source-pack-full-ci.log, /tmp/dnd-source-pack-build.log; source/test/docs19 files без drift."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.884Z",
-      "updatedAt": "2026-12-06T12:01:02.957Z"
+      "updatedAt": "2026-12-06T12:57:19.093Z"
     },
     {
       "id": "t-befd928c",
@@ -4925,10 +4993,15 @@
           "label": "SDK cache LRU",
           "state": "pass",
           "note": "a595245bbd3da9b27902e71062e77df532bd2106: full CI PASS 953 Rust/1270 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted97/Clippy PASS, 2 meaningful мутации detected; прежние89 assertions сохранены, 2 cache-теста перемещены. /tmp/dnd-cache-lru-full-ci.log, /tmp/dnd-cache-lru-build.log; source/test/docs11 files без drift."
+        },
+        {
+          "label": "Source3 directory packer",
+          "state": "pass",
+          "note": "3ad57eb56bbebd66ae83d3e6b9804921d8b061a2: full CI PASS 972 Rust/1270 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted134/Clippy PASS (115 старых+19 новых), 2 meaningful мутации detected; 3 legacy ZIP/2 inspect summaries byte-identical, help +1 строка. /tmp/dnd-source-pack-full-ci.log, /tmp/dnd-source-pack-build.log; source/test/docs19 files без drift."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-12-06T12:01:02.909Z"
+      "updatedAt": "2026-12-06T12:57:19.058Z"
     },
     {
       "id": "t-bbf940b9",
