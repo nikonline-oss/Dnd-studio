@@ -127,6 +127,7 @@ dndstudio/
     dnd-db/                  # схема SQLite, миграции, репозитории, проекция events -> БД
     dnd-plugin/              # манифест, валидация, загрузка .dndplugin, проверка подписи, зависимости
     dnd-plugin-host/         # исполняемый хост: helper-процесс, бюджеты, очередь, fencing
+    dnd-plugin-adapter/      # SDK effects -> private protocol facts, без запуска/коммита
     dnd-assets/              # пайплайн импорта ассетов
     dnd-net/                 # клиент WS/HTTP сервера сессий и индекса плагинов
   apps/
@@ -148,6 +149,9 @@ dndstudio/
 ```
 
 Граница зависимостей: `dnd-game-core` зависит только от `dnd-protocol`, `dnd-dice`, `dnd-expr`.
+`dnd-plugin-adapter` зависит от `dnd-plugin-host` и `dnd-protocol` для проверки и перевода
+SDK effects в приватные факты (ADR-0076). Core/DB/protocol не зависят от adapter/VM;
+подготовленные факты сами по себе не разрешают запуск плагина или коммит.
 Фичи фронтенда не импортируют друг друга напрямую — только через `shared` или события.
 
 ## 5. Роли и права

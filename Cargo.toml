@@ -8,6 +8,7 @@ members = [
     "crates/dnd-db",
     "crates/dnd-plugin",
     "crates/dnd-plugin-host",
+    "crates/dnd-plugin-adapter",
     "crates/dnd-assets",
     "crates/dnd-net",
     "apps/session-server",

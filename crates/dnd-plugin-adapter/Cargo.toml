@@ -1,0 +1,17 @@
+[package]
+name = "dnd-plugin-adapter"
+description = "Bridges SDK-reported plugin effects into protocol events without granting admission or commit authority."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+dnd-plugin-host = { path = "../dnd-plugin-host" }
+dnd-protocol.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

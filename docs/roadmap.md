@@ -678,5 +678,9 @@ void ordinary GM/CoGM / retro GM без новой Owner identity: [журнал
 По отдельному плану подготовлен [dev-only runtime стенд](plugin-runtime-spike-report.md);
 production integration остаётся отдельной задачей. Первый production-крейт хоста
 ([`dnd-plugin-host`](../crates/dnd-plugin-host/README.md), EV-1.1) исполняет только
-внутренние фикстуры: OS-права, SDK, эффекты и wiring пакетов — следующие задачи.
+внутренние фикстуры. SDK и приватные store/journal-факты уже реализованы отдельными
+ограниченными срезами; [ADR-0076](adr/0076-plugin-effects-bridge.md) описывает проверку
+SDK effects на границе протокола (EV-1.3b, t-a48e9ed0). Этот мост не запускает guest
+и не разрешает коммит. OS-права, grants, durable dice audit и полный wiring пакетов
+с авторитетным pipeline остаются отдельными задачами; EV-1.3 остаётся в работе.
 Каждый новый кодовый срез начинается с конкретного плана по AGENTS.md.

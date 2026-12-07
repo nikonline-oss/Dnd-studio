@@ -15,6 +15,9 @@ declare -A ALLOWED=(
   # uses, instead of growing a second parser. `dnd-dice` in turn pulls `dnd-expr`. Everything else
   # stays forbidden, so the guest side still cannot reach core, DB, protocol or asset crates.
   [dnd-plugin-host]="dnd-dice"
+  # SDK reports -> private protocol facts only (ADR-0076). This separate adapter keeps the
+  # process/VM host out of protocol, core and DB; it does not admit or execute invocations.
+  [dnd-plugin-adapter]="dnd-plugin-host dnd-protocol"
   [dnd-assets]="dnd-protocol"
   # dnd-net also fetches and verifies the signed plugin index (CLAUDE.md §4).
   [dnd-net]="dnd-protocol dnd-plugin"

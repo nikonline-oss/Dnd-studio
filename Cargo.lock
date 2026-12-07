@@ -1397,6 +1397,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "dnd-plugin-adapter"
+version = "0.0.1"
+dependencies = [
+ "dnd-plugin-host",
+ "dnd-protocol",
+ "serde_json",
+]
+
+[[package]]
 name = "dnd-plugin-host"
 version = "0.0.1"
 dependencies = [
