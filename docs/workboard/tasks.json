@@ -2,6 +2,95 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-11cf2d73",
+      "title": "[EV-1.3a] Store/journal facts: validation, persistence и replay",
+      "description": "Дочерний срез t-98dc2b56, n-b1a9a4a7a363. База e82cb32 + 15 inherited dirty files (сохранены /tmp/dnd-plugin-store-inherited). Завершить начатые protocol/core/DB store/journal facts: общий canonical encoder, final quotas/unique order, protocol JS-safe gate, batch budget2048 changes/256journal/2MiB logical, validation same transaction, load/evolve/rebuild/hash/privacy, migration0031 и version22/state2. Rebuild budget по original batch_seq surviving facts. InvokePluginEntrypoint остаётся fail-closed, host wiring/adapter/entropy/dice audit/grants/OS отдельно. Срез не объявляет EV1.3 выполненным. Inherited cargo check RED: sqlx::Row missing; public regressions→green, targeted/Clippy/bindings/TS/full CI/build, отдельный code commit/hash, child verify и metadata. Ручная приёмка владельцем.\n\nРезультат 240b79f7103d08b8951c32e2ac67af1a37af99ca: завершены inherited facts в modular protocol/model/validation/budget и SQL adapter. Per-fact final quotas, global logical EventBatch budget, same-tx validation/rollback, load/evolve/rebuild original batch grouping и privacy. Migration31 backup/invalidation old checkpoints, protocol22/state2, additive bindings/snapshots. 19 Rust public+2 CodeWhale frontend cases+4 inherited unit, targeted/fullCI/build/review PASS; 3 мутации detected/restored. Full guest adapter/терминальные outcomes/durable dice/grants/OS/native не выполнены, Invoke fail-closed. EV1.3 остаётся doing, done владельцем.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "AGENTS.md",
+        "apps/desktop/src/shared/game/evolve.test.ts",
+        "apps/desktop/src/shared/game/evolve.ts",
+        "apps/desktop/src/shared/ipc/bindings.ts",
+        "crates/dnd-db/README.md",
+        "crates/dnd-db/migrations/campaign/0031_plugin_store.sql",
+        "crates/dnd-db/src/campaign/load.rs",
+        "crates/dnd-db/src/campaign/projection.rs",
+        "crates/dnd-db/src/campaign/rebuild.rs",
+        "crates/dnd-db/src/campaign/store/mod.rs",
+        "crates/dnd-db/src/campaign/store/plugin_store.rs",
+        "crates/dnd-db/tests/plugin_store.rs",
+        "crates/dnd-db/tests/projection_rebuild.rs",
+        "crates/dnd-db/tests/queries.rs",
+        "crates/dnd-db/tests/snapshots/schema__campaign_schema.snap",
+        "crates/dnd-game-core/README.md",
+        "crates/dnd-game-core/src/apply.rs",
+        "crates/dnd-game-core/src/evolve.rs",
+        "crates/dnd-game-core/src/state.rs",
+        "crates/dnd-game-core/src/state_checkpoint.rs",
+        "crates/dnd-game-core/src/visibility/delta/cheap.rs",
+        "crates/dnd-game-core/src/visibility/delta/mod.rs",
+        "crates/dnd-game-core/src/visibility/delta/policy.rs",
+        "crates/dnd-game-core/src/visibility/projection/players.rs",
+        "crates/dnd-game-core/tests/plugin_store.rs",
+        "crates/dnd-protocol/README.md",
+        "crates/dnd-protocol/src/event.rs",
+        "crates/dnd-protocol/src/intent.rs",
+        "crates/dnd-protocol/src/lib.rs",
+        "crates/dnd-protocol/src/plugin_store.rs",
+        "crates/dnd-protocol/src/plugin_store/budget.rs",
+        "crates/dnd-protocol/src/plugin_store/model.rs",
+        "crates/dnd-protocol/src/plugin_store/tests.rs",
+        "crates/dnd-protocol/src/plugin_store/validation.rs",
+        "crates/dnd-protocol/src/validate.rs",
+        "crates/dnd-protocol/tests/plugin_store.rs",
+        "crates/dnd-protocol/tests/snapshots.rs",
+        "crates/dnd-protocol/tests/snapshots/snapshots__client_messages_json.snap",
+        "crates/dnd-protocol/tests/snapshots/snapshots__server_messages_json.snap",
+        "crates/dnd-protocol/tests/snapshots/snapshots__typescript_bindings.snap",
+        "docs/adr/0008-db-conventions.md",
+        "docs/adr/0075-plugin-store-facts.md",
+        "docs/adr/README.md",
+        "docs/plugin-evolution-plan.md",
+        "docs/plugin-sdk.md"
+      ],
+      "checks": [
+        {
+          "label": "План и baseline",
+          "state": "pass",
+          "note": "n-b1a9a4a7a363 finish-store-facts с уточнениями рецензента. Inherited15 files сохранены; cargo check RED missing Row. Прежние source-signing/versioning/receipts/checkpoints/rebuild/void/dice commits не повторяются."
+        },
+        {
+          "label": "Контракты и регрессии",
+          "state": "pass",
+          "note": "175 targeted (47protocol/69core/59DB), Clippy/fmt PASS. Новые19 public +4 inheritedunit; RED quota/order/empty/privacy → GREEN. Три мутации cleanup/final DB quota/global budget detected/restored. Fresh ID на каждыйsubmit path; cheap-only и normal mixed redaction, same-tx rollback/SQL fault/restart/rebuild/void/migration/backup."
+        },
+        {
+          "label": "Совместимость и документация",
+          "state": "pass",
+          "note": "Old128 test/fixture files exact; queries.rs тольконеобходимый count118→122,4inheritedunit bodies preserved. Client CodeWhale patch reviewed, alloldtest bodies unchanged. Wire JSON толькоv21→22, schema+1table, additive TS types; installedCRUD/Cargo/engine/runtime untouched; checkpoint code толькоformat2. Bindings/docs/format/diff PASS с сохранённым generated whitespace. Source45 frozen; SQL inventory and coverage реальными SQLite tests подтверждены."
+        },
+        {
+          "label": "Полный CI и desktop build",
+          "state": "pass",
+          "note": "240b79f7103d08b8951c32e2ac67af1a37af99ca: full CI PASS 1080 Rust/1272 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted 175 Rust (47 protocol/69 core/59 DB) + 24 frontend, Clippy/fmt/bindings/TS PASS; 3 mutations detected/restored. Old128 tests/fixtures и 4 inherited unit bodies сохранены; old TS types unchanged кроме additive variants. /tmp/dnd-store-facts-full-ci.log, /tmp/dnd-store-facts-build.log; source45 files без drift."
+        },
+        {
+          "label": "CodeWhale / DeepSeek: клиентская реализация",
+          "state": "pass",
+          "note": "CodeWhale0.10.4/deepseek-flash реально вызван (READY +2 candidate rounds). Root выявил и вернул invalid keys/order и packet boundary; исправленный patch принят ровно для evolve.ts/test.ts. 24 related Vitest PASS, tsc прошёл; private2events/rawGM+redacted →seq2→publicseq3→retry, old tests preserved. Backend написан root, client patch CodeWhale; AGENTS.md фиксирует новый workflow. Full CI/build ещё завершаются."
+        },
+        {
+          "label": "CodeWhale / DeepSeek: SQL inventory integration",
+          "state": "pass",
+          "note": "CodeWhale исправил literal count118→122 и ADR0008:4 coverage rows, rebuilt21, batch_seq label, total122. Root вернул один неверный search anchor до применения; revised patch принят. SQLite41 PASS (queries32+store9); counting algorithm и все прочиеassertions byte-exact. Production backend не менялся, build остаётсяPASS. Предыдущий fullCIred сохранён; завершаю полный набор."
+        }
+      ],
+      "createdAt": "2026-12-07T07:40:27.127Z",
+      "updatedAt": "2026-12-07T12:33:14.568Z"
+    },
+    {
       "id": "t-5086b7b6",
       "title": "[EV-2.4b] Протокол void: Intent::VoidEvent, Event::EventVoided и SceneEnded",
       "description": "Дочерний срез t-9ed0db9b, после EV-2.4a (ADR-0072, пересборка проекции готова). Владелец разрешил работать без доски; план согласован рецензентом-агентом 2026-12-06. Состав: (1) Intent::VoidEvent { target_seq, last_seq, reason, retroactive } — единица void = батч, не событие, иначе каскадный батч можно отменить наполовину; (2) Event::EventVoided с диапазоном и автором, Event::SceneEnded как единственное событие своего батча; (3) bump PROTOCOL_VERSION 20→21, bindings.ts, docs/protocol.md, таблица событий ADR-0064, arbitrary-стратегии; (4) авторизация в decide через void_policy::evaluate, плюс правка политики: проверять target_is_boundary, а не только последнюю границу; (5) оракул зависимостей фазы 1 — «нет выжившего более позднего факта» (kind not in {SceneEnded, EventVoided}, seq not voided), деградация документируется; (6) void запрещён для SceneEnded, Redacted и служебных батчей без caused_by; дубликат возвращает Accepted с пустым батчем и receipt; (7) после коммита: prune checkpoint seq >= target, rebuild_projection(voided), reload, запись в таблицу voided; (8) resync: watermark last_void_seq, проактивный snapshot, сброс delta-checkpoint сессии; (9) EventVoided редуцируется для не-GM. Границы: полная ретро-матрица середины истории требует t-14803f7b (touched-патчи). Перед кодом — план и рецензия.",
@@ -1878,7 +1967,7 @@
       "id": "t-98dc2b56",
       "title": "[EV-1.3] Подключить запуск плагина к авторитетному pipeline",
       "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСпецифицировать typed trigger intent и Tauri invoke/сетевой аналог. Не делать plugin_run_trigger прямым источником Event[]. Поля actor/plugin/version/idempotency/expectedVersion и permission проверяются host. Client передаёт намерение, локальный и remote сервер решают и фиксируют результат.\n\nПриёмка:\nIPC/WS public сценарии ролей, malformed input, повтор ID/изменённый payload, stale version, concurrent submit, retry после reconnect. Одинаковый local/remote итог, одно списание и commit-before-broadcast.\n\nЗависимости: EV-1.2, EV-2.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.2=t-08087527; EV-2.2=t-4a750a98; родитель=t-1dcfc70d.",
-      "column": "backlog",
+      "column": "doing",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1917,10 +2006,20 @@
           "label": "Security contract EV-0.3",
           "state": "pending",
           "note": "EV0.3:forged actor/invocation/grant scope,late reply afterrole/package/readset change,uncertain commit reconciliation;SafeMode before all hooks. Client signed:true иready:true неhost evidence. Cases CAP/LIFE/REC."
+        },
+        {
+          "label": "План store/journal facts",
+          "state": "pass",
+          "note": "n-b1a9a4a7a363 согласован агентом, t-11cf2d73 doing; typed guest adapter/полный EV1.3 ещё не реализованы."
+        },
+        {
+          "label": "Plugin store facts EV-1.3a",
+          "state": "pass",
+          "note": "240b79f7103d08b8951c32e2ac67af1a37af99ca: full CI PASS 1080 Rust/1272 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted 175 Rust (47 protocol/69 core/59 DB) + 24 frontend, Clippy/fmt/bindings/TS PASS; 3 mutations detected/restored. Old128 tests/fixtures и 4 inherited unit bodies сохранены; old TS types unchanged кроме additive variants. /tmp/dnd-store-facts-full-ci.log, /tmp/dnd-store-facts-build.log; source45 files без drift."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.978Z",
-      "updatedAt": "2026-12-01T14:33:21.474Z"
+      "updatedAt": "2026-12-07T12:33:14.594Z"
     },
     {
       "id": "t-08087527",
@@ -2373,10 +2472,15 @@
           "label": "Source3 directory packer",
           "state": "pass",
           "note": "3ad57eb56bbebd66ae83d3e6b9804921d8b061a2: full CI PASS 972 Rust/1270 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted134/Clippy PASS (115 старых+19 новых), 2 meaningful мутации detected; 3 legacy ZIP/2 inspect summaries byte-identical, help +1 строка. /tmp/dnd-source-pack-full-ci.log, /tmp/dnd-source-pack-build.log; source/test/docs19 files без drift."
+        },
+        {
+          "label": "Plugin store facts EV-1.3a",
+          "state": "pass",
+          "note": "240b79f7103d08b8951c32e2ac67af1a37af99ca: full CI PASS 1080 Rust/1272 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted 175 Rust (47 protocol/69 core/59 DB) + 24 frontend, Clippy/fmt/bindings/TS PASS; 3 mutations detected/restored. Old128 tests/fixtures и 4 inherited unit bodies сохранены; old TS types unchanged кроме additive variants. /tmp/dnd-store-facts-full-ci.log, /tmp/dnd-store-facts-build.log; source45 files без drift."
         }
       ],
       "createdAt": "2026-12-01T13:10:39.884Z",
-      "updatedAt": "2026-12-06T12:57:19.093Z"
+      "updatedAt": "2026-12-07T12:33:14.660Z"
     },
     {
       "id": "t-befd928c",
@@ -5149,10 +5253,15 @@
           "label": "Source3 signing CLI",
           "state": "pending",
           "note": "t-0abe9e99, n-c058584cc20c: общий parser/signature, baseline134 PASS, реализация после рецензии; EV1.5 doing."
+        },
+        {
+          "label": "Plugin store facts EV-1.3a",
+          "state": "pass",
+          "note": "240b79f7103d08b8951c32e2ac67af1a37af99ca: full CI PASS 1080 Rust/1272 frontend (143 файлов)/16 workboard; desktop production build PASS. Targeted 175 Rust (47 protocol/69 core/59 DB) + 24 frontend, Clippy/fmt/bindings/TS PASS; 3 mutations detected/restored. Old128 tests/fixtures и 4 inherited unit bodies сохранены; old TS types unchanged кроме additive variants. /tmp/dnd-store-facts-full-ci.log, /tmp/dnd-store-facts-build.log; source45 files без drift."
         }
       ],
       "createdAt": "2026-11-19T12:01:07.375Z",
-      "updatedAt": "2026-12-06T13:12:08.969Z"
+      "updatedAt": "2026-12-07T12:33:14.624Z"
     },
     {
       "id": "t-bbf940b9",
