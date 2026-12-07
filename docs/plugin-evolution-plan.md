@@ -513,3 +513,8 @@ derived checkpoints, не меняет историю/receipts/pending. Invoke �
 Это persistence фундамент через существующие internal event APIs; guest adapter,
 SDK effect conversion, async fencing, terminal outcomes и durable dice audit ещё
 не подключены. EV-1.3 остаётся doing, EV-1.4b и ручная/native приёмка отдельно.
+
+## EV1.3b и EV1.3c
+
+- EV1.3b (t-a48e9ed0, коммит 8b2f66c): мост ADR-0076 реализован; он готовит только данные и не даёт полномочий, не включает автоматический кэш или броски.
+- EV1.3c (текущая задача): модуляризация движка по ADR-0077; полный госте-вызывающий путь остаётся отдельным срезом.
