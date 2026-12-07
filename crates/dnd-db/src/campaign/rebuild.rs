@@ -20,10 +20,10 @@
 
 use std::collections::BTreeSet;
 
-use dnd_protocol::{Event, Seq};
+use dnd_protocol::{Event, Seq, plugin_store::PluginBatchBudget};
 use sqlx::Row;
 
-use super::{CampaignDb, projection};
+use super::{CampaignDb, projection, store::plugin_store};
 use crate::error::DbResult;
 
 /// Tables whose entire content comes from events and can therefore be rebuilt.
@@ -56,6 +56,7 @@ pub const REBUILT_TABLES: &[&str] = &[
     "library_folders",
     "maps",
     "playlists",
+    "plugin_store",
     "plugin_runtime",
     "roll_requests",
     "token_effects",
@@ -84,6 +85,7 @@ const CLEAR_STATEMENTS: &[&str] = &[
     "DELETE FROM library_folders",
     "DELETE FROM maps",
     "DELETE FROM playlists",
+    "DELETE FROM plugin_store",
     "DELETE FROM plugin_runtime",
     "DELETE FROM roll_requests",
     "DELETE FROM token_effects",
@@ -224,13 +226,16 @@ impl CampaignDb {
             // `*statement` is a `&'static str`: every entry is a literal in this file.
             sqlx::query(*statement).execute(&mut *tx).await?;
         }
-        let rows = sqlx::query("SELECT seq, event, created_at FROM event_log ORDER BY seq")
-            .fetch_all(&mut *tx)
-            .await?;
+        let rows =
+            sqlx::query("SELECT seq, batch_seq, event, created_at FROM event_log ORDER BY seq")
+                .fetch_all(&mut *tx)
+                .await?;
         let mut report = RebuildReport {
             tables_cleared: CLEAR_STATEMENTS.len(),
             ..RebuildReport::default()
         };
+        let mut original_batch = None;
+        let mut budget = PluginBatchBudget::default();
         for row in rows {
             let seq = Seq(row.try_get::<i64, _>("seq")?);
             if voided.contains(&seq) {
@@ -238,6 +243,14 @@ impl CampaignDb {
                 continue;
             }
             let event: Event = serde_json::from_str(&row.try_get::<String, _>("event")?)?;
+            // Legacy rows without a batch marker are individual facts. Never regroup surviving
+            // events into new boundaries after a void; their original batch owns the budget.
+            let batch = row.try_get::<Option<i64>, _>("batch_seq")?.unwrap_or(seq.0);
+            if original_batch != Some(batch) {
+                original_batch = Some(batch);
+                budget = PluginBatchBudget::default();
+            }
+            budget.include(&event).map_err(plugin_store::invalid)?;
             // Conversation, rolls and participant identities are history with their own tables:
             // they are already in place, and inserting them again would either duplicate rows,
             // fail, or bump a version nothing asked to change.

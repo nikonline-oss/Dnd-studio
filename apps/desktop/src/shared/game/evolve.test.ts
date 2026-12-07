@@ -6,6 +6,7 @@ import type {
   BoardNodeDto,
   CombatantDto,
   CombatDto,
+  EventBatch,
   FogOp,
   MapDto,
   Snapshot,
@@ -304,4 +305,65 @@ describe('applyEvent: boards (mirrors the core, ADR-0024)', () => {
     const gone = applyEvent(full, { kind: 'board_deleted', id: 'b1' });
     expect([gone.boards, gone.board_nodes, gone.board_edges]).toEqual([[], [], []]);
   });
+});
+
+describe('applyBatch: plugin private facts (EV-1.3a)', () => {
+  const pluginSha = 'a'.repeat(64);
+  const privateCases: Array<[string, EventBatch]> = [
+    [
+      'raw GM facts',
+      {
+        seq: 1,
+        caused_by: null,
+        events: [
+          {
+            kind: 'plugin_store_changed',
+            plugin_sha256: pluginSha,
+            changes: [
+              { op: 'delete', key: 'gm.obsolete' },
+              { op: 'set', key: 'gm.secret', value: { hp: 42 } },
+            ],
+          },
+          {
+            kind: 'plugin_journal_recorded',
+            plugin_sha256: pluginSha,
+            records: [{ kind: 'damage', payload: { target: 'gm.secret', amount: 7 } }],
+          },
+        ],
+      },
+    ],
+    [
+      'player redacted placeholders',
+      {
+        seq: 1,
+        caused_by: null,
+        events: [{ kind: 'redacted' }, { kind: 'redacted' }],
+      },
+    ],
+  ];
+
+  it.each(privateCases)(
+    'consumes a two-event %s packet without retaining it and replays the packet idempotently',
+    (_label, privateBatch) => {
+      const input: Snapshot = structuredClone(empty);
+
+      const consumed = applyBatch(input, privateBatch);
+      expect(consumed).toEqual({ ...empty, seq: 2 });
+      if (consumed === null) throw new Error('expected the private packet to apply');
+      expect(consumed).not.toHaveProperty('plugin_store');
+      expect(consumed).not.toHaveProperty('plugin_journal');
+
+      const campaign = { ...empty.campaign, name: 'After private facts', version: 2 };
+      const applied = applyBatch(consumed, {
+        seq: 3,
+        caused_by: null,
+        events: [{ kind: 'campaign_meta_updated', campaign }],
+      });
+      expect(applied).toEqual({ ...empty, seq: 3, campaign });
+      if (applied === null) throw new Error('expected the public batch to apply');
+
+      expect(applyBatch(applied, privateBatch)).toEqual(applied);
+      expect(input).toEqual(empty);
+    },
+  );
 });

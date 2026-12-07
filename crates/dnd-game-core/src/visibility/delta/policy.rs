@@ -149,5 +149,9 @@ pub(super) fn visible(
                         | Event::EventVoided { .. } => false,
                         // Closing a scene changes no visible state; it only moves the undo window.
                         | Event::SceneEnded { .. } => true,
+                        // A plugin's store rows and journal records are the GM's working data: the
+                        // payload is opaque and can name what players may not see (ADR-0075).
+                        | Event::PluginStoreChanged { .. }
+                        | Event::PluginJournalRecorded { .. } => false,
                     }
 }

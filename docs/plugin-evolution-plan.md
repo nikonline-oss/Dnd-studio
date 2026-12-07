@@ -502,3 +502,14 @@ Durable-версия этого свойства — обязанность ад
 EV-1.4 остаётся в работе: аудит броска в кампании, «ровно один раз в атомарном batch» и
 политика терминальности отказа — EV-1.4b, после EV-1.3. Проверки —
 [8 сценариев](../crates/dnd-plugin-host/tests/dice.rs) и 4 unit-теста; схема БД не менялась.
+
+## Подсрез EV-1.3a: хранение store/journal-фактов
+
+`t-11cf2d73`, `n-b1a9a4a7a363`, [ADR-0075](adr/0075-plugin-store-facts.md):
+доведены начатые protocol/core/DB факты, final quotas и общий batch budget,
+транзакционная validation/projection, load/replay/hash и приватность store.
+Protocol22/state2/schema31 различаются; миграция после backup инвалидирует старые
+derived checkpoints, не меняет историю/receipts/pending. Invoke остаётся fail-closed.
+Это persistence фундамент через существующие internal event APIs; guest adapter,
+SDK effect conversion, async fencing, terminal outcomes и durable dice audit ещё
+не подключены. EV-1.3 остаётся doing, EV-1.4b и ручная/native приёмка отдельно.

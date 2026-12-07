@@ -639,6 +639,11 @@ fn decide(
         Intent::VoidBatch { .. } => Err(RejectReason::invalid("intent")),
         // The boundary needs the sequence number of its own event, which only the engine knows.
         Intent::CloseScene {} => Ok(vec![Event::SceneEnded { by: actor.user_id }]),
+
+        // A plugin run is decided by the adapter, which is the only side that can execute the
+        // guest and see its staged effects (ADR-0075). Reaching `apply` directly means the caller
+        // skipped that path, so it fails closed instead of inventing events.
+        Intent::InvokePluginEntrypoint { .. } => Err(RejectReason::invalid("intent")),
     }
 }
 
@@ -648,6 +653,8 @@ pub fn current_version(state: &GameState, intent: &Intent) -> Result<Version, Re
     let version = match intent {
         Intent::CreatePlaylist { .. } => None,
         Intent::VoidBatch { .. } | Intent::CloseScene {} => None,
+        // Pinned by content hash inside the intent, not by an entity version.
+        Intent::InvokePluginEntrypoint { .. } => None,
         Intent::UpdatePlaylist { id, .. }
         | Intent::MovePlaylist { id, .. }
         | Intent::DeletePlaylist { id } => state.playlists.get(id).map(|p| p.version),

@@ -311,6 +311,27 @@ pub enum Event {
         by: crate::UserId,
     },
 
+    /// A plugin's staged store writes, committed as one fact (ADR-0075).
+    ///
+    /// The changes arrive in key order, so equal effects produce equal events. Deletion is a
+    /// `delete` kind inside the change, never a `null` value.
+    PluginStoreChanged {
+        /// Content hash of the package that produced them; also the store namespace.
+        plugin_sha256: String,
+        /// Changes in key order.
+        changes: Vec<crate::plugin_store::PluginStoreChange>,
+    },
+    /// A plugin's staged journal records, committed as one fact (ADR-0075).
+    ///
+    /// A record is a namespaced request, not an authoritative event: the namespace is the package
+    /// content hash and the label is local, so a plugin cannot forge a core event type.
+    PluginJournalRecorded {
+        /// Content hash of the package that produced them.
+        plugin_sha256: String,
+        /// Records in call order.
+        records: Vec<crate::plugin_store::PluginJournalRecord>,
+    },
+
     /// Stands in for an event the recipient may not see, so sequence numbers stay contiguous
     /// (ADR-0022). Never stored; applying it changes nothing.
     Redacted,

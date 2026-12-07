@@ -46,6 +46,7 @@ pub fn players_state(state: &GameState) -> GameState {
     // Ownership is recipient-specific; the common players projection must never disclose requests.
     view.roll_requests.clear();
     view.plugin_runtime = Default::default();
+    view.plugin_store.clear();
     view.library_folders.clear();
     view.playlists.retain(|id, _| see.playlists.contains(id));
     for playlist in view.playlists.values_mut() {

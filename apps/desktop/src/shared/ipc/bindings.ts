@@ -824,6 +824,28 @@ by: UserId } |
 /**  Who closed the scene. */
 by: UserId } | 
 /**
+ *  A plugin's staged store writes, committed as one fact (ADR-0075).
+ * 
+ *  The changes arrive in key order, so equal effects produce equal events. Deletion is a
+ *  `delete` kind inside the change, never a `null` value.
+ */
+{ kind: "plugin_store_changed"; 
+/**  Content hash of the package that produced them; also the store namespace. */
+plugin_sha256: string; 
+/**  Changes in key order. */
+changes: PluginStoreChange[] } | 
+/**
+ *  A plugin's staged journal records, committed as one fact (ADR-0075).
+ * 
+ *  A record is a namespaced request, not an authoritative event: the namespace is the package
+ *  content hash and the label is local, so a plugin cannot forge a core event type.
+ */
+{ kind: "plugin_journal_recorded"; 
+/**  Content hash of the package that produced them. */
+plugin_sha256: string; 
+/**  Records in call order. */
+records: PluginJournalRecord[] } | 
+/**
  *  Stands in for an event the recipient may not see, so sequence numbers stay contiguous
  *  (ADR-0022). Never stored; applying it changes nothing.
  */
@@ -1143,7 +1165,23 @@ reason: string;
 /**  The actor explicitly asked to cross a scene boundary (GM only). */
 retroactive: boolean } | 
 /**  GM / Co-GM: close the current scene, opening a new undo window (ADR-0065/ADR-0073). */
-{ kind: "close_scene" };
+{ kind: "close_scene" } | 
+/**
+ *  GM / Co-GM: run one entrypoint of an executable plugin (ADR-0075).
+ * 
+ *  A request, not a source of events: the adapter runs the guest, converts the staged effects
+ *  into events, and the authoritative pipeline decides whether to commit them. Calling `apply`
+ *  directly never produces plugin events.
+ */
+{ kind: "invoke_plugin_entrypoint"; 
+/**  Plugin id the run belongs to. */
+plugin_id: string; 
+/**  Entrypoint label from the package (`server`, `client`, a trigger name). */
+entrypoint: string; 
+/**  JSON object handed to the guest as its input. */
+input: string; 
+/**  Content hash the caller expects to run; a mismatch is a refusal, not a silent swap. */
+expected_archive_sha256: string };
 
 /**  An intent together with its correlation id and the version it was based on (ADR-0003). */
 export type IntentEnvelope = {
@@ -1673,6 +1711,14 @@ export type PluginFeatureDef = {
 	default_enabled: boolean,
 };
 
+/**  One journal record a plugin asked for. */
+export type PluginJournalRecord = {
+	/**  Local label, `[a-z0-9][a-z0-9._-]*`. Not an event type and not an envelope. */
+	kind: string,
+	/**  Opaque payload, bounded by [`MAX_PLUGIN_JOURNAL_PAYLOAD_BYTES`]. */
+	payload: unknown,
+};
+
 export type PluginKind = 
 /**  Rules of the game: exactly one per campaign (ADR-0005). */
 "system" | "content" | "theme" | "ui";
@@ -1703,6 +1749,19 @@ export type PluginRuntime = {
 	visuals?: ActionPresentation[],
 	movements: PendingMovement[],
 };
+
+/**  One staged store change: a value to write, or a deletion. */
+export type PluginStoreChange = 
+/**  Writes `value` under `key`. A JSON null here is a stored null. */
+{ op: "set"; 
+/**  Store key. */
+key: string; 
+/**  Value to store; may be an explicit JSON null. */
+value: unknown } | 
+/**  Removes `key`. */
+{ op: "delete"; 
+/**  Store key. */
+key: string };
 
 export type ReactionOffer = {
 	ready: boolean,

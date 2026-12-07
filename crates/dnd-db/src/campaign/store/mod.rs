@@ -11,6 +11,7 @@ mod json;
 pub(super) mod library_folders;
 pub(super) mod maps;
 pub(super) mod playlists;
+pub(super) mod plugin_store;
 pub(super) mod plugins;
 pub(super) mod roll_requests;
 pub(super) mod runtime;

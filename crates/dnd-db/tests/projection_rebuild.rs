@@ -90,6 +90,10 @@ const TABLE_SELECTS: &[(&str, &str)] = &[
     ("maps", "SELECT * FROM maps ORDER BY 1"),
     ("playlists", "SELECT * FROM playlists ORDER BY 1"),
     ("plugin_runtime", "SELECT * FROM plugin_runtime ORDER BY 1"),
+    (
+        "plugin_store",
+        "SELECT * FROM plugin_store ORDER BY plugin_sha256, key",
+    ),
     ("roll_requests", "SELECT * FROM roll_requests ORDER BY 1"),
     ("token_effects", "SELECT * FROM token_effects ORDER BY 1"),
     ("tokens", "SELECT * FROM tokens ORDER BY 1"),

@@ -189,6 +189,7 @@ impl Intent {
                 ..
             } => vec![("target_seq", target_seq.0), ("last_seq", last_seq.0)],
             Self::CloseScene {} => Vec::new(),
+            Self::InvokePluginEntrypoint { .. } => Vec::new(),
             Self::RegisterAsset { asset } => vec![("size_bytes", asset.size_bytes)],
             Self::ApplyFog { op, .. } => match &op.shape {
                 FogShape::Rect {
@@ -310,7 +311,8 @@ impl Intent {
             | Self::SetSoundPlayback { .. }
             | Self::StopSound { .. }
             | Self::VoidBatch { .. }
-            | Self::CloseScene {} => None,
+            | Self::CloseScene {}
+            | Self::InvokePluginEntrypoint { .. } => None,
         }
     }
 }

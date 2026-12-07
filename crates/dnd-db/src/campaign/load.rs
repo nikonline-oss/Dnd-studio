@@ -70,6 +70,7 @@ impl CampaignDb {
         for plugin in store::plugins::load_plugins(&self.pool).await? {
             state.plugins.insert(plugin.id.clone(), plugin);
         }
+        state.plugin_store = store::plugin_store::load(&self.pool).await?;
         state.system_plugin = get_meta(&self.pool, META_SYSTEM_PLUGIN)
             .await?
             .filter(|id| !id.is_empty());

@@ -15,7 +15,9 @@ pub(super) fn cheap_event(after: &GameState, event: &Event) -> Event {
     let visible = match event {
         Event::PluginRuntimeUpdated { .. }
         | Event::RollRequested { .. }
-        | Event::RollRequestUpdated { .. } => false,
+        | Event::RollRequestUpdated { .. }
+        | Event::PluginStoreChanged { .. }
+        | Event::PluginJournalRecorded { .. } => false,
         Event::TokenMoved { id, .. } => token_shown(id),
         Event::BoardNodeMoved { id, .. } => after.board_nodes.get(id).is_some_and(|n| {
             n.visibility == BoardVisibility::Players

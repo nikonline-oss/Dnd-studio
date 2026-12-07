@@ -210,6 +210,29 @@ pub fn evolve(state: &mut GameState, event: &Event) {
         // voided set and the boundary are read from the journal (ADR-0073). Applying an undo here
         // would have to invent an inverse, which no event carries.
         Event::EventVoided { .. } | Event::SceneEnded { .. } => {}
+        // A plugin's store writes and journal records land in their own map (ADR-0075); the
+        // namespace already travelled with the event, so no lookup is needed here.
+        Event::PluginStoreChanged {
+            plugin_sha256,
+            changes,
+        } => {
+            let rows = state.plugin_store.entry(plugin_sha256.clone()).or_default();
+            for change in changes {
+                match change {
+                    dnd_protocol::plugin_store::PluginStoreChange::Set { key, value } => {
+                        rows.insert(key.clone(), value.clone());
+                    }
+                    dnd_protocol::plugin_store::PluginStoreChange::Delete { key } => {
+                        rows.remove(key);
+                    }
+                }
+            }
+            // SQLite has no row for an empty namespace; replay and reload must hash identically.
+            if rows.is_empty() {
+                state.plugin_store.remove(plugin_sha256);
+            }
+        }
+        Event::PluginJournalRecorded { .. } => {}
     }
 }
 

@@ -155,8 +155,8 @@ fn shared_playback_wire_contract_and_legacy_defaults() {
     }))
     .unwrap();
     assert_eq!((legacy.position_ms, legacy.paused), (0, false));
-    // Bumped with the void batch and scene boundary events (ADR-0073).
-    assert_eq!(PROTOCOL_VERSION, 21);
+    // Bumped with private plugin facts and the fail-closed invocation intent (ADR-0075).
+    assert_eq!(PROTOCOL_VERSION, 22);
     let mut old = envelope(ClientMessage::Ping);
     old.v = 7;
     assert!(old.check_version().is_err());

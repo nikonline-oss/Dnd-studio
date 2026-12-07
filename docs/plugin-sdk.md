@@ -133,3 +133,16 @@ intrinsics, приоритет бюджетов, null/delete после кадр
 накопление до append/parse, ошибку UTF-8 до dispatch, bounded get/result/report и
 request3 admission. Отчёт кодируется целиком до stdout; переполнение даёт пустой
 OutputLimit, слишком маленький fallback budget — helper error без partial frame.
+
+## Authoritative facts: EV-1.3a
+
+[ADR-0075](adr/0075-plugin-store-facts.md) добавляет protocol/core/DB store/journal
+facts и проверку их транзакционной проекции. Guest effects пока не передаются туда
+автоматически: typed adapter и применение SDK batch к кампании остаются EV-1.3.
+Provisional InvokePluginEntrypoint отвергается всеми текущими submit/offline путями.
+
+Новый wire validator переиспользует canonical JSON протокола и дополнительно
+требует JS-safe integers. SDK store допускает более широкие JSON integers, поэтому
+равенство контрактов не заявляется. Будущий adapter обязан учесть этот stricter gate,
+общий logical batch budget и приватность opaque records. SDK/helper frame versions
+и staged store/cache API этим data-срезом не меняются; durable dice audit ещё EV-1.4b.

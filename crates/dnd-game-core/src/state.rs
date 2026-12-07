@@ -57,6 +57,11 @@ pub struct GameState {
     pub effects: BTreeMap<dnd_protocol::EffectId, dnd_protocol::TokenEffectDto>,
     /// Manual rolls triggers asked for; fulfilled or cancelled by intents.
     pub roll_requests: BTreeMap<dnd_protocol::RollRequestId, dnd_protocol::RollRequestDto>,
+    /// Executable plugin store rows, keyed by package content hash and then store key (ADR-0075).
+    ///
+    /// String-keyed namespaces and rows serialize as authoritative checkpoint data. Network
+    /// snapshots omit them; player projections clear them explicitly.
+    pub plugin_store: dnd_protocol::plugin_store::PluginStoreState,
 }
 
 impl GameState {
@@ -66,6 +71,7 @@ impl GameState {
         Self {
             items: BTreeMap::new(),
             plugin_runtime: Default::default(),
+            plugin_store: BTreeMap::new(),
             campaign: CampaignMeta {
                 game_clock: Default::default(),
                 name: name.into(),
@@ -116,6 +122,9 @@ impl GameState {
         Self {
             items: snapshot.items.into_iter().map(|i| (i.id, i)).collect(),
             plugin_runtime: snapshot.plugin_runtime,
+            // The wire snapshot never carries GM-only plugin data (ADR-0075), so a snapshot-based
+            // rebuild starts empty; the authoritative side loads the rows from its own table.
+            plugin_store: BTreeMap::new(),
             campaign: snapshot.campaign,
             maps: snapshot.maps.into_iter().map(|m| (m.id, m)).collect(),
             tokens: snapshot.tokens.into_iter().map(|t| (t.id, t)).collect(),

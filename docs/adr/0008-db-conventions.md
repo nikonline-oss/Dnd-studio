@@ -73,8 +73,8 @@ ADR-0002 выбрал SQLite. Нужно зафиксировать, как им
 | `SELECT state_checkpoint WHERE seq <= ?`                             | `state_checkpoint_at`                        | `state_checkpoints.rs::retention_keeps_the_newest_bases_and_never_rewrites`                                                  |
 | `SELECT event FROM event_log ORDER BY seq`                           | `journal_chain`                              | `state_checkpoints.rs::replay_from_the_checkpoint_matches_the_live_projection`                                               |
 | `SELECT event FROM event_log WHERE seq <= ?`                         | `journal_chain_at`                           | `state_checkpoints.rs::the_cadence_writes_a_checkpoint_after_the_committed_batch`                                            |
-| `DELETE FROM <rebuilt table>` (×20)                                  | `rebuild_projection`                         | `projection_rebuild.rs::rebuilding_reproduces_the_incremental_projection`                                                    |
-| `SELECT seq, event, created_at FROM event_log`                       | `rebuild_projection`                         | `projection_rebuild.rs::a_voided_sequence_disappears_from_the_tables_but_stays_in_the_journal`                               |
+| `DELETE FROM <rebuilt table>` (×21)                                  | `rebuild_projection`                         | `projection_rebuild.rs::rebuilding_reproduces_the_incremental_projection`                                                    |
+| `SELECT seq, batch_seq, event, created_at FROM event_log`            | `rebuild_projection`                         | `projection_rebuild.rs::a_voided_sequence_disappears_from_the_tables_but_stays_in_the_journal`                               |
 | `SELECT event FROM event_log` (voided set)                           | `voided_sequences`                           | `void.rs::a_gm_undoes_the_last_batch_and_the_tables_follow`                                                                  |
 | `SELECT seq, event … DESC LIMIT 64` (boundary)                       | `last_scene_end`                             | `void.rs::closing_a_scene_emits_only_the_boundary`                                                                           |
 | `SELECT COUNT(*) FROM event_log WHERE seq BETWEEN`                   | `batch_exists`                               | `void.rs::a_missing_target_and_a_crossed_scene_boundary_are_refused`                                                         |
@@ -128,6 +128,10 @@ ADR-0002 выбрал SQLite. Нужно зафиксировать, как им
 | `INSERT … ON CONFLICT` `installed_plugins`                           | `project_event`                              | `queries.rs::plugins_and_the_system_are_projected_and_loaded` (замена версии)                                                |
 | `DELETE FROM installed_plugins`                                      | `project_event`                              | `queries.rs::plugins_and_the_system_are_projected_and_loaded`                                                                |
 | `SELECT dto FROM installed_plugins`                                  | `load_state`                                 | `queries.rs::plugins_and_the_system_are_projected_and_loaded`                                                                |
+| `SELECT … FROM plugin_store WHERE plugin_sha256 = ?`                 | `apply` (store)                              | `plugin_store.rs::an_invalid_final_namespace_rolls_back_receipt_pending_and_earlier_projection_writes`                       |
+| `INSERT … ON CONFLICT` `plugin_store`                                | `apply` (store)                              | `plugin_store.rs::rebuild_and_void_reproduce_store_facts_without_executing_a_plugin`                                         |
+| `DELETE FROM plugin_store`                                           | `apply` (store)                              | `plugin_store.rs::null_delete_restart_checkpoints_and_uninstall_share_the_same_state`                                        |
+| `SELECT … FROM plugin_store` (all namespaces)                        | `store::load`                                | `plugin_store.rs::rebuild_uses_original_batch_markers_for_surviving_plugin_facts`                                            |
 | `INSERT … ON CONFLICT` `boards`                                      | `project_event`                              | `queries.rs::boards_are_projected_loaded_and_cascade` (переименование)                                                       |
 | `DELETE FROM boards` (+ cascade)                                     | `project_event`                              | `queries.rs::boards_are_projected_loaded_and_cascade` (узлы и рёбра)                                                         |
 | `INSERT … ON CONFLICT` `board_nodes`                                 | `upsert_board_node`                          | `queries.rs::boards_are_projected_loaded_and_cascade`                                                                        |
@@ -183,6 +187,6 @@ ADR-0002 выбрал SQLite. Нужно зафиксировать, как им
 `crates/dnd-db/tests/runtime_store.rs` и серверными тестами `resync_*`; колонка `batch_seq`
 добавлена миграцией 0026, старые строки читаются как отдельные батчи.
 
-Всего runtime-запросов: 102.
+Всего runtime-запросов: 122.
 
 `items`: SELECT dto, UPSERT и DELETE покрыты `queries.rs::item_instances_survive_reload_updates_and_deletion` (создание, обновление зарядов и состояния, повторное чтение, удаление).

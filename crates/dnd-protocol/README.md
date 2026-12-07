@@ -25,3 +25,9 @@ Wire protocol: envelope, Intent/Event/Snapshot, error codes (serde + specta).
   дубли объектов), которые обычная десериализация пропустила бы.
 
 Тесты и fixtures: `tests/patch.rs`, `tests/fixtures/envelope/`.
+
+`plugin_store` ([ADR-0075](../../docs/adr/0075-plugin-store-facts.md)) описывает
+приватные store/journal-факты: shared DTO/limits, final namespace validation и общий
+`PluginBatchBudget` для original EventBatch. JSON encoding reused из `patch`;
+protocol JS-safe gate строже SDK store. Protocol22 добавляет facts и fail-closed
+invoke variant; тип намерения не запускает guest и не выдаёт execution rights.

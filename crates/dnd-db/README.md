@@ -41,3 +41,13 @@ UUID/enum, JSON-колонки, SQL-типы и ошибки повреждён�
 [ADR-0008](../../docs/adr/0008-db-conventions.md). Изменение физического формата требует
 миграции. Основные проверки: `cargo test -p dnd-db --locked`, затем интеграционные
 тесты локальной/удалённой игры и сервера.
+
+Store/journal facts ([ADR-0075](../../docs/adr/0075-plugin-store-facts.md)) проходят
+прежний `project_with_pending`: общий budget на EventBatch, namespace final validation
+на том же transaction connection и rollback всей записи при отказе. SQL в
+`campaign/store/plugin_store.rs` отделён от installed-plugin CRUD; shared row decoder
+валидирует load и current namespace. Journal остаётся в event_log, store переживает
+uninstall. Rebuild использует original batch_seq surviving facts и тот же projector.
+Migration0031 после backup создаёт store и инвалидирует derived checkpoints format1;
+факты/receipts/pending сохраняются, новые checkpoints используют state2. Guest adapter
+и исполнение plugin intents здесь не подключены.

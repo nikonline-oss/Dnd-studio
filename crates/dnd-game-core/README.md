@@ -112,3 +112,9 @@ intents/проверку плагина для total/natural/difficulty и гр�
 `effects`, `conditions`, `condition_rules`, `characters`, `permissions`, `visibility`,
 `visibility_policy` и свойства детерминизма `properties`. Пограничные правила общего
 контекста отдельно проверяются в `rule_eval/tests.rs`.
+
+Store/journal facts ([ADR-0075](../../docs/adr/0075-plugin-store-facts.md)) применяются
+через evolve/replay, без JS/RNG. `plugin_store` входит в authoritative state encoding2,
+пустые namespace удаляются; `players_state` их очищает, snapshots поле не получают,
+player/spectator deltas редактируются в Redacted с прежними seq/count. Provisional
+InvokePluginEntrypoint всегда отказывает до исполнения; adapter остаётся EV-1.3.

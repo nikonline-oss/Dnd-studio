@@ -8,7 +8,7 @@ use super::metadata::{META_SYSTEM_PLUGIN, set_meta, write_campaign_meta};
 use super::pending::{insert_pending, mark_projected};
 use super::store::{
     assets, boards, characters, chat, combat, effects, items, journal, library_folders, maps,
-    playlists, plugins, roll_requests, runtime, tokens, triggers, users,
+    playlists, plugin_store, plugins, roll_requests, runtime, tokens, triggers, users,
 };
 use super::{BatchRecord, CampaignDb};
 use crate::error::{DbError, DbResult};
@@ -40,6 +40,8 @@ impl CampaignDb {
             set_meta(&mut tx, "local.speculative", "1").await?;
         }
         for record in records {
+            dnd_protocol::plugin_store::validate_event_batch(&record.batch.events)
+                .map_err(plugin_store::invalid)?;
             // The receipt is written for every batch that names an intent, even one without
             // events: an accepted no-op must survive a restart like any other outcome.
             if let Some(intent_id) = record.batch.caused_by {
@@ -72,6 +74,8 @@ pub(super) async fn project_event(
     event: &Event,
     at_ms: i64,
 ) -> DbResult<()> {
+    dnd_protocol::plugin_store::validate_event_batch(std::slice::from_ref(event))
+        .map_err(plugin_store::invalid)?;
     match event {
         Event::GameTimeAdvanced { clock } => {
             set_meta(conn, "game_clock", &serde_json::to_string(clock)?).await
@@ -157,6 +161,13 @@ pub(super) async fn project_event(
         // Undo and the scene boundary are journal facts (ADR-0073): the voided set and the last
         // boundary are derived by reading `event_log`, so a rebuild must not write rows for them.
         Event::EventVoided { .. } | Event::SceneEnded { .. } => Ok(()),
+        Event::PluginStoreChanged {
+            plugin_sha256,
+            changes,
+        } => plugin_store::apply(conn, plugin_sha256, changes, at_ms).await,
+        // Journal records are a plugin's own log, kept in `event_log` as the fact of their
+        // recording; they are not projected into a table of their own (ADR-0075).
+        Event::PluginJournalRecorded { .. } => Ok(()),
         Event::PlaylistCreated { playlist } | Event::PlaylistUpdated { playlist } => {
             playlists::upsert_playlist(conn, playlist).await
         }

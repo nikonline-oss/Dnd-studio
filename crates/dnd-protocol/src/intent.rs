@@ -657,6 +657,22 @@ pub enum Intent {
     },
     /// GM / Co-GM: close the current scene, opening a new undo window (ADR-0065/ADR-0073).
     CloseScene {},
+
+    /// GM / Co-GM: run one entrypoint of an executable plugin (ADR-0075).
+    ///
+    /// A request, not a source of events: the adapter runs the guest, converts the staged effects
+    /// into events, and the authoritative pipeline decides whether to commit them. Calling `apply`
+    /// directly never produces plugin events.
+    InvokePluginEntrypoint {
+        /// Plugin id the run belongs to.
+        plugin_id: String,
+        /// Entrypoint label from the package (`server`, `client`, a trigger name).
+        entrypoint: String,
+        /// JSON object handed to the guest as its input.
+        input: String,
+        /// Content hash the caller expects to run; a mismatch is a refusal, not a silent swap.
+        expected_archive_sha256: String,
+    },
 }
 
 /// What kind of version handling an intent needs.
@@ -727,6 +743,7 @@ impl Intent {
             Self::UninstallPlugin { .. } => "uninstall_plugin",
             Self::SetSystemPlugin { .. } => "set_system_plugin",
             Self::VoidBatch { .. } => "void_batch",
+            Self::InvokePluginEntrypoint { .. } => "invoke_plugin_entrypoint",
             Self::CloseScene { .. } => "close_scene",
             Self::ConfigurePluginFeature { .. } => "configure_plugin_feature",
             Self::MoveTokenWithMode { .. } => "move_token_with_mode",
@@ -825,6 +842,8 @@ impl Intent {
             | Self::SetSystemPlugin { .. } => VersionPolicy::LastWriteWins,
             // Undo is an explicit act about history, not an edit of an entity's version.
             Self::VoidBatch { .. } | Self::CloseScene { .. } => VersionPolicy::LastWriteWins,
+            // The plugin run is pinned by content hash, not by an entity version.
+            Self::InvokePluginEntrypoint { .. } => VersionPolicy::LastWriteWins,
             Self::UpdatePlaylist { .. }
             | Self::MovePlaylist { .. }
             | Self::DeletePlaylist { .. }

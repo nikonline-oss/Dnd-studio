@@ -31,7 +31,7 @@ use crate::state::GameState;
 /// Bump it with every incompatible change of a persisted DTO; a checkpoint written under another
 /// value is refused instead of being compared against a shape it never had. It also covers the
 /// saved runtime shape (ADR-0051): a bump of `RUNTIME_VERSION` is an incompatible change here too.
-pub const STATE_FORMAT_VERSION: u32 = 1;
+pub const STATE_FORMAT_VERSION: u32 = 2;
 
 /// SHA-256 of canonical bytes, lowercase hex on the wire.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
