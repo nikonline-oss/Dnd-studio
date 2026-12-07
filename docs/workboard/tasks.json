@@ -2,6 +2,49 @@
   "version": 1,
   "tasks": [
     {
+      "id": "t-4712e977",
+      "title": "[EV-1.3c] Разделить CampaignEngine по обязанностям",
+      "description": "Родитель t-98dc2b56; решение n-fe09774f8ae9 split-engine. Только перенос796строк по facade/lifecycle, submit, history, commit, pending, checkpoints,view. Публичный API/типы/тела/документация/атрибуты методов сохранены, только4 private helper pub(super); due private. Один обычный commit; особый void/rebuild отдельно. Все старые tests/fixtures/deps/версии/protocol/schema без изменений, Invoke fail-closed. CodeWhale/DeepSeek реализация и CI, root architecture/review/evidence/integration/commits. Full guest caller/receipt/dice/OS/grants/native вне среза; parentdoing, childverify послеchecklists.\n\nRoot-ревью независимо от отчёта CodeWhale: 32 функции ровно по одному разу, тела и сигнатуры идентичны старому engine.rs после нормализации, только 4 запланированных pub(super), 3 публичных типа без изменений, glob-импортов нет. 125 dnd-db тестов зелёные.",
+      "column": "verify",
+      "priority": "normal",
+      "kind": "task",
+      "files": [
+        "crates/dnd-db/src/engine.rs",
+        "crates/dnd-db/src/engine",
+        "docs/adr/0077-campaign-engine-modules.md",
+        "docs/plugin-evolution-plan.md"
+      ],
+      "checks": [
+        {
+          "label": "Сохранение тел методов, API, типов и атрибутов",
+          "state": "pass",
+          "note": "Root lexical+raw preservation:34functions exactly once, same signatures/bodies/comments/docs/attrs;3types same fields/derive/error strings/docs. Only4helper prefixes pub(super); due private. Facade796→170lines,6private modules41–182lines. Imports corrected by DeepSeek before compile; no body edits."
+        },
+        {
+          "label": "Прежние tests/fixtures/deps/schema/версии сохранены",
+          "state": "pass",
+          "note": "1306 prior tracked files byte-equal incl all old tests/fixtures, manifests/lockfile/versions/protocol/core/DB projection/runtime; only engine.rs moved +Evolution docs appended. No new tests mirroring source. /tmp/review-dnd-engine-modules.py and dnd-engine-preservation.json."
+        },
+        {
+          "label": "CodeWhale targeted dnd-db regression, fmt/clippy/boundaries",
+          "state": "pass",
+          "note": "DeepSeek actual targeted runner passed4stages: fmt0, clippy-dnd-db-alltargets-Dwarnings0,125DBtests0 (18resultblocks), boundaries0. Source1317 verified before/after; root parsed real exits/logs and preservationproof34functions/3types; no tests/fixtures weakened."
+        },
+        {
+          "label": "Full local CI и desktop build на frozen sources",
+          "state": "pass",
+          "note": "local-ci.sh exit 0: 1097 Rust, 143 Vitest files, fmt/clippy/boundaries/bindings/release; desktop build OK. bindings.ts не изменён."
+        },
+        {
+          "label": "Source commit и карта модулей",
+          "state": "pass",
+          "note": "a617dce39611eb3c85a3aae3a0107a6232c0c365 — 9 файлов (6 модулей + фасад + ADR-0077 + plan)."
+        }
+      ],
+      "createdAt": "2026-12-07T13:35:43.820Z",
+      "updatedAt": "2026-12-07T15:31:25.012Z"
+    },
+    {
       "id": "t-a48e9ed0",
       "title": "[EV-1.3b] Проверять SDK effects на границе private protocol facts",
       "description": "Родитель t-98dc2b56; решение n-8519d38a08fe (агентская рецензия по поручению владельца). Отдельный dnd-plugin-adapter: общие SDK+protocol validators, explicit positive limits, deterministic store/journal facts, null/Delete, cache отдельно без применения, dice fail-closed. Prepared не доказывает outcome/fencing/ACL/readset/identity/commit authority. Engine/DB/net/client/invocation admission не подключаются. Реализация+CI CodeWhale/DeepSeek, ревью+evidence+интеграция+коммиты root. Parent остаётся doing, child после проверок verify; done только ручная приёмка.\n\nРезультат 2026-12-07: отдельный bridge готов; source 8b2f66c7f9d8cfb0e3e93752c1af5209fb6301db. 17 новых public API tests, целевые215 Rust; полный набор CI1097 Rust/1272 frontend143files/16board, desktop production build PASS (frontend продолжен после RFS pnpm; root dependency setup0 со штатными scripts). Фактический запуск и диагностика CI — DeepSeek/CodeWhale, root проверил exit/logs/source freeze1309. Логи target/codewhale-ci/bridge-*.log, отчёты bridge-*-report.json. Prepared — обычные forgeable данные, cache отдельно без применения, dice fail-closed. Старые code/tests/versions/migrations неизменны. Parent EV1.3 doing: полный guest adapter/terminal receipts/durable dice audit/OS/grants/native приёмка отдельно. Child verify, done только ручная приёмка.",
@@ -2017,7 +2060,7 @@
     {
       "id": "t-98dc2b56",
       "title": "[EV-1.3] Подключить запуск плагина к авторитетному pipeline",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСпецифицировать typed trigger intent и Tauri invoke/сетевой аналог. Не делать plugin_run_trigger прямым источником Event[]. Поля actor/plugin/version/idempotency/expectedVersion и permission проверяются host. Client передаёт намерение, локальный и remote сервер решают и фиксируют результат.\n\nПриёмка:\nIPC/WS public сценарии ролей, malformed input, повтор ID/изменённый payload, stale version, concurrent submit, retry после reconnect. Одинаковый local/remote итог, одно списание и commit-before-broadcast.\n\nЗависимости: EV-1.2, EV-2.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.2=t-08087527; EV-2.2=t-4a750a98; родитель=t-1dcfc70d.\n\nНачат согласованный EV-1.3b t-a48e9ed0 по n-8519d38a08fe: SDK effects→protocol facts в отдельном adapter, без wiring guest/engine. Реализация и CI CodeWhale/DeepSeek, ревью root; EV-1.3 целиком остаётся doing.\n\nEV-1.3b завершён как ограниченный bridge: t-a48e9ed0 verify, source 8b2f66c7f9d8cfb0e3e93752c1af5209fb6301db; ADR-0076. Полный CI checklist и build выполнены DeepSeek с root setup зависимостей после RFS Git/cache; реальные exit/logs/source сверены root. Parent остаётся doing, следующий caller требует outcome/fencing/ACL/readset/identity/terminal receipt и отдельного dice audit.",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСпецифицировать typed trigger intent и Tauri invoke/сетевой аналог. Не делать plugin_run_trigger прямым источником Event[]. Поля actor/plugin/version/idempotency/expectedVersion и permission проверяются host. Client передаёт намерение, локальный и remote сервер решают и фиксируют результат.\n\nПриёмка:\nIPC/WS public сценарии ролей, malformed input, повтор ID/изменённый payload, stale version, concurrent submit, retry после reconnect. Одинаковый local/remote итог, одно списание и commit-before-broadcast.\n\nЗависимости: EV-1.2, EV-2.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.2=t-08087527; EV-2.2=t-4a750a98; родитель=t-1dcfc70d.\n\nНачат согласованный EV-1.3b t-a48e9ed0 по n-8519d38a08fe: SDK effects→protocol facts в отдельном adapter, без wiring guest/engine. Реализация и CI CodeWhale/DeepSeek, ревью root; EV-1.3 целиком остаётся doing.\n\nEV-1.3b завершён как ограниченный bridge: t-a48e9ed0 verify, source 8b2f66c7f9d8cfb0e3e93752c1af5209fb6301db; ADR-0076. Полный CI checklist и build выполнены DeepSeek с root setup зависимостей после RFS Git/cache; реальные exit/logs/source сверены root. Parent остаётся doing, следующий caller требует outcome/fencing/ACL/readset/identity/terminal receipt и отдельного dice audit.\n\nНачат EV1.3c t-4712e977/n-fe09774f8ae9: модульный Engine перед guest caller;34бodies/API сохранены,6private modules, dueprivate. CodeWhale реализация+CI, rootревью. Parentdoing; guest wiring отдельным срезом.",
       "column": "doing",
       "priority": "normal",
       "kind": "task",
@@ -2075,7 +2118,7 @@
         }
       ],
       "createdAt": "2026-12-01T13:10:39.978Z",
-      "updatedAt": "2026-12-07T13:28:12.742Z"
+      "updatedAt": "2026-12-07T13:41:49.218Z"
     },
     {
       "id": "t-08087527",

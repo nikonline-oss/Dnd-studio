@@ -2,6 +2,51 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-fe09774f8ae9",
+      "kind": "question",
+      "title": "EV-1.3c: разделить CampaignEngine по обязанностям перед guest wiring",
+      "description": "Актуальная база57d58d7/8b2f66c чистая, EV1.3b verify. Изучены engine.rs796строк, host outcome/fencing и существующий bridge. В engine один файл содержит lifecycle/read state, submit/recall, special void/rebuild, pending replay, durable commit и checkpoint policy. Добавлять async guest/outcome/readset gates в этот монолит рано: сложнее проверить границу commit-before-memory/broadcast.\nРекомендую чистую модульную реорганизацию engine без нового поведения. Сохранить публичный путь dnd_db::engine::{CampaignEngine,EngineError,CheckpointPolicy} и reexports lib.rs. engine.rs — владелец state/DB/RNG/recent/chain, lifecycle load/read/SafeMode/state/db/last_seq/WAL checkpoint/close и прежний Debug. Private engine/submit.rs — submit, submit_with_precondition, submit_offline, recall_intent, submit_recording, общий log_trace. history.rs — submit_void, rebuild_projection, reload_state_from_db (особый void path не объединять с обычным commit: старое различие checkpoint важно). commit.rs — единственный обычный commit, commit_events, expire_due, next_deadline. pending.rs — materialize_pending, переиспользует тот же commit/log_trace. checkpoints.rs — CheckpointPolicy и due + with_checkpoint_policy/journal_head/verified_checkpoint/write_checkpoint_if_due, Policy reexport из facade. view.rs — snapshot, recent_chat, chat_history, journal_entry. Файлы по связным обязанностям, без искусственных wrapper layers.\nБрать существующие docs/attrs/сигнатуры/тела без переписывания ветвлений. Допустимы только imports/module declarations и минимальный pub(super) у прежних private helper-методов, которым нужно общение siblings (commit, submit_void, write_checkpoint_if_due, log_trace); наружу новые API не открывать. Explicit imports вместо use super::*; публичные async/signatures/types и структура полей/Default/derive unchanged. Shared commit остаётся один; похожие void/no-op места с разной семантикой не сливать. Не расширять deps/lock/features, не менять wire/schema/state versions, SQL/campaign projection, budgets/roles/receipt/cache/dice/RNG behavior. InvokePluginEntrypoint остаётся fail-closed. Тесты и fixtures не менять.\nРеализация перемещений/импортов и ADR0077 через CodeWhale/DeepSeek. Root ревью: compare original vs moved function bodies/token stream/public signatures/structs/attrs; каждый старый метод/функция ровно один раз, никаких новых веток/публичных helper. Это одноразовая проверка сохранности, не shipped text/mirroring tests. Отдельных тестов текста/модулей не добавлять: использовать реальные существующие engine/receipts/checkpoints/rebuild/void/pending/plugin store/SafeMode/expiry/seq/privacy integration tests; целевые cargo test -p dnd-db, clippy/fmt/boundaries. Затем один полный local-ci и desktop build на frozen files с реальными exit/log/hash; CI оператор DeepSeek. Учитывать предыдущий infra опыт: pnpm cache/state внутри workspace и Bash launcher; root подготовит штатную установку deps/prepare при необходимости Git hooks, operator не расширяет sandbox/permissions и не отключает checks/scripts. Штатный local-ci должен пройти по возможности целиком; при инфраструктурном сбое сохранять пройденные этапы, продолжать остальные с точным отчётом.\nДокументация: ADR0077 карта модулей и unchanged contracts, уточнить Evolution plan EV1.3b/1.3c без объявления полного guest pipeline реализованным. Source commit после checks, затем отдельный board metadata commit с hash; child verify и parent EV1.3 doing, manual acceptance отдельно. Срез подготовительный к caller, не выдавать modularization за подключение guest. Существенную новую развилку до кода снова вынести на доску.",
+      "taskId": "t-98dc2b56",
+      "options": [
+        {
+          "id": "split-engine",
+          "label": "Разделить Engine без изменения поведения",
+          "description": "Узкие модули, точное сохранение тел/API, реальная регрессия до подключения guest.",
+          "recommended": true
+        },
+        {
+          "id": "guest-first",
+          "label": "Сначала проектировать полный guest caller",
+          "description": "Оставить engine796строк, разработать actor/readset/fencing/terminal receipt контракт отдельным более широким планом.",
+          "recommended": false
+        },
+        {
+          "id": "revise",
+          "label": "Пересмотреть границы модулей",
+          "description": "Уточнить разбиение/порядок до реализации, существующий Engine не менять.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "split-engine",
+        "text": "Рецензент-агент по прямому поручению владельца прочитал n-fe09774f8ae9 и весь актуальный engine.rs на базе57d58d7. Выбираю split-engine: lifecycle/state ownership, submit/recall, history/void, commit/expiry, pending, checkpoints и views — реальные связные ответственности; отдельного guest caller/новых abstractions здесь не требуется. Публичные пути dnd_db::engine::{CampaignEngine,EngineError,CheckpointPolicy} и root reexports/методы/signatures/docs/attrs сохраняются; поля остаются private в facade, descendant impl modules видят их без расширения API. Помимо перечисленных helpers минимальный pub(super) понадобится CheckpointPolicy::due для вызова из commit sibling после переноса определения Policy; это internal visibility, не новое внешнее API. log_trace shared submit→pending также pub(super), explicit imports вместо glob. Никаких новых wrapper layers/ветвлений/дефолтов/deps/type-layout изменений. Особенно сохранять отдельный void path: ordinary commit пишет DB→evolve/chat→seq/chain→checkpoint, а void пишет audit→chain/seq→prune→rebuild без промежуточного checkpoint. Аналогичные no-op/receipt места с иной семантикой не сливать. Recall/precondition/time stamp/RNG/pending version rebasing/SafeMode и fail-closed InvokePluginEntrypoint остаются body-exact. Одноразовый proof должен учитывать все методы и free functions (включая Debug fmt, due, log_trace), ровно одно определение, прежние attrs/сигнатуры, допустимые visibility-only diffs; сравнивать Rust lexical tokens корректно, не regex удаления whitespace внутри literals/comments. Existing engine/receipts/checkpoints/rebuild/void/pending/store/SafeMode/expiry/seq/privacy integration tests плюс fmt/Clippy/boundaries достаточны; новых текстовых/mirroring тестов не нужно, старые tests/fixtures не менять. ADR0077 фиксирует модульную карту и неизменные контракты, parent EV1.3 остаётся doing; реорганизация не выдаётся за guest wiring. CodeWhale/DeepSeek реализация+CI — в согласованном scope: frozen source/hash, actual exits/logs, CI source readonly, никакого self-escalation/отключения checks. При infra failure продолжение только оставшихся authorized stages с честным отчётом, не переобозначать failed local-ci как exit0. Это обоснованное агентское согласование preservation-плана, не native/ручная приёмка и не подтверждение будущего CI. Resolve/child/реализация — root.",
+        "answeredAt": "2026-12-07T13:35:05.312Z"
+      },
+      "resolution": {
+        "note": "Принят split-engine без изменения поведения. Техническая поправка, подтверждённая рецензентом после перепроверки755строки: CheckpointPolicy::due остаётся private, потому что write_checkpoint_if_due переезжает в тот же checkpoints.rs. pub(super) только4 прежних helper: commit,submit_void,write_checkpoint_if_due,log_trace. Void path отдельно; API/методы/типы/attrs/tests/fixtures сохраняются. CodeWhale реализует, root сверяет точное сохранение и реальные CI logs.",
+        "at": "2026-12-07T13:35:43.673Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 2,
+        "error": "",
+        "queuedAt": "2026-12-07T13:35:34.710Z"
+      },
+      "createdAt": "2026-12-07T13:33:38.796Z",
+      "updatedAt": "2026-12-07T13:35:43.674Z"
+    },
+    {
       "id": "n-8519d38a08fe",
       "kind": "question",
       "title": "EV-1.3b: отдельный bridge SDK effects → private protocol facts",
