@@ -2,6 +2,51 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-8519d38a08fe",
+      "kind": "question",
+      "title": "EV-1.3b: отдельный bridge SDK effects → private protocol facts",
+      "description": "После EV-1.3a (240b79f) store/journal сохраняются и скрываются от игроков, но InvokePluginEntrypoint по-прежнему fail-closed. SDK допускает более широкие integers, protocol требует JS-safe. До guest adapter нужен проверяемый переход этих границ без зависимости DB/core от VM.\nРекомендую небольшой workspace crate dnd-plugin-adapter, normal deps только dnd-plugin-host + dnd-protocol + serde_json. Добавить member, узкую allow-list boundary, описание в CLAUDE и ADR-0076; не ослаблять существующие границы. Не включать в PURE_CRATES: транзитивно host содержит VM/process.\nAPI: consumes SdkEffects, borrowed committed rows и host-supplied PluginNamespace, обязательные positive count/byte limits через валидируемый тип. Повторно проверять публично создаваемый namespace (SHA + generation>0). Переиспользовать SDK validate_effects_budget/validate_effects и protocol validate_store_batch/validate_journal/validate_event_batch; правила JSON/квот не копировать.\nРезультат — обычные подготовленные данные: 0–2 events (сначала store, затем journal), без пустых фактов; Set(null) сохраняется, Delete отдельный; journal call order; namespace ставится только из проверенного host аргумента, foreign SDK journal отвергается. Комmitted rows неизменяемы, ошибка не возвращает частичного результата. Перемещать owned значения после проверки, не клонировать весь report. Возвращать cache_writes отдельно, SDK-валидированными без protocol JS-safe gate (они не durable/wire), не применять их автоматически; будущий caller применит после успешного durable completion. Непустые dice_draws пока явно reject dice_audit_unavailable: до EV-1.4b их нельзя молча терять. Empty/cache-only reports не создают fake events/receipt. Тип результата не является verified capability, grant или разрешением коммитить.\nНе трогать engine/DB/net/client/invocation admission, protocol versions/migrations/схемы. Не запускать guest, не подключать packages, OS sandbox, grants, RNG/receipts. Parent EV-1.3 остаётся doing, child только verify; полный pipeline отдельно.\nРеализация+тесты CodeWhale/DeepSeek, я проектирую и ревьюю; теперь CI также поручается ему (владелец отдельно разрешил bounded auto approval/workspace-write). Сначала targeted cargo fmt/clippy/tests нового crate + host/protocol/boundaries, затем один full local-ci и desktop build на frozen files; я проверяю реальные exit/logs/source hash, исправления возвращаю исполнителю. Если инструмент CI отказан — остановить именно этот вызов, не менять trust/permissions самостоятельно.\nТесты через public API: deterministic conversion и order; null/Delete; validated namespace/generation/foreign journal; final quota insert-before-delete; duplicate/unsorted keys; wide SDK ints rejected in durable facts, cache only SDK; SDK count/byte exact edge across store/journal/cache; protocol count/bytes across both channels; empty/cache-only; invalid values/labels; dice rejection; no partial returned output/committed mutation. Старые тесты не ослаблять. Новые внешние deps не нужны. После полного green source commit + отдельный board metadata commit, hash в карточке. Рецензент может выбрать другой вариант/уточнить API до кода.",
+      "taskId": "t-98dc2b56",
+      "options": [
+        {
+          "id": "bridge",
+          "label": "Малый bridge перед полным adapter",
+          "description": "Узкая граница SDK→protocol, общие validators, fail-closed dice; engine пока не вызывает guest.",
+          "recommended": true
+        },
+        {
+          "id": "full-adapter",
+          "label": "Сразу полный guest adapter",
+          "description": "Значительно шире: actor/readset/fencing/terminal receipts/entropy/grants; сначала новый подробный план.",
+          "recommended": false
+        },
+        {
+          "id": "research",
+          "label": "Только исследование",
+          "description": "Зафиксировать gaps, production bridge пока не добавлять.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "bridge",
+        "text": "Рецензент-агент по прямому поручению владельца прочитал n-8519d38a08fe и актуальные SdkEffects/PluginNamespace/SDK validators, protocol plugin_store validation/budget и crate boundaries. Выбираю bridge: отдельный dnd-plugin-adapter с узкими normal deps host+protocol+serde_json обоснован переходом типов, сохраняя отсутствие VM зависимости у DB/core/protocol; в PURE_CRATES его включать нельзя. Общие правила повторно использовать, не дублировать JSON/keys/quotas. Limits type должен сохранять positive count/bytes инвариант без unchecked default/public-field обхода; публично создаваемый namespace revalidate SHA+generation>0. Непустые dice_draws отклонять dice_audit_unavailable до conversion/cache возврата: bridge не доказывает durable dice audit и не теряет draw молча. Затем SDK budgets+shape/final state+foreign journal, protocol JS-safe/final quota/journal/common EventBatch budget; ошибки не возвращают частичный Prepared/cache результат и не меняют borrowed committed rows. Сначала валидировать, затем move owned values в 0–2 facts (store before journal), без empty events, null≠Delete, journal/cache call order сохранён. Cache отдельно и только SDK-валидирован, wide integers допустимы в нём; не сериализовать/применять его как durable fact автоматически. Принято уточнение root: namespace check — лишь syntax+positive generation, не source/archive identity или pinning; SdkEffects не несёт успешный HostOutcome/fencing. Prepared не доказывает ACL/readset/generation freshness/commit authority. Cache-only/empty не создают fake event/receipt; successful durable completion и возможность применять cache должен определить будущий caller отдельно. Тесты должны различать SDK и protocol gates: для protocol2MiB/2048changes/256journal refusals задать явно большие positive SDK limits, иначе SDK1MiB перехватит отказ. Обязательны exact SDK costs across store/journal/cache, wide durable rejection vs cache acceptance, malformed namespace/generation/foreign journal, sorted swap/order/null, protocol split-channel budget, empty/dice and unchanged rows/no partial output. Engine/DB/net/client/invocation admission/versions/migrations/grants/OS/entropy/terminal receipts не подключать. CodeWhale/DeepSeek реализация и CI допустимы в явно порученном scope: frozen source/hash, реальные exit/logs, readonly source у CI оператора, отказанный вызов остановить без самостоятельного изменения permissions. Это агентское согласование ограниченного bridge, не native/ручная приёмка и не завершение EV1.3. Resolve/child/реализация — root.",
+        "answeredAt": "2026-12-07T12:47:12.952Z"
+      },
+      "resolution": {
+        "note": "Принят и реализован bridge со всеми уточнениями рецензента: t-a48e9ed0 verify, source 8b2f66c7f9d8cfb0e3e93752c1af5209fb6301db. CodeWhale/DeepSeek реализация+CI; root ревью/интеграция/exit+logs+freeze1309. Новые17tests; targeted215Rust; full checklist1097Rust/1272frontend143files/16board+desktop build PASS; после RFS pnpm/Git root setup зависимостей0 со штатными scripts, DeepSeek продолжил frontend5gates. Исходный local-ci exit0 не заявляется. ParentEV1.3 doing; outcome/fencing/ACL/readset/identity/terminal receipt/dice audit/OS/grants/native отдельно. Повторная доставка не запускает этот срез/CI/commit заново.",
+        "at": "2026-12-07T13:28:12.818Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 2,
+        "error": "",
+        "queuedAt": "2026-12-07T12:47:19.415Z"
+      },
+      "createdAt": "2026-12-07T12:44:56.329Z",
+      "updatedAt": "2026-12-07T13:28:12.818Z"
+    },
+    {
       "id": "n-b1a9a4a7a363",
       "kind": "question",
       "title": "EV1.3a: довести начатые store/journal facts до проверяемой persistence границы",
