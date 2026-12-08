@@ -26,6 +26,36 @@ pub const MAX_PLUGIN_KEYS: usize = 1024;
 /// Most bytes one plugin may hold inside one campaign.
 pub const MAX_PLUGIN_BYTES: usize = 1024 * 1024;
 
+/// Most dice draws one invocation may report (ADR-0079).
+pub const MAX_PLUGIN_DICE_DRAWS: usize = 256;
+
+/// Longest dice expression accepted in one audited draw, in UTF-8 bytes.
+pub const MAX_PLUGIN_DICE_EXPRESSION_BYTES: usize = 256;
+
+/// Largest entropy pad one audited draw may address, in bytes.
+pub const MAX_PLUGIN_DICE_ENTROPY_BYTES: usize = 256;
+
+/// Largest canonical JSON of one full audited draw, in bytes.
+pub const MAX_PLUGIN_DICE_ROLL_BYTES: usize = 8 * 1024;
+
+/// One audited roll, exactly as the guest asked for it and as it came out.
+///
+/// The offset and byte count make the draw reproducible against the entropy the host handed over
+/// (ADR-0074); `roll` is the same wire shape a chat roll uses.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
+pub struct PluginDiceDraw {
+    /// Expression exactly as the guest passed it.
+    pub expression: String,
+    /// Byte offset in the entropy pad where this draw started.
+    pub offset: u32,
+    /// Pad bytes this draw consumed; rejection sampling makes it data-dependent.
+    pub bytes: u32,
+    /// Evaluated roll.
+    pub roll: crate::DiceRollDto,
+}
+
 /// Longest journal label, in bytes.
 pub const MAX_PLUGIN_JOURNAL_KIND_BYTES: usize = 64;
 
@@ -72,6 +102,10 @@ pub enum PluginStoreError {
     BatchCount,
     /// Logical content exceeds the per-batch budget.
     BatchBytes,
+    /// More audited dice draws than one batch may carry.
+    DiceCount,
+    /// A dice expression, byte cursor or byte count is malformed or out of range.
+    DiceInvalid,
 }
 
 impl PluginStoreError {
@@ -93,6 +127,8 @@ impl PluginStoreError {
             Self::NonCanonicalChanges => "noncanonical_changes",
             Self::BatchCount => "plugin_batch_count",
             Self::BatchBytes => "plugin_batch_bytes",
+            Self::DiceCount => "plugin_dice_count",
+            Self::DiceInvalid => "plugin_dice_invalid",
         }
     }
 }

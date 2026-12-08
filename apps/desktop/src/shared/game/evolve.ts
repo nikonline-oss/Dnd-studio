@@ -148,8 +148,10 @@ export function applyEvent(snapshot: Snapshot, event: Event): Snapshot {
       return { ...snapshot, plugin_runtime: event.runtime };
     case 'plugin_store_changed':
     case 'plugin_journal_recorded':
-      // Authoritative plugin store/journal facts are server-private: snapshots (including GM
-      // snapshots) deliberately omit them, so there is nothing for the client to apply or keep.
+    case 'plugin_dice_rolled':
+      // Authoritative plugin store/journal facts and the dice audit are server-private:
+      // snapshots (including GM snapshots) deliberately omit them, so there is nothing for the
+      // client to apply or keep.
       return snapshot;
     case 'plugin_installed':
       return {

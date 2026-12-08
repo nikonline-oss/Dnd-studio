@@ -155,8 +155,8 @@ fn shared_playback_wire_contract_and_legacy_defaults() {
     }))
     .unwrap();
     assert_eq!((legacy.position_ms, legacy.paused), (0, false));
-    // 23: the merge of both lines — void/scene/plugin-store facts plus image presentation.
-    assert_eq!(PROTOCOL_VERSION, 23);
+    // 24: the dice audit of a plugin run (ADR-0079); 23 was the merge of both lines.
+    assert_eq!(PROTOCOL_VERSION, 24);
     let mut old = envelope(ClientMessage::Ping);
     old.v = 7;
     assert!(old.check_version().is_err());

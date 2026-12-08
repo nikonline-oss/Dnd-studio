@@ -14,7 +14,7 @@ use dnd_protocol::{
 };
 
 use crate::apply::bump;
-use crate::chat::{message_id, posted, roll_dto, system};
+use crate::chat::{dice_roll_dto, message_id, posted, system};
 use crate::resources::apply_resource_change_delta;
 use crate::rng::GameRng;
 use crate::rule_eval::{expr_holds, roll_dice};
@@ -75,7 +75,7 @@ fn fulfill(
             request.label.clone()
         },
         body: request.dice.trim().to_owned(),
-        roll: Some(roll_dto(&roll)),
+        roll: Some(dice_roll_dto(&roll)),
         system: None,
         visibility: ChatVisibility::All,
         related_characters: vec![request.character],

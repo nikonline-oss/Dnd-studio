@@ -1,6 +1,6 @@
 //! Open a combat on the firing map, roll initiative and initialize turn economy.
 use super::super::Firing;
-use crate::chat::{DiceRngAdapter, message_id, posted, roll_dto};
+use crate::chat::{DiceRngAdapter, dice_roll_dto, message_id, posted};
 use crate::combat::initiative_expression;
 use crate::evolve::evolve;
 use crate::plugins::CharacterFields;
@@ -59,7 +59,7 @@ pub(super) fn start_combat(work: &GameState, firing: &Firing, rng: &mut dyn Game
                 sender: None,
                 sender_name: name.clone(),
                 body: expression.to_owned(),
-                roll: Some(roll_dto(roll)),
+                roll: Some(dice_roll_dto(roll)),
                 system: None,
                 visibility: ChatVisibility::All,
                 related_characters: character.map(|c| c.id).into_iter().collect(),

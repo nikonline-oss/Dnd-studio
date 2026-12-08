@@ -130,7 +130,7 @@ pub(crate) fn apply(
                 sender: Some(actor.user_id),
                 sender_name: sender_name(state, actor),
                 body: expression.trim().to_owned(),
-                roll: Some(roll_dto(&roll)),
+                roll: Some(dice_roll_dto(&roll)),
                 system: None,
                 visibility: if *hidden {
                     ChatVisibility::Gm
@@ -191,7 +191,10 @@ pub(crate) fn sender_name(state: &GameState, actor: &Actor) -> String {
         .unwrap_or_default()
 }
 
-pub(crate) fn roll_dto(roll: &dnd_dice::Roll) -> DiceRollDto {
+/// Converts a completed roll into the wire shape shared by chat and plugin audit facts.
+///
+/// This copies the result; it does not verify how the roll was produced.
+pub fn dice_roll_dto(roll: &dnd_dice::Roll) -> DiceRollDto {
     DiceRollDto {
         expression: roll.expression.to_string(),
         terms: roll

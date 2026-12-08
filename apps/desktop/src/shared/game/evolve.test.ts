@@ -367,3 +367,55 @@ describe('applyBatch: plugin private facts (EV-1.3a)', () => {
     },
   );
 });
+
+describe('applyBatch: plugin dice audit (EV-1.4b)', () => {
+  const pluginSha = 'b'.repeat(64);
+  const draw = {
+    expression: '5',
+    offset: 0,
+    bytes: 0,
+    roll: {
+      expression: '5',
+      total: 5,
+      terms: [{ negative: false, notation: '5', subtotal: 5, dice: [] }],
+    },
+  };
+  const diceEvents = [
+    { kind: 'plugin_dice_rolled' as const, plugin_sha256: pluginSha, draws: [draw] },
+    { kind: 'plugin_dice_rolled' as const, plugin_sha256: pluginSha, draws: [draw] },
+  ];
+  const dicePackets: Array<[string, EventBatch]> = [
+    ['raw GM dice audit', { seq: 1, caused_by: null, events: diceEvents }],
+    [
+      'player redacted dice placeholders',
+      { seq: 1, caused_by: null, events: [{ kind: 'redacted' }, { kind: 'redacted' }] },
+    ],
+  ];
+
+  it.each(dicePackets)(
+    'a two-event %s packet advances seq, drops the audit and replays idempotently',
+    (_label, diceBatch) => {
+      const input: Snapshot = structuredClone(empty);
+
+      const consumed = applyBatch(input, diceBatch);
+      if (consumed === null) throw new Error('expected the dice packet to apply');
+      expect(consumed.seq).toBe(2);
+      expect(consumed).not.toHaveProperty('draws');
+      expect(consumed).not.toHaveProperty('plugin_dice');
+      expect(JSON.stringify(consumed)).not.toContain(pluginSha);
+
+      const campaign = { ...empty.campaign, name: 'After dice audit', version: 2 };
+      const applied = applyBatch(consumed, {
+        seq: 3,
+        caused_by: null,
+        events: [{ kind: 'campaign_meta_updated', campaign }],
+      });
+      if (applied === null) throw new Error('expected the public batch to apply');
+      expect(applied.seq).toBe(3);
+      expect(applied.campaign).toEqual(campaign);
+
+      expect(applyBatch(applied, diceBatch)).toEqual(applied);
+      expect(input).toEqual(empty);
+    },
+  );
+});

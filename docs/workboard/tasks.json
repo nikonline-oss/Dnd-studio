@@ -5,7 +5,7 @@
       "id": "t-4712e977",
       "title": "[EV-1.3c] Разделить CampaignEngine по обязанностям",
       "description": "Родитель t-98dc2b56; решение n-fe09774f8ae9 split-engine. Только перенос796строк по facade/lifecycle, submit, history, commit, pending, checkpoints,view. Публичный API/типы/тела/документация/атрибуты методов сохранены, только4 private helper pub(super); due private. Один обычный commit; особый void/rebuild отдельно. Все старые tests/fixtures/deps/версии/protocol/schema без изменений, Invoke fail-closed. CodeWhale/DeepSeek реализация и CI, root architecture/review/evidence/integration/commits. Full guest caller/receipt/dice/OS/grants/native вне среза; parentdoing, childverify послеchecklists.\n\nRoot-ревью независимо от отчёта CodeWhale: 32 функции ровно по одному разу, тела и сигнатуры идентичны старому engine.rs после нормализации, только 4 запланированных pub(super), 3 публичных типа без изменений, glob-импортов нет. 125 dnd-db тестов зелёные.",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -42,13 +42,13 @@
         }
       ],
       "createdAt": "2026-12-07T13:35:43.820Z",
-      "updatedAt": "2026-12-07T15:31:25.012Z"
+      "updatedAt": "2026-12-08T10:11:10.315Z"
     },
     {
       "id": "t-a48e9ed0",
       "title": "[EV-1.3b] Проверять SDK effects на границе private protocol facts",
       "description": "Родитель t-98dc2b56; решение n-8519d38a08fe (агентская рецензия по поручению владельца). Отдельный dnd-plugin-adapter: общие SDK+protocol validators, explicit positive limits, deterministic store/journal facts, null/Delete, cache отдельно без применения, dice fail-closed. Prepared не доказывает outcome/fencing/ACL/readset/identity/commit authority. Engine/DB/net/client/invocation admission не подключаются. Реализация+CI CodeWhale/DeepSeek, ревью+evidence+интеграция+коммиты root. Parent остаётся doing, child после проверок verify; done только ручная приёмка.\n\nРезультат 2026-12-07: отдельный bridge готов; source 8b2f66c7f9d8cfb0e3e93752c1af5209fb6301db. 17 новых public API tests, целевые215 Rust; полный набор CI1097 Rust/1272 frontend143files/16board, desktop production build PASS (frontend продолжен после RFS pnpm; root dependency setup0 со штатными scripts). Фактический запуск и диагностика CI — DeepSeek/CodeWhale, root проверил exit/logs/source freeze1309. Логи target/codewhale-ci/bridge-*.log, отчёты bridge-*-report.json. Prepared — обычные forgeable данные, cache отдельно без применения, dice fail-closed. Старые code/tests/versions/migrations неизменны. Parent EV1.3 doing: полный guest adapter/terminal receipts/durable dice audit/OS/grants/native приёмка отдельно. Child verify, done только ручная приёмка.",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -93,13 +93,13 @@
         }
       ],
       "createdAt": "2026-12-07T12:47:49.950Z",
-      "updatedAt": "2026-12-07T13:28:12.683Z"
+      "updatedAt": "2026-12-08T10:11:11.583Z"
     },
     {
       "id": "t-11cf2d73",
       "title": "[EV-1.3a] Store/journal facts: validation, persistence и replay",
       "description": "Дочерний срез t-98dc2b56, n-b1a9a4a7a363. База e82cb32 + 15 inherited dirty files (сохранены /tmp/dnd-plugin-store-inherited). Завершить начатые protocol/core/DB store/journal facts: общий canonical encoder, final quotas/unique order, protocol JS-safe gate, batch budget2048 changes/256journal/2MiB logical, validation same transaction, load/evolve/rebuild/hash/privacy, migration0031 и version22/state2. Rebuild budget по original batch_seq surviving facts. InvokePluginEntrypoint остаётся fail-closed, host wiring/adapter/entropy/dice audit/grants/OS отдельно. Срез не объявляет EV1.3 выполненным. Inherited cargo check RED: sqlx::Row missing; public regressions→green, targeted/Clippy/bindings/TS/full CI/build, отдельный code commit/hash, child verify и metadata. Ручная приёмка владельцем.\n\nРезультат 240b79f7103d08b8951c32e2ac67af1a37af99ca: завершены inherited facts в modular protocol/model/validation/budget и SQL adapter. Per-fact final quotas, global logical EventBatch budget, same-tx validation/rollback, load/evolve/rebuild original batch grouping и privacy. Migration31 backup/invalidation old checkpoints, protocol22/state2, additive bindings/snapshots. 19 Rust public+2 CodeWhale frontend cases+4 inherited unit, targeted/fullCI/build/review PASS; 3 мутации detected/restored. Full guest adapter/терминальные outcomes/durable dice/grants/OS/native не выполнены, Invoke fail-closed. EV1.3 остаётся doing, done владельцем.",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -182,7 +182,7 @@
         }
       ],
       "createdAt": "2026-12-07T07:40:27.127Z",
-      "updatedAt": "2026-12-07T12:33:14.568Z"
+      "updatedAt": "2026-12-08T10:11:12.994Z"
     },
     {
       "id": "t-5086b7b6",
@@ -233,7 +233,7 @@
       "id": "t-0abe9e99",
       "title": "[EV-1.5g] Отдельная подпись source3 и общий CLI signing pipeline",
       "description": "Дочерний срез t-4a17f802 по n-c058584cc20c. База ea86ce5. Отдельная sign-source для существующего inspect-only content source3/API1/empty permissions; единственный bounded file inspector, фактические manifest identity/archive hash. Общие signing args и подпись/record с legacy sign/index, сохранение precedence/bytes. Ключ явно выбран автором, прежний key reader; без установки/исполнения/index-source/trust grant. Clock неизменен: baseline/new index exact сравнение только при одинаковом generated_at, bounded retry. Baseline134 PASS; старые sign3/args18/inspect2/help + oldbinary snapshots /tmp/dnd-source-sign-baseline. Targeted/regressions/2 mutations, один full CI/build, source commit/hash и verify, metadata отдельно. EV1.5 остаётся doing, done владельцем.",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -273,13 +273,13 @@
         }
       ],
       "createdAt": "2026-12-06T13:12:08.912Z",
-      "updatedAt": "2026-12-06T14:57:07.307Z"
+      "updatedAt": "2026-12-08T10:11:14.615Z"
     },
     {
       "id": "t-66bdc268",
       "title": "[EV-1.5f] Воспроизводимый pack-source существующего профиля3",
       "description": "Дочерний срез t-4a17f802, n-943804254309: агентская рецензия A. База d2310ca. Отдельный inspection::pack_executable_directory и CLI pack-source, строго существующий content source3/API1/deny-all профиль. Кооперативное artifact tree, bounded reads/aggregate и capped Write+Seek ZIP, shared encoder/parser/summary с сохранением legacy bytes/errors. Единственная semantic validation — существующий inspector над финальными bytes. Source не исполняется, не подписывается и не устанавливается. Native/OS/grants/hybrid3/EV2.6 не объявляются готовыми. После targeted/legacy snapshots/mutations и одного fullCI/build source commit/hash, verify и metadata отдельно.\n\nРезультат 3ad57eb56bbebd66ae83d3e6b9804921d8b061a2: inspection::pack_executable_directory и pack-source. Общий deterministic ZIP encoder, новый bounded Write+Seek buffer и cooperative directory ingress; final inspector над точными bytes. CLI shared parser/summary, create_new после validation, default вне strict tree. Старые115 assertions и legacy bytes/errors/inspect summary сохранены, 19 новых проверок; 2 meaningful мутации detected. Полный CI/build и targeted134 PASS. Формат/API1/permissions/loader/signing/SDK/OS/grants/activation/DB/Cargo не менялись; EV1.5 остаётся doing, native приёмка отдельно.",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -326,13 +326,13 @@
         }
       ],
       "createdAt": "2026-12-06T12:19:16.429Z",
-      "updatedAt": "2026-12-06T12:57:19.006Z"
+      "updatedAt": "2026-12-08T10:11:16.086Z"
     },
     {
       "id": "t-a8407283",
       "title": "Helper: проверять версию запроса до исполнения",
       "description": "Read-only review SDK выявил существующий gap: host отправляет REQUEST_VERSION=2, но worker/helper не проверяют request.version перед исполнением. Отчёт проверяется exact REPORT_VERSION=3. Отдельно согласовать fail-closed admission неизвестной версии с публичным тестом helper frame; не расширять текущий срез t-667728be. Запуск остаётся InternalFixtures-only. В ADR0067 убрано обещание проверки обеих версий.\n\nИсправлено в согласованном срезе t-92b63c64 / 5dcb4f9014a243667fa4fc56ad05e20eee4e92e8: REQUEST3 проверяется до state/snapshot clones/Runtime/eval; report3 сохранён. Полный CI/build PASS, source acceptance остаётся владельцу.",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "bug",
       "files": [
@@ -354,13 +354,13 @@
         }
       ],
       "createdAt": "2026-12-04T20:35:15.875Z",
-      "updatedAt": "2026-12-04T21:55:26.526Z"
+      "updatedAt": "2026-12-08T10:11:17.378Z"
     },
     {
       "id": "t-667728be",
       "title": "EV-1.2 review: rollback, null/delete и атомарные квоты SDK",
       "description": "Дочерний срез t-08087527. План n-fc11a9be413a согласован агентом-рецензентом по делегированию владельца. База 19103ab; 56 тестов host проходят. Исправить локальные отказы Prelude, двусмысленность null/delete в wire и ложные квоты при sorted batch; разделить SDK на effects/validation/state с сохранением публичного Rust API. REPORT_VERSION=3, REQUEST_VERSION=2. Ничего не коммитится в кампанию; InternalFixtures-only. Resource и LRU — отдельные t-92b63c64 / t-c01fce52. Проверки: публичные регрессии red→green, три мутации, сохранение прежних тестов и общих правил, targeted host/Clippy/fmt/docs, полный CI и desktop build один раз после серии. После успешных проверок source/test/docs commit, карточка verify; done и native приёмка — владельцу.\n\nРезультат: три ошибки исправлены; REPORT_VERSION=3, REQUEST_VERSION=2, публичный Rust StoreChange API сохранён. SDK разделён на effects/state/validation; код кампании, Cargo, d.ts, bindings и БД не менялись. Коммит e1bdb90cc83b6a4fa25451a2a052ba20fe603e58. Полный CI и desktop build прошли. Native/ручная приёмка этим не подменяется. Отдельно в backlog: t-92b63c64, t-c01fce52, t-a8407283.",
-      "column": "verify",
+      "column": "done",
       "priority": "high",
       "kind": "bug",
       "files": [
@@ -398,13 +398,13 @@
         }
       ],
       "createdAt": "2026-12-04T20:29:27.973Z",
-      "updatedAt": "2026-12-04T21:13:11.801Z"
+      "updatedAt": "2026-12-08T10:11:18.559Z"
     },
     {
       "id": "t-c01fce52",
       "title": "SDK cache: отделить LRU sequence от фиксированного TTL timestamp",
       "description": "Родитель t-08087527, review 84f51e7. SdkState использует один now для всех get/set, last_used одинаков. capacity2: set(a),set(b),get(a),set(c) вытесняет a по алфавиту вместо b. Согласовать monotonic logical access sequence отдельно от TTL clock; deterministic public scenario и прежние semantics store/rules. Потери hints допустимы; это отдельный срез после batch correctness.\n\nРезультат a595245bbd3da9b27902e71062e77df532bd2106, план n-e7a8f387e488 (агентская рецензия A). Queue LRU→MRU отделена от TTL: hit/overwrite touch, miss не переставляет, expire/evict/clear/reinsert сохраняют map↔order invariant. TTL/lazy expiry/capacity0/ttl0 прежние. Private store/cache.rs и отдельные public cache tests упрощают границы файлов; API и прежние89 assertions сохранены. 8 новых public cases; 2 meaningful мутации detected. Полный CI/build и targeted97 PASS. O(capacity) touch/дополнительные ключи, без integer overflow ветки; InternalFixtures-only/RSS/OS/activation границы прежние. Verify ожидает владельца.",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "bug",
       "files": [
@@ -448,13 +448,13 @@
         }
       ],
       "createdAt": "2026-12-04T20:19:45.221Z",
-      "updatedAt": "2026-12-06T12:01:02.880Z"
+      "updatedAt": "2026-12-08T10:11:19.365Z"
     },
     {
       "id": "t-92b63c64",
       "title": "SDK: ограничить накопление journal/cache effects до сериализации",
       "description": "Родитель t-08087527, review 84f51e7. journal_records и cache_writes Vec не имеют cumulative bytes/count cap; cache_entries ограничивает CacheHints, но повторный set того же ключа append-ит cache_writes. Итоговый result_bytes проверяется после effects().clone()/serde_json::to_vec, VM heap не ограничивает Rust heap. До любых append/conversion нужны отдельный согласованный budget и bounded serialization, public loop/failure tests с пустым batch. Сейчас только InternalFixtures, не разрешать untrusted activation. Этот backlog фиксирует gap, не обещает готовый OS/RSS cap.\n\nРезультат 5dcb4f9014a243667fa4fc56ad05e20eee4e92e8, план n-569dfc8f8eb1. Mandatory effect_count/bytes (4096/1MiB candidate), общий Counter всех store/cache/journal mutators без refund; shared bounded JSON counting/Vec codec; borrowed CString boundary и poison для ошибок UTF8/cap; consuming extraction без batch clone. REQUEST3 exact admission закрывает companion t-a8407283. Public Rust constructor/config изменены явно; ctx/d.ts/app protocol/Cargo/БД не менялись. Полный CI/build и targeted89 PASS. InternalFixtures-only; LRU t-c01fce52 и OS/RSS вне среза. Verify — ожидает приёмку владельца.",
-      "column": "verify",
+      "column": "done",
       "priority": "high",
       "kind": "bug",
       "files": [
@@ -514,13 +514,13 @@
         }
       ],
       "createdAt": "2026-12-04T20:19:45.184Z",
-      "updatedAt": "2026-12-04T21:55:26.443Z"
+      "updatedAt": "2026-12-08T10:11:20.393Z"
     },
     {
       "id": "t-9fe9f1f7",
       "title": "EV‑1.5e: подпись и идентичность source3 без grant",
       "description": "Подзадача t-4a17f802; n-87473b85b757 source-crypto-inspection подтверждён агентом владельца. CatalogEntry::verify_source_package→обычный ExecutableInspection: earlysize→sharedhash/signature→inspector→id/version/kind. Один verification module, sharedexactprefix/identityguard и internal package-sizeguard, старые стадии/errors сохранены. Revoked diagnostic допустима, installable/newest прежние; другиеmetadata неequality. Безregistry/membership/authoritytoken/grant/install/runtime/CLI/network/Cargo изменений. Baseline98plugin+CLI+26net; meaningful public crypto-stage/identity/resignedmismatch/limits/revocation/indexchain tests; preservation comparison. Targetedfmt/Clippy/boundaries/docs+одинfullCI/build; source/tests/docs commit/hash, metadata отдельно, verify. Nativeowner acceptance отдельно.\n\nReview: независимая read-only рецензия c0a33d4 — PASS, блокеров нет. Закрыт тестовый пробел 0ff8332 (подпись предшествует id/version/kind). Остаточные заметки: двойной compressed-cap (ранний + внутри inspector) — не обход; прямой тест «legacy cap после crypto» не добавлен из-за 256 MiB DEFAULT; verify_source_package наследует границы inspector.\n\nReview: независимая read-only рецензия c0a33d4 — PASS, блокеров нет. Закрыт тестовый пробел 0ff8332 (подпись раньше id/version/kind). Остаточные заметки: двойной compressed-cap (ранний + внутри inspector) — не обход; прямой тест «legacy cap после crypto» не добавлен из-за 256 MiB DEFAULT; verify_source_package наследует границы inspector.",
-      "column": "verify",
+      "column": "done",
       "priority": "high",
       "kind": "task",
       "files": [
@@ -557,13 +557,13 @@
         }
       ],
       "createdAt": "2026-12-04T09:33:45.600Z",
-      "updatedAt": "2026-12-04T10:16:49.725Z"
+      "updatedAt": "2026-12-08T10:11:21.357Z"
     },
     {
       "id": "t-74871dbc",
       "title": "EV‑1.5d: файловая инспекция source3 и модульный plugin-tool",
       "description": "Подзадача t-4a17f802; n-1386d123efb9 source-file-cli-modules подтверждён агентом по поручению владельца. Новый file API→ExecutableInspection через один private bounded file reader; old fileAPI tuple/order/errors preserved. inspect-source <file>: JSON summary1, identity/format/API/hash/UTF8 byte lengths; без source dump/install/execution/trust. Разбить old main404 по command modules без смены прежних semantics. Fixed ZIP fixtures+recipe безCargo; new library file/blackboxCLI tests; baseline78plugin+8CLI+26net, token/bodycomparison, old assertions unchanged. Targeted fmt/Clippy/boundaries/docs+одинfullCI/build. Source/test/docs commit сhash; metadata отдельно, verify. Pack3/runtime/grants/SDK/backend/deps исключены; native owner acceptance отдельно.",
-      "column": "verify",
+      "column": "done",
       "priority": "high",
       "kind": "task",
       "files": [
@@ -621,13 +621,13 @@
         }
       ],
       "createdAt": "2026-12-04T08:43:13.334Z",
-      "updatedAt": "2026-12-04T09:11:15.489Z"
+      "updatedAt": "2026-12-08T10:11:24.168Z"
     },
     {
       "id": "t-56c96130",
       "title": "EV‑1.5c: отдельная инспекция content source-пакетов format3",
       "description": "Подзадача t-4a17f802 EV1.5; n-2a5f1f4c33c7 inspect-content-source3 согласован делегированным агентом. Separate bytes-only inspector/ExecutableInspection, content-only exact manifest/modules/server.js/modules/client.js, required empty network/storage/rpc requests, API structural1, strict duplicate-aware JSON, exact UTF8/hash, общий bounded ZIP traversal. Без to_dto/install/pack dispatch/runtime/SDK/grants/signature evidence/OS/backend/protocol/Cargo. Legacy1/2 API/whitelist/errors preserved; tiny shared self-dependency guard в прежнем месте. Baseline51plugin+26net; meaningful public manifest/source/ZIP/limit tests, compile_fail no-to_dto; targeted fmt/Clippy/boundaries/docs; один fullCI+build. Source/test/docs commit с хешем, metadata отдельно, verify; native owner acceptance отдельно.",
-      "column": "verify",
+      "column": "done",
       "priority": "high",
       "kind": "task",
       "files": [
@@ -684,13 +684,13 @@
         }
       ],
       "createdAt": "2026-12-04T07:47:30.811Z",
-      "updatedAt": "2026-12-04T08:20:19.493Z"
+      "updatedAt": "2026-12-08T10:11:25.114Z"
     },
     {
       "id": "t-82e22a8d",
       "title": "EV‑1.5b: разделить загрузчик пакетов по ответственностям",
       "description": "Подзадача EV1.5 t-4a17f802. Согласовано n-e4886662409c агентом по поручению владельца. Сохранить read_package/read_package_file, публичные типы и пути; перенести прежние тела в names/limits/archive/documents/assemble. Без format3, inspection API, JS, новых зависимостей или изменения whitelist/check order/errors/DTO/pack. Baseline51 public tests; сравнение всех перемещённых функций/типов, прежние plugin+net integration tests, targeted fmt/Clippy/boundaries, один full CI+desktop build. Отдельный source commit и хеш в verify; ручная приёмка владельца отдельно.",
-      "column": "verify",
+      "column": "done",
       "priority": "high",
       "kind": "task",
       "files": [
@@ -730,7 +730,7 @@
         }
       ],
       "createdAt": "2026-12-03T14:04:24.570Z",
-      "updatedAt": "2026-12-03T14:24:23.433Z"
+      "updatedAt": "2026-12-08T10:11:27.835Z"
     },
     {
       "id": "t-1e0b42c8",
@@ -1789,7 +1789,7 @@
       "id": "t-c1fdf1ff",
       "title": "[EV-2.3] Реализовать Replay и валидируемые Snapshots",
       "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\njournal_seq/state_hash/journal_prefix_hash с canonical versioned encoding. Проверить кандидат cadence100/events и scene.end; snapshot только на завершённом batch. Replay применяет исторические facts, не вызывает новые правила/RNG. При неверном prefix/hash — определённый fallback, не тихое принятие повреждённого состояния.\n\nПриёмка:\nС replay и snapshot совпадают final state/hash; corruption/missing snapshot/legacy/restart/batch-boundary тесты. Авторитетный полный snapshot отделён от personal network views. Измерения времени/размера и политика fallback с диагностикой.\n\nЗависимости: EV-2.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-2.2=t-4a750a98; родитель=t-1dcfc70d.\n\nУточнение рецензии: Полнота replay: pending saves/reactions/movement PluginRuntime и roll_requests восстанавливаются вместе с sheet state; saved runtime version не теряется. Legacy journal/chat/index network snapshot не подменяет full replay base.\n\nСрез EV-2.3: ADR-0071, state_checkpoint в ядре и dnd-db, миграция 0030. Genesis-якорь на seq 0 закрывает ложность replay-с-zero; sounds вне канона; Safe Mode не пишет; кадентность every(100,3) после коммита. Открытые границы: repair расхождения проекции и журнала — EV-2.4; scene.end-каденция ждёт событий сцены; event-sourcing genesis вынесен отдельной карточкой.",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1826,13 +1826,13 @@
         }
       ],
       "createdAt": "2026-12-01T13:10:40.054Z",
-      "updatedAt": "2026-12-06T20:45:40.978Z"
+      "updatedAt": "2026-12-08T10:11:32.880Z"
     },
     {
       "id": "t-4a750a98",
       "title": "[EV-2.2] Расширить существующий Event Store и атомарную проекцию",
       "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nРасширять текущий CampaignEngine/event_log, не создавать второй commit path. Сохранить одну транзакцию event_log+projection+receipt, актуальные actor/intent_hash, contiguous seq, batch boundary и запись до UI/WS. Backup/forward migrations и legacy data определены заранее.\n\nПриёмка:\nСбой в append/projection/commit оставляет DB/memory/seq без частичных изменений; restart/idempotency возвращает прежний outcome. Patch precondition проверяется атомарно. Старые кампании открываются/экспортируются по выбранной совместимости.\n\nЗависимости: EV-2.1, EV-2.6. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-2.1=t-a2313e6a; EV-2.6=t-4c0293d1; родитель=t-1dcfc70d.\n\nEV-2.2 срез: ADR-0070, миграция 0029_intent_receipts, receipt в project_with_pending, чтение receipt→fallback event_log, окно по at_ms/rowid, backfill из MAX(seq). Один intent — один батч (тест pending_projection переведён на два разных intent'а, цель отката сохранена). Инвентарь ADR-0008 102→104. Остаток — patch projection и check_before: t-14803f7b.",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1875,7 +1875,7 @@
         }
       ],
       "createdAt": "2026-12-01T13:10:40.040Z",
-      "updatedAt": "2026-12-06T20:06:28.884Z"
+      "updatedAt": "2026-12-08T10:11:37.397Z"
     },
     {
       "id": "t-a2313e6a",
@@ -5457,7 +5457,7 @@
       "id": "t-cf2e57ef",
       "title": "библиотека убираеться",
       "description": "Библиотека стала единым журналом-проводником: папки, записи журнала (текст и таблица), картинки, музыка и плейлисты в одном дереве, папки перед файлами, общий путь перетаскивания. Импорт/экспорт журнала остались в меню File.",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -5493,13 +5493,13 @@
         }
       ],
       "createdAt": "2026-11-10T00:19:34.485Z",
-      "updatedAt": "2026-11-10T07:58:04.889Z"
+      "updatedAt": "2026-12-08T10:11:45.589Z"
     },
     {
       "id": "t-77788dd3",
       "title": "навыки",
       "description": "Навыки — те же сущности, что предметы (ItemKind::Skill): общие эффекты, состояния, свои значения, дублирование и перенос; отдельная вкладка «Навыки» с фильтром по владельцу.",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "task",
       "files": [],
@@ -5521,7 +5521,7 @@
         }
       ],
       "createdAt": "2026-11-10T00:15:50.059Z",
-      "updatedAt": "2026-11-10T00:18:06.362Z"
+      "updatedAt": "2026-12-08T10:12:12.258Z"
     },
     {
       "id": "t-56217eb8",
@@ -5608,7 +5608,7 @@
       "id": "t-6abf7f37",
       "title": "Самопроверка интерфейса",
       "description": "Прогон всех вкладок и живых сценариев в браузере (mock), 2026-11-09.",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "task",
       "files": [],
@@ -5635,7 +5635,7 @@
         }
       ],
       "createdAt": "2026-11-09T23:51:09.934Z",
-      "updatedAt": "2026-11-09T23:51:14.033Z"
+      "updatedAt": "2026-12-08T10:11:55.988Z"
     },
     {
       "id": "t-a1dc2104",
@@ -5845,7 +5845,7 @@
       "id": "t-a873d105",
       "title": "новая схема предметов",
       "description": "Инвентарь кампании по ADR-0062 (docs/adr/0062-items-inventory.md) — реализован целиком.\n\nСвободные предметы без плагина и шаблона; описание; настраиваемые состояния (встроенные + свой набор кампании, редактор в панели GM); эффекты — прибавки к полям листа с показом «→ 16» в самом листе; состояния-проклятья через grants; дублирование и перенос между персонажами; вкладка «Предметы» — инвентарь с фильтром по владельцу. Игрок переключает состояние своего предмета, но не его эффекты. Карточка только показывает; правка — в модалках. Свои числовые значения читаются правилами как @item.ключ; навыки — те же сущности с kind=skill и своей вкладкой.\nОсталось вне этой карточки: перенос предметов перетаскиванием (сейчас — выбор владельца в карточке).",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -5903,7 +5903,7 @@
         }
       ],
       "createdAt": "2026-11-09T13:56:03.590Z",
-      "updatedAt": "2026-11-10T01:12:01.837Z"
+      "updatedAt": "2026-12-08T10:11:51.149Z"
     },
     {
       "id": "a11",
@@ -6468,7 +6468,7 @@
       "id": "t-b6bc2562",
       "title": "Фронтенд: спокойный компактный интерфейс и видимые результаты приёмки",
       "description": "Показать итоги приёмки на карточках доски; исправить длинные вкладки, подписи и счётчик плагинов; унифицировать плотность, типографику, формы, списки и диалоги. Аудит всех разделов GM/Player, тёмная/светлая темы, окна 1024×700 и 1440×900. Без изменения игровой модели.",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "task",
       "files": [],
@@ -6500,13 +6500,13 @@
         }
       ],
       "createdAt": "2026-11-10T13:11:59.416Z",
-      "updatedAt": "2026-11-10T13:37:02.776Z"
+      "updatedAt": "2026-12-08T10:11:59.271Z"
     },
     {
       "id": "t-9a05fd40",
       "title": "Pull origin/main и проверка интеграции 10.11.2026",
       "description": "Сохранить локальные запросы бросков и общий показ изображений при объединении origin/main; разрешить конфликты, проверить контракты, полный CI и production build.\n\nЗамечание ревью: crates/dnd-net/src/catalog.rs:111 — HTTP-ответ целиком читается через bytes() без ограничения размера до проверки подписи, что допускает исчерпание памяти при чрезмерном ответе сервера каталога. Нужен лимит при потоковом чтении.",
-      "column": "verify",
+      "column": "done",
       "priority": "normal",
       "kind": "task",
       "files": [],
@@ -6543,7 +6543,7 @@
         }
       ],
       "createdAt": "2026-11-10T09:14:51.392Z",
-      "updatedAt": "2026-11-10T13:09:09.552Z"
+      "updatedAt": "2026-12-08T10:12:07.396Z"
     }
   ]
 }

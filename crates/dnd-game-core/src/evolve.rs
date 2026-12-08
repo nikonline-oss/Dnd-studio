@@ -225,6 +225,8 @@ pub fn evolve(state: &mut GameState, event: &Event) {
         Event::EventVoided { .. } | Event::SceneEnded { .. } => {}
         // A plugin's store writes and journal records land in their own map (ADR-0075); the
         // namespace already travelled with the event, so no lookup is needed here.
+        // The dice audit records entropy use, not state (ADR-0079).
+        Event::PluginDiceRolled { .. } => {}
         Event::PluginStoreChanged {
             plugin_sha256,
             changes,

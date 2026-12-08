@@ -170,6 +170,7 @@ ADR-0002 выбрал SQLite. Нужно зафиксировать, как им
 | `DELETE FROM token_effects`                                          | `project_event`                              | `queries.rs::effects_are_projected_loaded_and_removed`                                                                       |
 | `DELETE FROM token_effects` (по токену)                              | `project_event`                              | `queries.rs::effects_go_away_with_their_token_and_map`                                                                       |
 | `DELETE FROM token_effects` (по карте через tokens)                  | `project_event`                              | `queries.rs::effects_go_away_with_their_token_and_map`                                                                       |
+| `INSERT … ON CONFLICT DO NOTHING` `campaign_meta`                    | `init_plugin_entropy_seed`                   | `plugin_entropy.rs::the_seed_is_absent_until_initialized_then_stored_and_reopened`                                           |
 
 ## Дополнение (2026-10-21): имена авторов в истории
 
@@ -190,7 +191,7 @@ ADR-0002 выбрал SQLite. Нужно зафиксировать, как им
 `crates/dnd-db/tests/runtime_store.rs` и серверными тестами `resync_*`; колонка `batch_seq`
 добавлена миграцией 0026, старые строки читаются как отдельные батчи.
 
-Всего runtime-запросов: 124. Удаление эффектов вместе с картой или токеном (ADR-0024)
+Всего runtime-запросов: 125. Приватный seed плагинов (`plugin.dice.seed.v1`, ровно 64 lowercase hex) хранится в `campaign_meta`: `init_plugin_entropy_seed` вставляет строку через `ON CONFLICT DO NOTHING` и читает победителя на том же соединении, поэтому повторный и параллельный вызовы не меняют seed (`plugin_entropy.rs`). Удаление эффектов вместе с картой или токеном (ADR-0024)
 добавило два запроса при слиянии; они покрыты тестами проекции зон и токенов.
 
 `items`: SELECT dto, UPSERT и DELETE покрыты `queries.rs::item_instances_survive_reload_updates_and_deletion` (создание, обновление зарядов и состояния, повторное чтение, удаление).

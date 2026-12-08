@@ -567,6 +567,18 @@ plugin_sha256: string;
 /**  Records in call order. */
 records: PluginJournalRecord[] } | 
 /**
+ *  A guest rolled dice under host entropy; the audit is the fact itself (ADR-0079).
+ * 
+ *  Recorded once per invocation in the same batch as its other facts, so a retry after a
+ *  restart returns the stored outcome instead of rolling again. Applying it changes no state:
+ *  the journal is the record.
+ */
+{ kind: "plugin_dice_rolled"; 
+/**  Content hash of the package that rolled. */
+plugin_sha256: string; 
+/**  Rolls in call order. */
+draws: PluginDiceDraw[] } | 
+/**
  *  Stands in for an event the recipient may not see, so sequence numbers stay contiguous
  *  (ADR-0022). Never stored; applying it changes nothing.
  */
@@ -1316,6 +1328,23 @@ export type PluginAction = {
 	/**  Multiple resource costs; mutually exclusive with the legacy unit cost. */
 	costs?: ActionCost[],
 	visual: ActionVisual,
+};
+
+/**
+ *  One audited roll, exactly as the guest asked for it and as it came out.
+ * 
+ *  The offset and byte count make the draw reproducible against the entropy the host handed over
+ *  (ADR-0074); `roll` is the same wire shape a chat roll uses.
+ */
+export type PluginDiceDraw = {
+	/**  Expression exactly as the guest passed it. */
+	expression: string,
+	/**  Byte offset in the entropy pad where this draw started. */
+	offset: number,
+	/**  Pad bytes this draw consumed; rejection sampling makes it data-dependent. */
+	bytes: number,
+	/**  Evaluated roll. */
+	roll: DiceRollDto,
 };
 
 /**  A plugin installed in the campaign. */

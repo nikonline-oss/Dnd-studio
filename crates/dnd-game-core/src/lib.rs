@@ -13,6 +13,7 @@ mod boards;
 mod calendar;
 mod characters;
 mod chat;
+pub use chat::dice_roll_dto;
 mod combat;
 mod economy;
 mod effects;

@@ -8,7 +8,7 @@ mod visibility;
 use super::Firing;
 use crate::apply::bump;
 use crate::characters::updated_from_rules as updated_character;
-use crate::chat::{message_id, posted, roll_dto, system};
+use crate::chat::{dice_roll_dto, message_id, posted, system};
 use crate::plugins::give_item;
 use crate::rule_eval::roll_dice;
 use crate::{GameRng, GameState};
@@ -129,7 +129,7 @@ pub(super) fn perform(
                 sender: None,
                 sender_name: name,
                 body: dice.trim().to_owned(),
-                roll: Some(roll_dto(&roll)),
+                roll: Some(dice_roll_dto(&roll)),
                 system: None,
                 visibility: ChatVisibility::All,
                 related_characters: firing.character.into_iter().collect(),

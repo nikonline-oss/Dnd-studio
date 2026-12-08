@@ -17,7 +17,9 @@ pub(super) fn cheap_event(after: &GameState, event: &Event) -> Event {
         | Event::RollRequested { .. }
         | Event::RollRequestUpdated { .. }
         | Event::PluginStoreChanged { .. }
-        | Event::PluginJournalRecorded { .. } => false,
+        | Event::PluginJournalRecorded { .. }
+        // The audit names expressions and results the guest chose; it stays GM-side (ADR-0079).
+        | Event::PluginDiceRolled { .. } => false,
         Event::TokenMoved { id, .. } => token_shown(id),
         Event::BoardNodeMoved { id, .. } => after.board_nodes.get(id).is_some_and(|n| {
             n.visibility == BoardVisibility::Players

@@ -540,7 +540,7 @@ fn query_inventory_matches_adr_0008() {
     // callers instead, and scan submodules so moving a query cannot hide it from the inventory.
     let count = count_queries(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src")) - 2;
     assert_eq!(
-        count, 124,
+        count, 125,
         "runtime queries changed: add a real-SQLite test and update the table in docs/adr/0008-db-conventions.md"
     );
 }

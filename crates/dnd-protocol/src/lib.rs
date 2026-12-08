@@ -108,9 +108,10 @@ pub use zone::{
 
 /// Protocol version. Peers with a different version are refused with
 /// [`RejectReason::ProtocolMismatch`].
-// 23: this branch added void/scene/plugin-store events (22) and origin/main added image
-// presentation (21); both extend the wire, so neither 21 nor 22 is safe for the merge.
-pub const PROTOCOL_VERSION: u32 = 23;
+// 24: the dice audit of a plugin run (ADR-0079). 23 was the merge of the two lines
+// (void/scene/plugin-store facts and image presentation); both are prerequisites, so the
+// merged build could not use either number.
+pub const PROTOCOL_VERSION: u32 = 24;
 
 /// Registers every protocol type that is exported to TypeScript.
 #[cfg(feature = "specta")]

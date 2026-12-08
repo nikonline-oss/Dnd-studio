@@ -7,145 +7,16 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use std::collections::BTreeMap;
-use std::path::PathBuf;
-use std::sync::Arc;
+mod support;
 
-use dnd_db::{CampaignDb, CampaignEngine, LocalUser};
+use dnd_db::{CampaignDb, CampaignEngine};
 use dnd_game_core::{Actor, IntentWindow, SplitMix64};
 use dnd_plugin_adapter::EffectLimits;
-use dnd_plugin_host::{AllowedSource, GuestOutcome, HelperLocation, Host, HostError, HostPolicy};
+use dnd_plugin_host::{GuestOutcome, HostError};
 use dnd_plugin_runner::{RunError, Runner};
-use dnd_protocol::plugin_store::PluginStoreRows;
-use dnd_protocol::{
-    Event, Intent, IntentEnvelope, IntentId, IntentOutcome, PluginDto, PluginKind, RejectReason,
-    Role, UserId,
-};
+use dnd_protocol::{Event, Intent, IntentOutcome, RejectReason, Role, UserId};
 
-fn helper() -> HelperLocation {
-    if let Ok(path) = std::env::var("DND_PLUGIN_HELPER") {
-        return HelperLocation::Explicit(PathBuf::from(path));
-    }
-    let exe = std::env::current_exe().unwrap();
-    let target = exe
-        .parent()
-        .and_then(|deps| deps.parent())
-        .expect("target/debug directory");
-    let path = target.join(if cfg!(windows) {
-        "dnd-plugin-helper.exe"
-    } else {
-        "dnd-plugin-helper"
-    });
-    assert!(
-        path.is_file(),
-        "{} is missing; run `cargo build -p dnd-plugin-host --bin dnd-plugin-helper`",
-        path.display()
-    );
-    HelperLocation::Explicit(path)
-}
-
-fn host() -> Arc<Host> {
-    let policy = HostPolicy {
-        guest_wall_ms: Some(2_000),
-        parent_deadline_ms: Some(5_000),
-        ..HostPolicy::v0()
-    };
-    Arc::new(Host::new(policy, helper()).unwrap())
-}
-
-async fn engine(dir: &std::path::Path) -> (CampaignEngine, Actor) {
-    let gm = LocalUser {
-        id: UserId::new_v7(),
-        name: "GM".into(),
-        role: Role::Gm,
-    };
-    let db = CampaignDb::create(&dir.join("campaign.sqlite"), "Runs", &gm, 0)
-        .await
-        .unwrap();
-    let engine = CampaignEngine::load(db, IntentWindow::DEFAULT, Box::new(SplitMix64::new(11)), 0)
-        .await
-        .unwrap();
-    let actor = Actor {
-        user_id: gm.id,
-        role: gm.role,
-    };
-    (engine, actor)
-}
-
-fn plugin(id: &str, archive: &str) -> PluginDto {
-    PluginDto {
-        feature_settings: BTreeMap::new(),
-        id: id.to_owned(),
-        version: "1.0.0".into(),
-        kind: PluginKind::Content,
-        name: dnd_protocol::plugin::Label::Text("Runner".into()),
-        license: "MIT".into(),
-        attribution: None,
-        archive_sha256: archive.to_owned(),
-        system: None,
-        theme: None,
-        trigger_templates: Vec::new(),
-    }
-}
-
-async fn install(engine: &mut CampaignEngine, actor: &Actor, id: &str, archive: &str) {
-    engine
-        .commit_events(
-            vec![Event::PluginInstalled {
-                plugin: Box::new(plugin(id, archive)),
-            }],
-            Some(actor.user_id),
-            1,
-        )
-        .await
-        .unwrap();
-}
-
-fn invocation(plugin_id: &str, archive: &str) -> IntentEnvelope {
-    IntentEnvelope {
-        intent_id: IntentId::new_v7(),
-        expected_version: None,
-        ts_ms: 0,
-        intent: Intent::InvokePluginEntrypoint {
-            plugin_id: plugin_id.into(),
-            entrypoint: "server".into(),
-            input: "{}".into(),
-            expected_archive_sha256: archive.to_owned(),
-        },
-    }
-}
-
-fn source(body: &str) -> AllowedSource {
-    AllowedSource::internal_fixture("runner-fixture", body, 1)
-}
-
-fn runner() -> Runner {
-    Runner::new(
-        host(),
-        "campaign-a",
-        EffectLimits::new(64, 64 * 1024).unwrap(),
-    )
-}
-
-async fn run(
-    engine: &mut CampaignEngine,
-    actor: &Actor,
-    envelope: &IntentEnvelope,
-    body: &str,
-) -> Result<dnd_plugin_runner::RunOutcome, RunError> {
-    runner()
-        .invoke(engine, envelope, actor, 10, &source(body))
-        .await
-}
-
-fn store_rows(engine: &CampaignEngine, archive: &str) -> PluginStoreRows {
-    engine
-        .state()
-        .plugin_store
-        .get(archive)
-        .cloned()
-        .unwrap_or_default()
-}
+use support::*;
 
 #[tokio::test]
 async fn a_run_commits_store_and_journal_facts_with_one_receipt() {
@@ -397,4 +268,111 @@ async fn the_guest_sees_only_the_personal_view() {
     let keys = records[0].payload["keys"].as_str().unwrap();
     assert!(keys.contains("maps"), "{keys}");
     assert!(keys.contains("characters"), "{keys}");
+}
+
+#[tokio::test]
+async fn a_roll_is_audited_once_and_matches_what_the_guest_saw() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut engine, gm) = engine(dir.path()).await;
+    // The guest rolls, then records what it saw; both must describe the same roll.
+    let body = "const r = ctx.dice.roll('1d6'); ctx.journal.record('seen', {total: r.total}); 'ok'";
+    let archive = source(body).sha256().to_owned();
+    install(&mut engine, &gm, "runner", &archive).await;
+    let envelope = invocation("runner", &archive);
+
+    let batch = run(&mut engine, &gm, &envelope, body)
+        .await
+        .unwrap()
+        .batch
+        .expect("a roll produces facts");
+
+    let audits: Vec<_> = batch
+        .events
+        .iter()
+        .filter_map(|event| match event {
+            Event::PluginDiceRolled { draws, .. } => Some(draws),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(audits.len(), 1, "exactly one audit fact per run");
+    assert_eq!(audits[0].len(), 1);
+    let rolled = audits[0][0].roll.total;
+    assert!((1..=6).contains(&rolled), "1d6 total was {rolled}");
+
+    let seen = batch
+        .events
+        .iter()
+        .find_map(|event| match event {
+            Event::PluginJournalRecorded { records, .. } => records
+                .iter()
+                .find(|record| record.kind == "seen")
+                .map(|record| record.payload["total"].as_i64().unwrap()),
+            _ => None,
+        })
+        .expect("the guest recorded what it saw");
+    assert_eq!(seen, rolled, "the audit and the guest describe one roll");
+}
+
+#[tokio::test]
+async fn a_retry_after_restart_returns_the_stored_roll_without_a_second_audit() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut engine, gm) = engine(dir.path()).await;
+    let body = "ctx.dice.roll('2d6'); 'ok'";
+    let archive = source(body).sha256().to_owned();
+    install(&mut engine, &gm, "runner", &archive).await;
+    let envelope = invocation("runner", &archive);
+
+    let first = run(&mut engine, &gm, &envelope, body).await.unwrap();
+    let IntentOutcome::Accepted { seq } = first.outcome else {
+        panic!("a roll run is accepted");
+    };
+    drop(engine);
+
+    let db = CampaignDb::open(&dir.path().join("campaign.sqlite"), 30)
+        .await
+        .unwrap()
+        .0;
+    let audits: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM event_log WHERE event LIKE '%plugin_dice_rolled%'",
+    )
+    .fetch_one(db.pool())
+    .await
+    .unwrap();
+    assert_eq!(audits, 1);
+
+    let mut reopened =
+        CampaignEngine::load(db, IntentWindow::DEFAULT, Box::new(SplitMix64::new(5)), 30)
+            .await
+            .unwrap();
+    let second = run(&mut reopened, &gm, &envelope, body).await.unwrap();
+    assert_eq!(second.outcome, IntentOutcome::Accepted { seq });
+    assert!(second.batch.is_none(), "the guest must not run again");
+
+    let after: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM event_log WHERE event LIKE '%plugin_dice_rolled%'",
+    )
+    .fetch_one(reopened.db().pool())
+    .await
+    .unwrap();
+    assert_eq!(after, 1, "a retry adds no second audit");
+}
+
+#[tokio::test]
+async fn a_failed_run_leaves_no_audit_behind() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut engine, gm) = engine(dir.path()).await;
+    // Rolls, then throws: the whole batch must be discarded, audit included.
+    let body = "ctx.dice.roll('1d20'); throw new Error('after the roll')";
+    let archive = source(body).sha256().to_owned();
+    install(&mut engine, &gm, "runner", &archive).await;
+    let envelope = invocation("runner", &archive);
+
+    assert!(run(&mut engine, &gm, &envelope, body).await.is_err());
+    let audits: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM event_log WHERE event LIKE '%plugin_dice_rolled%'",
+    )
+    .fetch_one(engine.db().pool())
+    .await
+    .unwrap();
+    assert_eq!(audits, 0);
 }

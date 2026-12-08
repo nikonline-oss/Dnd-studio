@@ -1,6 +1,6 @@
 //! Targeted automatic resource changes and manual roll requests for trigger steps.
 use super::super::{Firing, targets::target_pairs};
-use crate::chat::{message_id, posted, roll_dto};
+use crate::chat::{dice_roll_dto, message_id, posted};
 use crate::resources::apply_resource_change;
 use crate::rng::entity_id as fresh_id;
 use crate::rule_eval::{expr_holds, roll_dice};
@@ -53,7 +53,7 @@ pub(super) fn change_resource_for_targets(
                 sender: None,
                 sender_name: format!("{} → {}", trigger.definition.name, character.name),
                 body: attack.dice.trim().to_owned(),
-                roll: Some(roll_dto(&roll)),
+                roll: Some(dice_roll_dto(&roll)),
                 system: None,
                 visibility: ChatVisibility::All,
                 related_characters: [Some(character.id), activator.map(|c| c.id)]

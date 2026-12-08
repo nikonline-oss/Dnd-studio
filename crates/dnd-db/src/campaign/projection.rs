@@ -176,6 +176,8 @@ pub(super) async fn project_event(
         // Journal records are a plugin's own log, kept in `event_log` as the fact of their
         // recording; they are not projected into a table of their own (ADR-0075).
         Event::PluginJournalRecorded { .. } => Ok(()),
+        // The dice audit is the journal row itself (ADR-0079); there is no table to write.
+        Event::PluginDiceRolled { .. } => Ok(()),
         Event::PlaylistCreated { playlist } | Event::PlaylistUpdated { playlist } => {
             playlists::upsert_playlist(conn, playlist).await
         }

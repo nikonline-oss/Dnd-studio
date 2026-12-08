@@ -43,7 +43,8 @@ impl EffectLimits {
 /// entropy, and commit.
 #[derive(Debug, PartialEq)]
 pub struct PreparedEffects {
-    /// Zero to two facts, store before journal. Empty events do not prove commit success.
+    /// Zero to three facts, in store, dice, then journal order. Empty events do not prove commit
+    /// success.
     pub events: Vec<Event>,
     /// SDK-validated cache writes, in call order and not stamped, committed, or permitted here.
     pub cache_writes: Vec<CacheWrite>,
@@ -56,8 +57,6 @@ pub enum PrepareError {
     NamespaceInvalid,
     /// A limit was zero.
     InvalidLimits,
-    /// The batch carried dice draws this bridge cannot audit.
-    DiceAuditUnavailable,
     /// The SDK refused the batch.
     Sdk(SdkReject),
     /// The protocol refused the mapped facts.
@@ -71,7 +70,6 @@ impl PrepareError {
         match self {
             Self::NamespaceInvalid => "namespace_invalid",
             Self::InvalidLimits => "effects_limits_invalid",
-            Self::DiceAuditUnavailable => "dice_audit_unavailable",
             Self::Sdk(error) => error.code(),
             Self::Protocol(error) => error.code(),
         }

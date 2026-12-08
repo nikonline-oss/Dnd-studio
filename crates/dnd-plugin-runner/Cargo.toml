@@ -14,12 +14,15 @@ dnd-game-core.workspace = true
 dnd-plugin-adapter.workspace = true
 dnd-plugin-host.workspace = true
 dnd-protocol.workspace = true
+getrandom.workspace = true
+ring.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 tokio = { workspace = true, features = ["rt"] }
 
 [dev-dependencies]
 tempfile.workspace = true
+sqlx.workspace = true
 tokio = { workspace = true, features = ["rt", "macros"] }
 
 [lints]

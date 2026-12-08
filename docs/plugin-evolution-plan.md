@@ -527,5 +527,24 @@ SDK effect conversion, async fencing, terminal outcomes и durable dice audit е
 Порядок: полномочие → recall → сверка `archive_sha256` → гость с персональным `ctx.view` →
 проверка эффектов → один коммит с receipt. Пустой результат гостя получает durable receipt,
 поэтому повтор после рестарта не исполняет гостя снова. `ctx.cache` не пишется (производный),
-`ctx.dice.roll` остаётся `rng_unavailable` до EV-1.4b, пользовательские пакеты не запускаются
-(`InternalFixtures`). IPC/WS-обвязка — следующий срез, родитель EV-1.3 остаётся doing.
+`ctx.dice.roll` подключается следующим подсрезом EV-1.4b (см. ниже), пользовательские пакеты
+не запускаются (`InternalFixtures`). IPC/WS-обвязка отдельным срезом не даёт поведения: оба
+пути уже fail-closed в `apply`, пока нет загрузки пакета (EV-1.5). Родитель EV-1.3 остаётся doing.
+
+## Подсрез EV-1.4b: аудит броска (архитектура принята, реализация не подтверждена)
+
+`t-ca6444f9` по `n-fd8c72b0bdd3` (вариант audit-as-event) и `n-d59604f5dce9`
+(stable-entropy) фиксируют [ADR-0079](../docs/adr/0079-plugin-dice-audit.md).
+Целевой контракт: бросок гостя пишется фактом
+`Event::PluginDiceRolled { plugin_sha256, draws }` в той же авторитетной транзакции,
+`evolve` и проекция — no-op; сырой аудит виден только GM/CoGM, игроки и наблюдатели
+получают `Redacted`. Seed хранится приватно в `campaign_meta`
+(`plugin.dice.seed.v1`), pad выводится HMAC-SHA256 из seed и точного контекста
+intent'а/пакета; `OsRng` и публичные идентификаторы seed не определяют. Порядок:
+store → dice → journal. Провод — `PROTOCOL_VERSION` 24; новых таблиц, миграций и
+изменения схемы нет, seed/pad не попадают в публичные state/snapshot/checkpoint/events.
+
+Это принятая архитектура, а не отчёт о выполнении. Реализация, сквозные проверки,
+перегенерация bindings, сетевой/IPC-путь, установка source3-пакета и activation
+остаются незавершёнными и требуют отдельного evidence. `ctx.rng.next` по-прежнему
+отказывает; `InternalFixtures` — единственный исполняемый класс пакетов.

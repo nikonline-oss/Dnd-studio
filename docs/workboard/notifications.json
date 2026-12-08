@@ -2,6 +2,96 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-d59604f5dce9",
+      "kind": "question",
+      "title": "EV-1.4b: уточнение защиты от переброса и завершение начатого аудита",
+      "description": "Владелец n-fd8c72b0bdd3 выбрал audit-as-event. Выбор сохраняется: PluginDiceRolled в event_log, без отдельной audit table, protocol24, store→dice→journal, атомарно с receipt. Исходный вопрос прочитан, 32 начатых изменённых файла сохранены в /tmp/dnd-dice-inherited; sourcebase19a12fd/346cf19, Engine split уже a617dce и не повторяется.\nРевью нашло нарушения ADR0074: в WIP fresh pad на retry и pad включён в attempt_of (так обходится HostError::DiceEntropyReused); при недоступном CSPRNG возвращались нули. Также protocol budget считает только roll, не expression/offset/bytes; adapter молча насыщает usize→u32; adapter принимает поддельные DTO и текущий тест с terms[] не доказывает настоящий draw. Требуется исправление до CI.\nРекомендую завершить audit-as-event с durable entropy refinement. Один приватный versioned seed32bytes на кампанию в существующей campaign_meta, НЕ audit table/НЕ GameState/DTO/snapshot/events/checkpoints. Существующий rebuild campaign_meta не очищает, write_campaign_meta меняет только известные ключи. Для absent key runner создаёт кандидат через fallible getrandom::fill (OsRng GameRng интерфейс infallible и допускает fallback, поэтому использовать его для нового криптосекрета нельзя); никакой нулевой/fallback/public-seed подстановки. DB модуль entropy отдельно от game projection: read и atomic insert-if-absent+read winner на одной transaction connection, lowerhex64/32bytes validation. Повреждённый ключ — явный storage отказ, не ротация. Seed initialization фиксируется ДО guest, чтобы rollback фактов/исключение/рестарт не выдавали новый pad. Это приватная metadata setup, не частичный audit. Ошибка read/init/OS до guest даёт fail-closed, рабочий CampaignEngine RNG не меняется.\nRunner entropy модуль: переиспользовать существующий workspace ring::hmac SHA256, версия/domain+length-prefixed identity (intent_id + legacy payload_hash + actual AllowedSource SHA). Не включать now_ms, entropy или source generation: restart/lease generation не должны менять грани того же intent/payload/code; generation остаётся в Host InvocationId fencing. Секрет кампании из DB отделяет кампании; HMAC отдельные labels pad/attempt, counter8blocks→256bytes, attempt stable u64 без DefaultHasher. Не обещать отсутствие64bit collision: конфликт guard даёт fail-closed. Context не содержит произвольный Runner campaign label, он уже разделён секретом DB. Accepted recall остаётся до seed/package/guest I/O; no-op receipt и ACL порядок не меняются. Никаких terminal rejection receipts в этом срезе: failed retry допускается, но получает тот же pad. Тот же id с изменённым payload после accepted — прежний intent_id_reused.\nАудит: поддержать начатый PluginDiceDraw на существующем DiceRollDto; reuse единой core dice_roll_dto (без второй конверсии). Узкое ребро adapter→game-core разрешить ради shared conversion, не пускать VM в DB/core/protocol. Валидацию выделить в protocol/plugin_store/dice.rs с export через facade. Полный encoded draw (expression+offset+bytes+roll) включается в8KiB per-draw и общий2MiB budget;256draws globally per EventBatch; expression cap256, contiguous offsets from0, byte count divisible8 (0 допустим для constant), checked additions. Без тихого usize→u32 saturation: явная ошибка. SDK count/bytes gate должен также учитывать dice draws через существующий SDK Counter (добавить loop, не новый encoder); host уже перепроверяет actual Roll from pad. Converter не выдаёт provenance/capability: источником остаётся Host.invoke, prepared всё ещё ordinary data.\nПриватность: GM/CoGM исходный audit, player/spectator Redacted c seq/count в cheap и normal путях; Event no-op evolve/projection, budget всё же валидируется до transaction/rebuild. Wire24 +bindings/snapshots/TS consumers дополнить по реальной компиляции; state/schema версии не bump (нет новой таблицы/поля GameState). Existing SQL inventory обновлять только фактическими новыми query sites с integration coverage; не ослаблять старый guard. Scope не открывает source3/untrusted/OS/grants/IPC/WS.\nПроверки: настоящие helper+SQLite runner cases с одним Host, затем fresh Host/Runner и reopen после failed guest/DB insert fault; одинаковые id/payload/source должны повторить тот же draw/не DiceEntropyReused. Accepted retry даже missing helper/corrupt seed возвращает receipt без нового RNG/audit. Fixed seed в test DB +golden HMAC/pad/roll, смена id/payload/source/другаяDB seed разделены, source generation-only pad не меняет. OS failure injected в bounded entropy helper тесте →fail before guest; corrupt seed never rotate; concurrent init winsone. Fault event_log insert: no audit/receipt/store/seq/chain change, seed сохранён, retry те же грани. Replay/rebuild не вызываетguest/RNG. Exact caps and split-channel budget, malformed offsets/overflow/wide ints/DTO, real conversion preservation, privacy+frontend continuity. Не подменять эти сценарии текстовыми tests или тестом лишь throw-before-commit. DeepSeek пишет исправления/тесты и запускает targeted→onefullCI+build, rootreviewирует реальные diffs/exits/log/hash. Не заявлять Engine/refactor CI как тесты новогоdiceкода. Parent/child статус и sourcecommit на доске послефактов.",
+      "taskId": "t-ca6444f9",
+      "options": [
+        {
+          "id": "stable-entropy",
+          "label": "Event audit + стабильная энтропия из private seed",
+          "description": "Устраняет переброс после ошибок/рестарта и нулевой fallback; аудит остаётся событием, без отдельной audit table.",
+          "recommended": true
+        },
+        {
+          "id": "event-foundation",
+          "label": "Только формат аудита, dice пока fail-closed",
+          "description": "Закончить protocol/validation, отложить выдачу pad до уточнения durable entropy.",
+          "recommended": false
+        },
+        {
+          "id": "revise",
+          "label": "Пересмотреть детали перед кодом",
+          "description": "Уточнить seed/identity/quotas/tests, event-audit выбор владельца сохраняется.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "stable-entropy",
+        "text": "",
+        "answeredAt": "2026-12-08T10:08:08.043Z"
+      },
+      "resolution": {
+        "note": "Получен выбор владельца stable-entropy (пустой текст ответа не подменён). Board reviewer отдельно одобрил уточнения: existing seed beforeOS, INSERT-first transaction/select winner/commit before guest; HMAC identity+golden безgen/clock/pad; per-fact offsets/global budgets; полная Roll proof только Host, prepared ordinary data. Начинаю исправления существующей t-ca6444f9 через DeepSeek, без нового дублирующего task; inherited32files сохранены. До фактических checks/CI готовность не заявляется.",
+        "at": "2026-12-08T10:12:51.365Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-12-08T10:08:09.413Z"
+      },
+      "createdAt": "2026-12-08T10:05:50.126Z",
+      "updatedAt": "2026-12-08T10:12:51.365Z"
+    },
+    {
+      "id": "n-fd8c72b0bdd3",
+      "kind": "question",
+      "title": "EV-1.4b: аудит броска — что писать, где и как не сломать повтор",
+      "description": "Карточка t-ca6444f9, пункт EV-1.4b (в описании прямо сказано: требует EV-1.3; теперь runner готов — 346cf19).\n\nСНАЧАЛА ВАЖНАЯ НАХОДКА про EV-1.3e: обвязка IPC/WS сейчас бессмысленна. Локальный путь (local_server → engine.submit) и серверный (session → submit_with_precondition) уже оба упираются в apply → RejectReason::invalid, то есть одинаковый fail-closed отказ local/remote уже есть. Обвязка не добавит поведения, пока нет способа получить AllowedSource из установленного пакета; это остаток EV-1.5, а не EV-1.3e. Поэтому беру EV-1.4b.\n\nФАКТЫ. (1) host уже принимает dice_pad и возвращает SdkEffects.dice_draws; ADR-0074 сверяет бросок с переданной энтропией. (2) adapter сейчас ОТКАЗЫВАЕТ при непустых dice_draws (PrepareError::DiceAuditUnavailable). (3) HostError::DiceEntropyReused уже есть — повтор той же попытки с другой энтропией отвергается. (4) Таблицы аудита в БД нет. (5) runner передаёт dice_pad: None, поэтому ctx.dice.roll отвечает rng_unavailable.\n\nРЕШЕНИЕ 1 — форма аудита. Новый факт Event::PluginDiceRolled { plugin_sha256, draws } (записи как есть из host). Никакой отдельной таблицы: аудит живёт в event_log, как и остальные факты, и входит в экспорт/rebuild автоматически. Проекция — no-op (аудит не меняет состояние). Протокол 23 → 24, bindings перегенерируются, snapshot-ассерт обновляется.\n\nРЕШЕНИЕ 2 — откуда энтропия. runner берёт её из dnd_db::OsRng (CSPRNG вне чистого ядра, ADR-0050) и привязывает к identity попытки: attempt = хеш(intent payload + package sha + entrypoint + input). host уже отвергает повтор той же попытки с другой энтропией, поэтому retry не может незаметно перебросить кости.\n\nВАРИАНТ A (рекомендуемый):\n1. protocol: Event::PluginDiceRolled + валидаторы (limits на число и размер бросаний) + bump 24 + snapshot.\n2. adapter: dice_draws → этот факт вместо отказа; порядок store → dice → journal; бюджеты те же.\n3. runner: dice_pad из OsRng, детерминированный attempt, передача в SdkInput.\n4. Проверки: успешный бросок даёт результат и ровно один audit-факт в batch; повтор intent после переоткрытия кампании возвращает сохранённый результат и НЕ добавляет второй аудит; сбой записи не оставляет аудита; тот же intent_id с другим payload — intent_id_reused; фиксированная энтропия в тестах даёт воспроизводимый результат (golden fixture).\n5. Replay не запускает новые броски: аудит уже в журнале.\n\nВАРИАНТ B (docs-only): описать схему аудита без кода. Быстрее, но ctx.dice.roll остаётся отказом.\n\nВАРИАНТ C (rework): указать форму факта (отдельная таблица вместо события), источник энтропии или порядок стадий.\n\nЧего не делает A: не включает `ctx.rng.next` (отдельно), не меняет рабочий CSPRNG кампании, не открывает пользовательские пакеты.",
+      "taskId": "t-ca6444f9",
+      "options": [
+        {
+          "id": "audit-as-event",
+          "label": "Аудит как событие + OsRng в runner (A)",
+          "description": "Event::PluginDiceRolled, проекция no-op, adapter перестаёт отказывать, runner передаёт энтропию. Протокол 24, bindings перегенерируются.",
+          "recommended": true
+        },
+        {
+          "id": "audit-as-table",
+          "label": "Аудит отдельной таблицей (A′)",
+          "description": "Новая таблица + миграция. Аудит не виден в журнале и требует отдельного пути в export/rebuild.",
+          "recommended": false
+        },
+        {
+          "id": "docs-only",
+          "label": "Только схема, без кода (B)",
+          "description": "ctx.dice.roll продолжает отвечать rng_unavailable.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "audit-as-event",
+        "text": "",
+        "answeredAt": "2026-12-08T09:59:29.018Z"
+      },
+      "resolution": {
+        "note": "Выбор audit-as-event принят: PluginDiceRolled в event_log и атомарном batch, без отдельной audit table. Начатый код сохранён и отрецензирован, не считается проверенным/готовым. Обнаружен конфликт fresh pad и pad-in-attempt с ADR0074 + zero fallback; уточнение защиты от переброса и durable private seed вынесено n-d59604f5dce9 перед исправлением. Работа продолжается в существующей t-ca6444f9; Engine split a617dce не повторяется. Повторная доставка ID сверяет этот статус, не запускает выполненные этапы заново.",
+        "at": "2026-12-08T10:07:22.164Z"
+      },
+      "delivery": {
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-12-08T09:59:32.003Z"
+      },
+      "createdAt": "2026-12-08T09:55:12.858Z",
+      "updatedAt": "2026-12-08T10:07:22.165Z"
+    },
+    {
       "id": "n-cfbd6162bfd5",
       "kind": "question",
       "title": "EV-1.3: кто оркестрирует запуск плагина и что входит в первый срез",

@@ -15,9 +15,10 @@ declare -A ALLOWED=(
   # uses, instead of growing a second parser. `dnd-dice` in turn pulls `dnd-expr`. Everything else
   # stays forbidden, so the guest side still cannot reach core, DB, protocol or asset crates.
   [dnd-plugin-host]="dnd-dice"
-  # SDK reports -> private protocol facts only (ADR-0076). This separate adapter keeps the
-  # process/VM host out of protocol, core and DB; it does not admit or execute invocations.
-  [dnd-plugin-adapter]="dnd-plugin-host dnd-protocol"
+  # SDK reports -> private protocol facts only (ADR-0076). The adapter reuses game-core's one
+  # roll-to-wire conversion; it performs no I/O, admits nothing, and keeps the process/VM host
+  # out of core, protocol and DB.
+  [dnd-plugin-adapter]="dnd-game-core dnd-plugin-host dnd-protocol"
   # The only place where a guest process and the campaign database meet (EV-1.3).
   [dnd-plugin-runner]="dnd-db dnd-game-core dnd-plugin-adapter dnd-plugin-host dnd-protocol"
   [dnd-assets]="dnd-protocol"

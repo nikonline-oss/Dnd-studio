@@ -335,6 +335,18 @@ pub enum Event {
         records: Vec<crate::plugin_store::PluginJournalRecord>,
     },
 
+    /// A guest rolled dice under host entropy; the audit is the fact itself (ADR-0079).
+    ///
+    /// Recorded once per invocation in the same batch as its other facts, so a retry after a
+    /// restart returns the stored outcome instead of rolling again. Applying it changes no state:
+    /// the journal is the record.
+    PluginDiceRolled {
+        /// Content hash of the package that rolled.
+        plugin_sha256: String,
+        /// Rolls in call order.
+        draws: Vec<crate::plugin_store::PluginDiceDraw>,
+    },
+
     /// Stands in for an event the recipient may not see, so sequence numbers stay contiguous
     /// (ADR-0022). Never stored; applying it changes nothing.
     Redacted,

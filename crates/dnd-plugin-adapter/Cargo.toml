@@ -9,6 +9,7 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+dnd-game-core.workspace = true
 dnd-plugin-host = { path = "../dnd-plugin-host" }
 dnd-protocol.workspace = true
 serde_json.workspace = true

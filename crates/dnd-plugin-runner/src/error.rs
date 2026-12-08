@@ -39,6 +39,9 @@ pub enum RunError {
     /// The snapshot handed to the guest could not be serialized.
     #[error("the invocation view could not be serialized")]
     ViewUnavailable,
+    /// The campaign seed is missing and the OS could not supply one; no roll can be audited.
+    #[error("dice entropy is unavailable")]
+    EntropyUnavailable,
 }
 
 impl RunError {
@@ -56,6 +59,7 @@ impl RunError {
             Self::Guest { .. } => "guest_refused",
             Self::Join => "worker_join",
             Self::ViewUnavailable => "view_unavailable",
+            Self::EntropyUnavailable => "entropy_unavailable",
         }
     }
 }

@@ -34,7 +34,7 @@ pub(crate) fn roll_event(
         sender: None,
         sender_name: source.name.clone(),
         body: label.get("en").to_owned(),
-        roll: Some(crate::chat::roll_dto(roll)),
+        roll: Some(crate::chat::dice_roll_dto(roll)),
         system: None,
         visibility: if public {
             ChatVisibility::All

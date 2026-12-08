@@ -32,6 +32,9 @@ pub fn validate_effects_budget(
             .reserve(effect)
             .map_err(|_| SdkReject::EffectsLimit)?;
     }
+    for draw in &effects.dice_draws {
+        budget.reserve(draw).map_err(|_| SdkReject::EffectsLimit)?;
+    }
     Ok(())
 }
 

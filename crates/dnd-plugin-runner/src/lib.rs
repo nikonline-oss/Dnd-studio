@@ -19,16 +19,17 @@
 //! 6. one authoritative commit that also records the intent receipt, before anyone is told.
 //!
 //! Not in this slice: the Tauri command and the session-server branch that call [`Runner`]
-//! (EV-1.3d), durable dice audit (EV-1.4b), and cache application — `ctx.cache` stays derived
-//! and is deliberately not written here.
+//! (EV-1.3d), and cache application — `ctx.cache` stays derived and is deliberately not written
+//! here.
 
+mod entropy;
 mod error;
 
 pub use error::RunError;
 
 use std::sync::Arc;
 
-use dnd_db::CampaignEngine;
+use dnd_db::{CampaignDb, CampaignEngine, EngineError};
 use dnd_game_core::{Actor, Viewer, personal_snapshot};
 use dnd_plugin_adapter::{EffectLimits, prepare_effects};
 use dnd_plugin_host::{
@@ -138,7 +139,25 @@ impl Runner {
             .cloned()
             .unwrap_or_default();
 
-        let outcome = self.run_guest(source, input, &view, &committed).await?;
+        // Stable campaign entropy (ADR-0050, EV-1.4b): the seed is scoped to this campaign
+        // database, read before any OS call, and never rotated after a failed guest or commit.
+        let seed = acquire_seed(engine.db(), |buf| getrandom::fill(buf).map_err(|_| ())).await?;
+        let context = entropy::context(
+            &envelope.intent_id.to_string(),
+            &envelope.payload_hash().0,
+            source.sha256(),
+        );
+        let derived = entropy::derive(&seed, &context);
+        let outcome = self
+            .run_guest(
+                source,
+                input,
+                &view,
+                &committed,
+                derived.attempt(),
+                derived.pad(),
+            )
+            .await?;
         if outcome.outcome != GuestOutcome::Ok {
             return Err(RunError::Guest {
                 outcome: outcome.outcome,
@@ -173,6 +192,8 @@ impl Runner {
         input: &str,
         view: &str,
         committed: &dnd_protocol::plugin_store::PluginStoreRows,
+        attempt: u64,
+        pad: &[u8; 256],
     ) -> Result<HostOutcome, RunError> {
         let host = Arc::clone(&self.host);
         let campaign = self.campaign.clone();
@@ -180,7 +201,7 @@ impl Runner {
         let input_owned = input.to_owned();
         let view_owned = view.to_owned();
         let committed = committed.clone();
-        let attempt = attempt_of(&source, input);
+        let pad = pad.to_vec();
         tokio::task::spawn_blocking(move || {
             host.invoke(InvokeRequest {
                 campaign: &campaign,
@@ -190,9 +211,9 @@ impl Runner {
                 sdk: SdkInput {
                     view: Some(&view_owned),
                     store: Some(&committed),
-                    // Durable dice audit is EV-1.4b; without it `ctx.dice.roll` stays refused
-                    // with `rng_unavailable` instead of producing unaudited randomness.
-                    dice_pad: None,
+                    // The guest rolls from host entropy; every draw is recorded in the same
+                    // authoritative batch as the other facts (ADR-0079).
+                    dice_pad: Some(&pad),
                 },
                 cancel: CancelHandle::new(),
             })
@@ -203,15 +224,26 @@ impl Runner {
     }
 }
 
-/// Deterministic attempt number for the host fence: the same source and input hash to the same
-/// value, so a repeat is recognisable in diagnostics without carrying a clock.
-fn attempt_of(source: &AllowedSource, input: &str) -> u64 {
-    use std::hash::{Hash, Hasher};
-    let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    source.sha256().hash(&mut hasher);
-    source.generation().hash(&mut hasher);
-    input.hash(&mut hasher);
-    hasher.finish()
+/// Reads the campaign seed, initializing it once from a fallible OS source.
+///
+/// The seed lives in the campaign metadata and is read before any OS call, so a configured seed
+/// is authoritative and never replaced by fresh randomness. Only a campaign without a seed draws
+/// a candidate and lets the database pick the winner of a race. The fill closure is a parameter so
+/// the failure path is provable without exposing a weak entropy injector to callers.
+pub(crate) async fn acquire_seed<F, E>(db: &CampaignDb, mut fill: F) -> Result<[u8; 32], RunError>
+where
+    F: FnMut(&mut [u8; 32]) -> Result<(), E>,
+{
+    if let Some(seed) = db.plugin_entropy_seed().await.map_err(EngineError::Db)? {
+        return Ok(seed);
+    }
+    let mut candidate = [0u8; 32];
+    fill(&mut candidate).map_err(|_| RunError::EntropyUnavailable)?;
+    let seed = db
+        .init_plugin_entropy_seed(candidate)
+        .await
+        .map_err(EngineError::Db)?;
+    Ok(seed)
 }
 
 /// The facts a guest may produce, for callers that need the type without the runner.

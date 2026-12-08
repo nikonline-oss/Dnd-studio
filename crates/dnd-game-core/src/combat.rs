@@ -11,7 +11,7 @@ use dnd_protocol::{
 };
 
 use crate::apply::{bump, valid_name};
-use crate::chat::{DiceRngAdapter, message_id, posted, roll_dto, sender_name};
+use crate::chat::{DiceRngAdapter, dice_roll_dto, message_id, posted, sender_name};
 use crate::permissions::Actor;
 use crate::plugins::CharacterFields;
 use crate::rng::GameRng;
@@ -238,7 +238,7 @@ fn roll(
             combatant.name.clone()
         },
         body: expression.to_owned(),
-        roll: Some(roll_dto(&roll)),
+        roll: Some(dice_roll_dto(&roll)),
         system: None,
         visibility: if hidden {
             ChatVisibility::Gm

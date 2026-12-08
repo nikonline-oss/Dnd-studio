@@ -1400,6 +1400,7 @@ dependencies = [
 name = "dnd-plugin-adapter"
 version = "0.0.1"
 dependencies = [
+ "dnd-game-core",
  "dnd-plugin-host",
  "dnd-protocol",
  "serde_json",
@@ -1427,7 +1428,10 @@ dependencies = [
  "dnd-plugin-adapter",
  "dnd-plugin-host",
  "dnd-protocol",
+ "getrandom 0.4.3",
+ "ring",
  "serde_json",
+ "sqlx",
  "tempfile",
  "thiserror 2.0.21",
  "tokio",

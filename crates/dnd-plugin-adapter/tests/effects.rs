@@ -182,27 +182,123 @@ fn namespace_is_revalidated_and_journal_namespace_must_match() {
     assert_eq!(error, PrepareError::Sdk(SdkReject::JournalNamespace));
 }
 
+fn real_draw(pad: &[u8], at: usize, expression: &str) -> (DiceDraw, dnd_protocol::DiceRollDto) {
+    let mut window = dnd_plugin_host::sdk::dice::Pad::at(pad, at);
+    let roll = dnd_plugin_host::sdk::dice::roll(expression, &mut window).unwrap();
+    let dto = dnd_game_core::dice_roll_dto(&roll);
+    let draw = DiceDraw {
+        expression: expression.to_owned(),
+        offset: at as _,
+        bytes: (window.cursor() - at) as _,
+        roll,
+    };
+    (draw, dto)
+}
+
 #[test]
-fn dice_draws_fail_closed() {
+fn dice_draws_are_converted_from_real_rolls_before_the_journal() {
     let namespace = common::namespace();
     let rows = common::empty_rows();
-    // Parsed only to reach the bridge's rejection; this test does not verify a roll.
-    let draw: DiceDraw = serde_json::from_value(json!({
-        "expression": "1d6",
-        "offset": 0,
-        "bytes": 8,
-        "roll": {"expression": "1d6", "terms": [], "total": 1}
-    }))
-    .unwrap();
+    let mut pad = vec![0_u8; 32];
+    pad[0] = 5;
+    pad[8] = 20;
+    let (first, first_dto) = real_draw(&pad, 0, "1d6");
+    let (second, second_dto) = real_draw(&pad, 8, "1d20");
     let effects = SdkEffects {
         store_changes: vec![common::set("a", json!(1))],
         cache_writes: vec![common::cache("hint", json!(1))],
-        dice_draws: vec![draw],
-        ..SdkEffects::default()
+        dice_draws: vec![first, second],
+        journal_records: vec![JournalRecord {
+            namespace: namespace.content_sha256.clone(),
+            kind: "note".to_owned(),
+            payload: json!(true),
+        }],
     };
-    let error = prepare_effects(effects, &namespace, &rows, common::high_limits()).unwrap_err();
-    assert_eq!(error, PrepareError::DiceAuditUnavailable);
-    assert_eq!(error.code(), "dice_audit_unavailable");
+    let prepared = prepare_effects(effects, &namespace, &rows, common::high_limits()).unwrap();
+
+    // Order is store, then the rolls it produced, then the journal that may refer to them.
+    assert!(matches!(
+        prepared.events[0],
+        Event::PluginStoreChanged { .. }
+    ));
+    let Event::PluginDiceRolled {
+        plugin_sha256,
+        draws,
+    } = &prepared.events[1]
+    else {
+        panic!("the audit is the second fact, got {:?}", prepared.events);
+    };
+    assert_eq!(plugin_sha256, &namespace.content_sha256);
+    assert_eq!(draws.len(), 2);
+    assert_eq!(draws[0].expression, "1d6");
+    assert_eq!(draws[0].offset, 0);
+    assert_eq!(draws[0].bytes, 8);
+    assert_eq!(draws[0].roll, first_dto);
+    assert_eq!(draws[1].expression, "1d20");
+    assert_eq!(draws[1].offset, 8);
+    assert_eq!(draws[1].bytes, 8);
+    assert_eq!(draws[1].roll, second_dto);
+    // This mapping only copies the roll's wire shape; it does not re-verify the pad.
+    assert!(matches!(
+        prepared.events[2],
+        Event::PluginJournalRecorded { .. }
+    ));
+}
+
+#[cfg(target_pointer_width = "64")]
+#[test]
+fn usize_offset_and_bytes_that_do_not_fit_the_protocol_are_refused_without_partial_output() {
+    let namespace = common::namespace();
+    let mut pad = vec![0_u8; 32];
+    pad[0] = 5;
+    let too_large = u32::MAX as usize + 1;
+
+    for bytes_overflow in [false, true] {
+        let mut rows = common::empty_rows();
+        rows.insert("existing".to_owned(), json!({"keep": true}));
+        let before = rows.clone();
+        let (mut draw, _) = real_draw(&pad, 0, "1d6");
+        if bytes_overflow {
+            draw.bytes = too_large as _;
+        } else {
+            draw.offset = too_large as _;
+        }
+        let effects = SdkEffects {
+            store_changes: vec![common::set("a", json!(1))],
+            cache_writes: vec![common::cache("hint", json!(2))],
+            dice_draws: vec![draw],
+            journal_records: vec![common::journal(&namespace, "j", json!(true))],
+        };
+        let result = prepare_effects(effects, &namespace, &rows, common::high_limits());
+        assert_eq!(
+            result,
+            Err(PrepareError::Protocol(PluginStoreError::DiceInvalid))
+        );
+        assert_eq!(rows, before);
+    }
+}
+
+#[test]
+fn a_first_draw_that_does_not_start_at_zero_keeps_the_store_unchanged() {
+    let namespace = common::namespace();
+    let mut rows = common::empty_rows();
+    rows.insert("existing".to_owned(), json!({"keep": true}));
+    let before = rows.clone();
+    let mut pad = vec![0_u8; 32];
+    pad[8] = 5;
+    let (draw, _) = real_draw(&pad, 8, "1d6");
+    let effects = SdkEffects {
+        store_changes: vec![common::set("a", json!(1))],
+        cache_writes: vec![common::cache("hint", json!(2))],
+        dice_draws: vec![draw],
+        journal_records: vec![common::journal(&namespace, "j", json!(true))],
+    };
+    let result = prepare_effects(effects, &namespace, &rows, common::high_limits());
+    assert_eq!(
+        result,
+        Err(PrepareError::Protocol(PluginStoreError::DiceInvalid))
+    );
+    assert_eq!(rows, before);
 }
 
 #[test]

@@ -40,6 +40,7 @@ pub fn may_change_visibility(batch: &EventBatch) -> bool {
                 | Event::RollRequestUpdated { .. }
                 | Event::PluginStoreChanged { .. }
                 | Event::PluginJournalRecorded { .. }
+                | Event::PluginDiceRolled { .. }
                 | Event::Redacted
         )
     })

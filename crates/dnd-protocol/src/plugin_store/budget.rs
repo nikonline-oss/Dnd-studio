@@ -1,6 +1,7 @@
 //! Logical content budget over all plugin facts in one original event batch.
 
 use super::{
+    dice::validate_dice_draws,
     model::*,
     validation::{changes_size, journal_size, validate_namespace},
 };
@@ -12,26 +13,34 @@ use crate::Event;
 pub struct PluginBatchBudget {
     changes: usize,
     records: usize,
+    draws: usize,
     bytes: usize,
 }
 
 impl PluginBatchBudget {
     /// Checks one fact and reserves its logical content. An error leaves this budget unchanged.
     pub fn include(&mut self, event: &Event) -> Result<(), PluginStoreError> {
-        let (changes, records, bytes) = match event {
+        let (changes, records, draws, bytes) = match event {
             Event::PluginStoreChanged {
                 plugin_sha256,
                 changes,
             } => {
                 validate_namespace(plugin_sha256)?;
-                (changes.len(), 0, changes_size(changes)?)
+                (changes.len(), 0, 0, changes_size(changes)?)
             }
             Event::PluginJournalRecorded {
                 plugin_sha256,
                 records,
             } => {
                 validate_namespace(plugin_sha256)?;
-                (0, records.len(), journal_size(records)?)
+                (0, records.len(), 0, journal_size(records)?)
+            }
+            Event::PluginDiceRolled {
+                plugin_sha256,
+                draws,
+            } => {
+                validate_namespace(plugin_sha256)?;
+                (0, 0, draws.len(), validate_dice_draws(draws)?)
             }
             _ => return Ok(()),
         };
@@ -43,6 +52,10 @@ impl PluginBatchBudget {
             .records
             .checked_add(records)
             .ok_or(PluginStoreError::JournalCount)?;
+        let draws = self
+            .draws
+            .checked_add(draws)
+            .ok_or(PluginStoreError::DiceCount)?;
         let bytes = self
             .bytes
             .checked_add(bytes)
@@ -53,11 +66,15 @@ impl PluginBatchBudget {
         if records > MAX_PLUGIN_JOURNAL_RECORDS {
             return Err(PluginStoreError::JournalCount);
         }
+        if draws > MAX_PLUGIN_DICE_DRAWS {
+            return Err(PluginStoreError::DiceCount);
+        }
         if bytes > MAX_PLUGIN_BATCH_BYTES {
             return Err(PluginStoreError::BatchBytes);
         }
         self.changes = changes;
         self.records = records;
+        self.draws = draws;
         self.bytes = bytes;
         Ok(())
     }

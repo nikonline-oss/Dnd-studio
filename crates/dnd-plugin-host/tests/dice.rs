@@ -10,9 +10,10 @@
 use std::collections::BTreeMap;
 
 use dnd_plugin_host::host::SdkInput;
+use dnd_plugin_host::sdk::{CacheWrite, DiceDraw, StoreChange, validate_effects_budget};
 use dnd_plugin_host::{
     AllowedSource, CancelHandle, GuestOutcome, HelperLocation, Host, HostError, HostOutcome,
-    HostPolicy, InvokeRequest,
+    HostPolicy, InvokeRequest, JournalRecord, SdkEffects, SdkReject,
 };
 use serde_json::Value;
 
@@ -69,6 +70,62 @@ fn run_with(
 
 fn number(outcome: &HostOutcome) -> Value {
     serde_json::from_str(&outcome.value.clone().unwrap_or_default()).unwrap()
+}
+
+fn real_draw(pad: &[u8], expression: &str) -> DiceDraw {
+    let at = 0_usize;
+    let mut window = dnd_plugin_host::sdk::dice::Pad::at(pad, at);
+    let roll = dnd_plugin_host::sdk::dice::roll(expression, &mut window).unwrap();
+    DiceDraw {
+        expression: expression.to_owned(),
+        offset: at as _,
+        bytes: (window.cursor() - at) as _,
+        roll,
+    }
+}
+
+#[test]
+fn the_sdk_budget_counts_every_channel_in_count_and_bytes() {
+    let mut pad = vec![0_u8; 32];
+    pad[0] = 5;
+    let effects = SdkEffects {
+        store_changes: vec![StoreChange {
+            key: "s".to_owned(),
+            value: Some(serde_json::json!(1)),
+        }],
+        journal_records: vec![JournalRecord {
+            namespace: "a".repeat(64),
+            kind: "note".to_owned(),
+            payload: serde_json::json!(true),
+        }],
+        cache_writes: vec![CacheWrite {
+            key: "hint".to_owned(),
+            value: serde_json::json!(2),
+        }],
+        dice_draws: vec![real_draw(&pad, "1d6")],
+    };
+
+    let exact_bytes = serde_json::to_vec(&effects.store_changes[0]).unwrap().len()
+        + serde_json::to_vec(&effects.journal_records[0])
+            .unwrap()
+            .len()
+        + serde_json::to_vec(&effects.cache_writes[0]).unwrap().len()
+        + serde_json::to_vec(&effects.dice_draws[0]).unwrap().len();
+
+    assert!(validate_effects_budget(&effects, 4, exact_bytes).is_ok());
+    assert_eq!(
+        validate_effects_budget(&effects, 3, exact_bytes).unwrap_err(),
+        SdkReject::EffectsLimit
+    );
+    assert_eq!(
+        validate_effects_budget(&effects, 4, exact_bytes - 1).unwrap_err(),
+        SdkReject::EffectsLimit
+    );
+
+    let dice_bytes = serde_json::to_vec(&effects.dice_draws[0]).unwrap().len();
+    let mut without_dice = effects;
+    without_dice.dice_draws.clear();
+    assert!(validate_effects_budget(&without_dice, 3, exact_bytes - dice_bytes).is_ok());
 }
 
 #[test]

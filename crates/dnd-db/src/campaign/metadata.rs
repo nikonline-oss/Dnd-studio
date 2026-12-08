@@ -129,11 +129,14 @@ pub(super) async fn write_campaign_meta(
     set_meta(conn, META_VERSION, &campaign.version.0.to_string()).await
 }
 
-pub(super) async fn get_meta(pool: &SqlitePool, key: &str) -> DbResult<Option<String>> {
+pub(super) async fn get_meta<'e, E>(executor: E, key: &str) -> DbResult<Option<String>>
+where
+    E: sqlx::Executor<'e, Database = sqlx::Sqlite>,
+{
     Ok(
         sqlx::query_scalar("SELECT value FROM campaign_meta WHERE key = ?")
             .bind(key)
-            .fetch_optional(pool)
+            .fetch_optional(executor)
             .await?,
     )
 }
