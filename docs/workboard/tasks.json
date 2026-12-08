@@ -1057,7 +1057,7 @@
       "id": "t-0094a998",
       "title": "[EV-7.1] Построить versioned Golden Corpus runner",
       "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nJSONL fixtures начального состояния, исторических events/rolls, ожидаемых effects и final_state_hash. Canonical hash имеет версию; runner детерминирован, не требует UI/сети/clock. Покрыть legacy migration, snapshots/replay и одинаковые local/server outputs.\n\nПриёмка:\nИзвестная порча event/hash и неправильный порядок выявляются. Повторный запуск даёт тот же итог; runner не генерирует ожидания тем же алгоритмом что проверяет. Fixtures связаны с package/API/object versions.\n\nЗависимости: EV-2.3, EV-1.4. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-2.3=t-c1fdf1ff; EV-1.4=t-ca6444f9; родитель=t-1dcfc70d.",
-      "column": "doing",
+      "column": "verify",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1067,27 +1067,27 @@
       "checks": [
         {
           "label": "План, решение и baseline",
-          "state": "pending",
-          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+          "state": "pass",
+          "note": "n-8507b39f386b: вариант runner-lib-and-cli (владелец «дальше по плану»). Baseline: 1147 Rust / 148 frontend."
         },
         {
           "label": "Результат и public сценарии",
-          "state": "pending",
-          "note": "Известная порча event/hash и неправильный порядок выявляются. Повторный запуск даёт тот же итог; runner не генерирует ожидания тем же алгоритмом что проверяет. Fixtures связаны с package/API/object versions."
+          "state": "pass",
+          "note": "tools/golden-corpus + 3 фикстуры. 14 lib-тестов (порча байта, порядка, хеша; усечение; счётчик; неизвестные hash_version/format/поля; record совпадает; void/scene = пустое состояние) + 5 CLI (коды выхода, пустая папка не успех, record не правит файл)."
         },
         {
           "label": "Проверки среза",
-          "state": "pending",
-          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+          "state": "pass",
+          "note": "local-ci.sh exit 0: 1166 Rust, 148 Vitest, fmt/clippy/boundaries/bindings/release. Мутация сравнения хеша валит обе серии."
         },
         {
           "label": "Коммит и ручная приёмка",
           "state": "pending",
-          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+          "note": "dc9707816c4d22e3aca3569e6022f2e9eea5956a. Ручная приёмка — отдельно; корпус из 8 кейсов trap.dc13 — EV-7.2."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.337Z",
-      "updatedAt": "2026-12-08T11:31:03.897Z"
+      "updatedAt": "2026-12-08T11:49:21.426Z"
     },
     {
       "id": "t-26bcfaa6",
