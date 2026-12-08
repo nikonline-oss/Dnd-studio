@@ -1548,7 +1548,7 @@
       "id": "t-535b2090",
       "title": "[EV-3.2] Совместить plugin blueprints и кампанийные экземпляры",
       "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nПосле ответа владельца описать immutable template id/name/type/icon/description/base_stats + package/version provenance; instance UUID/template_ref/owner/current_state через intent. Сохранить свободные предметы/campaign templates/duplicate/owner editing ADR0062 либо подготовить отдельно одобренную миграцию. Не начинать новый inventory с нуля.\n\nПриёмка:\nСоздание GM/CoGM, player/spectator denied or allowed по матрице; независимость копий, template immutable, upgrade/uninstall/missing template не теряет instance. Старые свободные предметы читаются; текущая t-a873d105 не считается отменённой.\n\nЗависимости: EV-0.1, EV-1.5. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; EV-1.5=t-4a17f802; родитель=t-1dcfc70d.",
-      "column": "backlog",
+      "column": "verify",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1566,18 +1566,18 @@
         },
         {
           "label": "Результат и public сценарии",
-          "state": "pending",
-          "note": "Создание GM/CoGM, player/spectator denied or allowed по матрице; независимость копий, template immutable, upgrade/uninstall/missing template не теряет instance. Старые свободные предметы читаются; текущая t-a873d105 не считается отменённой."
+          "state": "pass",
+          "note": "ADR-0083 + dnd_game_core::blueprint: 6 тестов (роли, provenance, независимость экземпляров и копий, повтор id, потеря шаблона без потери данных, свободный предмет)."
         },
         {
           "label": "Проверки среза",
-          "state": "pending",
-          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+          "state": "pass",
+          "note": "local-ci.sh exit 0: 1194 Rust, 148 Vitest, fmt/clippy/boundaries/bindings/release."
         },
         {
           "label": "Коммит и ручная приёмка",
           "state": "pending",
-          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+          "note": "2e7da336e14b63b68a3254410b0c6be594ff919e (8 файлов). Ручная приёмка — отдельно."
         },
         {
           "label": "Открытое решение владельца",
@@ -1586,7 +1586,7 @@
         }
       ],
       "createdAt": "2026-12-01T13:10:40.123Z",
-      "updatedAt": "2026-12-01T14:00:41.529Z"
+      "updatedAt": "2026-12-08T13:31:19.593Z"
     },
     {
       "id": "t-4328765b",
