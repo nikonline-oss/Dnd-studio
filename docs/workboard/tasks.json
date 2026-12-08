@@ -1387,7 +1387,7 @@
     {
       "id": "t-320ed7ae",
       "title": "[EV-4.3] Подключить renderer и серверную видимость форм",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nПереиспользовать CharacterSheet/shared sheet widgets. Authoring visibility all/gm/owner переводится в согласованную authoritative field policy; renderer не прячет уже утёкший секрет. UI validation hints не ослабляют Rust schema validation. Readonly/computed нельзя сохранить как прямую правку.\n\nПриёмка:\nActual payload tests gm/co_gm/owner/other-player/spectator, reconnect/cache purge; widgets/readonly/options/integer/error states. Legacy layout regression и отсутствие записи вычисляемых view данных.\n\nЗависимости: EV-4.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-4.2=t-a57148d2; родитель=t-1dcfc70d.\n\nУточнение рецензии: Приватность проверяется в initial snapshot, events/deltas/reconnect, derived fields и разрешённых namespace/bind paths; owner отношение, co_gm по текущим правам.",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nПереиспользовать CharacterSheet/shared sheet widgets. Authoring visibility all/gm/owner переводится в согласованную authoritative field policy; renderer не прячет уже утёкший секрет. UI validation hints не ослабляют Rust schema validation. Readonly/computed нельзя сохранить как прямую правку.\n\nПриёмка:\nActual payload tests gm/co_gm/owner/other-player/spectator, reconnect/cache purge; widgets/readonly/options/integer/error states. Legacy layout regression и отсутствие записи вычисляемых view данных.\n\nЗависимости: EV-4.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-4.2=t-a57148d2; родитель=t-1dcfc70d.\n\nУточнение рецензии: Приватность проверяется в initial snapshot, events/deltas/reconnect, derived fields и разрешённых namespace/bind paths; owner отношение, co_gm по текущим правам.\n\nEV-4.3a сделан (703d5a3): FieldAudience + visible_to + filter_sheet в dnd-game-core, 6 payload-тестов (матрица, отсутствие ключа вместо null, секрет не появляется у не-GM, отзыв доступа, пропущенные и вложенные пути); мутация фильтра валит 3 теста. EV-4.3b: React-рендерер и запрет записи readonly/computed.",
       "column": "backlog",
       "priority": "normal",
       "kind": "task",
@@ -1416,16 +1416,21 @@
         {
           "label": "Коммит и ручная приёмка",
           "state": "pending",
-          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+          "note": "703d5a359e416301c7d038d6f1e66d2fc7d1f46c (EV-4.3a). Renderer — EV-4.3b, ручная приёмка позже."
         },
         {
           "label": "Дополнительные критерии рецензии",
           "state": "pending",
           "note": "Приватность проверяется в initial snapshot, events/deltas/reconnect, derived fields и разрешённых namespace/bind paths; owner отношение, co_gm по текущим правам."
+        },
+        {
+          "label": "Приёмка (политика, 4.3a)",
+          "state": "pass",
+          "note": "Матрица gm/co_gm/owner/игрок/зритель проверена на фактическом JSON; reconnect-эквивалент — повторный filter даёт меньший payload при отзыве; legacy layout не затронут."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.177Z",
-      "updatedAt": "2026-12-01T13:12:40.656Z"
+      "updatedAt": "2026-12-08T14:09:17.776Z"
     },
     {
       "id": "t-a57148d2",
