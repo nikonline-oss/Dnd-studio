@@ -27,16 +27,24 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "probe-only",
+        "text": "",
+        "answeredAt": "2026-12-08T13:12:23.561Z"
+      },
+      "resolution": {
+        "note": "Вариант A (probe-only) зафиксирован. Обоснование: unsafe_code=\"forbid\" — политика безопасности всего workspace, и расширять её ради исполнения недоверенного кода без явного разрешения владельца нельзя. Сделано (f8992b4, ADR-0082): helper сообщает фактические cwd/env/pgid/fd/uid, Host::require_hardened_startup сверяет их и отказывает кодом unsandboxed; UntrustedPackage остаётся закрытым (untrusted_source). Строгий хост падает на этой сборке — probe не декоративный. Снятие гейта = отдельное решение владельца об исключении из unsafe_code и security-ревью.",
+        "at": "2026-12-08T13:13:07.588Z"
+      },
       "delivery": {
-        "state": "not_required",
-        "attempts": 0,
-        "error": ""
+        "state": "queued",
+        "attempts": 1,
+        "error": "",
+        "queuedAt": "2026-12-08T13:12:24.811Z"
       },
       "createdAt": "2026-12-08T12:31:35.448Z",
-      "updatedAt": "2026-12-08T12:31:35.448Z"
+      "updatedAt": "2026-12-08T13:13:07.589Z"
     },
     {
       "id": "n-37571d35eea7",
