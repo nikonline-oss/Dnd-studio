@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-22cd34fafedb",
+      "kind": "question",
+      "title": "EV-4.3: видимость полей формы — политика в ядре, renderer отдельно",
+      "description": "Карточка t-320ed7ae, зависимость EV-4.2 (verify) выполнена. Прочитано: ui_schema.rs (FieldVisibility all/gm/owner), dnd-game-core/src/visibility (публичные поля через visible_to_players, ADR-0049), apps/desktop/src/shared/sheet (рендер CharacterSheet).\n\nРАЗВИЛКА. Карточка требует и «authoritative field policy», и «переиспользовать CharacterSheet widgets». Это две разные работы: политика — чистая и проверяемая по фактическому payload; renderer — React, который не должен быть единственной защитой.\n\nВАРИАНТ A (рекомендуемый):\n4.3a (сейчас): чистая политика в dnd-game-core — FieldAudience{All,Gm,Owner} и visible_to(audience, role, is_owner). Пять ролей: gm/co_gm видят всё, owner видит all+owner, остальные игроки и зритель — только all. Тесты на фактическом payload: лист с полями разной видимости фильтруется, скрытые ключи ОТСУТСТВУЮТ в map, а не просто помечены; плюс «renderer не нужен для безопасности» — проверка на уровне данных.\n4.3b (следующий): React-компонент поверх existing widgets, который читает ту же политику через уже отфильтрованный payload, плюс readonly/computed нельзя записать.\n\nВАРИАНТ B: сделать всё сразу в React. Отклоняю как первый шаг: политика, проверяемая только по DOM, не доказывает отсутствие данных в payload.\n\nВАРИАНТ C: rework — иная семантика (например, owner видит и gm-поля).",
+      "taskId": "t-320ed7ae",
+      "options": [
+        {
+          "id": "policy-first",
+          "label": "A: политика в ядре сейчас, renderer 4.3b",
+          "description": "Чистая функция + payload-тесты на 5 ролей; UI подключается к уже отфильтрованным данным.",
+          "recommended": false
+        },
+        {
+          "id": "react-first",
+          "label": "B: сразу React-рендерер",
+          "description": "Быстрее по UI, но безопасность подтверждается только по DOM.",
+          "recommended": false
+        },
+        {
+          "id": "rework",
+          "label": "C: вернуть план на доработку",
+          "description": "Изменить матрицу видимости или место политики.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-12-08T13:51:31.130Z",
+      "updatedAt": "2026-12-08T13:51:31.130Z"
+    },
+    {
       "id": "n-f1d5ec12f71c",
       "kind": "question",
       "title": "EV-4.2: parser авторских форм — YAML недоступен офлайн, как делим срез",

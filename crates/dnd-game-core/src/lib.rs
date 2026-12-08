@@ -35,6 +35,7 @@ mod mechanics;
 mod modifiers;
 pub use modifiers::{active_conditions, active_modifier_labels, effective_fields};
 pub mod blueprint;
+pub mod form_visibility;
 mod permissions;
 mod playlists;
 mod plugins;
