@@ -11,7 +11,6 @@ mod lifecycle;
 mod load;
 mod metadata;
 mod pending;
-mod plugin_entropy;
 mod projection;
 pub mod rebuild;
 mod store;

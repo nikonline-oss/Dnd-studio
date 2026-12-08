@@ -121,6 +121,17 @@ pub fn runner() -> Runner {
     )
 }
 
+/// A runner whose helper path does not exist: proves a path was reached without a guest.
+pub fn missing_runner(campaign: &str) -> Runner {
+    let dir = tempfile::tempdir().unwrap();
+    let helper = dir.path().join("helper-does-not-exist");
+    Runner::new(
+        Arc::new(Host::new(HostPolicy::v0(), HelperLocation::Explicit(helper)).unwrap()),
+        campaign,
+        EffectLimits::new(64, 64 * 1024).unwrap(),
+    )
+}
+
 pub async fn run(
     engine: &mut CampaignEngine,
     actor: &Actor,

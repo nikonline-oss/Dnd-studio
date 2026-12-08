@@ -29,7 +29,7 @@ pub use error::RunError;
 
 use std::sync::Arc;
 
-use dnd_db::{CampaignDb, CampaignEngine, EngineError};
+use dnd_db::CampaignEngine;
 use dnd_game_core::{Actor, Viewer, personal_snapshot};
 use dnd_plugin_adapter::{EffectLimits, prepare_effects};
 use dnd_plugin_host::{
@@ -139,23 +139,26 @@ impl Runner {
             .cloned()
             .unwrap_or_default();
 
-        // Stable campaign entropy (ADR-0050, EV-1.4b): the seed is scoped to this campaign
-        // database, read before any OS call, and never rotated after a failed guest or commit.
-        let seed = acquire_seed(engine.db(), |buf| getrandom::fill(buf).map_err(|_| ())).await?;
+        // Fresh entropy per attempt (ADR-0050, ADR-0079): nothing is stored and nothing is
+        // derived from campaign state, so a roll cannot be predicted from the campaign file.
+        // A retry of an accepted intent never gets here — the durable receipt answers first.
         let context = entropy::context(
             &envelope.intent_id.to_string(),
             &envelope.payload_hash().0,
             source.sha256(),
         );
-        let derived = entropy::derive(&seed, &context);
+        let fresh = entropy::fresh(&context, |buf| {
+            getrandom::fill(buf).map_err(|_| entropy::EntropyUnavailable)
+        })
+        .map_err(|_| RunError::EntropyUnavailable)?;
         let outcome = self
             .run_guest(
                 source,
                 input,
                 &view,
                 &committed,
-                derived.attempt(),
-                derived.pad(),
+                fresh.attempt(),
+                fresh.pad(),
             )
             .await?;
         if outcome.outcome != GuestOutcome::Ok {
@@ -222,28 +225,6 @@ impl Runner {
         .map_err(|_| RunError::Join)?
         .map_err(RunError::Host)
     }
-}
-
-/// Reads the campaign seed, initializing it once from a fallible OS source.
-///
-/// The seed lives in the campaign metadata and is read before any OS call, so a configured seed
-/// is authoritative and never replaced by fresh randomness. Only a campaign without a seed draws
-/// a candidate and lets the database pick the winner of a race. The fill closure is a parameter so
-/// the failure path is provable without exposing a weak entropy injector to callers.
-pub(crate) async fn acquire_seed<F, E>(db: &CampaignDb, mut fill: F) -> Result<[u8; 32], RunError>
-where
-    F: FnMut(&mut [u8; 32]) -> Result<(), E>,
-{
-    if let Some(seed) = db.plugin_entropy_seed().await.map_err(EngineError::Db)? {
-        return Ok(seed);
-    }
-    let mut candidate = [0u8; 32];
-    fill(&mut candidate).map_err(|_| RunError::EntropyUnavailable)?;
-    let seed = db
-        .init_plugin_entropy_seed(candidate)
-        .await
-        .map_err(EngineError::Db)?;
-    Ok(seed)
 }
 
 /// The facts a guest may produce, for callers that need the type without the runner.

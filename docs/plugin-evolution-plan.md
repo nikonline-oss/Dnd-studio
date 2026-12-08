@@ -533,18 +533,17 @@ SDK effect conversion, async fencing, terminal outcomes и durable dice audit е
 
 ## Подсрез EV-1.4b: аудит броска (архитектура принята, реализация не подтверждена)
 
-`t-ca6444f9` по `n-fd8c72b0bdd3` (вариант audit-as-event) и `n-d59604f5dce9`
-(stable-entropy) фиксируют [ADR-0079](../docs/adr/0079-plugin-dice-audit.md).
-Целевой контракт: бросок гостя пишется фактом
+`t-ca6444f9` по `n-fd8c72b0bdd3` (вариант audit-as-event) фиксирует
+[ADR-0079](../docs/adr/0079-plugin-dice-audit.md). Бросок гостя пишется фактом
 `Event::PluginDiceRolled { plugin_sha256, draws }` в той же авторитетной транзакции,
 `evolve` и проекция — no-op; сырой аудит виден только GM/CoGM, игроки и наблюдатели
-получают `Redacted`. Seed хранится приватно в `campaign_meta`
-(`plugin.dice.seed.v1`), pad выводится HMAC-SHA256 из seed и точного контекста
-intent'а/пакета; `OsRng` и публичные идентификаторы seed не определяют. Порядок:
-store → dice → journal. Провод — `PROTOCOL_VERSION` 24; новых таблиц, миграций и
-изменения схемы нет, seed/pad не попадают в публичные state/snapshot/checkpoint/events.
+получают `Redacted`. Энтропия — новые 256 байт из OS CSPRNG на каждую попытку: ни seed,
+ни pad не хранятся, поэтому броски непредсказуемы, а воспроизводимость принятого
+результата даёт durable receipt, а не повторный бросок. Порядок store → dice → journal.
+Провод — `PROTOCOL_VERSION` 24; новых таблиц, миграций и изменения схемы нет.
 
-Это принятая архитектура, а не отчёт о выполнении. Реализация, сквозные проверки,
-перегенерация bindings, сетевой/IPC-путь, установка source3-пакета и activation
-остаются незавершёнными и требуют отдельного evidence. `ctx.rng.next` по-прежнему
-отказывает; `InternalFixtures` — единственный исполняемый класс пакетов.
+Реализовано и проверено: 5 unit-тестов энтропии с внедряемым источником, 4 сценария
+аудита на реальном SQLite и helper, adapter-тест порядка фактов, полный CI 1155 Rust /
+1299 frontend. Сетевой/IPC-путь, установка source3-пакета, grants и activation остаются
+отдельными работами. `ctx.rng.next` по-прежнему отказывает; `InternalFixtures` —
+единственный исполняемый класс пакетов.

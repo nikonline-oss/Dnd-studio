@@ -1,22 +1,29 @@
-//! Stable dice entropy derived from one campaign seed (ADR-0050, EV-1.4b).
+//! Fresh dice entropy for one plugin attempt (ADR-0050, ADR-0079).
 //!
-//! The seed is fixed once per campaign database. An invocation derives its host fence attempt
-//! and 256-byte pad from that seed and a bounded context, so a retry of the same logical intent
-//! rolls the same dice across restarts, while a different intent, payload or source stays
-//! independent. Nothing here is logged or formatted.
+//! Every attempt draws a new 256-byte pad from the OS CSPRNG. Nothing is stored, nothing is
+//! derived from campaign state, and two attempts never share a pad — unpredictable rolls, not
+//! replayable ones.
+//!
+//! What *is* stable is the attempt's context: the intent id, its payload hash and the source
+//! hash. It labels the attempt for the host fence (`dice_entropy_reused` still fires if a caller
+//! reuses one attempt number with a different pad), not to reproduce a roll.
+//!
+//! A retry of an **accepted** intent never reaches this module: the durable receipt answers
+//! first. A retry after a **failed** commit draws fresh entropy, which is correct — nothing from
+//! the failed attempt was recorded or broadcast.
 
-use ring::hmac;
+use sha2::{Digest, Sha256};
 
-const CONTEXT_DOMAIN: &[u8] = b"dndstudio/plugin-dice/v1";
+const CONTEXT_DOMAIN: &[u8] = b"dndstudio/plugin-dice/v2";
 const PAD_LEN: usize = 256;
 
-/// Derived, secret material for one attempt. Deliberately not `Debug`.
-pub(crate) struct Derived {
+/// Entropy for one attempt. Deliberately not `Debug`.
+pub(crate) struct Fresh {
     attempt: u64,
     pad: [u8; PAD_LEN],
 }
 
-impl Derived {
+impl Fresh {
     pub(crate) fn attempt(&self) -> u64 {
         self.attempt
     }
@@ -26,10 +33,13 @@ impl Derived {
     }
 }
 
+/// Why fresh entropy could not be produced.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct EntropyUnavailable;
+
 /// Builds the bounded, versioned context from the three identity fields.
 ///
-/// The fields are the canonical intent id, the legacy payload hash and the actual source
-/// sha256. Arrival time, source generation, pad and campaign label are excluded.
+/// Arrival time, source generation and campaign label are excluded: they are not identity.
 pub(crate) fn context(intent_id: &str, payload_hash: &[u8; 32], source_sha256: &str) -> Vec<u8> {
     let fields: [&[u8]; 3] = [
         intent_id.as_bytes(),
@@ -47,37 +57,28 @@ pub(crate) fn context(intent_id: &str, payload_hash: &[u8; 32], source_sha256: &
     out
 }
 
-/// Derives the attempt fence and the 256-byte pad from the seed and a context.
-pub(crate) fn derive(seed: &[u8; 32], context: &[u8]) -> Derived {
-    let key = hmac::Key::new(hmac::HMAC_SHA256, seed);
-    Derived {
-        attempt: attempt_from(&key, context),
-        pad: pad_from(&key, context),
-    }
-}
-
-fn attempt_from(key: &hmac::Key, context: &[u8]) -> u64 {
-    let mut message = Vec::with_capacity(7 + context.len());
-    message.extend_from_slice(b"attempt");
-    message.extend_from_slice(context);
-    let tag = hmac::sign(key, &message);
-    let mut first = [0u8; 8];
-    first.copy_from_slice(&tag.as_ref()[..8]);
-    u64::from_le_bytes(first)
-}
-
-fn pad_from(key: &hmac::Key, context: &[u8]) -> [u8; PAD_LEN] {
+/// Draws a new pad, then binds it to `context` to form the attempt number.
+///
+/// `fill` is injected so tests can prove the two properties that matter: a different pad gives a
+/// different attempt, and the pad is used exactly as drawn.
+pub(crate) fn fresh<F>(context: &[u8], mut fill: F) -> Result<Fresh, EntropyUnavailable>
+where
+    F: FnMut(&mut [u8]) -> Result<(), EntropyUnavailable>,
+{
     let mut pad = [0u8; PAD_LEN];
-    for block in 0..(PAD_LEN / 32) {
-        let mut message = Vec::with_capacity(3 + context.len() + 4);
-        message.extend_from_slice(b"pad");
-        message.extend_from_slice(context);
-        message.extend_from_slice(&(block as u32).to_le_bytes());
-        let tag = hmac::sign(key, &message);
-        let start = block * 32;
-        pad[start..start + 32].copy_from_slice(tag.as_ref());
-    }
-    pad
+    fill(&mut pad)?;
+
+    let mut hasher = Sha256::new();
+    hasher.update(context);
+    hasher.update(pad);
+    let digest = hasher.finalize();
+    let mut first = [0u8; 8];
+    first.copy_from_slice(&digest[..8]);
+
+    Ok(Fresh {
+        attempt: u64::from_le_bytes(first),
+        pad,
+    })
 }
 
 #[cfg(test)]
