@@ -9,6 +9,7 @@ members = [
     "crates/dnd-plugin",
     "crates/dnd-plugin-host",
     "crates/dnd-plugin-adapter",
+    "crates/dnd-plugin-runner",
     "crates/dnd-assets",
     "crates/dnd-net",
     "apps/session-server",
@@ -39,6 +40,9 @@ dnd-db = { path = "crates/dnd-db" }
 dnd-plugin = { path = "crates/dnd-plugin" }
 dnd-assets = { path = "crates/dnd-assets" }
 dnd-net = { path = "crates/dnd-net" }
+dnd-plugin-adapter = { path = "crates/dnd-plugin-adapter" }
+dnd-plugin-host = { path = "crates/dnd-plugin-host" }
+dnd-plugin-runner = { path = "crates/dnd-plugin-runner" }
 
 # errors
 anyhow = "1.0.104"

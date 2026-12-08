@@ -30,6 +30,36 @@ impl CampaignEngine {
         dnd_game_core::next_real_deadline(self.state())
     }
 
+    /// Commits the facts one plugin run produced, naming the intent that caused them.
+    ///
+    /// The batch carries `caused_by = intent_id`, so the receipt is written in the same
+    /// transaction even when the guest staged nothing: an accepted no-op survives a restart and a
+    /// retry returns the stored outcome instead of running the guest again (ADR-0070). Everything
+    /// else is the ordinary commit: one transaction before anyone is told.
+    pub async fn commit_plugin_run(
+        &mut self,
+        envelope: &IntentEnvelope,
+        events: Vec<Event>,
+        actor: Option<UserId>,
+        at_ms: i64,
+    ) -> Result<EventBatch, EngineError> {
+        let batch = EventBatch {
+            seq: self.next_seq,
+            caused_by: Some(envelope.intent_id),
+            events,
+        };
+        self.commit(
+            batch.clone(),
+            Some(envelope.payload_hash()),
+            actor,
+            at_ms,
+            None,
+            None,
+        )
+        .await?;
+        Ok(batch)
+    }
+
     /// Commits events that no intent caused (the server's own, e.g. a participant joining) the
     /// same write-through way. Returns the batch to broadcast.
     pub async fn commit_events(

@@ -518,3 +518,14 @@ SDK effect conversion, async fencing, terminal outcomes и durable dice audit е
 
 - EV1.3b (t-a48e9ed0, коммит 8b2f66c): мост ADR-0076 реализован; он готовит только данные и не даёт полномочий, не включает автоматический кэш или броски.
 - EV1.3c (текущая задача): модуляризация движка по ADR-0077; полный госте-вызывающий путь остаётся отдельным срезом.
+
+## Подсрез EV-1.3d: запуск плагина через авторитетный путь
+
+`t-98dc2b56` по `n-cfbd6162bfd5` (вариант runner-no-ui) добавляет крейт
+[`dnd-plugin-runner`](../crates/dnd-plugin-runner/README.md) и метод
+`CampaignEngine::commit_plugin_run` ([ADR-0078](../docs/adr/0078-plugin-run-orchestration.md)).
+Порядок: полномочие → recall → сверка `archive_sha256` → гость с персональным `ctx.view` →
+проверка эффектов → один коммит с receipt. Пустой результат гостя получает durable receipt,
+поэтому повтор после рестарта не исполняет гостя снова. `ctx.cache` не пишется (производный),
+`ctx.dice.roll` остаётся `rng_unavailable` до EV-1.4b, пользовательские пакеты не запускаются
+(`InternalFixtures`). IPC/WS-обвязка — следующий срез, родитель EV-1.3 остаётся doing.

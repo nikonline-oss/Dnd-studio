@@ -18,6 +18,8 @@ declare -A ALLOWED=(
   # SDK reports -> private protocol facts only (ADR-0076). This separate adapter keeps the
   # process/VM host out of protocol, core and DB; it does not admit or execute invocations.
   [dnd-plugin-adapter]="dnd-plugin-host dnd-protocol"
+  # The only place where a guest process and the campaign database meet (EV-1.3).
+  [dnd-plugin-runner]="dnd-db dnd-game-core dnd-plugin-adapter dnd-plugin-host dnd-protocol"
   [dnd-assets]="dnd-protocol"
   # dnd-net also fetches and verifies the signed plugin index (CLAUDE.md §4).
   [dnd-net]="dnd-protocol dnd-plugin"

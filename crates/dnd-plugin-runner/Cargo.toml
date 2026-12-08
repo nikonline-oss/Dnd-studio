@@ -1,0 +1,26 @@
+[package]
+name = "dnd-plugin-runner"
+description = "Orchestrates one plugin run: recall, authority, pinned package, guest process, effect validation and the authoritative commit."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+dnd-db.workspace = true
+dnd-game-core.workspace = true
+dnd-plugin-adapter.workspace = true
+dnd-plugin-host.workspace = true
+dnd-protocol.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["rt"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["rt", "macros"] }
+
+[lints]
+workspace = true

@@ -127,6 +127,8 @@ dndstudio/
     dnd-db/                  # схема SQLite, миграции, репозитории, проекция events -> БД
     dnd-plugin/              # манифест, валидация, загрузка .dndplugin, проверка подписи, зависимости
     dnd-plugin-host/         # исполняемый хост: helper-процесс, бюджеты, очередь, fencing
+    dnd-plugin-adapter/      # отчёт гостя → приватные protocol-факты, без I/O и полномочий
+    dnd-plugin-runner/       # один запуск плагина: recall, ACL, pin, гость, коммит
     dnd-plugin-adapter/      # SDK effects -> private protocol facts, без запуска/коммита
     dnd-assets/              # пайплайн импорта ассетов
     dnd-net/                 # клиент WS/HTTP сервера сессий и индекса плагинов
