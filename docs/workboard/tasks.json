@@ -902,7 +902,7 @@
       "id": "t-6e896c01",
       "title": "[EV-8.1] Исследовать импорт Markdown/Obsidian и HTML",
       "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nТолько future research: сопоставить текущий journal import/export/UnifiedLibrary с frontmatter/wikilinks/attachments/anchors/HTML. Составить corpus/support-loss matrix и план dry-run/import/cancel/idempotency, security/path boundaries. Rust parser — возможный следующий срез, не старт сейчас.\n\nПриёмка:\nОтчёт docs/Import-future.md расширен примерами и пробелами; нет новой несовместимой библиотеки/парсера/импорта без отдельного согласования.\n\nЗависимости: нет; исследование/согласование без нового production кода. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: входная задача; родитель=t-1dcfc70d.",
-      "column": "backlog",
+      "column": "verify",
       "priority": "low",
       "kind": "task",
       "files": [
@@ -930,10 +930,20 @@
           "label": "Коммит и ручная приёмка",
           "state": "pending",
           "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+        },
+        {
+          "label": "Отчёт с примерами и пробелами",
+          "state": "pass",
+          "note": "docs/Import-future.md переписан по фактическому коду: что работает (journal_files.rs лимиты 2000/1MiB/15/200, wikilinks, относительные ссылки, CSV, коллизии), матрица потерь (anchors, block refs, embeds, attachments, frontmatter, HTML, пустые папки), безопасность путей и symlink-проверка перед вложениями, план dry-run/idempotency/cancel с оценкой объёма, четыре нерешённых вопроса."
+        },
+        {
+          "label": "Границы соблюдены",
+          "state": "pass",
+          "note": "Кода не добавлено: ни парсера, ни библиотеки, ни изменения импорта. Точечные проверки: prettier, локальные ссылки, git diff --check, workboard 16/16."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.406Z",
-      "updatedAt": "2026-12-01T13:10:40.965Z"
+      "updatedAt": "2026-12-08T14:10:35.756Z"
     },
     {
       "id": "t-d9753b90",

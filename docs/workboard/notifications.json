@@ -27,16 +27,23 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "policy-first",
+        "text": "Выбран вариант A: политика в ядре, renderer отдельным шагом.",
+        "answeredAt": "2026-12-08T14:09:29.589Z"
+      },
+      "resolution": {
+        "note": "Применён вариант A. Сделано (703d5a3, ADR-0085): FieldAudience/visible_to/filter_sheet в dnd-game-core, 6 payload-тестов, мутация ловится. React-рендерер и запрет записи readonly/computed — EV-4.3b.",
+        "at": "2026-12-08T14:09:29.620Z"
+      },
       "delivery": {
-        "state": "not_required",
+        "state": "pending",
         "attempts": 0,
         "error": ""
       },
       "createdAt": "2026-12-08T13:51:31.130Z",
-      "updatedAt": "2026-12-08T13:51:31.130Z"
+      "updatedAt": "2026-12-08T14:09:29.620Z"
     },
     {
       "id": "n-f1d5ec12f71c",
@@ -64,16 +71,23 @@
           "recommended": false
         }
       ],
-      "status": "pending",
-      "answer": null,
-      "resolution": null,
+      "status": "resolved",
+      "answer": {
+        "optionId": "json-now-yaml-later",
+        "text": "Выбран вариант A: JSON-часть сейчас, YAML отдельным шагом после решения о зависимости.",
+        "answeredAt": "2026-12-08T14:09:29.665Z"
+      },
+      "resolution": {
+        "note": "Применён вариант A. Сделано (4b73115, ADR-0084): parser, диагностика с путями, last-valid-draft, JSON round-trip и ui_label_empty. YAML требует крейта (serde_norway) — crates.io недоступен из среды, это отдельное решение владельца.",
+        "at": "2026-12-08T14:09:29.691Z"
+      },
       "delivery": {
-        "state": "not_required",
+        "state": "pending",
         "attempts": 0,
         "error": ""
       },
       "createdAt": "2026-12-08T13:32:38.957Z",
-      "updatedAt": "2026-12-08T13:32:38.957Z"
+      "updatedAt": "2026-12-08T14:09:29.691Z"
     },
     {
       "id": "n-965b57ed2c1b",
