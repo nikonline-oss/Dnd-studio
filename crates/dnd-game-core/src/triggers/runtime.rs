@@ -149,7 +149,7 @@ pub(super) fn run_steps(
                 .roll_requests
                 .values()
                 .filter(|request| {
-                    request.trigger == trigger.id
+                    request.trigger == Some(trigger.id)
                         && request.status == RollRequestStatus::Pending
                         && pairs
                             .iter()
@@ -179,7 +179,7 @@ pub(super) fn run_steps(
             if work
                 .roll_requests
                 .values()
-                .any(|r| r.trigger == trigger.id && r.status == RollRequestStatus::Pending)
+                .any(|r| r.trigger == Some(trigger.id) && r.status == RollRequestStatus::Pending)
             {
                 break;
             }

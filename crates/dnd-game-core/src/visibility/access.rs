@@ -141,6 +141,8 @@ impl PlayersSee {
                     .filter(|e| entries.contains(&e.id))
                     .flat_map(|e| journal_pictures(&e.markdown)),
             )
+            // The image shown to the table must reach players even if no visible map uses it.
+            .chain(state.presented_image.iter().map(|p| p.asset_id))
             .collect();
         let combats: BTreeSet<_> = state
             .combats

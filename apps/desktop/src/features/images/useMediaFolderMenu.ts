@@ -45,6 +45,15 @@ export function mediaFolderMenuItems({
   const target = menu?.target;
   const items: (MenuItem | 'separator')[] = [];
   if (target) {
+    // Show one image to the whole table (ADR-0035); GM only, images library only.
+    if (isGm && library === 'images' && 'file' in target) {
+      items.push({
+        label: t('presentation.show'),
+        onSelect: () => {
+          submit.mutate({ intent: { kind: 'show_image', asset_id: target.file.id } });
+        },
+      });
+    }
     items.push({
       label: t('media.open', { defaultValue: 'Open' }),
       onSelect: () => {

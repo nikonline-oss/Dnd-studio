@@ -77,6 +77,14 @@ pub(super) async fn project_event(
     dnd_protocol::plugin_store::validate_event_batch(std::slice::from_ref(event))
         .map_err(plugin_store::invalid)?;
     match event {
+        Event::ImagePresentationChanged { presentation } => {
+            set_meta(
+                conn,
+                "campaign.presented_image",
+                &serde_json::to_string(presentation)?,
+            )
+            .await
+        }
         Event::GameTimeAdvanced { clock } => {
             set_meta(conn, "game_clock", &serde_json::to_string(clock)?).await
         }

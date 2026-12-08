@@ -309,7 +309,8 @@
           "role": "spectator"
         }
       ],
-      "zones": []
+      "zones": [],
+      "presented_image": null
     },
     "output": {
       "batch": {
@@ -637,7 +638,8 @@
           "role": "spectator"
         }
       ],
-      "zones": []
+      "zones": [],
+      "presented_image": null
     },
     "output": {
       "batch": {
@@ -890,7 +892,8 @@
           "role": "spectator"
         }
       ],
-      "zones": []
+      "zones": [],
+      "presented_image": null
     },
     "output": {
       "resnapshot": true
@@ -1206,7 +1209,8 @@
           "role": "spectator"
         }
       ],
-      "zones": []
+      "zones": [],
+      "presented_image": null
     },
     "output": {
       "resnapshot": true
@@ -1522,7 +1526,8 @@
           "role": "spectator"
         }
       ],
-      "zones": []
+      "zones": [],
+      "presented_image": null
     },
     "output": {
       "batch": {
@@ -1898,7 +1903,8 @@
           "role": "spectator"
         }
       ],
-      "zones": []
+      "zones": [],
+      "presented_image": null
     },
     "output": {
       "resnapshot": true
@@ -2206,7 +2212,8 @@
           "token": null,
           "total": null,
           "trigger": "00000000-b200-7000-8000-000000000000",
-          "version": 1
+          "version": 1,
+          "group": null
         },
         {
           "character": "00000000-3001-7000-8000-000000000000",
@@ -2222,7 +2229,8 @@
           "token": null,
           "total": null,
           "trigger": "00000000-b200-7000-8000-000000000000",
-          "version": 1
+          "version": 1,
+          "group": null
         },
         {
           "character": "00000000-3005-7000-8000-000000000000",
@@ -2238,7 +2246,8 @@
           "token": null,
           "total": null,
           "trigger": "00000000-b200-7000-8000-000000000000",
-          "version": 1
+          "version": 1,
+          "group": null
         }
       ],
       "rules_view": {
@@ -2502,7 +2511,8 @@
           "role": "spectator"
         }
       ],
-      "zones": []
+      "zones": [],
+      "presented_image": null
     },
     "gm": {
       "assets": [],
@@ -2805,7 +2815,8 @@
           "token": null,
           "total": null,
           "trigger": "00000000-b200-7000-8000-000000000000",
-          "version": 1
+          "version": 1,
+          "group": null
         },
         {
           "character": "00000000-3001-7000-8000-000000000000",
@@ -2821,7 +2832,8 @@
           "token": null,
           "total": null,
           "trigger": "00000000-b200-7000-8000-000000000000",
-          "version": 1
+          "version": 1,
+          "group": null
         },
         {
           "character": "00000000-3005-7000-8000-000000000000",
@@ -2837,7 +2849,8 @@
           "token": null,
           "total": null,
           "trigger": "00000000-b200-7000-8000-000000000000",
-          "version": 1
+          "version": 1,
+          "group": null
         }
       ],
       "rules_view": {
@@ -3101,7 +3114,8 @@
           "role": "spectator"
         }
       ],
-      "zones": []
+      "zones": [],
+      "presented_image": null
     },
     "other": {
       "assets": [],
@@ -3332,7 +3346,8 @@
           "token": null,
           "total": null,
           "trigger": "00000000-b200-7000-8000-000000000000",
-          "version": 1
+          "version": 1,
+          "group": null
         }
       ],
       "rules_view": {
@@ -3484,7 +3499,8 @@
           "role": "spectator"
         }
       ],
-      "zones": []
+      "zones": [],
+      "presented_image": null
     },
     "owner": {
       "assets": [],
@@ -3725,7 +3741,8 @@
           "token": null,
           "total": null,
           "trigger": "00000000-b200-7000-8000-000000000000",
-          "version": 1
+          "version": 1,
+          "group": null
         },
         {
           "character": "00000000-3005-7000-8000-000000000000",
@@ -3741,7 +3758,8 @@
           "token": null,
           "total": null,
           "trigger": "00000000-b200-7000-8000-000000000000",
-          "version": 1
+          "version": 1,
+          "group": null
         }
       ],
       "rules_view": {
@@ -3897,7 +3915,8 @@
           "role": "spectator"
         }
       ],
-      "zones": []
+      "zones": [],
+      "presented_image": null
     },
     "role_player": {
       "assets": [],
@@ -4249,7 +4268,8 @@
           "role": "spectator"
         }
       ],
-      "zones": []
+      "zones": [],
+      "presented_image": null
     },
     "role_spectator": {
       "assets": [],
@@ -4601,7 +4621,8 @@
           "role": "spectator"
         }
       ],
-      "zones": []
+      "zones": [],
+      "presented_image": null
     },
     "spectator": {
       "assets": [],
@@ -4944,7 +4965,8 @@
           "role": "spectator"
         }
       ],
-      "zones": []
+      "zones": [],
+      "presented_image": null
     },
     "spectator_owner": {
       "assets": [],
@@ -5287,7 +5309,8 @@
           "role": "spectator"
         }
       ],
-      "zones": []
+      "zones": [],
+      "presented_image": null
     }
   },
   "system_change": {
@@ -5582,7 +5605,8 @@
           "role": "spectator"
         }
       ],
-      "zones": []
+      "zones": [],
+      "presented_image": null
     },
     "output": {
       "resnapshot": true

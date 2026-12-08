@@ -12,6 +12,7 @@ import { parseChatInput } from './chatInput';
 import { ChatLine } from './ChatLine';
 import { ChatFeedTabs, type ChatFeed } from './ChatFeedTabs';
 import { ChatComposer } from './ChatComposer';
+import { RequestRollsDialog } from './RequestRollsDialog';
 import './personalFeed.css';
 
 export { parseChatInput, type ChatInput } from './chatInput';
@@ -28,10 +29,12 @@ export function ChatPanel() {
   const [older, setOlder] = useState<ChatMessageDto[]>([]);
   const [noMore, setNoMore] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [requestingRolls, setRequestingRolls] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
 
   const recent = useSnapshotSelect((s) => s.chat) ?? [];
   const characters = useSnapshotSelect((s) => s.characters);
+  const users = useSnapshotSelect((s) => s.users);
   const userName = useSnapshotSelect((s) => s.users.find((u) => u.id === campaign?.user_id)?.name);
   const mine = useMemo(
     () => personalFeedFilter(campaign?.user_id, userName, characters ?? []),
@@ -91,6 +94,27 @@ export function ChatPanel() {
   return (
     <section className="chat-panel" aria-label={t('panels.chat')}>
       <ChatFeedTabs feed={feed} setFeed={setFeed} t={t} />
+      {isGm && (
+        <div className="chat-gm-actions">
+          <button
+            type="button"
+            onClick={() => {
+              setRequestingRolls(true);
+            }}
+          >
+            {t('chat.request.title')}
+          </button>
+        </div>
+      )}
+      {isGm && requestingRolls && (
+        <RequestRollsDialog
+          characters={characters ?? []}
+          users={users ?? []}
+          onClose={() => {
+            setRequestingRolls(false);
+          }}
+        />
+      )}
       {feed === 'statistics' ? (
         <RollStatistics />
       ) : (

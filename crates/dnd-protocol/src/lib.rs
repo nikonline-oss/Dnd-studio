@@ -82,7 +82,9 @@ pub use plugin::{
     PluginDto, PluginFeatureDef, PluginKind, ResourceDef, RollDef, SystemRulesDto, TemplateParam,
     TemplateParamKind, TriggerTemplateDto,
 };
-pub use roll::{MAX_ROLL_REQUESTS, RollRequestDto, RollRequestStatus};
+pub use roll::{
+    MAX_ROLL_REQUESTS, MAX_ROLL_TARGETS, RollCheckResult, RollRequestDto, RollRequestStatus,
+};
 pub use snapshot::Snapshot;
 pub use theme::{THEME_COLOR_VARIABLES, ThemeDto, validate_theme};
 pub use trigger::{
@@ -106,7 +108,9 @@ pub use zone::{
 
 /// Protocol version. Peers with a different version are refused with
 /// [`RejectReason::ProtocolMismatch`].
-pub const PROTOCOL_VERSION: u32 = 22;
+// 23: this branch added void/scene/plugin-store events (22) and origin/main added image
+// presentation (21); both extend the wire, so neither 21 nor 22 is safe for the merge.
+pub const PROTOCOL_VERSION: u32 = 23;
 
 /// Registers every protocol type that is exported to TypeScript.
 #[cfg(feature = "specta")]

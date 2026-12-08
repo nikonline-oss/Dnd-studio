@@ -38,5 +38,15 @@ export function systemText(
       return t('chat.system.roll_requested', { name: message.name, label: message.label });
     case 'roll_request_cancelled':
       return t('chat.system.roll_request_cancelled', { name: message.name, label: message.label });
+    case 'rolls_collected':
+      return t('chat.system.rolls_collected', {
+        label: message.label,
+        results: message.results
+          .map(
+            (r) =>
+              `${r.name || t('rolls.unknown')}: ${r.total == null ? t('rolls.cancelled') : String(r.total)}`,
+          )
+          .join(' · '),
+      });
   }
 }

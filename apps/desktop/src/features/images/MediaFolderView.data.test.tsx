@@ -144,7 +144,7 @@ describe('media folder data and preview', () => {
     fireEvent.contextMenu(await screen.findByRole('option', { name: 'Great hall.png' }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Move to folder…' }));
     const choices = within(screen.getByRole('combobox')).getAllByRole('option');
-    expect(choices.map((e) => e.textContent)).toEqual(['Root', 'A / Z', 'Z / A', 'Orphan']);
+    expect(choices.map((e) => e.textContent)).toEqual(['Library', 'A / Z', 'Z / A', 'Orphan']);
     expect(f.sent).toHaveLength(0);
   });
   it('excludes descendants at every depth and counts nested assets in confirmation', async () => {

@@ -19,6 +19,7 @@ use dnd_protocol::{
 /// the canonical hash by `state_checkpoint::canonical_state_bytes`.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct GameState {
+    pub presented_image: Option<dnd_protocol::model::PresentedImageDto>,
     pub items: BTreeMap<dnd_protocol::ItemId, dnd_protocol::ItemDto>,
     pub plugin_runtime: dnd_protocol::PluginRuntime,
     pub campaign: CampaignMeta,
@@ -81,6 +82,7 @@ impl GameState {
                 visibility: Default::default(),
                 version: Version::INITIAL,
             },
+            presented_image: None,
             maps: BTreeMap::new(),
             tokens: BTreeMap::new(),
             characters: BTreeMap::new(),
@@ -120,6 +122,7 @@ impl GameState {
     #[must_use]
     pub fn from_snapshot(snapshot: Snapshot) -> Self {
         Self {
+            presented_image: snapshot.presented_image,
             items: snapshot.items.into_iter().map(|i| (i.id, i)).collect(),
             plugin_runtime: snapshot.plugin_runtime,
             // The wire snapshot never carries GM-only plugin data (ADR-0075), so a snapshot-based
@@ -205,6 +208,7 @@ impl GameState {
     #[must_use]
     pub fn to_snapshot(&self, seq: Seq) -> Snapshot {
         Snapshot {
+            presented_image: self.presented_image.clone(),
             rules_view: crate::rules_view(self),
             items: self.items.values().cloned().collect(),
             plugin_runtime: self.plugin_runtime.clone(),

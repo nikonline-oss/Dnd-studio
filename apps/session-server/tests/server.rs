@@ -2,6 +2,7 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code
 
+use std::collections::VecDeque;
 use std::path::Path;
 use std::time::Duration;
 
@@ -275,7 +276,10 @@ impl Harness {
             .headers_mut()
             .insert("authorization", format!("Bearer {token}").parse().unwrap());
         let (stream, _) = tokio_tungstenite::connect_async(request).await?;
-        Ok(Ws { stream })
+        Ok(Ws {
+            stream,
+            stash: VecDeque::new(),
+        })
     }
 }
 
@@ -292,6 +296,8 @@ struct Ws {
     stream: tokio_tungstenite::WebSocketStream<
         tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>,
     >,
+    /// Messages drained from the socket while waiting on another one (see [`until_draining`]).
+    stash: VecDeque<ServerMessage>,
 }
 
 impl Ws {
@@ -312,8 +318,11 @@ impl Ws {
         id
     }
 
-    /// The next server message (text frames only).
+    /// The next server message: stashed (drained earlier) first, then text frames.
     async fn next(&mut self) -> ServerMessage {
+        if let Some(stashed) = self.stash.pop_front() {
+            return stashed;
+        }
         self.next_envelope().await.body
     }
 
@@ -365,6 +374,226 @@ fn ids<T>(items: &[T], id: impl Fn(&T) -> uuid::Uuid) -> Vec<uuid::Uuid> {
     let mut ids: Vec<_> = items.iter().map(id).collect();
     ids.sort();
     ids
+}
+
+#[tokio::test]
+async fn presenting_hidden_art_grants_only_its_asset_and_revokes_it_when_closed() {
+    let h = Harness::default().await;
+    let created = h.create().await;
+    let gm = h.join_gm(&created).await;
+    let player = h.join_player(&created, "Viewer").await;
+    let session = h.server.app.session(created.session_id).await.unwrap();
+    let mut ws = h.connect(created.session_id, &player.token).await;
+    ws.snapshot().await;
+    let url = h.url(&format!(
+        "/api/sessions/{}/assets/{}",
+        created.session_id,
+        sha(HIDDEN_IMAGE)
+    ));
+    assert!(
+        !h.http
+            .get(&url)
+            .bearer_auth(&player.token)
+            .send()
+            .await
+            .unwrap()
+            .status()
+            .is_success()
+    );
+    let outcome = session
+        .submit(
+            gm_intent(Intent::ShowImage {
+                asset_id: AssetId(v7(0x41)),
+            }),
+            Actor {
+                user_id: gm.user_id,
+                role: gm.role,
+            },
+        )
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(matches!(outcome, IntentOutcome::Accepted { .. }));
+    let view = ws.snapshot().await;
+    let show = view.presented_image.unwrap();
+    assert_eq!(show.asset_id, AssetId(v7(0x41)));
+    assert!(view.maps.iter().all(|m| m.id != MapId(v7(HIDDEN_MAP))));
+    assert!(
+        h.http
+            .get(&url)
+            .bearer_auth(&player.token)
+            .send()
+            .await
+            .unwrap()
+            .status()
+            .is_success()
+    );
+    let mut reconnect = h.connect(created.session_id, &player.token).await;
+    assert_eq!(
+        reconnect
+            .snapshot()
+            .await
+            .presented_image
+            .as_ref()
+            .map(|p| p.id),
+        Some(show.id)
+    );
+    let mut hide = gm_intent(Intent::HideImage { id: show.id });
+    hide.expected_version = Some(show.version);
+    let outcome = session
+        .submit(
+            hide,
+            Actor {
+                user_id: gm.user_id,
+                role: gm.role,
+            },
+        )
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(matches!(outcome, IntentOutcome::Accepted { .. }));
+    assert!(ws.snapshot().await.presented_image.is_none());
+    assert!(
+        !h.http
+            .get(&url)
+            .bearer_auth(&player.token)
+            .send()
+            .await
+            .unwrap()
+            .status()
+            .is_success()
+    );
+    h.server.stop().await.unwrap();
+}
+
+#[tokio::test]
+async fn manual_check_groups_sync_personal_requests_and_a_gm_only_final_summary() {
+    let h = Harness::default().await;
+    let created = h.create().await;
+    let gm = h.join_gm(&created).await;
+    let one = h.join_player(&created, "One").await;
+    let two = h.join_player(&created, "Two").await;
+    let session = h.server.app.session(created.session_id).await.unwrap();
+    let actor = Actor {
+        user_id: gm.user_id,
+        role: gm.role,
+    };
+    let characters = [CharacterId::new_v7(), CharacterId::new_v7()];
+    for (id, owner, name) in [
+        (characters[0], one.user_id, "Scout"),
+        (characters[1], two.user_id, "Mage"),
+    ] {
+        let result = session
+            .submit(
+                gm_intent(Intent::CreateCharacter {
+                    id,
+                    character_kind: CharacterKind::Pc,
+                    name: name.into(),
+                    owner: Some(owner),
+                    sheet_json: "{}".into(),
+                }),
+                actor,
+            )
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(matches!(result, IntentOutcome::Accepted { .. }));
+    }
+    let mut gm_ws = h.connect(created.session_id, &gm.token).await;
+    gm_ws.snapshot().await;
+    let mut one_ws = h.connect(created.session_id, &one.token).await;
+    one_ws.snapshot().await;
+    let mut two_ws = h.connect(created.session_id, &two.token).await;
+    two_ws.snapshot().await;
+    let id = RollRequestId::new_v7();
+    let outcome = session
+        .submit(
+            gm_intent(Intent::RequestRolls {
+                id,
+                label: "Notice".into(),
+                dice: "d1+4".into(),
+                characters: characters.to_vec(),
+            }),
+            actor,
+        )
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(matches!(outcome, IntentOutcome::Accepted { .. }));
+    let full = gm_ws.events().await;
+    assert_eq!(
+        full.events
+            .iter()
+            .filter(|e| matches!(e, Event::RollRequested { .. }))
+            .count(),
+        2
+    );
+    let first = one_ws.events().await;
+    let second = two_ws.events().await;
+    let request_for = |batch: &EventBatch, character: CharacterId| {
+        let requests: Vec<_> = batch
+            .events
+            .iter()
+            .filter_map(|e| match e {
+                Event::RollRequested { request } => Some(request),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(requests.len(), 1);
+        assert_eq!(requests[0].character, character);
+        requests[0].id
+    };
+    let one_id = request_for(&first, characters[0]);
+    let two_id = request_for(&second, characters[1]);
+    let mut fulfill = gm_intent(Intent::FulfillRollRequest { id: one_id });
+    fulfill.expected_version = Some(Version(1));
+    one_ws.send(ClientMessage::Intent(Box::new(fulfill))).await;
+    let mut accepted = false;
+    for _ in 0..2 {
+        match one_ws.next().await {
+            ServerMessage::Accepted(_) => accepted = true,
+            ServerMessage::Events(batch) => assert!(!batch.events.iter().any(|e| matches!(e, Event::ChatMessagePosted { message } if matches!(message.system, Some(SystemMessage::RollsCollected { .. }))))),
+            other => panic!("unexpected {other:?}"),
+        }
+    }
+    assert!(accepted);
+    gm_ws.events().await;
+    two_ws.events().await;
+    let mut fulfill = gm_intent(Intent::FulfillRollRequest { id: two_id });
+    fulfill.expected_version = Some(Version(1));
+    let outcome = session
+        .submit(
+            fulfill,
+            Actor {
+                user_id: two.user_id,
+                role: two.role,
+            },
+        )
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(matches!(outcome, IntentOutcome::Accepted { .. }));
+    let final_batch = gm_ws.events().await;
+    assert_eq!(final_batch.events.iter().filter(|e| matches!(e, Event::ChatMessagePosted { message } if matches!(message.system, Some(SystemMessage::RollsCollected { .. })) && message.visibility == ChatVisibility::Gm)).count(), 1);
+    for batch in [one_ws.events().await, two_ws.events().await] {
+        assert!(!batch.events.iter().any(|e| matches!(e, Event::ChatMessagePosted { message } if matches!(message.system, Some(SystemMessage::RollsCollected { .. })))));
+    }
+    let history: Vec<ChatMessageDto> = h
+        .http
+        .get(h.url(&format!("/api/sessions/{}/chat", created.session_id)))
+        .bearer_auth(&one.token)
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert!(
+        !history
+            .iter()
+            .any(|m| matches!(m.system, Some(SystemMessage::RollsCollected { .. })))
+    );
+    h.server.stop().await.unwrap();
 }
 
 #[tokio::test]
@@ -1415,10 +1644,31 @@ async fn the_root_says_the_server_works() {
     h.server.stop().await.unwrap();
 }
 
-/// The next message `pick` accepts; others are skipped.
+/// The next message `pick` accepts from `ws`, also draining `other` into its stash: a socket
+/// nobody reads eventually fills its send buffer (the plugin rules batch is large), and then
+/// that connection's own intents stop reaching the session.
 async fn until<T>(ws: &mut Ws, mut pick: impl FnMut(ServerMessage) -> Option<T>) -> T {
     loop {
         if let Some(found) = pick(ws.next().await) {
+            return found;
+        }
+    }
+}
+
+async fn until_draining<T>(
+    ws: &mut Ws,
+    other: &mut Ws,
+    mut pick: impl FnMut(ServerMessage) -> Option<T>,
+) -> T {
+    loop {
+        let msg = tokio::select! {
+            msg = ws.next() => msg,
+            envelope = other.next_envelope() => {
+                other.stash.push_back(envelope.body);
+                continue;
+            }
+        };
+        if let Some(found) = pick(msg) {
             return found;
         }
     }
@@ -1587,7 +1837,7 @@ async fn a_trigger_reveals_a_secret_through_the_server() {
                 intent: intent.clone(),
             })))
             .await;
-        until(&mut gm_ws, |m| match m {
+        until_draining(&mut gm_ws, &mut mira_ws, |m| match m {
             ServerMessage::Accepted(a) if a.intent_id == intent_id => Some(()),
             ServerMessage::Rejected(r) if r.intent_id == intent_id => {
                 panic!("{intent:?} rejected: {:?}", r.reason)
@@ -1614,7 +1864,7 @@ async fn a_trigger_reveals_a_secret_through_the_server() {
 
     // A failed check: the roll, and nothing else.
     mira_ws.send(roll(0)).await;
-    let batch = until(&mut gm_ws, |m| match m {
+    let batch = until_draining(&mut gm_ws, &mut mira_ws, |m| match m {
         ServerMessage::Events(b) if b.caused_by == Some(IntentId(v7(0x70))) => Some(b),
         _ => None,
     })
@@ -1634,13 +1884,13 @@ async fn a_trigger_reveals_a_secret_through_the_server() {
             },
         })))
         .await;
-    until(&mut gm_ws, |m| match m {
+    until_draining(&mut gm_ws, &mut mira_ws, |m| match m {
         ServerMessage::Accepted(a) if a.intent_id == update => Some(()),
         _ => None,
     })
     .await;
     mira_ws.send(roll(1)).await;
-    let batch = until(&mut gm_ws, |m| match m {
+    let batch = until_draining(&mut gm_ws, &mut mira_ws, |m| match m {
         ServerMessage::Events(b) if b.caused_by == Some(IntentId(v7(0x71))) => Some(b),
         _ => None,
     })
@@ -1654,7 +1904,7 @@ async fn a_trigger_reveals_a_secret_through_the_server() {
     );
 
     // The player is sent a fresh view: the card is open, no zone or trigger in sight.
-    let view = until(&mut mira_ws, |m| match m {
+    let view = until_draining(&mut mira_ws, &mut gm_ws, |m| match m {
         ServerMessage::Snapshot(s) if s.board_nodes.iter().any(|n| n.id == node) => Some(*s),
         _ => None,
     })

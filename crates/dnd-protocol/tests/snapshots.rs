@@ -155,8 +155,8 @@ fn shared_playback_wire_contract_and_legacy_defaults() {
     }))
     .unwrap();
     assert_eq!((legacy.position_ms, legacy.paused), (0, false));
-    // Bumped with private plugin facts and the fail-closed invocation intent (ADR-0075).
-    assert_eq!(PROTOCOL_VERSION, 22);
+    // 23: the merge of both lines — void/scene/plugin-store facts plus image presentation.
+    assert_eq!(PROTOCOL_VERSION, 23);
     let mut old = envelope(ClientMessage::Ping);
     old.v = 7;
     assert!(old.check_version().is_err());

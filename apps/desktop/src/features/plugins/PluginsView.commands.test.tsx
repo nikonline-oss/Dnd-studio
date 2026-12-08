@@ -128,10 +128,11 @@ describe('plugin navigator commands', () => {
     await waitFor(() => {
       expect(screen.getAllByRole('alert')).toHaveLength(2);
     });
-    expect(screen.getAllByRole('alert').map((el) => el.textContent)).toEqual([
-      'Invalid value',
-      'Invalid value',
-    ]);
+    // The alert shows the message and, beneath it, the details with the stable code.
+    for (const alert of screen.getAllByRole('alert')) {
+      expect(alert.textContent).toContain('Invalid value');
+      expect(alert.textContent).toContain('Error code: invalid');
+    }
     const file = new File([new Uint8Array([1])], 'bad.dndplugin');
     fireEvent.drop(f.container.firstElementChild as HTMLElement, {
       dataTransfer: { files: [file] },

@@ -113,6 +113,15 @@ pub(in crate::campaign) async fn map_deleted(
     conn: &mut SqliteConnection,
     id: MapId,
 ) -> DbResult<()> {
+    // The map's tokens cascade away in SQLite; their effects have no FK (ADR-0024 stores them as
+    // bare DTOs), so remove them first, like the core's evolve does.
+    sqlx::query(
+        "DELETE FROM token_effects WHERE json_extract(dto, '$.token') IN \
+         (SELECT id FROM tokens WHERE map_id = ?)",
+    )
+    .bind(id.to_string())
+    .execute(&mut *conn)
+    .await?;
     sqlx::query("DELETE FROM maps WHERE id = ?")
         .bind(id.to_string())
         .execute(conn)

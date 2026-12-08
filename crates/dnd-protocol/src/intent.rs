@@ -41,6 +41,14 @@ pub struct IntentEnvelope {
 #[serde(tag = "kind", rename_all = "snake_case")]
 #[cfg_attr(feature = "specta", derive(specta::Type))]
 pub enum Intent {
+    /// GM / Co-GM: present one image to the table, last-write-wins.
+    ShowImage {
+        asset_id: AssetId,
+    },
+    /// GM / Co-GM: close this presentation for everyone, checked against the active show.
+    HideImage {
+        id: IntentId,
+    },
     ResolveActionSave {
         group: IntentId,
         target: TokenId,
@@ -614,8 +622,14 @@ pub enum Intent {
     DeletePlaylist {
         id: crate::PlaylistId,
     },
-    /// The controller of the request's character (a player, or GM roles for NPCs) rolls the
-    /// dice; the core rolls and applies the hit check and the resource change.
+    /// GM / Co-GM: ask selected active characters for a plain check, without a trigger.
+    RequestRolls {
+        id: RollRequestId,
+        label: String,
+        dice: String,
+        characters: Vec<CharacterId>,
+    },
+    /// The controller rolls; trigger requests can also apply a resource change.
     FulfillRollRequest {
         id: RollRequestId,
     },
@@ -786,6 +800,9 @@ impl Intent {
             Self::UpdatePlaylist { .. } => "update_playlist",
             Self::MovePlaylist { .. } => "move_playlist",
             Self::DeletePlaylist { .. } => "delete_playlist",
+            Self::ShowImage { .. } => "show_image",
+            Self::HideImage { .. } => "hide_image",
+            Self::RequestRolls { .. } => "request_rolls",
             Self::FulfillRollRequest { .. } => "fulfill_roll_request",
             Self::CancelRollRequest { .. } => "cancel_roll_request",
             Self::SetSoundPlayback { .. } => "set_sound_playback",
@@ -797,7 +814,8 @@ impl Intent {
     #[must_use]
     pub fn version_policy(&self) -> VersionPolicy {
         match self {
-            Self::CreateMap { .. }
+            Self::RequestRolls { .. }
+            | Self::CreateMap { .. }
             | Self::CreateToken { .. }
             | Self::CreateCharacter { .. }
             | Self::CreateJournalEntry { .. }
@@ -819,7 +837,8 @@ impl Intent {
             | Self::DuplicateItem { .. }
             | Self::CreatePlaylist { .. } => VersionPolicy::Create,
             // Plugins are configuration the GM owns: the last choice wins.
-            Self::MoveToken { .. }
+            Self::ShowImage { .. }
+            | Self::MoveToken { .. }
             | Self::MoveBoardNode { .. }
             | Self::FireTrigger { .. }
             | Self::PlaySound { .. }
@@ -844,7 +863,8 @@ impl Intent {
             Self::VoidBatch { .. } | Self::CloseScene { .. } => VersionPolicy::LastWriteWins,
             // The plugin run is pinned by content hash, not by an entity version.
             Self::InvokePluginEntrypoint { .. } => VersionPolicy::LastWriteWins,
-            Self::UpdatePlaylist { .. }
+            Self::HideImage { .. }
+            | Self::UpdatePlaylist { .. }
             | Self::MovePlaylist { .. }
             | Self::DeletePlaylist { .. }
             | Self::FulfillRollRequest { .. }

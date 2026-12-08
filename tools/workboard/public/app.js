@@ -29,6 +29,7 @@ function switchView(view) {
     tab.tabIndex = active ? 0 : -1;
   });
   el('new-task').classList.toggle('hidden', view !== 'board');
+  el('review-overview').classList.toggle('hidden', view !== 'board');
   el('filter').classList.toggle('hidden', !['board', 'notifications'].includes(view));
   el('filter').placeholder =
     view === 'notifications' ? 'Поиск по вопросам и ответам…' : 'Фильтр по названию, файлу…';

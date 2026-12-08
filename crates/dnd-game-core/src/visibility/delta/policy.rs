@@ -133,7 +133,9 @@ pub(super) fn visible(
                         // Deletion carries only an id, and an owner must learn that their hidden
                         // draft is gone; sending it to everyone reveals no character data.
                         Event::CharacterDeleted { .. } => true,
-                        Event::GameTimeAdvanced { .. }
+                        // Everyone must see which image the table shows (ADR-0035).
+                        Event::ImagePresentationChanged { .. }
+                        | Event::GameTimeAdvanced { .. }
                         | Event::CampaignMetaUpdated { .. }
                         | Event::UserJoined { .. }
                         // Rules are the same for everyone.

@@ -8,6 +8,8 @@ export function TriggerFooter({
   hasErrors,
   manual,
   canRun,
+  runBlock,
+  triggerId,
   fireToken,
   setFireToken,
   discard,
@@ -19,6 +21,8 @@ export function TriggerFooter({
   hasErrors: boolean;
   manual: boolean;
   canRun: boolean;
+  runBlock: string | null;
+  triggerId: string;
   fireToken: string | null;
   setFireToken: (token: string | null) => void;
   discard: () => void;
@@ -53,6 +57,7 @@ export function TriggerFooter({
           <button
             type="button"
             disabled={dirty || !canRun || busy}
+            aria-describedby={runBlock ? `trigger-run-${triggerId}` : undefined}
             onClick={() => {
               run();
             }}
@@ -60,6 +65,11 @@ export function TriggerFooter({
             <Icon name="bolt" />
             {t('triggers.run')}
           </button>
+          {runBlock && (
+            <p id={`trigger-run-${triggerId}`} className="trigger-run-status muted" role="status">
+              {t(`triggers.runBlocked.${runBlock}`)}
+            </p>
+          )}
         </span>
       )}
       <button

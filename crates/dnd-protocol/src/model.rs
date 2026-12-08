@@ -659,6 +659,15 @@ pub struct RollStatisticsDto {
     pub natural_twenties: i64,
 }
 
+/// The one image currently presented to the table. The intent ID distinguishes repeat shows.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
+pub struct PresentedImageDto {
+    pub id: crate::IntentId,
+    pub asset_id: AssetId,
+    pub version: Version,
+}
+
 /// Messages the core posts; the UI localizes them by `code`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "code", rename_all = "snake_case")]
@@ -710,6 +719,11 @@ pub enum SystemMessage {
     RollRequestCancelled {
         name: String,
         label: String,
+    },
+    /// All requests in a GM-created plain check group are resolved or cancelled. GM-only.
+    RollsCollected {
+        label: String,
+        results: Vec<crate::roll::RollCheckResult>,
     },
 }
 

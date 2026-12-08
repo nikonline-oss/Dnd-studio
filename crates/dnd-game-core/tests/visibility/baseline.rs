@@ -29,7 +29,8 @@ fn reference() -> Value {
         let request = RollRequestDto {
             id: RollRequestId(v7(0xB100 + n)),
             label: format!("Private request {n}"),
-            trigger: TriggerId(v7(0xB200)),
+            trigger: Some(TriggerId(v7(0xB200))),
+            group: None,
             character: pooled_character_id(n),
             token: None,
             dice: "1d6".into(),

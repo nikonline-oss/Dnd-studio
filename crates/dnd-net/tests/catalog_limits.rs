@@ -285,3 +285,42 @@ async fn default_client_enforces_all_three_caps_before_waiting_for_body() {
         too_large(error);
     }
 }
+
+#[tokio::test]
+async fn a_chunked_index_cannot_bypass_the_download_limit() {
+    // Ported from origin/main: the cap must count received bytes, not a declared length.
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    tokio::spawn(async move {
+        let (mut socket, _) = listener.accept().await.unwrap();
+        let mut request = [0; 4096];
+        assert!(socket.read(&mut request).await.unwrap() > 0);
+        socket
+            .write_all(
+                b"HTTP/1.1 200 OK\r\ntransfer-encoding: chunked\r\nconnection: close\r\n\r\n",
+            )
+            .await
+            .unwrap();
+        let chunk = vec![b' '; 64 * 1024];
+        for _ in 0..257 {
+            if socket.write_all(b"10000\r\n").await.is_err()
+                || socket.write_all(&chunk).await.is_err()
+                || socket.write_all(b"\r\n").await.is_err()
+            {
+                return;
+            }
+        }
+        let _ = socket.write_all(b"0\r\n\r\n").await;
+    });
+    let client = CatalogClient::new(&base, vec![0; 32])
+        .unwrap()
+        .with_limits(CatalogLimits {
+            max_index_bytes: 1024 * 1024,
+            ..CatalogLimits::default()
+        });
+    let error = client.fetch().await.unwrap_err();
+    // This branch splits the code: an oversized body is `too_large`, while
+    // `download_too_large` remains the cache-read variant.
+    assert_eq!(error.code(), "too_large");
+}

@@ -19,3 +19,5 @@ crates/dnd-protocol/tests/fixtures/envelope/
 docs/workboard/tasks.json
 docs/workboard/notifications.json
 .workboard/
+# Local chat exports are private scratch data, not project source.
+.chat-extract/

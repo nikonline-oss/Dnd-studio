@@ -540,7 +540,7 @@ fn query_inventory_matches_adr_0008() {
     // callers instead, and scan submodules so moving a query cannot hide it from the inventory.
     let count = count_queries(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src")) - 2;
     assert_eq!(
-        count, 122,
+        count, 124,
         "runtime queries changed: add a real-SQLite test and update the table in docs/adr/0008-db-conventions.md"
     );
 }
@@ -2092,6 +2092,137 @@ async fn effects_are_projected_loaded_and_removed() {
     assert!(db.load_state().await.unwrap().0.effects.is_empty());
 }
 
+/// Effects die with their token — directly (token deleted) and through the map cascade (map
+/// deleted): `token_effects` has no foreign key, the projection removes them explicitly, like
+/// the core's `evolve`.
+#[tokio::test]
+async fn effects_go_away_with_their_token_and_map() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = new_campaign(&dir).await;
+    let effect_on = |n: u128, token_n: u128| TokenEffectDto {
+        id: EffectId(v7(n)),
+        token: TokenId(v7(0x200 + token_n)),
+        label: "Mark".into(),
+        reveal: Vec::new(),
+        condition: None,
+        resource: None,
+        dice: None,
+        heal: false,
+        duration: EffectDuration::Turns { remaining: 3 },
+        version: Version(1),
+    };
+    db.project(&[
+        record(
+            1,
+            Some(1),
+            vec![Event::MapCreated {
+                map: map(1, "One", 1),
+            }],
+        ),
+        record(
+            2,
+            Some(2),
+            vec![Event::MapCreated {
+                map: map(2, "Two", 1),
+            }],
+        ),
+        record(
+            3,
+            Some(3),
+            vec![Event::TokenCreated {
+                token: token(1, 1, 1),
+            }],
+        ),
+        record(
+            4,
+            Some(4),
+            vec![Event::TokenCreated {
+                token: token(2, 2, 1),
+            }],
+        ),
+        record(
+            5,
+            Some(5),
+            vec![Event::TokenEffectApplied {
+                effect: effect_on(0xE10, 1),
+            }],
+        ),
+        record(
+            6,
+            Some(6),
+            vec![Event::TokenEffectApplied {
+                effect: effect_on(0xE11, 2),
+            }],
+        ),
+    ])
+    .await
+    .unwrap();
+    // The map's delete cascades its token, and the effect goes with it.
+    db.project(&[record(
+        7,
+        Some(7),
+        vec![Event::MapDeleted {
+            id: MapId(v7(0x102)),
+        }],
+    )])
+    .await
+    .unwrap();
+    assert_eq!(
+        db.load_state()
+            .await
+            .unwrap()
+            .0
+            .effects
+            .values()
+            .cloned()
+            .collect::<Vec<_>>(),
+        vec![effect_on(0xE10, 1)]
+    );
+    db.project(&[record(
+        8,
+        Some(8),
+        vec![Event::TokenDeleted {
+            id: TokenId(v7(0x201)),
+        }],
+    )])
+    .await
+    .unwrap();
+    assert!(db.load_state().await.unwrap().0.effects.is_empty());
+}
+
+#[tokio::test]
+async fn image_presentations_are_projected_loaded_and_cleared() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = new_campaign(&dir).await;
+    assert!(db.load_state().await.unwrap().0.presented_image.is_none());
+    let presentation = dnd_protocol::model::PresentedImageDto {
+        id: IntentId(v7(0xFA01)),
+        asset_id: AssetId(v7(0xFA02)),
+        version: Version(1),
+    };
+    db.project(&[record(
+        1,
+        None,
+        vec![Event::ImagePresentationChanged {
+            presentation: Some(presentation.clone()),
+        }],
+    )])
+    .await
+    .unwrap();
+    assert_eq!(
+        db.load_state().await.unwrap().0.presented_image,
+        Some(presentation)
+    );
+    db.project(&[record(
+        2,
+        None,
+        vec![Event::ImagePresentationChanged { presentation: None }],
+    )])
+    .await
+    .unwrap();
+    assert!(db.load_state().await.unwrap().0.presented_image.is_none());
+}
+
 /// Roll requests (trigger manual rolls) are projected, loaded and updated in place.
 #[tokio::test]
 async fn roll_requests_are_projected_loaded_and_updated() {
@@ -2100,7 +2231,8 @@ async fn roll_requests_are_projected_loaded_and_updated() {
     let request = RollRequestDto {
         id: RollRequestId(v7(0xE20)),
         label: "Poisoned dart".into(),
-        trigger: TriggerId(v7(0xE21)),
+        trigger: Some(TriggerId(v7(0xE21))),
+        group: None,
         character: CharacterId(v7(0xE22)),
         token: Some(TokenId(v7(0xE23))),
         dice: "1d20 + 5".into(),
@@ -2113,6 +2245,12 @@ async fn roll_requests_are_projected_loaded_and_updated() {
         delta: None,
         version: Version(1),
     };
+    let mut legacy = serde_json::to_value(&request).unwrap();
+    legacy.as_object_mut().unwrap().remove("group");
+    assert_eq!(
+        serde_json::from_value::<RollRequestDto>(legacy).unwrap(),
+        request
+    );
     db.project(&[record(
         1,
         Some(0xE2),

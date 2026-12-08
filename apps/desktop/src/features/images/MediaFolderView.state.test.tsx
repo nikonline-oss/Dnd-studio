@@ -180,6 +180,7 @@ describe('media command state', () => {
     const menu = screen.getByRole('menu');
     expect(menu).toHaveStyle({ left: '50px', top: '70px' });
     expect(screen.getAllByRole('menuitem').map((e) => e.textContent)).toEqual([
+      'Show to players',
       'Open',
       'Rename file',
       'Move to folder…',

@@ -47,6 +47,14 @@ export function createMediaMenus(
 
   const pictureItems = (asset: AssetDto): (MenuItem | 'separator')[] => [
     {
+      // Show one image to the whole table (ADR-0035).
+      label: t('presentation.show'),
+      disabled: submit.isPending,
+      onSelect: () => {
+        submit.mutate({ intent: { kind: 'show_image', asset_id: asset.id } });
+      },
+    },
+    {
       label: t('images.toBoard'),
       disabled: boardId === null || submit.isPending,
       onSelect: () => {

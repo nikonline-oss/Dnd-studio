@@ -1,6 +1,7 @@
 import { api } from './api.js';
 import { el, escapeHtml, plural } from './dom.js';
 import { state, KIND_LABEL, PRIO_LABEL, COLUMN_ORDER } from './state.js';
+import { reviewSummary } from './review.js';
 
 let openTask;
 export function configureBoard(onOpen) {
@@ -30,6 +31,20 @@ function matches(task) {
 export function renderBoard() {
   const board = el('board');
   board.innerHTML = '';
+  // Acceptance is independent of the column: only the owner closes a task (reviewSummary).
+  const reviewed = state.tasks
+    .filter((task) => task.column === 'verify')
+    .map((task) => reviewSummary(task));
+  el('review-overview').innerHTML = `<strong>Приёмка</strong>${[
+    ['pass', 'Можно принять'],
+    ['fail', 'Есть ошибки'],
+    ['pending', 'Нужна проверка'],
+  ]
+    .map(
+      ([kind, label]) =>
+        `<span class="review-verdict" data-state="${kind}">${label}: ${reviewed.filter((result) => result.state === kind).length}</span>`,
+    )
+    .join('')}<span class="muted">Обновляется автоматически</span>`;
   for (const id of COLUMN_ORDER) {
     const column = state.columns.find((c) => c.id === id);
     if (!column) continue;
@@ -59,6 +74,15 @@ export function renderBoard() {
       const checks = card.querySelector('.checks');
       checks.textContent = summary.text;
       checks.dataset.state = summary.state;
+      if (task.column === 'verify') {
+        const verdict = reviewSummary(task);
+        const badge = document.createElement('span');
+        badge.className = 'review-verdict';
+        badge.dataset.state = verdict.state;
+        badge.textContent = verdict.label;
+        card.querySelector('.card-head').prepend(badge);
+        card.dataset.review = verdict.state;
+      }
       card.querySelector('.files').textContent = plural(
         task.files.length,
         'файл',

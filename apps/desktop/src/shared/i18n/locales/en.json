@@ -168,7 +168,8 @@
     "pending_conflicts": "Resolve offline edit conflicts before stopping the session.",
     "campaign_on_server": "This campaign is already linked to a session. Connect to that session to sync.",
     "replica_mismatch": "The local copy does not match this session or its GM. Open the original campaign.",
-    "import_context_changed": "The campaign or connection changed during import. Try importing again."
+    "import_context_changed": "The campaign or connection changed during import. Try importing again.",
+    "download_too_large": "Download stopped: the file exceeds the size limit."
   },
   "menu": {
     "label": "Main menu",
@@ -225,7 +226,9 @@
   },
   "tabs": {
     "close": "Close {{name}}",
-    "split": "Show side by side"
+    "split": "Show side by side",
+    "scrollLeft": "Scroll tabs left",
+    "scrollRight": "Scroll tabs right"
   },
   "fog": {
     "title": "Fog",
@@ -453,6 +456,7 @@
       "item_given": "{{name}} receives {{item}}",
       "roll_requested": "{{name}} must roll ({{label}})",
       "roll_request_cancelled": "{{name}}'s roll was cancelled ({{label}})",
+      "rolls_collected": "Results for “{{label}}”: {{results}}",
       "action_completed": "{{action}}: completed",
       "action_countered": "{{action}}: countered",
       "action_cancelled": "{{action}}: cancelled by GM",
@@ -479,6 +483,25 @@
       "twenties": "d20: 20",
       "you": "(you)",
       "explanation": "Kept d20 dice only count towards natural 1 / 20; dropped dice are excluded. These are face values, not system-specific critical outcomes. Mean totals combine different expressions. Updates every 10 seconds while open."
+    },
+    "request": {
+      "title": "Request rolls",
+      "name": "Check name",
+      "dice": "Dice formula",
+      "hint": "Fields such as @bonus are read separately from each character’s current sheet. Individual results are public; the final summary is GM-only. Players receive only their own requests.",
+      "allPlayers": "All players",
+      "clear": "Clear selection",
+      "targets": "Active characters",
+      "selected": "{{count}} / 20 selected",
+      "noCharacters": "No active characters. Create or approve a character first.",
+      "gmControls": "Controlled by GM",
+      "nameRequired": "Enter a name for the check.",
+      "diceRequired": "Enter a dice formula.",
+      "targetsRequired": "Select at least one character.",
+      "tooMany": "Select at most 20 characters per request.",
+      "invalidDice": "Check the dice formula and its fields: every selected character must have the referenced numeric fields.",
+      "invalidTargets": "Check the selection: characters must still exist and be active. Reopen the form if needed.",
+      "send": "Send requests"
     }
   },
   "initiative": {
@@ -519,7 +542,9 @@
     "images": "Pictures",
     "audio": "Music and sounds",
     "compendia": "Compendia",
-    "items": "Items"
+    "items": "Items",
+    "skills": "Skills",
+    "catalog": "Catalog"
   },
   "session": {
     "host": "Invite players…",
@@ -562,7 +587,8 @@
     "decrease": "Decrease {{label}}",
     "increase": "Increase {{label}}",
     "openTab": "Open the sheet in a tab",
-    "effectiveHint": "Rules use {{effective}}; the sheet stores {{stored}}"
+    "effectiveHint": "Rules use {{effective}}; the sheet stores {{stored}}",
+    "section": "Sheet section"
   },
   "plugins": {
     "title": "Plugins",
@@ -820,7 +846,9 @@
     "valueAmount": "Value",
     "removeValue": "Remove value",
     "data": "Data",
-    "dataTitle": "Data of “{{name}}”"
+    "dataTitle": "Data of “{{name}}”",
+    "commands": "Item commands",
+    "skillsEmpty": "No skills yet"
   },
   "picker": {
     "title": "Pick an element",
@@ -1012,7 +1040,17 @@
     "zoneNameHint": "Matches this exact zone name on each selected map (case-sensitive, ignoring surrounding spaces).",
     "zoneRequired": "Select a zone name.",
     "pluginAwaitHint": "Following steps wait for reactions. Branch with @action.completed == 1 or @action.countered == 1.",
-    "waitingRolls": "{{name}}: waiting for {{pending}} of {{count}} rolls"
+    "waitingRolls": "{{name}}: waiting for {{pending}} of {{count}} rolls",
+    "runBlocked": {
+      "busy": "Wait for the current operation to finish.",
+      "unsaved": "Save changes before running.",
+      "disabled": "Enable the trigger before running.",
+      "map_missing": "The bound map is unavailable. Select an existing map.",
+      "token_missing": "The selected token was removed. Select another token.",
+      "wrong_map": "The selected token is on a different map.",
+      "token_not_allowed": "This token is not allowed to run the trigger.",
+      "spent": "The trigger has already fired on the selected map or on every bound map."
+    }
   },
   "images": {
     "title": "Pictures",
@@ -1042,7 +1080,7 @@
     "moveAssetRoot": "Move to library root",
     "tree": "Campaign library",
     "folders": "Library folders",
-    "root": "Root",
+    "root": "Library",
     "addFolder": "Create folder",
     "addPictureFolder": "New picture folder",
     "addAudioFolder": "New audio folder",
@@ -1053,7 +1091,10 @@
     "confirmDeleteFolderDetails": "Subfolders removed: {{folders}}.",
     "moveAsset": "Folder for “{{name}}”",
     "empty": "This library is empty.",
-    "renameAsset": "Rename file"
+    "renameAsset": "Rename file",
+    "create": "Create",
+    "import": "Import",
+    "location": "Current folder"
   },
   "compendia": {
     "createCharacter": "Create character",
@@ -1128,6 +1169,15 @@
     "allRequests": "All requests ({{count}})",
     "yourTurn": "Your turn: {{name}} · round {{round}}",
     "showTurn": "Show my turn"
+  },
+  "presentation": {
+    "active": "Showing an image to players",
+    "view": "View image",
+    "title": "Image from the GM",
+    "show": "Show to players",
+    "stop": "Stop showing to everyone",
+    "close": "Close image",
+    "failed": "Could not load the image."
   },
   "gm": {
     "title": "GM dashboard",
@@ -1251,5 +1301,14 @@
     "name": "Character name",
     "icon": "Token icon",
     "noSystem": "Without a system plugin there is nothing to configure."
+  },
+  "errorUi": {
+    "retry": "Retry",
+    "details": "Details",
+    "code": "Error code",
+    "network": "Check your connection and server availability, then retry.",
+    "address": "Check the server or catalog address.",
+    "signature": "Do not install this package. Refresh the index from a trusted source and check the public key.",
+    "size": "Check the download source or select a smaller file."
   }
 }

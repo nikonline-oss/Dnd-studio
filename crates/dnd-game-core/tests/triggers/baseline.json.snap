@@ -97,6 +97,7 @@
               "damage_dice": "1d4",
               "delta": null,
               "dice": "1d4",
+              "group": null,
               "heal": false,
               "hit": null,
               "id": "e994692e-463d-7180-b8d5-db6f3e1919e8",
@@ -137,6 +138,7 @@
               "damage_dice": "1d4",
               "delta": null,
               "dice": "1d4",
+              "group": null,
               "heal": false,
               "hit": null,
               "id": "9dac7bcb-895f-7a47-8a8a-f55804e00aa1",
@@ -263,6 +265,7 @@
               "damage_dice": "1d4",
               "delta": -4,
               "dice": "1d4",
+              "group": null,
               "heal": false,
               "hit": null,
               "id": "9dac7bcb-895f-7a47-8a8a-f55804e00aa1",
@@ -356,6 +359,7 @@
               "damage_dice": "1d4",
               "delta": -3,
               "dice": "1d4",
+              "group": null,
               "heal": false,
               "hit": null,
               "id": "e994692e-463d-7180-b8d5-db6f3e1919e8",
@@ -447,7 +451,8 @@
         "token": "00000000-2001-7000-8000-000000000000",
         "total": 4,
         "trigger": "00000000-755a-7000-8000-000000000000",
-        "version": 2
+        "version": 2,
+        "group": null
       },
       "e994692e-463d-7180-b8d5-db6f3e1919e8": {
         "character": "00000000-3000-7000-8000-000000000000",
@@ -463,7 +468,8 @@
         "token": "00000000-2000-7000-8000-000000000000",
         "total": 3,
         "trigger": "00000000-755a-7000-8000-000000000000",
-        "version": 2
+        "version": 2,
+        "group": null
       }
     },
     "runtime": {

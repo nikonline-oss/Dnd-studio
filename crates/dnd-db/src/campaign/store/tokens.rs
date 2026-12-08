@@ -70,6 +70,11 @@ pub(in crate::campaign) async fn token_deleted(
     conn: &mut SqliteConnection,
     id: TokenId,
 ) -> DbResult<()> {
+    // Effects have no FK to tokens (ADR-0024), so they are removed explicitly first.
+    sqlx::query("DELETE FROM token_effects WHERE json_extract(dto, '$.token') = ?")
+        .bind(id.to_string())
+        .execute(&mut *conn)
+        .await?;
     sqlx::query("DELETE FROM tokens WHERE id = ?")
         .bind(id.to_string())
         .execute(conn)

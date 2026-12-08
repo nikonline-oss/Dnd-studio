@@ -2,7 +2,7 @@ import { useActionAim } from '@/shared/state/actionAim';
 import { ItemsView } from '@/shared/items/ItemsView';
 import { ActionSaves } from '@/shared/game/ActionSaves';
 import { useMutation } from '@tanstack/react-query';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Group, Panel, Separator, useDefaultLayout, usePanelRef } from 'react-resizable-panels';
 import { ActivityBar } from './ActivityBar';
@@ -24,6 +24,7 @@ import { MaintainedEffects } from '@/features/plugins/MaintainedEffects';
 import { PluginReactions } from '@/features/plugins/PluginReactions';
 import { RollRequests } from '@/features/triggers/RollRequests';
 import { AttentionNotice } from '@/features/notifications/AttentionNotice';
+import { ImagePresentation } from '@/features/images/ImagePresentation';
 import { TemplateDialog } from '@/features/triggers/TemplateDialog';
 import { TriggerEditor } from '@/features/triggers/TriggerEditor';
 import { CharacterEditor } from '@/features/characters/CharacterEditor';
@@ -74,15 +75,15 @@ const PLAYER_VIEWS: SideView[] = [
   'skills',
 ];
 const VIEW_ICONS = {
-  items: 'book',
-  skills: 'bolt',
+  items: 'backpack',
+  skills: 'sparkle',
   characters: 'users',
   library: 'book',
   plugins: 'puzzle',
   catalog: 'download',
   boards: 'board',
   triggers: 'bolt',
-  compendia: 'book',
+  compendia: 'books',
 } as const;
 
 /**
@@ -131,6 +132,9 @@ export function AppShell({ campaign }: { campaign: CampaignInfo }) {
     trigger: triggerName,
     plugin: t('plugins.title'),
     gm_panel: t('gm.title'),
+    item:
+      useSnapshotSelect((s) => s.items?.find((item) => item.id === active?.id)?.name) ??
+      t('items.title'),
     items: t('items.title'),
     skills: t('items.skillsTitle'),
     compendium: t('compendia.title'),
@@ -153,6 +157,12 @@ export function AppShell({ campaign }: { campaign: CampaignInfo }) {
   const updateSettings = useSettings((s) => s.update);
   const sideView = views.includes(storedView) ? storedView : (views[0] ?? 'boards');
   const sidePanel = usePanelRef();
+  const sideElement = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Panel exposes its sizing wrapper; its inner .side-panel owns the scrollbar.
+    const content = sideElement.current?.querySelector('.side-panel');
+    if (content) content.scrollTop = 0;
+  }, [sideView]);
   const [sideCollapsed, setSideCollapsed] = useState(!isGm);
   const pendingApproval = useSnapshotSelect(
     (s) => s.characters.filter((c) => c.status === 'pending_approval').length,
@@ -227,6 +237,8 @@ export function AppShell({ campaign }: { campaign: CampaignInfo }) {
           folderId={pane.id === 'root' ? null : pane.id}
         />
       </ErrorBoundary>
+    ) : paneKind === 'item' && paneId ? (
+      <ItemsView key={paneId} itemId={paneId} />
     ) : paneKind === 'items' ? (
       <ItemsView />
     ) : paneKind === 'skills' ? (
@@ -293,6 +305,7 @@ export function AppShell({ campaign }: { campaign: CampaignInfo }) {
           <Panel
             id="left"
             panelRef={sidePanel}
+            elementRef={sideElement}
             defaultSize={isGm ? '20' : '0'}
             minSize="12"
             collapsible
@@ -477,6 +490,9 @@ export function AppShell({ campaign }: { campaign: CampaignInfo }) {
       )}
       <SafeMode campaign={campaign} />
       <OfflineEdits isGm={campaign.role === 'gm'} campaignPath={campaign.path} />
+      <ErrorBoundary name={t('presentation.title')}>
+        <ImagePresentation key={campaign.path} />
+      </ErrorBoundary>
     </div>
   );
 }

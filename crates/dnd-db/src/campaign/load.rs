@@ -71,6 +71,11 @@ impl CampaignDb {
             state.plugins.insert(plugin.id.clone(), plugin);
         }
         state.plugin_store = store::plugin_store::load(&self.pool).await?;
+        state.presented_image = get_meta(&self.pool, "campaign.presented_image")
+            .await?
+            .map(|json| serde_json::from_str(&json))
+            .transpose()?
+            .flatten();
         state.system_plugin = get_meta(&self.pool, META_SYSTEM_PLUGIN)
             .await?
             .filter(|id| !id.is_empty());

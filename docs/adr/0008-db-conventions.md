@@ -167,6 +167,9 @@ ADR-0002 выбрал SQLite. Нужно зафиксировать, как им
 | `UPDATE participants SET status`                                     | `ServerDb::set_participant_status`           | `server_index.rs::participants_are_found_by_token_within_their_session`                                                      |
 | `SELECT COUNT(*) FROM participants`                                  | `ServerDb::count_participants`               | `server_index.rs::participants_are_found_by_token_within_their_session`                                                      |
 | `INSERT INTO audit_log`                                              | `ServerDb::audit`                            | `server_index.rs::audit_is_appended`                                                                                         |
+| `DELETE FROM token_effects`                                          | `project_event`                              | `queries.rs::effects_are_projected_loaded_and_removed`                                                                       |
+| `DELETE FROM token_effects` (по токену)                              | `project_event`                              | `queries.rs::effects_go_away_with_their_token_and_map`                                                                       |
+| `DELETE FROM token_effects` (по карте через tokens)                  | `project_event`                              | `queries.rs::effects_go_away_with_their_token_and_map`                                                                       |
 
 ## Дополнение (2026-10-21): имена авторов в истории
 
@@ -187,6 +190,9 @@ ADR-0002 выбрал SQLite. Нужно зафиксировать, как им
 `crates/dnd-db/tests/runtime_store.rs` и серверными тестами `resync_*`; колонка `batch_seq`
 добавлена миграцией 0026, старые строки читаются как отдельные батчи.
 
-Всего runtime-запросов: 122.
+Всего runtime-запросов: 124. Удаление эффектов вместе с картой или токеном (ADR-0024)
+добавило два запроса при слиянии; они покрыты тестами проекции зон и токенов.
 
 `items`: SELECT dto, UPSERT и DELETE покрыты `queries.rs::item_instances_survive_reload_updates_and_deletion` (создание, обновление зарядов и состояния, повторное чтение, удаление).
+
+Каскадное удаление эффектов с токеном и картой: `queries.rs::effects_go_away_with_their_token_and_map`.

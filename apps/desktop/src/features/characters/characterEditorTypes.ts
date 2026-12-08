@@ -6,6 +6,11 @@ export interface CharacterSheetProps {
   canEdit: boolean;
 }
 
+/** The sheet body, which also appears in a tab; `inTab` keeps the compact layout there. */
+export interface CharacterSheetBodyProps extends CharacterSheetProps {
+  inTab: boolean;
+}
+
 export interface CharacterTransition {
   label: string;
   intent: CharacterTransitionIntent;

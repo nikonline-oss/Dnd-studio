@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { useCampaign, useSnapshotSelect } from '@/shared/game/useGame';
+import { useCampaign, useSnapshotSelect, useSubmitIntent } from '@/shared/game/useGame';
 import { tokenCssColor, tokenInitial } from '@/shared/game/tokenLook';
 import type { TokenField } from '@/shared/ipc/client';
 import { useSelection } from '@/shared/state/selection';
+import { ErrorText } from '@/shared/ui/ErrorText';
 import { TokenInspectorPolicyForm } from './TokenInspectorPolicy';
 import { TokenForm } from './TokenForm';
 import { TokenEffect } from './TokenEffect';
@@ -15,6 +16,7 @@ export function TokenInspector() {
   const tokenId = useSelection((s) => s.tokenId);
   const selectToken = useSelection((s) => s.selectToken);
   const openCharacter = useSelection((s) => s.openCharacter);
+  const submit = useSubmitIntent();
   const token = useSnapshotSelect((s) => s.tokens.find((tok) => tok.id === tokenId));
   // Which rows this recipient may see (ADR-0061); an older server sends none, so fall back to the
   // base policy for players and to everything for GM roles.
@@ -65,6 +67,19 @@ export function TokenInspector() {
                 {t('tokens.openCharacterSheet')}
               </button>
             )}
+            {isGm && token.asset_id && (
+              <button
+                type="button"
+                disabled={submit.isPending}
+                onClick={() => {
+                  if (token.asset_id)
+                    submit.mutate({ intent: { kind: 'show_image', asset_id: token.asset_id } });
+                }}
+              >
+                {t('presentation.show')}
+              </button>
+            )}
+            <ErrorText error={submit.error} />
           </div>
         </div>
         {isGm ? (

@@ -36,7 +36,7 @@ export function TriggerForm({
   );
   const errors = triggerDraftErrors(draft, snapshot, t);
   const busy = submit.isPending || fire.isPending;
-  const run = useTriggerRun(trigger, snapshot, fire);
+  const run = useTriggerRun(trigger, snapshot, fire, dirty);
   const [deleting, setDeleting] = useState(false);
   const commands = triggerCommands({ submit, trigger, draft, dirty, busy, errors });
   const mapIds = draft.map_ids ?? [];
@@ -95,6 +95,8 @@ export function TriggerForm({
           hasErrors={errors.length > 0}
           manual={trigger.definition.event.type === 'manual'}
           canRun={run.canRun}
+          runBlock={run.runBlock}
+          triggerId={trigger.id}
           fireToken={run.fireToken}
           setFireToken={run.setFireToken}
           discard={discard}

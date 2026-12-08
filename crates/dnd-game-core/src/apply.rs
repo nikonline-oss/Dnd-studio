@@ -148,6 +148,9 @@ pub fn apply_traced(
     let items = crate::items::cleanup(&work, &events)?;
     trace.add("items", items.len());
     events.extend(items);
+    let summaries = crate::roll_requests::summaries(state, &events, rng);
+    trace.add("roll_summaries", summaries.len());
+    events.extend(summaries);
     let views = crate::rules_view::after(state, &events);
     trace.add("rules_view", views.len());
     events.extend(views);
@@ -279,6 +282,28 @@ fn decide(
     }
 
     match intent {
+        Intent::ShowImage { asset_id } => {
+            let asset = state.assets.get(asset_id).ok_or(RejectReason::NotFound)?;
+            if asset.usage == dnd_protocol::AssetUsage::Audio {
+                return Err(RejectReason::invalid("asset_id"));
+            }
+            let version = state
+                .presented_image
+                .as_ref()
+                .map(|p| bump(p.version))
+                .transpose()?
+                .unwrap_or(Version::INITIAL);
+            Ok(vec![Event::ImagePresentationChanged {
+                presentation: Some(dnd_protocol::model::PresentedImageDto {
+                    id: envelope.intent_id,
+                    asset_id: *asset_id,
+                    version,
+                }),
+            }])
+        }
+        Intent::HideImage { .. } => {
+            Ok(vec![Event::ImagePresentationChanged { presentation: None }])
+        }
         Intent::CreateItem { .. }
         | Intent::InstantiateItem { .. }
         | Intent::UpdateItem { .. }
@@ -603,8 +628,10 @@ fn decide(
             crate::effects::apply(state, intent).unwrap_or(Err(RejectReason::invalid("intent")))
         }
 
-        Intent::FulfillRollRequest { .. } | Intent::CancelRollRequest { .. } => {
-            crate::roll_requests::apply(state, intent, rng)
+        Intent::RequestRolls { .. }
+        | Intent::FulfillRollRequest { .. }
+        | Intent::CancelRollRequest { .. } => {
+            crate::roll_requests::apply(state, intent, actor, rng)
                 .unwrap_or(Err(RejectReason::invalid("intent")))
         }
 
@@ -651,7 +678,13 @@ fn decide(
 /// Version of the intent's target, for explicit rebasing and offline projections.
 pub fn current_version(state: &GameState, intent: &Intent) -> Result<Version, RejectReason> {
     let version = match intent {
-        Intent::CreatePlaylist { .. } => None,
+        Intent::ShowImage { .. } => None,
+        Intent::HideImage { id } => state
+            .presented_image
+            .as_ref()
+            .filter(|p| p.id == *id)
+            .map(|p| p.version),
+        Intent::RequestRolls { .. } | Intent::CreatePlaylist { .. } => None,
         Intent::VoidBatch { .. } | Intent::CloseScene {} => None,
         // Pinned by content hash inside the intent, not by an entity version.
         Intent::InvokePluginEntrypoint { .. } => None,
@@ -905,7 +938,10 @@ fn valid_scale(scale: f64) -> Result<f64, RejectReason> {
 /// Whether any entity — of any kind — already uses `id`. Ids are unique across kinds, so an id
 /// never means two things to clients or the database (ADR-0015).
 pub(crate) fn id_in_use(state: &GameState, id: dnd_protocol::Uuid) -> bool {
-    state.items.contains_key(&dnd_protocol::ItemId(id))
+    state
+        .roll_requests
+        .contains_key(&dnd_protocol::RollRequestId(id))
+        || state.items.contains_key(&dnd_protocol::ItemId(id))
         || state.playlists.contains_key(&dnd_protocol::PlaylistId(id))
         || state.maps.contains_key(&dnd_protocol::MapId(id))
         || state.tokens.contains_key(&dnd_protocol::TokenId(id))

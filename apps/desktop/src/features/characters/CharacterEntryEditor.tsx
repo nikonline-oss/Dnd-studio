@@ -85,6 +85,7 @@ export function CharacterEntryEditor({
       />
 
       <CharacterSheetContent
+        inTab={inTab}
         character={character}
         canEdit={canEdit}
         rules={rules}
