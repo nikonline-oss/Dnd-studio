@@ -24,8 +24,9 @@
 
 mod entropy;
 mod error;
+pub mod installed;
 
-pub use error::RunError;
+pub use error::{RunError, RunErrorKind};
 
 use std::sync::Arc;
 

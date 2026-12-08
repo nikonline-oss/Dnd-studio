@@ -560,3 +560,13 @@ SDK effect conversion, async fencing, terminal outcomes и durable dice audit е
 void/scene как факты журнала (состояние не меняют). 19 тестов, включая порчу события, порядка
 и хеша; мутация сравнения валит прогон. Запускается как обычный `cargo test` в `local-ci.sh`.
 Реальные D&D-сценарии и 8 кейсов `trap.dc13` остаются EV-7.2.
+
+## Подсрез EV-1.5b: пакет как источник запуска
+
+`t-4a17f802` по `n-37571d35eea7` (вариант loader-fail-closed) добавляет
+[ADR-0081](../docs/adr/0081-installed-package-source.md): `installed::load_installed` читает
+`assets/plugins/<sha>.dndplugin`, сверяет хеш файла с записанным в кампании и строит
+`AllowedSource` с новой ступенью `ExecutionTrust::UntrustedPackage`. Хост отвергает эту
+ступень до спавна helper'а (`untrusted_source`), потому что OS-права — EV-1.1b, а grant/
+evidence — EV-1.5c. Путь «пакет → запуск» теперь существует и покрыт тестами на реальном
+source3-пакете; открытие исполнения — одна проверка, а не новая архитектура.

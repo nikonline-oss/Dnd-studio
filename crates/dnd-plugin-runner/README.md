@@ -22,6 +22,14 @@ I/O; `dnd-db` владеет единственной транзакцией и 
 6. **Коммит** — `engine.commit_plugin_run` пишет факты **и** receipt в одной транзакции;
    рассылка — только после возврата.
 
+## Установленный пакет (EV-1.5b)
+
+`installed::load_installed(folder, plugin_id, archive_sha256, generation)` читает
+`assets/plugins/<sha>.dndplugin`, сверяет хеш файла с записанным в кампании и возвращает
+`AllowedSource` с `ExecutionTrust::UntrustedPackage`. **Исполнение закрыто:** хост отвечает
+`untrusted_source`, потому что OS-ограничений прав ещё нет (EV-1.1b). Цепочка идентичности при
+этом настоящая и покрыта тестами.
+
 ## Что этот срез не делает
 
 - `ctx.cache` не пишется: кэш производный (ADR-0066), adapter проверяет форму и отбрасывает.

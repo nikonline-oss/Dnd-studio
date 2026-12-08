@@ -1918,7 +1918,7 @@
     {
       "id": "t-4a17f802",
       "title": "[EV-1.5] Версионировать и валидировать исполняемый пакет",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nОпределить новый format/feature negotiation поверх существующих format1/2, manifest.json и строгих schemas. Описать pluginVersion/apiVersion/objects.schemaVersion, permissions, JS bundles/forms/source metadata и provenance. Расширить pack/load whitelist/limits/signature compatibility после согласования, не разрешать любые .js/.ts файлы автоматически.\n\nПриёмка:\nv1/v2 regression fixtures, неизвестные API/permissions/versions отказ, ZIP/path/size limits, signature/hash mismatch, plugin dependency resolution, legacy coexistence, Safe Mode. manifest из new.md не принимается вторым несогласованным форматом.\n\nЗависимости: EV-0.1, EV-0.3. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; EV-0.3=t-f2d38670; родитель=t-1dcfc70d.\n\nГраница с EV-2.6 (n-b2d2bdbca2ea): таксономия версий и движок upcast принадлежат EV-2.6 (ADR-0069, dnd_protocol::versioning). За EV-1.5 остаются формат пакета, version negotiation, hybrid3/payloads и signature compatibility; повторно объявлять pluginVersion/apiVersion/objects.schemaVersion результатом EV-1.5 не следует.",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nОпределить новый format/feature negotiation поверх существующих format1/2, manifest.json и строгих schemas. Описать pluginVersion/apiVersion/objects.schemaVersion, permissions, JS bundles/forms/source metadata и provenance. Расширить pack/load whitelist/limits/signature compatibility после согласования, не разрешать любые .js/.ts файлы автоматически.\n\nПриёмка:\nv1/v2 regression fixtures, неизвестные API/permissions/versions отказ, ZIP/path/size limits, signature/hash mismatch, plugin dependency resolution, legacy coexistence, Safe Mode. manifest из new.md не принимается вторым несогласованным форматом.\n\nЗависимости: EV-0.1, EV-0.3. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; EV-0.3=t-f2d38670; родитель=t-1dcfc70d.\n\nГраница с EV-2.6 (n-b2d2bdbca2ea): таксономия версий и движок upcast принадлежат EV-2.6 (ADR-0069, dnd_protocol::versioning). За EV-1.5 остаются формат пакета, version negotiation, hybrid3/payloads и signature compatibility; повторно объявлять pluginVersion/apiVersion/objects.schemaVersion результатом EV-1.5 не следует.\n\nПлан EV-1.5b опубликован: n-37571d35eea7 (loader-fail-closed / allow-untrusted / rework). Ключевое: загрузчик пакет→AllowedSource реальный, но исполнение UntrustedPackage остаётся закрытым до OS-прав (EV-1.1b).",
       "column": "doing",
       "priority": "normal",
       "kind": "task",
@@ -1997,7 +1997,7 @@
         }
       ],
       "createdAt": "2026-12-01T13:10:40.008Z",
-      "updatedAt": "2026-12-06T15:18:03.675Z"
+      "updatedAt": "2026-12-08T11:55:41.365Z"
     },
     {
       "id": "t-ca6444f9",

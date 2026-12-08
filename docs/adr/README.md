@@ -116,3 +116,4 @@
 - [0078 — Оркестрация одного запуска плагина (предложено)](0078-plugin-run-orchestration.md)
 - [0079 — Аудит броска плагина в авторитетной транзакции (предложено)](0079-plugin-dice-audit.md)
 - [0080 — Versioned golden corpus (предложено)](0080-golden-corpus.md)
+- [0081 — Установленный пакет → AllowedSource, без открытия исполнения (предложено)](0081-installed-package-source.md)

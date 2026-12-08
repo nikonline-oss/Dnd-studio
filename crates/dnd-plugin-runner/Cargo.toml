@@ -11,6 +11,7 @@ publish.workspace = true
 [dependencies]
 dnd-db.workspace = true
 dnd-game-core.workspace = true
+dnd-plugin.workspace = true
 dnd-plugin-adapter.workspace = true
 dnd-plugin-host.workspace = true
 dnd-protocol.workspace = true

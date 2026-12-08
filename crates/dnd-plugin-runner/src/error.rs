@@ -10,6 +10,32 @@ use dnd_plugin_adapter::PrepareError;
 use dnd_plugin_host::{GuestOutcome, HostError};
 use thiserror::Error;
 
+/// Why an installed package could not be turned into a runnable source.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RunErrorKind {
+    /// The campaign folder has no archive for this plugin.
+    PackageMissing,
+    /// The archive's own hash differs from the one the campaign recorded.
+    PackageHashMismatch,
+    /// The archive is a valid package of a non-executable format.
+    PackageNotSource,
+    /// Inspection or the identity check refused the archive.
+    PackageInvalid,
+}
+
+impl RunErrorKind {
+    /// Stable machine-readable code.
+    #[must_use]
+    pub const fn code(self) -> &'static str {
+        match self {
+            Self::PackageMissing => "package_missing",
+            Self::PackageHashMismatch => "package_hash_mismatch",
+            Self::PackageNotSource => "package_not_source",
+            Self::PackageInvalid => "package_invalid",
+        }
+    }
+}
+
 /// Why a run did not produce committed facts.
 #[derive(Debug, Error)]
 pub enum RunError {
@@ -39,9 +65,24 @@ pub enum RunError {
     /// The snapshot handed to the guest could not be serialized.
     #[error("the invocation view could not be serialized")]
     ViewUnavailable,
-    /// The campaign seed is missing and the OS could not supply one; no roll can be audited.
+    /// Fresh entropy could not be drawn; a roll without it cannot be audited.
     #[error("dice entropy is unavailable")]
     EntropyUnavailable,
+    /// The installed package could not be read as a runnable source.
+    #[error("the installed package is unusable: {kind:?} ({detail})")]
+    Package {
+        /// Which check failed.
+        kind: RunErrorKind,
+        /// Bounded detail, safe to show a GM.
+        detail: String,
+    },
+}
+
+impl RunError {
+    /// Builds a package refusal.
+    pub(crate) fn package(kind: RunErrorKind, detail: String) -> Self {
+        Self::Package { kind, detail }
+    }
 }
 
 impl RunError {
@@ -60,6 +101,7 @@ impl RunError {
             Self::Join => "worker_join",
             Self::ViewUnavailable => "view_unavailable",
             Self::EntropyUnavailable => "entropy_unavailable",
+            Self::Package { kind, .. } => kind.code(),
         }
     }
 }

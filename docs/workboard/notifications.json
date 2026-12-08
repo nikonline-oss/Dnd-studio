@@ -2,6 +2,50 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-37571d35eea7",
+      "kind": "question",
+      "title": "EV-1.5b: установленный пакет → AllowedSource (без открытия исполнения)",
+      "description": "Остаток EV-1.5 — ровно то, что блокирует и EV-1.3e, и EV-7.2: нет способа получить AllowedSource из установленного пакета. Прочитано: crates/dnd-plugin/src/package/inspection/model.rs (ExecutableInspection{sha256, manifest, server, client}, SourceModule{path, sha256, source}), dnd-plugin-host/src/source.rs (ExecutionTrust имеет только InternalFixtures), dnd-db/src/archive.rs (пакеты кампании лежат в assets/plugins/<sha256>.dndplugin), host.rs invoke, runner/src/lib.rs.\n\nГЛАВНОЕ РЕШЕНИЕ. Добавить загрузчик пакет → AllowedSource, но НЕ открывать исполнение. Причина: security contract требует OS-права (EV-1.1b) и grant/evidence до запуска недоверенного кода; сег��дняшний helper изолирует процесс, но не ограничивает права ФС/сети. Поэтому: новый trust-уровень UntrustedPackage существует и проверяется, но хост отказывает в запуске всегда, с отдельным кодом untrusted_source и причиной «OS rights adapter is EV-1.1b». Это не заглушка ради галочки: путь загрузки и идентичности реальный и покрыт тестами, а переключатель — одна конкретная проверка, которую включит следующий срез.\n\nВАРИАНТ A (рекомендуемый):\n1. ExecutionTrust::UntrustedPackage и AllowedSource::installed_package(id, source, sha256, generation) с проверкой 64-hex хеша.\n2. HostError::UntrustedSource + проверка в Host::invoke до спавна helper: UntrustedPackage → отказ с причиной. Внутренние фикстуры работают как раньше.\n3. В dnd-plugin-runner: fn load_installed(folder, plugin) -> Result<AllowedSource, RunError> — читает assets/plugins/<sha>.dndplugin через существующий bounded reader, инспектирует как source3, сверяет inspection.sha256 с установленным archive_sha256 и с expected_archive_sha256 интента, берёт server-модуль как source. Отказы: package_missing, package_hash_mismatch, package_not_source3, package_source_invalid.\n4. Runner::invoke_installed(...) = load_installed + invoke; на текущей сборке возвращает RunError::Host(UntrustedSource) — проверяемо и честно.\n5. Тесты: загрузка настоящего source3-пакета из папки кампании даёт корректные id/hash/generation; отсутствующий файл, подменённый хеш, format1/2 пакет и битый source3 дают свои коды; invoke_installed на этой сборке отказывает untrusted_source; старый internal_fixture путь не изменился.\n6. Границы: подписи/каталог/grants не трогаются; IPC/WS не подключается; helper-процесс не запускается для пакетов.\n\nВАРИАНТ B: сразу разрешить UntrustedPackage в host. Отклоняю: это исполнение недоверенного кода без OS-прав, прямо против security contract.\n\nВАРИАНТ C, rework: указать, где разместить загрузчик (отдельный крейт) или как назвать коды отказа.",
+      "taskId": "t-4a17f802",
+      "options": [
+        {
+          "id": "loader-fail-closed",
+          "label": "Загрузчик + fail-closed на untrusted (A)",
+          "description": "Реальный путь пакет→AllowedSource с проверками, но host отказывает untrusted_source до EV-1.1b. Одна проверка открывает исполнение позже.",
+          "recommended": false
+        },
+        {
+          "id": "allow-untrusted",
+          "label": "Сразу разрешить запуск пакетов (B)",
+          "description": "Исполнение недоверенного кода без OS-прав. Против security contract; не рекомендую.",
+          "recommended": false
+        },
+        {
+          "id": "rework-plan",
+          "label": "Вернуть план на доработку (C)",
+          "description": "Иное размещение загрузчика или иные коды отказа.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "loader-fail-closed",
+        "text": "Владелец в консоли: «дальше» — вариант A (loader + fail-closed).",
+        "answeredAt": "2026-12-08T11:56:31.713Z"
+      },
+      "resolution": {
+        "note": "Вариант A: AllowedSource из пакета с проверками, host отказывает untrusted_source до EV-1.1b.",
+        "at": "2026-12-08T11:56:31.741Z"
+      },
+      "delivery": {
+        "state": "pending",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-12-08T11:55:37.862Z",
+      "updatedAt": "2026-12-08T11:56:31.741Z"
+    },
+    {
       "id": "n-8507b39f386b",
       "kind": "question",
       "title": "EV-7.1: Golden Corpus runner — формат, версия хеша и как не проверять сам себя",

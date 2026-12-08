@@ -1437,6 +1437,7 @@ version = "0.0.1"
 dependencies = [
  "dnd-db",
  "dnd-game-core",
+ "dnd-plugin",
  "dnd-plugin-adapter",
  "dnd-plugin-host",
  "dnd-protocol",

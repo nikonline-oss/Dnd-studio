@@ -20,7 +20,7 @@ declare -A ALLOWED=(
   # out of core, protocol and DB.
   [dnd-plugin-adapter]="dnd-game-core dnd-plugin-host dnd-protocol"
   # The only place where a guest process and the campaign database meet (EV-1.3).
-  [dnd-plugin-runner]="dnd-db dnd-game-core dnd-plugin-adapter dnd-plugin-host dnd-protocol"
+  [dnd-plugin-runner]="dnd-db dnd-game-core dnd-plugin dnd-plugin-adapter dnd-plugin-host dnd-protocol"
   [dnd-assets]="dnd-protocol"
   # dnd-net also fetches and verifies the signed plugin index (CLAUDE.md §4).
   [dnd-net]="dnd-protocol dnd-plugin"

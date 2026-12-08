@@ -54,6 +54,9 @@ pub enum HostError {
     /// The helper frame exceeds its budget.
     #[error("the helper frame exceeds its budget ({0} bytes)")]
     FrameTooLarge(usize),
+    /// The source is a package, and this build may not execute packages yet.
+    #[error("this build does not execute package sources: {0}")]
+    UntrustedSource(&'static str),
     /// Any other supervision failure.
     #[error("the host failed to supervise the helper: {0}")]
     Io(String),
@@ -78,6 +81,7 @@ impl HostError {
             Self::StaleResult => "stale_result",
             Self::WorkerExit(_) => "worker_exit",
             Self::FrameTooLarge(_) => "frame_too_large",
+            Self::UntrustedSource(_) => "untrusted_source",
             Self::Io(_) => "io",
         }
     }

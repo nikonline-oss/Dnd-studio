@@ -33,7 +33,7 @@ use crate::frame::{self, FrameError, GuestBudget, RequestFrame, SdkSnapshot};
 use crate::outcome::GuestOutcome;
 use crate::profile::PROFILE_ID;
 use crate::sdk::{SdkEffects, validate_effects, validate_effects_budget};
-use crate::source::{AllowedSource, hash_hex};
+use crate::source::{AllowedSource, ExecutionTrust, hash_hex};
 use crate::store::{self, PluginNamespace};
 
 /// How often the host checks cancellation, the deadline and child exit.
@@ -248,6 +248,14 @@ impl Host {
     /// the supervision deadline, a missing helper or a malformed report are [`HostError`]s.
     pub fn invoke(&self, request: InvokeRequest<'_>) -> Result<HostOutcome, HostError> {
         crate::platform_support()?;
+        // Package sources are refused before any process work. The process boundary exists, but
+        // OS rights (filesystem, network) do not yet (ADR-0068, EV-1.1b), so running a package
+        // here would claim an isolation this build does not provide.
+        if request.source.trust() == ExecutionTrust::UntrustedPackage {
+            return Err(HostError::UntrustedSource(
+                "the OS rights adapter is EV-1.1b",
+            ));
+        }
         if request.cancel.is_cancelled() {
             return Err(HostError::Cancelled);
         }
