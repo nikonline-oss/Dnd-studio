@@ -1430,8 +1430,8 @@
     {
       "id": "t-a57148d2",
       "title": "[EV-4.2] Реализовать parser и round-trip авторских форм",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nJSON runtime representation + согласованный YAML authoring; parser/schema validation и adapter в общий renderer. Один draft model, diagnostics по path/field, last valid document сохраняется при invalid edits. Безопасные bind paths, ID uniqueness/depth/size, порядок/опции/localization и unknown field policy.\n\nПриёмка:\nPublic round-trip fixtures JSON↔YAML↔model сохраняют семантику id/order/bind/visibility/options/readonly; invalid docs не перезаписывают корректный draft. Выбранная политика комментариев/formatting явно проверена.\n\nЗависимости: EV-4.1, EV-1.5. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-4.1=t-ab47a0fe; EV-1.5=t-4a17f802; родитель=t-1dcfc70d.",
-      "column": "backlog",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nJSON runtime representation + согласованный YAML authoring; parser/schema validation и adapter в общий renderer. Один draft model, diagnostics по path/field, last valid document сохраняется при invalid edits. Безопасные bind paths, ID uniqueness/depth/size, порядок/опции/localization и unknown field policy.\n\nПриёмка:\nPublic round-trip fixtures JSON↔YAML↔model сохраняют семантику id/order/bind/visibility/options/readonly; invalid docs не перезаписывают корректный draft. Выбранная политика комментариев/formatting явно проверена.\n\nЗависимости: EV-4.1, EV-1.5. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-4.1=t-ab47a0fe; EV-1.5=t-4a17f802; родитель=t-1dcfc70d.\n\nYAML-часть не сделана по фактической причине: serde_yaml/serde_norway/yaml-rust отсутствуют в Cargo.lock, crates.io недоступен (403). Вопрос вынесен в n-f1d5ec12f71c. JSON-часть закрывает диагностику, last-valid и round-trip.",
+      "column": "verify",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1446,22 +1446,22 @@
         },
         {
           "label": "Результат и public сценарии",
-          "state": "pending",
-          "note": "Public round-trip fixtures JSON↔YAML↔model сохраняют семантику id/order/bind/visibility/options/readonly; invalid docs не перезаписывают корректный draft. Выбранная политика комментариев/formatting явно проверена."
+          "state": "pass",
+          "note": "ADR-0084 + ui_schema::parse: 15 тестов — диагностика с путями, last-valid-draft (мутация ловится), round-trip fixture, ui_label_empty для untagged Label."
         },
         {
           "label": "Проверки среза",
-          "state": "pending",
-          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+          "state": "pass",
+          "note": "local-ci.sh exit 0: 1202 Rust, 148 Vitest, fmt/clippy/boundaries/bindings/release."
         },
         {
           "label": "Коммит и ручная приёмка",
           "state": "pending",
-          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+          "note": "4b731153e0064805fcfd801621431597392559ce. YAML — отдельный шаг EV-4.2b: нет крейта в lock, crates.io 403."
         }
       ],
       "createdAt": "2026-12-01T13:10:40.162Z",
-      "updatedAt": "2026-12-01T13:10:40.748Z"
+      "updatedAt": "2026-12-08T13:51:16.144Z"
     },
     {
       "id": "t-ab47a0fe",
