@@ -63,7 +63,10 @@ crates/dnd-plugin-host/
 - **Убийства дерева процессов.** Helper получает свою process group (`process_group(0)`),
   но `kill(-pgid)` требует `libc`. Если посторонний helper оставит потомка с открытым stdout,
   хост вернёт `invalid_report` через ограниченное время (`READER_GRACE`), а не зависнет.
-  Завершение дерева и проверяемый probe прав — EV-1.1b.
+  Завершение дерева — EV-1.1b. Проверяемый probe есть (`probe::StartupFacts`): helper
+  сообщает cwd, окружение, pgid и открытые fd, а `Host::require_hardened_startup()` сверяет
+  их с политикой. По умолчанию проверка выключена, потому что закрыть унаследованные
+  дескрипторы безопасно нельзя (нет libc без `unsafe`, а `unsafe_code = "forbid"`).
 - **Коммита эффектов, RNG, replay, Safe Mode, интеграции в приложение/сессию** — это
   EV-1.3/1.4/1.5 и последующие срезы. SDK v0 (ADR-0067) уже исполняется: guest видит
   замороженный `ctx.view`, читает committed-строки своего namespace, stage'ит

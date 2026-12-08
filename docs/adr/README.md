@@ -117,3 +117,4 @@
 - [0079 — Аудит броска плагина в авторитетной транзакции (предложено)](0079-plugin-dice-audit.md)
 - [0080 — Versioned golden corpus (предложено)](0080-golden-corpus.md)
 - [0081 — Установленный пакет → AllowedSource, без открытия исполнения (предложено)](0081-installed-package-source.md)
+- [0082 — Проверяемый стартовый probe helper'а (предложено)](0082-startup-probe.md)

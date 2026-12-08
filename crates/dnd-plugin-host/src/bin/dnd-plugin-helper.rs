@@ -11,6 +11,7 @@ use dnd_plugin_host::encoding::{EncodeError, encode_json};
 use dnd_plugin_host::fencing::GuestReport;
 use dnd_plugin_host::frame::{MAX_REQUEST_BYTES, RequestFrame, read_frame, write_frame};
 use dnd_plugin_host::outcome::GuestOutcome;
+use dnd_plugin_host::probe::StartupFacts;
 use dnd_plugin_host::worker;
 
 fn main() -> ExitCode {
@@ -24,7 +25,10 @@ fn serve() -> Result<(), Box<dyn std::error::Error>> {
     let mut stdin = io::stdin().lock();
     let request_bytes = read_frame(&mut stdin, MAX_REQUEST_BYTES)?;
     let request: RequestFrame = serde_json::from_slice(&request_bytes)?;
-    let report = worker::run(&request);
+    // Observed before anything is evaluated: the parent refuses a report whose surroundings
+    // do not match the policy it meant to install (EV-1.1b).
+    let startup = StartupFacts::observe();
+    let report = worker::run(&request).with_startup(startup);
     let encoded = match encode_json(&report, request.budget.result_bytes) {
         Ok(encoded) => encoded,
         Err(EncodeError::TooLarge) => {

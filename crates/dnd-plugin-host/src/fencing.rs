@@ -46,6 +46,9 @@ pub struct GuestReport {
     /// Staged effects the guest asked for; empty on every refusal.
     #[serde(default)]
     pub effects: crate::sdk::SdkEffects,
+    /// What the helper observed about its own surroundings at startup (EV-1.1b).
+    #[serde(default)]
+    pub startup: Option<crate::probe::StartupFacts>,
 }
 
 impl GuestReport {
@@ -58,7 +61,14 @@ impl GuestReport {
             value: None,
             detail: None,
             effects: crate::sdk::SdkEffects::default(),
+            startup: None,
         }
+    }
+
+    /// Attaches what the helper observed about its surroundings.
+    pub fn with_startup(mut self, facts: Option<crate::probe::StartupFacts>) -> Self {
+        self.startup = facts;
+        self
     }
 
     /// Attaches a staged batch.

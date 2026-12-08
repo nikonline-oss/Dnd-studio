@@ -54,6 +54,9 @@ pub enum HostError {
     /// The helper frame exceeds its budget.
     #[error("the helper frame exceeds its budget ({0} bytes)")]
     FrameTooLarge(usize),
+    /// The helper's own report shows surroundings the policy did not install.
+    #[error("the helper started without the required hardening: {0}")]
+    Unsandboxed(&'static str),
     /// The source is a package, and this build may not execute packages yet.
     #[error("this build does not execute package sources: {0}")]
     UntrustedSource(&'static str),
@@ -81,6 +84,7 @@ impl HostError {
             Self::StaleResult => "stale_result",
             Self::WorkerExit(_) => "worker_exit",
             Self::FrameTooLarge(_) => "frame_too_large",
+            Self::Unsandboxed(_) => "unsandboxed",
             Self::UntrustedSource(_) => "untrusted_source",
             Self::Io(_) => "io",
         }

@@ -166,6 +166,8 @@ pub struct HostOutcome {
 #[derive(Debug)]
 pub struct Host {
     policy: ResolvedPolicy,
+    /// Whether a run requires the helper's startup facts to show a clean start (EV-1.1b).
+    hardened_startup: bool,
     admission: Admission,
     restarts: RestartBudgets,
     helper: HelperLocation,
@@ -183,6 +185,7 @@ impl Host {
     pub fn new(policy: HostPolicy, helper: HelperLocation) -> Result<Self, HostError> {
         let policy = policy.resolve()?;
         Ok(Self {
+            hardened_startup: false,
             admission: Admission::new(policy.global_slots, policy.per_campaign_slots),
             restarts: RestartBudgets::new(
                 policy.restarts_per_window,
@@ -194,6 +197,17 @@ impl Host {
             helper,
             dice_pads: Mutex::new(BTreeMap::new()),
         })
+    }
+
+    /// Requires a clean startup probe before accepting any result.
+    ///
+    /// Off by default: this build cannot close inherited descriptors (that needs the OS-rights
+    /// adapter), so requiring it would refuse every run. Turning it on is how EV-1.1b will gate
+    /// package execution once the adapter exists.
+    #[must_use]
+    pub fn require_hardened_startup(mut self) -> Self {
+        self.hardened_startup = true;
+        self
     }
 
     /// The budgets this host enforces.
@@ -426,6 +440,17 @@ impl Host {
         })?;
         if !report.matches(&invocation) {
             return Err(HostError::StaleResult);
+        }
+        // The helper reports what it observed about itself; refusing a mismatch keeps the
+        // hardening claim testable instead of assumed (EV-1.1b). Absent facts mean the platform
+        // gives no observation, and no probe is claimed there.
+        if self.hardened_startup
+            && let Some(facts) = &report.startup
+            && !facts.is_hardened(&std::env::temp_dir())
+        {
+            return Err(HostError::Unsandboxed(
+                "the helper inherited a descriptor, the environment or the parent's group",
+            ));
         }
         // The helper's own engine failing is a helper failure, so it feeds the restart budget
         // instead of being returned to the caller as a successful guest result.

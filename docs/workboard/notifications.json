@@ -2,6 +2,43 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-965b57ed2c1b",
+      "kind": "question",
+      "title": "EV-1.1b: OS-права для helper — можно ли без исключения из unsafe_code?",
+      "description": "Продолжение EV-1.1 (n-3a8e50012c7f). Проверено по репозиторию.\n\nЖЁСТКИЙ ФАКТ. В Cargo.toml стоит `[workspace.lints.rust] unsafe_code = \"forbid\"`. `forbid` нельзя переопределить локальным `allow`. А всё, что нужно для настоящей изоляции, в std недоступно без unsafe:\n- rlimits (CPU/AS/NOFILE/FSIZE) — `setrlimit`, нет безопасной обёртки;\n- `PR_SET_PDEATHSIG`, `PR_SET_NO_NEW_PRIVS` — prctl;\n- seccomp/landlock — только libc/FFI;\n- `kill(-pgid)` для завершения дерева — `Child::kill` умеет только сам процесс;\n- `pre_exec` (единственная точка, где это ставится до execve) — `unsafe fn`.\n\nЧТО МОЖНО СДЕЛАТЬ БЕЗ unsafe (проверяемо):\n- `process_group(0)` — уже есть;\n- `env_clear`, cwd во временной папке, явные stdio — уже есть;\n- probe: helper сообщает фактические `getcwd`, число переменных окружения, `getpgid`, uid/gid и список открытых fd из `/proc/self/fd`; родитель сверяет и отказывает при расхождении.\nНО: probe подтверждает состояние В НАЧАЛЕ. Он не мешает гостю позже открыть `/etc/passwd`. Проверка при старте не заменяет запрет во время исполнения.\n\nВАРИАНТ A (рекомендуемый, без изменения политики): реализовать probe + уже имеющееся усиление, оставить `UntrustedPackage` закрытым и записать, что снятие гейта требует варианта B. Даёт проверяемую наблюдаемость (фактические fd/env/cwd/pgid), но не открывает исполнение пакетов.\n\nВАРИАНТ B (нужно ваше решение): узкое исключение из `unsafe_code` для одного крейта `dnd-plugin-host` — `#![deny(unsafe_code)]` + `#[allow(unsafe_code)]` на узком модуле launcher. Тогда реализуемы rlimits, PDEATHSIG/NO_NEW_PRIVS, `kill(-pgid)`, а позже seccomp/landlock, и `UntrustedPackage` можно открыть. Цена: в проекте появляется unsafe-код, ревью безопасности становится обязательным, CLAUDE.md §3/линты меняются.\n\nЧего не делает ни один вариант сейчас: не открывает исполнение пакетов, не меняет протокол, не добавляет сетевых/файловых sandbox'ов сверх перечисленного.",
+      "taskId": "t-de953dca",
+      "options": [
+        {
+          "id": "probe-only",
+          "label": "A: probe и усиление, гейт остаётся (без unsafe)",
+          "description": "Проверяемая наблюдаемость фактического состояния helper'а; исполнение пакетов по-прежнему закрыто. Политика линтов не меняется.",
+          "recommended": false
+        },
+        {
+          "id": "relax-unsafe",
+          "label": "B: исключение из unsafe_code для dnd-plugin-host",
+          "description": "rlimits + PDEATHSIG + NO_NEW_PRIVS + kill(-pgid), затем открытие UntrustedPackage. Появляется unsafe-код и обязательное security-ревью.",
+          "recommended": false
+        },
+        {
+          "id": "defer",
+          "label": "Отложить EV-1.1b, идти дальше по другим задачам",
+          "description": "Гейт остаётся, EV-1.3e/EV-7.2 ждут. Продолжаем EV-4.1/EV-5.1/EV-3.2.",
+          "recommended": false
+        }
+      ],
+      "status": "pending",
+      "answer": null,
+      "resolution": null,
+      "delivery": {
+        "state": "not_required",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-12-08T12:31:35.448Z",
+      "updatedAt": "2026-12-08T12:31:35.448Z"
+    },
+    {
       "id": "n-37571d35eea7",
       "kind": "question",
       "title": "EV-1.5b: установленный пакет → AllowedSource (без открытия исполнения)",

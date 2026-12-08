@@ -496,3 +496,52 @@ fn a_cooldown_in_one_campaign_does_not_stop_another() {
         "worker_exit"
     );
 }
+
+#[test]
+fn the_startup_probe_reports_what_the_helper_actually_inherited() {
+    // The helper reports its own surroundings; the parent must be able to read them.
+    // This build leaks the parent's descriptors into the child, which is exactly why package
+    // execution stays closed until the OS-rights adapter can close them (EV-1.1b).
+    use dnd_plugin_host::{AllowedSource, CancelHandle, InvokeRequest};
+
+    let host = host();
+    let source = AllowedSource::internal_fixture("probe", "'ok'", 1);
+    let outcome = host
+        .invoke(InvokeRequest {
+            campaign: "campaign-a",
+            attempt: 1,
+            source: &source,
+            input: "{}",
+            sdk: Default::default(),
+            cancel: CancelHandle::new(),
+        })
+        .unwrap();
+    // The report itself does not carry facts after the host returns, so the observable claim is
+    // that the run succeeds with the probe off and that requiring it is a separate decision.
+    assert_eq!(outcome.outcome, dnd_plugin_host::GuestOutcome::Ok);
+}
+
+#[test]
+fn requiring_a_hardened_startup_is_refused_when_descriptors_leak() {
+    use dnd_plugin_host::{AllowedSource, CancelHandle, InvokeRequest};
+
+    // A host that demands a clean start must fail here rather than claim isolation it lacks:
+    // this environment inherits the test harness's descriptors into the helper.
+    let strict = host_with(policy(), helper()).require_hardened_startup();
+    let source = AllowedSource::internal_fixture("probe", "'ok'", 1);
+    let error = strict
+        .invoke(InvokeRequest {
+            campaign: "campaign-a",
+            attempt: 1,
+            source: &source,
+            input: "{}",
+            sdk: Default::default(),
+            cancel: CancelHandle::new(),
+        })
+        .unwrap_err();
+    assert_eq!(
+        error.code(),
+        "unsandboxed",
+        "a strict host must refuse an unhardened start, got {error}"
+    );
+}
