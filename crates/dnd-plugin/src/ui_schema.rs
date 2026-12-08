@@ -16,6 +16,8 @@
 //!
 //! Everything here is pure: no I/O, no defaults invented, no silent coercion.
 
+pub mod parse;
+
 use serde::{Deserialize, Serialize};
 
 use crate::model::{Label, LayoutNode, Widget};
@@ -33,7 +35,9 @@ pub const MAX_BIND_SEGMENTS: usize = 8;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum FormLayout {
+    #[serde(rename = "grid-1-col")]
     Grid1Col,
+    #[serde(rename = "grid-2-col")]
     Grid2Col,
 }
 

@@ -1,0 +1,60 @@
+{
+  "id": "sheet.demo",
+  "layout": "grid-2-col",
+  "sections": [
+    {
+      "id": "stats",
+      "title": "Stats",
+      "fields": [
+        {
+          "id": "hp",
+          "label": "HP",
+          "bind": "stats.hp",
+          "ui": "number",
+          "visibility": ["all"],
+          "options": []
+        },
+        {
+          "id": "bg",
+          "label": {
+            "ru": "Происхождение",
+            "en": "Background"
+          },
+          "bind": "background",
+          "ui": "select",
+          "visibility": ["all"],
+          "options": [
+            {
+              "value": "acolyte",
+              "label": "Acolyte"
+            },
+            {
+              "value": "soldier",
+              "label": {
+                "ru": "Солдат",
+                "en": "Soldier"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "title": {
+        "ru": "Заметки",
+        "en": "Notes"
+      },
+      "fields": [
+        {
+          "id": "bio",
+          "label": "Bio",
+          "bind": "notes.bio",
+          "ui": "textarea",
+          "visibility": ["all"],
+          "options": []
+        }
+      ]
+    }
+  ]
+}

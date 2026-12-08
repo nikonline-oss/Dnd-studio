@@ -119,3 +119,4 @@
 - [0081 — Установленный пакет → AllowedSource, без открытия исполнения (предложено)](0081-installed-package-source.md)
 - [0082 — Проверяемый стартовый probe helper'а (предложено)](0082-startup-probe.md)
 - [0083 — Blueprints плагинов и кампанийные экземпляры (предложено)](0083-blueprints-and-instances.md)
+- [0084 — Parser авторских форм и последний корректный черновик (предложено)](0084-authoring-form-parser.md)

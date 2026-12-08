@@ -224,3 +224,66 @@ fn a_form_is_not_a_runtime_package_and_old_packages_stay_valid() {
     let package = dnd_plugin::read_package(&bytes, dnd_plugin::PackageLimits::DEFAULT);
     assert!(package.is_ok(), "a shipped package must still load");
 }
+
+#[test]
+fn a_stored_fixture_round_trips_without_losing_semantics() {
+    // The fixture is what an author writes: two sections, both languages, ordered options.
+    let text = std::fs::read_to_string(format!(
+        "{}/tests/fixtures/ui-schema/character-form.json",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap();
+    let form = dnd_plugin::ui_schema::parse::parse(&text).unwrap();
+
+    // Order is the author's order, not sorted.
+    let ids: Vec<&str> = form.sections.iter().map(|s| s.id.as_str()).collect();
+    assert_eq!(ids, ["stats", "notes"]);
+    let fields: Vec<&str> = form.sections[0]
+        .fields
+        .iter()
+        .map(|f| f.id.as_str())
+        .collect();
+    assert_eq!(fields, ["hp", "bg"]);
+
+    // Options keep their order and their second language.
+    let options = &form.sections[0].fields[1].options;
+    assert_eq!(options.len(), 2);
+    assert_eq!(options[0].value, "acolyte");
+    assert_eq!(options[1].label.get("ru"), "Солдат");
+    assert_eq!(options[1].label.get("en"), "Soldier");
+
+    // Round-trip through JSON reproduces the same model, and re-serializing is stable.
+    let once = dnd_plugin::ui_schema::parse::to_json(&form).unwrap();
+    let again = dnd_plugin::ui_schema::parse::parse(&once).unwrap();
+    assert_eq!(form, again);
+    assert_eq!(dnd_plugin::ui_schema::parse::to_json(&again).unwrap(), once);
+
+    // Options survive the round-trip, and the layout adapter still refuses them by name: the
+    // document is valid as an authoring form, but the runtime layout has no carrier yet.
+    assert_eq!(
+        form.to_layout().unwrap_err().code(),
+        "ui_options_unsupported"
+    );
+}
+
+#[test]
+fn a_draft_survives_a_sequence_of_bad_edits() {
+    let text = std::fs::read_to_string(format!(
+        "{}/tests/fixtures/ui-schema/character-form.json",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap();
+    let mut draft = dnd_plugin::ui_schema::parse::Draft::empty();
+    draft.apply(&text).unwrap();
+    let good = draft.current().cloned().unwrap();
+
+    for bad in [
+        text.replace("\"bind\": \"stats.hp\"", "\"bind\": \"stats..hp\""),
+        text.replace("\"layout\": \"grid-2-col\"", "\"layout\": \"grid-9-col\""),
+        text.replace("\"id\": \"notes\"", "\"id\": \"stats\""),
+        String::from("{}"),
+    ] {
+        assert!(draft.apply(&bad).is_err(), "a bad edit must be refused");
+        assert_eq!(draft.current(), Some(&good), "the valid draft is kept");
+    }
+}
