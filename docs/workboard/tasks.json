@@ -2060,7 +2060,7 @@
     {
       "id": "t-98dc2b56",
       "title": "[EV-1.3] Подключить запуск плагина к авторитетному pipeline",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСпецифицировать typed trigger intent и Tauri invoke/сетевой аналог. Не делать plugin_run_trigger прямым источником Event[]. Поля actor/plugin/version/idempotency/expectedVersion и permission проверяются host. Client передаёт намерение, локальный и remote сервер решают и фиксируют результат.\n\nПриёмка:\nIPC/WS public сценарии ролей, malformed input, повтор ID/изменённый payload, stale version, concurrent submit, retry после reconnect. Одинаковый local/remote итог, одно списание и commit-before-broadcast.\n\nЗависимости: EV-1.2, EV-2.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.2=t-08087527; EV-2.2=t-4a750a98; родитель=t-1dcfc70d.\n\nНачат согласованный EV-1.3b t-a48e9ed0 по n-8519d38a08fe: SDK effects→protocol facts в отдельном adapter, без wiring guest/engine. Реализация и CI CodeWhale/DeepSeek, ревью root; EV-1.3 целиком остаётся doing.\n\nEV-1.3b завершён как ограниченный bridge: t-a48e9ed0 verify, source 8b2f66c7f9d8cfb0e3e93752c1af5209fb6301db; ADR-0076. Полный CI checklist и build выполнены DeepSeek с root setup зависимостей после RFS Git/cache; реальные exit/logs/source сверены root. Parent остаётся doing, следующий caller требует outcome/fencing/ACL/readset/identity/terminal receipt и отдельного dice audit.\n\nНачат EV1.3c t-4712e977/n-fe09774f8ae9: модульный Engine перед guest caller;34бodies/API сохранены,6private modules, dueprivate. CodeWhale реализация+CI, rootревью. Parentdoing; guest wiring отдельным срезом.",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nСпецифицировать typed trigger intent и Tauri invoke/сетевой аналог. Не делать plugin_run_trigger прямым источником Event[]. Поля actor/plugin/version/idempotency/expectedVersion и permission проверяются host. Client передаёт намерение, локальный и remote сервер решают и фиксируют результат.\n\nПриёмка:\nIPC/WS public сценарии ролей, malformed input, повтор ID/изменённый payload, stale version, concurrent submit, retry после reconnect. Одинаковый local/remote итог, одно списание и commit-before-broadcast.\n\nЗависимости: EV-1.2, EV-2.2. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-1.2=t-08087527; EV-2.2=t-4a750a98; родитель=t-1dcfc70d.\n\nНачат согласованный EV-1.3b t-a48e9ed0 по n-8519d38a08fe: SDK effects→protocol facts в отдельном adapter, без wiring guest/engine. Реализация и CI CodeWhale/DeepSeek, ревью root; EV-1.3 целиком остаётся doing.\n\nEV-1.3b завершён как ограниченный bridge: t-a48e9ed0 verify, source 8b2f66c7f9d8cfb0e3e93752c1af5209fb6301db; ADR-0076. Полный CI checklist и build выполнены DeepSeek с root setup зависимостей после RFS Git/cache; реальные exit/logs/source сверены root. Parent остаётся doing, следующий caller требует outcome/fencing/ACL/readset/identity/terminal receipt и отдельного dice audit.\n\nНачат EV1.3c t-4712e977/n-fe09774f8ae9: модульный Engine перед guest caller;34бodies/API сохранены,6private modules, dueprivate. CodeWhale реализация+CI, rootревью. Parentdoing; guest wiring отдельным срезом.\n\nПлан EV-1.3d опубликован: n-cfbd6162bfd5 (runner-no-ui / runner-with-ipc / rework). До ответа — чтение и подготовка.\n\nEV-1.3d сделан: ADR-0078, runner, commit_plugin_run. Осознанные границы: ctx.cache не пишется, dice = rng_unavailable до EV-1.4b, только InternalFixtures, без IPC/WS. Родитель остаётся doing до EV-1.3e (IPC/WS) и ручной приёмки.",
       "column": "doing",
       "priority": "normal",
       "kind": "task",
@@ -2073,23 +2073,23 @@
       "checks": [
         {
           "label": "План, решение и baseline",
-          "state": "pending",
-          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+          "state": "pass",
+          "note": "n-cfbd6162bfd5: вариант runner-no-ui (владелец в консоли «делай по плану»). Baseline: 1110 Rust, 148 Vitest."
         },
         {
           "label": "Результат и public сценарии",
-          "state": "pending",
-          "note": "IPC/WS public сценарии ролей, malformed input, повтор ID/изменённый payload, stale version, concurrent submit, retry после reconnect. Одинаковый local/remote итог, одно списание и commit-before-broadcast."
+          "state": "pass",
+          "note": "dnd-plugin-runner + CampaignEngine::commit_plugin_run: 9 сценариев на реальном SQLite и helper — факты+receipt, пустой запуск с переоткрытием, чужой payload, archive mismatch, роли, отсутствующий плагин, исключение гостя, бюджет эффектов, персональный view."
         },
         {
           "label": "Проверки среза",
-          "state": "pending",
-          "note": "Для исследования/документов — согласованность/ссылки/формат; для кода — targeted tests/types/format, один full CI+build на серию, сохранение старых контрактов/AST где применимо. Без искусственных tests текста."
+          "state": "pass",
+          "note": "local-ci.sh exit 0: 1119 Rust, 148 Vitest, fmt/clippy/boundaries/bindings/release; bindings не изменены. Мутация caused_by→None валит тест receipt."
         },
         {
           "label": "Коммит и ручная приёмка",
           "state": "pending",
-          "note": "Отдельный commit/hash после согласованного среза; verify с фактами проверок/ограничениями, done владельцем. Для исследования — отчёт/ADR вместо ненужного production кода."
+          "note": "346cf191a403ea7fea20bd3f6ac92994e6dffd91 (12 файлов). IPC/WS-обвязка — следующий срез; ручная приёмка позже."
         },
         {
           "label": "Технические ограничения текущего baseline",
@@ -2118,7 +2118,7 @@
         }
       ],
       "createdAt": "2026-12-01T13:10:39.978Z",
-      "updatedAt": "2026-12-07T13:41:49.218Z"
+      "updatedAt": "2026-12-08T09:51:45.811Z"
     },
     {
       "id": "t-08087527",

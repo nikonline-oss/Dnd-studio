@@ -2,6 +2,50 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-cfbd6162bfd5",
+      "kind": "question",
+      "title": "EV-1.3: кто оркестрирует запуск плагина и что входит в первый срез",
+      "description": "Карточка t-98dc2b56 (родитель). Зависимости EV-1.2 и EV-2.2 выполнены. Прочитано: crates/dnd-protocol/src/intent.rs (InvokePluginEntrypoint{plugin_id, entrypoint, input, expected_archive_sha256}), apply.rs (invoke упирается в RejectReason::invalid — fail-closed), engine/submit.rs+commit.rs (recall_intent, commit с intent_hash), campaign/event_log.rs+projection.rs (intent_receipt пишется для любого batch с caused_by, включая пустой — EV-2.2), dnd-plugin-host (Host::invoke, SdkInput{view,store,dice_pad}, InvokeRequest{attempt,source,input}), dnd-plugin-adapter (prepare_effects → PreparedEffects{events,cache_writes}), CLAUDE.md §4 границы крейтов.\n\nФАКТЫ. (1) Проводной intent уже есть и fail-closed: apply его не исполняет. (2) Durable receipt для no-op уже работает, если у batch есть caused_by = intent_id; сейчас commit_events ставит caused_by: None, поэтому нужен отдельный вход. (3) dnd-plugin-host и adapter уже готовы к вызову, но никто их не вызывает. (4) dnd-db по границам зависит только от protocol/game-core, поэтому спавн процесса внутри движка невозможен без нарушения границ.\n\nРЕШЕНИЕ 1 — место оркестратора. Новый крейт crates/dnd-plugin-runner: он зависит от dnd-db, dnd-plugin-host, dnd-plugin-adapter, dnd-protocol, tokio. Движок остаётся без процесса, host остаётся без БД, adapter остаётся чистым. Это то самое место, где сходятся recall, ACL, fencing и commit.\n\nРЕШЕНИЕ 2 — receipt и no-op. В движке добавляется один публичный метод commit_plugin_run(envelope, events, actor, now): он собирает EventBatch{caused_by: Some(intent_id)} и вызывает существующий commit с intent_hash. Тогда пустой результат гостя тоже получает durable receipt: повтор после рестарта вернёт Accepted и не запустит гостя второй раз. Нового поведения коммита не вводится.\n\nВАРИАНТ A (рекомендуемый), runner + тесты без UI/WS:\n1. Runner::invoke(envelope, actor, now) в таком порядке: recall_intent (до любого I/O пакета и гостя) → проверка роли GM/Co-GM → существование intent в apply? нет, только runner-проверки → установленный плагин по id из state, сверка archive_sha256 с expected_archive_sha256 (несовпадение = отказ без запуска) → view строится personal_snapshot для actor (только видимое ему) → Host::invoke → adapter.prepare_effects(namespace по content hash + committed store) → engine.commit_plugin_run → IntentOutcome.\n2. Отказы — стабильные коды: intent_id_reused, stale archive (invalid), plugin_unavailable, forbidden, guest_* (из HostError), prepare_* (из PrepareError). Ни один отказ не пишет событий; prepare/commit до рассылки.\n3. Cache writes из adapter в этом срезе не применяются и явно отбрасываются с комментарием (ctx.cache не авторитетен); это не скрытая потеря, а зафиксированная граница.\n4. dice_pad: None, значит ctx.dice.roll отвечает rng_unavailable. Durable dice audit — EV-1.4b, отдельный срез; подделывать аудит нельзя.\n5. Один гостевой вызов на intent: повтор того же intent_id идёт через recall и гостя не запускает. Попытка того же id с другим payload — IntentIdReused. attempt для host берётся из хеша intent (детерминированно), generation — из namespace.\n6. Проверки: реальный SQLite + реальный helper-процесс (Linux). Сценарии: успешный запуск с store/journal фактами; пустой результат → receipt → повтор не зовёт гостя; повтор с изменённым payload; несовпадение archive hash; роль player/spectator; гость с исключением; превышение квоты; retry после «рестарта» (переоткрытие кампании). Плюс неизменность: apply по-прежнему отказывает, старые тесты зелёные.\n7. Границы: Tauri IPC и session-server пока не вызывают runner — это следующий срез EV-1.3d (тонкая обвязка поверх уже проверенного пути).\n\nВАРИАНТ B, runner + сразу IPC/WS: тот же путь плюс desktop-команда и серверная ветка в одном срезе. Шире по объёму, но критерий «одинаковый local/remote итог» закрывается сразу.\n\nВАРИАНТ C, rework: указать изменения (место оркестратора, поведение receipt, набор проверок).\n\nЧего не делает A: не включает плагины в продукте для пользовательских пакетов (только InternalFixtures в тестах, как в EV-1.1), не делает dice audit (EV-1.4b), не меняет протокол, bindings, схему БД, не подключает UI.",
+      "taskId": "t-98dc2b56",
+      "options": [
+        {
+          "id": "runner-no-ui",
+          "label": "Runner + тесты, UI отдельно (A)",
+          "description": "Новый крейт dnd-plugin-runner, один метод commit_plugin_run в движке, реальные тесты с SQLite и helper. IPC/WS — следующим срезом.",
+          "recommended": true
+        },
+        {
+          "id": "runner-with-ipc",
+          "label": "Runner + IPC/WS сразу (B)",
+          "description": "Тот же путь плюс desktop-команда и серверная ветка. Шире, дольше, но сквозной local/remote сценарий в одном срезе.",
+          "recommended": false
+        },
+        {
+          "id": "rework-plan",
+          "label": "Вернуть план на доработку (C)",
+          "description": "Указать изменения: место оркестратора, receipt/no-op, состав проверок.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "runner-no-ui",
+        "text": "Владелец в консоли: «давай делай по плану» — вариант A (runner + тесты, IPC отдельно).",
+        "answeredAt": "2026-12-08T09:29:16.037Z"
+      },
+      "resolution": {
+        "note": "Вариант A: новый крейт dnd-plugin-runner, метод commit_plugin_run в движке, тесты на реальном SQLite и helper; IPC/WS — следующий срез.",
+        "at": "2026-12-08T09:29:16.065Z"
+      },
+      "delivery": {
+        "state": "pending",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-12-08T09:24:50.628Z",
+      "updatedAt": "2026-12-08T09:29:16.066Z"
+    },
+    {
       "id": "n-fe09774f8ae9",
       "kind": "question",
       "title": "EV-1.3c: разделить CampaignEngine по обязанностям перед guest wiring",
