@@ -1466,8 +1466,8 @@
     {
       "id": "t-ab47a0fe",
       "title": "[EV-4.1] Согласовать UI Schema v0 и адаптер старых форм",
-      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nЗавершить docs/ui-schema.md: form id/layout/sections, field id/Label/bind/ui/visibility/options/validation/readonly. Единый список input/number/select/checkbox/textarea/array-tags/readonly и статус Array/GridSection/item link. Выбрать authoring adapter→существующий LayoutNode либо explicit version migration; уточнить grid coords vs ordered sections.\n\nПриёмка:\nПримеры RU/EN, матрица существующих nodes/schema, limits/unknown keys/readonly/enum/int semantics. Выбраны JSON/YAML round-trip и visibility mapping; старые sheet packages не становятся невалидными.\n\nЗависимости: EV-0.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; родитель=t-1dcfc70d.",
-      "column": "backlog",
+      "description": "Источник: docs/new.md; проект t-1dcfc70d. План: docs/plugin-evolution-plan.md.\n\nРезультат и границы:\nЗавершить docs/ui-schema.md: form id/layout/sections, field id/Label/bind/ui/visibility/options/validation/readonly. Единый список input/number/select/checkbox/textarea/array-tags/readonly и статус Array/GridSection/item link. Выбрать authoring adapter→существующий LayoutNode либо explicit version migration; уточнить grid coords vs ordered sections.\n\nПриёмка:\nПримеры RU/EN, матрица существующих nodes/schema, limits/unknown keys/readonly/enum/int semantics. Выбраны JSON/YAML round-trip и visibility mapping; старые sheet packages не становятся невалидными.\n\nЗависимости: EV-0.1. Перед кодом: опубликовать конкретный срез/варианты в уведомлениях и дождаться ответа по AGENTS.md. Эта карточка не разрешает пропустить план и не объявляет предложенную архитектуру принятой.\n\nСвязи доски: EV-0.1=t-9e04a71a; родитель=t-1dcfc70d.\n\nEV-4.1: выбран authoring-adapter (ADR-0083 в docs/ui-schema.md): FormV0::to_layout → LayoutNode. Мапятся input/number/select/checkbox/textarea; array-tags, readonly, непустые options и visibility≠all отвергаются по имени с кодами ui_*. Старые пакеты не меняются. 11 тестов, полный CI 1188 Rust.",
+      "column": "verify",
       "priority": "normal",
       "kind": "task",
       "files": [
@@ -1479,8 +1479,8 @@
       "checks": [
         {
           "label": "План, решение и baseline",
-          "state": "pending",
-          "note": "Сверить dependencies/ADR и исходные fixtures; согласовать границы и альтернативы на доске до production кода."
+          "state": "pass",
+          "note": "n-965b57ed2c1b-соседний EV-4.1: выбран адаптер к LayoutNode, не миграция формата."
         },
         {
           "label": "Результат и public сценарии",
@@ -1499,7 +1499,7 @@
         }
       ],
       "createdAt": "2026-12-01T13:10:40.149Z",
-      "updatedAt": "2026-12-01T13:10:40.731Z"
+      "updatedAt": "2026-12-08T13:08:47.920Z"
     },
     {
       "id": "t-f256bac7",
