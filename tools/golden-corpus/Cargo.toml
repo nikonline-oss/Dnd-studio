@@ -1,0 +1,30 @@
+[package]
+name = "dnd-golden-corpus"
+description = "Versioned golden corpus: replay a JSONL journal and compare the final state hash with a stored constant."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "dnd_golden_corpus"
+path = "src/lib.rs"
+
+[[bin]]
+name = "golden-corpus"
+path = "src/main.rs"
+
+[dependencies]
+dnd-game-core.workspace = true
+dnd-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

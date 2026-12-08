@@ -1,0 +1,4 @@
+{"format":1,"hash_version":1,"protocol_version":24,"description":"A character is created and its sheet gains hit points; the state hash covers the sheet."}
+{"kind":"character_created","character":{"id":"01900000-0000-7000-8000-0000000000c1","kind":"pc","name":"Aria","owner":"01900000-0000-7000-8000-0000000000a1","status":"active","sheet_json":"{\"hp\":10}","conditions":[],"version":1}}
+{"kind":"character_updated","character":{"id":"01900000-0000-7000-8000-0000000000c1","kind":"pc","name":"Aria","owner":"01900000-0000-7000-8000-0000000000a1","status":"active","sheet_json":"{\"hp\":4}","conditions":[],"version":2}}
+{"final_state_hash":"8d8a37d15830725b112ace6c917d753cc4ef66ca878babecc22d822fc429621f","events":2,"campaign":"corpus"}

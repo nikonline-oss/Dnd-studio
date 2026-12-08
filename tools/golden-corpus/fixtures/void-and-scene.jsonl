@@ -1,0 +1,4 @@
+{"format":1,"hash_version":1,"protocol_version":24,"description":"A scene closes and a batch is undone; both are journal facts, not state changes."}
+{"kind":"scene_ended","by":"01900000-0000-7000-8000-0000000000a1"}
+{"kind":"event_voided","target_seq":3,"last_seq":3,"reason":"misclick","retroactive":false,"by":"01900000-0000-7000-8000-0000000000a1"}
+{"final_state_hash":"8cc3368db05b89a623b0d512845a6b36b5cf3d99878b1e7a4a4ae7bb684ff259","events":2,"campaign":"corpus"}

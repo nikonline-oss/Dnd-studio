@@ -2,6 +2,50 @@
   "version": 1,
   "notifications": [
     {
+      "id": "n-8507b39f386b",
+      "kind": "question",
+      "title": "EV-7.1: Golden Corpus runner — формат, версия хеша и как не проверять сам себя",
+      "description": "Карточка t-0094a998; зависимости EV-2.3 (done) и EV-1.4 (verify) выполнены. Прочитано: crates/dnd-game-core/src/state_checkpoint.rs (canonical_state_bytes/state_hash — ключи упорядочены BTreeMap, sounds исключены), crates/dnd-protocol/src/versioning.rs (VersionKind: Plugin/Api/ObjectSchema/Protocol/Storage/SavedRuntime), crates/dnd-db/src/campaign/rebuild.rs (rebuild_projection), crates/dnd-game-core/src/evolve.rs, docs/new.md §golden corpus.\n\nКЛЮЧЕВОЕ ТРЕБОВАНИЕ КАРТОЧКИ, вокруг которого строится срез: «runner не генерирует ожидания тем же алгоритмом, что проверяет». Это значит: ожидаемый final_state_hash — литеральная константа в fixture, записанная один раз и проверенная ревью; runner только пересчитывает и сравнивает. Режим записи (--record) существует, но явный и отдельный: он не может незаметно «подогнать» ожидание.\n\nВАРИАНТ A (рекомендуемый):\n1. Новый крейт tools/golden-corpus (lib + bin). Lib: модель fixture, прогон, отчёт; bin: CLI run/record с ненулевым exit на расхождении. Зависимости: dnd-game-core, dnd-protocol, dnd-db (только для сравнения с rebuild), serde. Без Tauri, сети, часов.\n2. Формат: JSONL. Первая строка — заголовок {format, hash_version, protocol_version, api_version, object_schema_version, plugin{id,version,archive_sha256}}, далее строки событий (или intent+ожидаемые события), последняя строка — {final_state_hash, journal_head, seq_count}. Неизвестные поля и неизвестная hash_version — отказ, а не игнор.\n3. Хеш версионирован: hash_version 1 = текущий canonical_state_bytes. Runner отказывается проверять fixture с другой версией; bump канонического вида требует нового hash_version, а не молчаливого пересчёта старых фикстур.\n4. Детерминизм: никакого времени/сети/UI; RNG — только фиксированный SplitMix64 из fixture, иначе запуск отвергается (фикстура без rng_seed не принимается, чтобы нельзя было случайно прогнать с OS-энтропией).\n5. Проверки: известная порча (один изменённый байт события, перестановка двух событий, усечённый JSONL, подменённый final_state_hash) обнаруживается; повторный запуск даёт тот же итог; fixture с неизвестной hash_version/format отвергается; одинаковый итог через core-evolve и через db rebuild_projection.\n6. Начальный корпус: 3-4 фикстуры, покрывающие (а) создание персонажа+токена+ход, (б) бросок с фиксированной энтропией и аудитом, (в) отмену батча (void), (г) legacy-событие из старой формы. Каждая привязана к protocol/api/object schema версиям в заголовке.\n7. Границы: не заменяет существующие integration-тесты; не запускает гостя; не подключается к CI-скрипту в этом срезе (отдельным шагом после приёмки корпуса).\n\nВАРИАНТ B, только lib без CLI: runner как библиотечная функция и тесты, без бинарника. Меньше кода, но ручной прогон фикстуры из терминала невозможен.\n\nВАРИАНТ C, rework: указать формат (YAML вместо JSONL), место крейта или состав начального корпуса.\n\nЧего не делает A: не меняет canonical_state_bytes и state_hash, не пишет в БД, не трогает протокол и bindings, не добавляет фикстуры реальных D&D-правил.",
+      "taskId": "t-0094a998",
+      "options": [
+        {
+          "id": "runner-lib-and-cli",
+          "label": "Runner lib + CLI + 3-4 фикстуры (A)",
+          "description": "tools/golden-corpus, JSONL с hash_version, литеральные ожидания, --record отдельно, тесты на порчу и на равенство core/rebuild.",
+          "recommended": true
+        },
+        {
+          "id": "runner-lib-only",
+          "label": "Только библиотека и тесты (B)",
+          "description": "Без CLI: прогон из кода. Меньше поверхности, но нет ручной проверки из терминала.",
+          "recommended": false
+        },
+        {
+          "id": "rework-plan",
+          "label": "Вернуть план на доработку (C)",
+          "description": "Указать формат, место крейта или состав корпуса.",
+          "recommended": false
+        }
+      ],
+      "status": "resolved",
+      "answer": {
+        "optionId": "runner-lib-and-cli",
+        "text": "Владелец в консоли: «дальше по плану» — вариант A (runner lib + CLI + фикстуры).",
+        "answeredAt": "2026-12-08T11:32:02.816Z"
+      },
+      "resolution": {
+        "note": "Вариант A: tools/golden-corpus, JSONL с hash_version, литеральные ожидания, отдельный record.",
+        "at": "2026-12-08T11:32:02.845Z"
+      },
+      "delivery": {
+        "state": "pending",
+        "attempts": 0,
+        "error": ""
+      },
+      "createdAt": "2026-12-08T11:31:03.656Z",
+      "updatedAt": "2026-12-08T11:32:02.845Z"
+    },
+    {
       "id": "n-d59604f5dce9",
       "kind": "question",
       "title": "EV-1.4b: уточнение защиты от переброса и завершение начатого аудита",

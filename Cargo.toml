@@ -18,6 +18,7 @@ members = [
     "tools/spike-map-gen",
     "tools/spike-plugin-runtime",
     "tools/perf-harness",
+    "tools/golden-corpus",
 ]
 
 [workspace.package]

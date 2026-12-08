@@ -1343,6 +1343,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "dnd-golden-corpus"
+version = "0.0.1"
+dependencies = [
+ "dnd-game-core",
+ "dnd-protocol",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "dnd-net"
 version = "0.0.1"
 dependencies = [

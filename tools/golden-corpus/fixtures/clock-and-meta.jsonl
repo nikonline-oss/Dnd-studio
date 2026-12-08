@@ -1,0 +1,4 @@
+{"format":1,"hash_version":1,"protocol_version":24,"description":"The campaign clock advances and the campaign name changes."}
+{"kind":"game_time_advanced","clock":{"seconds":3600,"version":2}}
+{"kind":"campaign_meta_updated","campaign":{"game_clock":{"seconds":3600,"version":2},"name":"Cave of Echoes","description":"","token_inspector":{"conceal":[],"reveal":[]},"item_states":[],"visibility":{"icon":null,"name":null,"sheet":[]},"version":2}}
+{"final_state_hash":"5a213e653c219700ddfe6a125ae0b2f46e1cb407eb0c7ec81d5c397ee5b322db","events":2,"campaign":"corpus"}

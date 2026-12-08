@@ -547,3 +547,16 @@ SDK effect conversion, async fencing, terminal outcomes и durable dice audit е
 1299 frontend. Сетевой/IPC-путь, установка source3-пакета, grants и activation остаются
 отдельными работами. `ctx.rng.next` по-прежнему отказывает; `InternalFixtures` —
 единственный исполняемый класс пакетов.
+
+## Подсрез EV-7.1: golden corpus
+
+`t-0094a998` по `n-8507b39f386b` (вариант runner-lib-and-cli) добавляет
+[ADR-0080](../docs/adr/0080-golden-corpus.md) и инструмент
+[`tools/golden-corpus`](../tools/golden-corpus/README.md): JSONL-фикстура = заголовок с
+версиями (`format`, `hash_version`, protocol/api/object/plugin) + события + литеральное
+ожидание `final_state_hash`. Runner пересчитывает и сравнивает, но никогда не выводит
+ожидание тем же алгоритмом; `record` печатает строку в stdout и не правит файл. Неизвестные
+`hash_version`/`format`/поля отвергаются. Стартовый корпус: часы/метаданные, персонаж и лист,
+void/scene как факты журнала (состояние не меняют). 19 тестов, включая порчу события, порядка
+и хеша; мутация сравнения валит прогон. Запускается как обычный `cargo test` в `local-ci.sh`.
+Реальные D&D-сценарии и 8 кейсов `trap.dc13` остаются EV-7.2.
