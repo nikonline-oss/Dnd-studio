@@ -48,9 +48,15 @@ async function writeJson(path, data) {
   }
 }
 
+// Writers queue on a lock file. 24 concurrent creates with fsync can exceed a few seconds on a
+// loaded CI machine, so the wait is generous and the poll short; a genuine crash is still
+// recovered below by checking the owner's PID.
+const LOCK_TIMEOUT_MS = Number(process.env.WORKBOARD_LOCK_TIMEOUT_MS ?? 30000);
+const LOCK_POLL_MS = 5;
+
 async function lock(path) {
   const lockPath = `${path}.lock`;
-  const deadline = Date.now() + 5000;
+  const deadline = Date.now() + LOCK_TIMEOUT_MS;
   while (true) {
     try {
       const handle = await open(lockPath, 'wx', 0o600);
@@ -70,7 +76,7 @@ async function lock(path) {
         else if (ownerError.code !== 'ENOENT') throw ownerError;
       }
       if (Date.now() >= deadline) throw new Error(`storage busy: ${path}`);
-      await delay(20);
+      await delay(LOCK_POLL_MS);
     }
   }
 }

@@ -17,6 +17,7 @@ mod pack;
 mod package;
 mod sheet;
 pub mod signature;
+pub mod ui_schema;
 
 pub use compat::{
     Deactivated, Resolution, check_app_compat, check_dependency_versions, check_install, resolve,

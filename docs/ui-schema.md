@@ -1,6 +1,9 @@
 # UI Schema v0 — проект авторского формата
 
-Статус: **предложение**, EV-4.1. Источник: [new.md](new.md),
+Статус: **v0 согласован как authoring-формат** (EV-4.1). Исполняемая часть —
+[`dnd_plugin::ui_schema`](../crates/dnd-plugin/src/ui_schema.rs): `FormV0::to_layout`
+превращает форму в существующий `LayoutNode` и отказывает по имени всему, что runtime
+выразить не может. Источник: [new.md](new.md),
 очередь: [Evolution](plugin-evolution-plan.md). Это не новый принятый wire-format
 и не замена текущих JSON Schema / LayoutNode / SheetNode.
 
@@ -67,3 +70,43 @@ textarea, array-tags, readonly; дополнительно упомянуты Ar
 EV-4.2 реализует parser/adapter/round-trip и диагностирует невалидные документы;
 EV-4.3 — renderer и авторитетную видимость. EV-4.4/4.5 добавляют canvas/inspector
 к одному draft model, а не к отдельным несогласованным копиям JSON/YAML.
+
+## Решение EV-4.1
+
+v0 — **авторский** формат, не второй runtime layout. Форма конвертируется в `LayoutNode`,
+который клиент уже рендерит; старые декларативные пакеты не меняются и не перестают читаться.
+Никаких «молча выброшенных» полей: что не выражается — отвергается с кодом.
+
+### Матрица «элемент v0 → что делает адаптер»
+
+| v0                                | Runtime                                                         | Код отказа                  |
+| --------------------------------- | --------------------------------------------------------------- | --------------------------- |
+| `input`                           | `Widget::Text`                                                  | —                           |
+| `number`                          | `Widget::Number` (safe integers, ADR-0016)                      | —                           |
+| `select`                          | `Widget::Select`                                                | —                           |
+| `checkbox`                        | `Widget::Checkbox`                                              | —                           |
+| `textarea`                        | `Widget::Textarea`                                              | —                           |
+| `array-tags`                      | нет виджета                                                     | `ui_widget_unsupported`     |
+| `readonly`                        | нет флага; вычисляемое значение — существующий способ           | `ui_readonly_unsupported`   |
+| `options[]` (непустые)            | layout не несёт список опций                                    | `ui_options_unsupported`    |
+| `visibility` ≠ `all`              | публичность решает схема листа (`visible_to_players`, ADR-0049) | `ui_visibility_unsupported` |
+| `layout: grid-1-col / grid-2-col` | `LayoutNode::Grid { columns: 1 / 2 }`                           | —                           |
+| `sections[]`                      | `LayoutNode::Section` с `label`                                 | —                           |
+| `bind`                            | `LayoutNode::Field::path` (точечный путь)                       | `ui_invalid_bind`           |
+
+Идентификаторы секций и полей уникальны в пределах формы (общий набор, не только внутри
+секции). Пустая форма, Id с недопустимыми символами, `bind` вида `a..b` или глубже 8 сегментов
+отвергаются.
+
+### Лимиты
+
+`MAX_SECTIONS = 32`, `MAX_FIELDS = 512`, `MAX_ID_BYTES = 128`, `MAX_BIND_SEGMENTS = 8`.
+Неизвестные поля в JSON формы отвергаются (`deny_unknown_fields`), поэтому старый читатель не
+«поймёт неправильно» новую форму.
+
+### Что остаётся EV-4.2 и далее
+
+Непустые `options`, `readonly` и не-`all` видимость — это реальные требования, но им нужен
+носитель в runtime: список опций, флаг только-чтения и привязка к политике листа. Добавлять их
+в `LayoutNode` без миграции формата нельзя, поэтому они отвергаются явно, а не теряются.
+Round-trip JSON/YAML, редактор и рендерер — EV-4.2/4.3.
